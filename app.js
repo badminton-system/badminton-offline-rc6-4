@@ -31860,6 +31860,53 @@ function applyScheduleNumbers(t2) {
   }
   invalidateMatchNumbers(t2);
 }
+function leagueScheduleOrder(t2) {
+  const order = /* @__PURE__ */ new Map();
+  if (scheduleNumberingLocked(t2)) return order;
+  const byStage = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const list = byStage.get(m.stageId) ?? [];
+    list.push(m);
+    byStage.set(m.stageId, list);
+  }
+  const key4 = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+  for (const s2 of t2.stages) {
+    if (s2.kind !== "league" || s2.exchange || s2.excludeClub) continue;
+    const fixtures = byStage.get(s2.id) ?? [];
+    if (fixtures.some((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule || m.queueOrder !== void 0)) continue;
+    const byGroup = /* @__PURE__ */ new Map();
+    for (const m of fixtures) {
+      const list = byGroup.get(m.groupId) ?? [];
+      list.push(m);
+      byGroup.set(m.groupId, list);
+    }
+    for (const g of s2.groups) {
+      if (g.entries.length < 4) continue;
+      const ms = byGroup.get(g.id) ?? [], n2 = g.entries.length;
+      if (ms.length !== n2 * (n2 - 1) / 2) continue;
+      const pairs = new Map(ms.map((m) => [key4(m.left, m.right), m]));
+      if (pairs.size !== ms.length) continue;
+      const entries = [...g.entries];
+      if (entries.length % 2) entries.push("");
+      const wheel = [...entries.filter((_2, i) => i % 2 === 0), ...entries.filter((_2, i) => i % 2 === 1).reverse()];
+      const sequence = [];
+      for (let round = 0; round < wheel.length - 1; round++) {
+        for (let i = 0; i < wheel.length / 2; i++) {
+          const a = wheel[i], b = wheel[wheel.length - 1 - i];
+          if (a && b) {
+            const m = pairs.get(key4(a, b));
+            if (m) sequence.push(m);
+          }
+        }
+        wheel.splice(1, 0, wheel.pop());
+      }
+      if (sequence.length !== ms.length || new Set(sequence.map((m) => m.id)).size !== ms.length) continue;
+      const ranks = ms.map((m) => m.number).sort((a, b) => a - b);
+      sequence.forEach((m, i) => order.set(m.id, ranks[i]));
+    }
+  }
+  return order;
+}
 function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false) {
   ensure(Number.isInteger(start) && start >= 0 && start < 1440 && Number.isInteger(duration) && duration > 0 && duration <= 600 && Number.isInteger(gap) && gap >= 0 && gap <= 120 && Number.isInteger(rest) && rest >= 0 && rest <= 120 && ["fixed", "flow"].includes(mode), "\u4E88\u5B9A\u6761\u4EF6\u304C\u4E0D\u6B63");
   const copy = structuredClone(t2);
@@ -31881,6 +31928,8 @@ function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numberin
   const actualNow = copy.matches.some((x) => dayMinute(copy, x.startedAt, today) !== void 0) ? dayMinute(copy, now, today) : void 0;
   const unavailable = new Map(copy.stages.filter((s2) => s2.exchange).map((s2) => [s2.id, new Set(s2.exchange.inactive)]));
   const pending = copy.matches.filter((m) => m.status === "waiting" && !partialProgress(m) && !(m.manualSchedule && m.court > 0) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id)));
+  const leagueOrder = leagueScheduleOrder(copy);
+  const rank = (m) => m.queueOrder ?? leagueOrder.get(m.id) ?? m.number;
   const weights = new Map(copy.events.map((e) => [e.id, e.schedulePriority ?? e.entries.length]));
   const assigned = /* @__PURE__ */ new Map();
   const priority = (m) => (assigned.get(m.eventId) || 0) / Math.max(1, weights.get(m.eventId) || 1);
@@ -31906,7 +31955,7 @@ function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numberin
       const stage2 = stages.get(m2.stageId);
       if (!m2.deps.every((id) => ready.has(id)) || stage2.source && remaining.get(stage2.source)) continue;
       const best = pending[index];
-      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && (m2.queueOrder ?? m2.number) < (best.queueOrder ?? best.number))) index = i;
+      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && rank(m2) < rank(best))) index = i;
     }
     ensure(index >= 0, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u95A2\u4FC2\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093");
     const m = pending.splice(index, 1)[0], stage = copy.stages.find((s2) => s2.id === m.stageId);
