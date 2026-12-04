@@ -30395,6 +30395,8 @@ function validate(t2) {
   const ref = (v2) => typeof v2 === "string" && v2.length > 0 && v2.length <= 120;
   const ranges = (rs) => Array.isArray(rs) && rs.length <= 1e3 && rs.every((r) => r && (!r.eventId || ref(r.eventId)) && (r.kind === "all" || r.kind === "finals" || (r.kind === "round" || r.kind === "after-round") && integer(r.value, 1, 32) || (r.kind === "best" || r.kind === "after-best") && [2, 4, 8, 16, 32, 64, 128, 256].includes(r.value) || (r.kind === "stage" || r.kind === "through-stage" || r.kind === "through-match") && ref(r.id) || r.kind === "matches" && Array.isArray(r.ids) && r.ids.length <= 5e4 && r.ids.every(ref) && new Set(r.ids).size === r.ids.length));
   if (t2.competitionDays !== void 0) ensure(Array.isArray(t2.competitionDays) && t2.competitionDays.length > 0 && t2.competitionDays.length <= 31 && new Set(t2.competitionDays.map((d) => d.date)).size === t2.competitionDays.length && t2.competitionDays.every((d, i) => d && isDate2(d.date) && (!i || t2.competitionDays[i - 1].date < d.date) && integer(d.start, 0, 1439) && integer(d.end, d.start + 1, 1440) && integer(d.courts, 1, 64) && integer(d.rest, 0, 120) && ranges(d.ranges) && (d.breaks === void 0 || Array.isArray(d.breaks) && d.breaks.length <= 12 && d.breaks.every((b, i2) => b && integer(b.start, d.start, d.end - 1) && integer(b.end, b.start + 1, d.end) && (!i2 || d.breaks[i2 - 1].end <= b.start)))), "\u958B\u50AC\u65E5\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  const settings = t2.schedulePdf;
+  if (settings !== void 0) ensure(settings && ["simple", "standard", "detail", "custom"].includes(settings.preset) && (settings.referee === void 0 || typeof settings.referee === "boolean") && (settings.autoPages === void 0 || typeof settings.autoPages === "boolean") && [settings.landscape, settings.names, settings.clubs, settings.status, settings.time, settings.score].every((v2) => typeof v2 === "boolean") && (settings.date === "" || isDate2(settings.date)) && (settings.eventId === "" || ref(settings.eventId)), "\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u304C\u4E0D\u6B63");
   const split = t2.printSplit;
   if (split !== void 0) ensure(split && (["one", "days", "events", "stages", "rounds"].includes(split.kind) || split.kind === "boundaries" && Array.isArray(split.ids) && split.ids.length <= 499 && split.ids.every(ref) || split.kind === "times" && Array.isArray(split.starts) && split.starts.length <= 499 && split.starts.every((b) => b && isDate2(b.date) && integer(b.time, 0, 1439)) && new Set(split.starts.map((b) => b.date + "/" + b.time)).size === split.starts.length || split.kind === "ranges" && Array.isArray(split.pages) && split.pages.length <= 499 && split.pages.every((q) => q && typeof q.title === "string" && q.title.length <= 120 && ranges(q.ranges))), "PDF\u5206\u5272\u8A2D\u5B9A\u304C\u4E0D\u6B63");
   const courtLimit = Math.max(t2.courts, ...(t2.competitionDays ?? []).map((d) => d.courts));
@@ -30486,6 +30488,7 @@ function validate(t2) {
     ensure(m.exchangeSequence === void 0 || !!s2.exchange && Number.isSafeInteger(m.exchangeSequence) && m.exchangeSequence >= 1 && m.exchangeSequence <= (s2.exchange.sequence ?? 0), "\u4EA4\u6D41\u6226\u306E\u8868\u793A\u9806\u304C\u4E0D\u6B63");
     ensure(m.queueOrder === void 0 || Number.isSafeInteger(m.queueOrder) && m.queueOrder > 0, "\u8A66\u5408\u9806\u304C\u4E0D\u6B63");
     ensure(m.bracketNo === void 0 || s2.kind === "bracket" && m.status !== "bye" && Number.isSafeInteger(m.bracketNo) && m.bracketNo > 0, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
+    if (m.referee !== void 0) ensure(validReferee(m.referee), "\u5BE9\u5224\u62C5\u5F53\u304C\u4E0D\u6B63");
     if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string" && m.displayNumber.trim().length > 0 && m.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(m.displayNumber), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
     ensure(Number.isInteger(m.number) && m.number > 0 && Number.isInteger(m.round) && m.round > 0 && Number.isInteger(m.court) && m.court >= 0 && m.court <= courtLimit && Number.isFinite(m.time) && m.time >= 0 && Number.isInteger(m.duration) && m.duration >= 1, "\u8A66\u5408\u9032\u884C\u8A2D\u5B9A\u304C\u4E0D\u6B63");
     ensure(["waiting", "called", "playing", "completed", "bye"].includes(m.status) && Array.isArray(m.games), "\u8A66\u5408\u72B6\u614B\u304C\u4E0D\u6B63");
@@ -30711,6 +30714,15 @@ function matchNumber(m, t2) {
   if (!t2 || !code3 || m.status === "bye") return m.displayNumber || (m.bracketNo === void 0 ? m.number : "No." + m.bracketNo);
   return m.displayNumber || code3 + "-" + (m.exchangeSequence ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
 }
+function setMatchReferee(t2, id, value2) {
+  const match = t2.matches.find((m) => m.id === id && m.status !== "bye");
+  ensure(match, "\u5BE9\u5224\u62C5\u5F53\u3092\u767B\u9332\u3067\u304D\u308B\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  const name6 = value2.trim();
+  ensure(validReferee(name6), "\u5BE9\u5224\u62C5\u5F53\u306F\u6539\u884C\u306A\u3057\u306780\u6587\u5B57\u4EE5\u5185\u3067\u3059");
+  if (name6) match.referee = name6;
+  else delete match.referee;
+}
+var validReferee = (value2) => typeof value2 === "string" && value2.length <= 80 && !/[\x00-\x1F\x7F]/.test(value2);
 var terminationName = (m) => m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover ? "\u4E0D\u6226\u52DD" : "";
 function setEventCode(t2, eventId, value2) {
   const e = eventOf(t2, eventId), code3 = value2.normalize("NFKC").trim().toUpperCase();
@@ -30740,6 +30752,90 @@ function renameStage(t2, id, value2) {
     if (group.name === old) group.name = next;
     else if (group.name.startsWith(old + " ")) group.name = next + group.name.slice(old.length);
   }
+}
+
+// src/manual-dialog.ts
+function openManual() {
+  if (document.querySelector(".manual-dialog[open]")) return;
+  const previous = document.activeElement;
+  const panel = document.createElement("dialog");
+  panel.className = "manual-dialog";
+  panel.setAttribute("aria-label", "\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB");
+  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.8.1</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
+  panel.querySelector("button").addEventListener("click", () => panel.close());
+  panel.addEventListener("close", () => {
+    panel.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+  }, { once: true });
+  document.body.append(panel);
+  panel.showModal();
+}
+function showHelpableDialog(dialog2) {
+  if (!dialog2.querySelector("[data-dialog-help]")) {
+    const help = document.createElement("button");
+    help.type = "button";
+    help.className = "dialog-help";
+    help.dataset.dialogHelp = "";
+    help.textContent = "\u4F7F\u3044\u65B9";
+    help.addEventListener("click", openManual);
+    dialog2.append(help);
+  }
+  dialog2.showModal();
+}
+function askWithHelp(message, initial) {
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "decision-dialog";
+  const title3 = document.createElement("h2");
+  title3.textContent = initial === void 0 ? "\u78BA\u8A8D" : "\u5165\u529B";
+  const messageId = "decision-message";
+  const description = document.createElement("p");
+  description.id = messageId;
+  description.className = "decision-message";
+  description.textContent = message;
+  dialog2.setAttribute("aria-label", title3.textContent);
+  dialog2.setAttribute("aria-describedby", messageId);
+  const form = document.createElement("form");
+  form.method = "dialog";
+  form.append(title3, description);
+  const input4 = initial === void 0 ? null : document.createElement("input");
+  if (input4) {
+    input4.type = "text";
+    input4.value = initial;
+    input4.autofocus = true;
+    input4.setAttribute("aria-labelledby", messageId);
+    form.append(input4);
+  }
+  const row = document.createElement("div");
+  row.className = "actions";
+  const cancel2 = document.createElement("button");
+  cancel2.type = "button";
+  cancel2.textContent = "\u30AD\u30E3\u30F3\u30BB\u30EB";
+  cancel2.dataset.decisionCancel = "";
+  if (!input4) cancel2.autofocus = true;
+  const approve = document.createElement("button");
+  approve.type = "submit";
+  approve.textContent = "OK";
+  approve.value = "approve";
+  approve.dataset.decisionApprove = "";
+  row.append(cancel2, approve);
+  form.append(row);
+  dialog2.append(form);
+  cancel2.addEventListener("click", () => dialog2.close());
+  return new Promise((resolve) => {
+    dialog2.addEventListener("close", () => {
+      const value2 = dialog2.returnValue === "approve" ? input4?.value ?? "" : null;
+      dialog2.remove();
+      resolve(value2);
+    }, { once: true });
+    document.body.append(dialog2);
+    showHelpableDialog(dialog2);
+  });
+}
+async function confirmWithHelp(message) {
+  return await askWithHelp(message) !== null;
+}
+function promptWithHelp(message, initial = "") {
+  return askWithHelp(message, initial);
 }
 
 // src/display.ts
@@ -30966,8 +31062,8 @@ function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
   }
   return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
 }
-function splitTimetable(t2, split = { kind: "one" }) {
-  const all = scheduleOrder(t2), pages = [];
+function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
+  const pages = [];
   const add = (title3, fixtures) => {
     if (fixtures.length) pages.push({ title: title3, fixtures });
   };
@@ -31126,6 +31222,15 @@ function eligible(e, p) {
     !q || (!q.gender || q.gender === p.gender) && (!q.grade || q.grade === p.grade) && (q.minAge === void 0 || p.age !== void 0 && p.age >= q.minAge) && (q.maxAge === void 0 || p.age !== void 0 && p.age <= q.maxAge),
     e.name + " \u306E\u53C2\u52A0\u8CC7\u683C\u3092\u6E80\u305F\u3057\u307E\u305B\u3093\uFF1A" + p.name
   );
+}
+function assertEntryEligibility(t2, e, players, label2) {
+  const { gender, grade, minAge, maxAge } = e.entryEligibility ?? {};
+  if (!gender && !grade && minAge === void 0 && maxAge === void 0) return;
+  const roster = new Map(collectRoster(t2).players.map((player) => [player.id, player]));
+  for (const id of new Set(players)) {
+    if (e.type === "team" && id.startsWith("TEAM-PENDING-")) continue;
+    eligible(e, roster.get(id) ?? { id, name: label2 ?? id, club: "" });
+  }
 }
 function editable(t2, id) {
   const e = eventOf(t2, id);
@@ -31289,6 +31394,7 @@ function exchangeSetup(t2, eventId, options2) {
     const e = eventOf(d, eventId);
     assertNoPendingPairs(e);
     ensure(e.type !== "team" && e.entries.length >= 2 && e.entries.length <= 512, "\u4EA4\u6D41\u6226\u306F\u500B\u4EBA\u6226\u306E2\u301C512\u67A0\u3067\u3059");
+    assertEntryEligibility(d, e, e.entries.flatMap((p) => p.players));
     ensure(!options2.byLevel || e.entries.every((p) => p.level?.trim()), "\u4EA4\u6D41\u6226\u306E\u5168\u53C2\u52A0\u8005\u306B\u30EC\u30D9\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
     ensure(!d.stages.some((s3) => s3.eventId === eventId), "\u3053\u306E\u7A2E\u76EE\u306B\u306F\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u3059");
     ensure(new Set(e.entries.flatMap((p) => p.players)).size === e.entries.reduce((n2, p) => n2 + p.players.length, 0), "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u67A0\u306B\u3044\u307E\u3059");
@@ -31384,6 +31490,7 @@ function addExchangeEntry(t2, id, input4) {
   return atomicMutation(t2, (d) => {
     const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId);
     ensure(e.entries.length < 512 && input4.players.every((p2) => !e.entries.some((x) => x.players.includes(p2))), "\u9078\u624BID\u304C\u91CD\u8907\u307E\u305F\u306F\u53C2\u52A0\u4E0A\u9650\u3067\u3059");
+    assertEntryEligibility(d, e, input4.players, input4.name);
     ensure(!s2.exchange.byLevel || input4.level?.trim(), "\u30EC\u30D9\u30EB\u5225\u4EA4\u6D41\u6226\u306B\u306F\u30EC\u30D9\u30EB\u304C\u5FC5\u8981\u3067\u3059");
     const p = { ...input4, id: uid(), seed: 0, joinedAt: Date.now() };
     e.entries.push(p);
@@ -31502,7 +31609,7 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
       match: m
     });
   }
-  function branch(m, side, cursor) {
+  function branch(m, side, cursor, outlet) {
     const leaf = (id) => {
       const p = player(id, side, cursor.y);
       cursor.y += cursor.pitch;
@@ -31513,12 +31620,15 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
       const child = index.get(feeder(m, i));
       return child ? branch(child, side, cursor) : leaf(i ? m.right : m.left);
     });
-    const x = center + side * step * (final.round - m.round), y2 = (a.y + b.y) / 2;
+    const x = center + side * step * (final.round - m.round), y2 = outlet ?? (a.y + b.y) / 2;
     const done3 = results && m.status === "completed";
+    const low = Math.min(a.y, b.y), high = Math.max(a.y, b.y);
+    const joint = Math.min(high, Math.max(low, y2));
+    line(x, joint, x, y2, done3 && !!m.winner);
     [a, b].forEach((p, i) => {
       const won = done3 && !!m.winner && m.winner === (i === 0 ? m.left : m.right);
       line(p.x, p.y, x, p.y, done3 ? won : p.red);
-      line(x, p.y, x, y2, won);
+      line(x, p.y, x, joint, won);
       if (done3) {
         const text2 = counts(m)[i];
         if (text2) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text2], match: m.walkover ? m : void 0 });
@@ -31535,7 +31645,7 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
     const span = (Math.max(2, ...counts2) - 1) * pitch;
     const half = (i) => {
       const side = i === 0 ? -1 : 1;
-      return halves[i] ? branch(halves[i], side, { y: padding + (counts2[i] === 1 ? span / 2 : 0), pitch: span / Math.max(1, counts2[i] - 1) }) : player(i === 0 ? final.left : final.right, side, padding + span / 2);
+      return halves[i] ? branch(halves[i], side, { y: padding + (counts2[i] === 1 ? span / 2 : 0), pitch: span / Math.max(1, counts2[i] - 1) }, padding + span / 2) : player(i === 0 ? final.left : final.right, side, padding + span / 2);
     };
     left = half(0);
     right = half(1);
@@ -31549,10 +31659,8 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
   const y = halves.some(Boolean) ? (height - 26) / 2 : (left.y + right.y) / 2, finished4 = results && final.status === "completed";
   [left, right].forEach((p, i) => {
     const won = finished4 && !!final.winner && final.winner === (i === 0 ? final.left : final.right);
-    const rail = center + (i === 0 ? -1 : 1) * 48, red = finished4 ? won : p.red;
-    line(p.x, p.y, rail, p.y, red);
-    line(rail, p.y, rail, y, red);
-    line(rail, y, center, y, red);
+    const red = finished4 ? won : p.red;
+    line(p.x, p.y, center, p.y, red);
     const count = finished4 ? counts(final)[i] : "";
     if (count) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count], match: final.walkover ? final : void 0 });
   });
@@ -31730,6 +31838,9 @@ function validateSchedule(t2) {
   return true;
 }
 var partialProgress = (m) => m.status === "waiting" && (m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length));
+function canEditSchedule(m) {
+  return m.status === "waiting" && !partialProgress(m);
+}
 function scheduleNumberingLocked(t2) {
   return !!t2.scheduleNumbersLocked || t2.matches.some((m) => m.status !== "bye" && (m.status !== "waiting" || m.startedAt !== void 0 || m.rubbers?.some((r) => r.games.length))) || !!t2.corrections?.length;
 }
@@ -31847,7 +31958,7 @@ function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numberin
 function editSchedule(t2, id, patch) {
   const copy = structuredClone(t2), m = copy.matches.find((m2) => m2.id === id);
   ensure(m, "\u8A66\u5408\u306A\u3057");
-  ensure(m.status === "waiting" && m.startedAt === void 0 && !m.rubbers?.some((r) => r.games.length), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
+  ensure(canEditSchedule(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
   ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
   const originalNumber = m.number, originalLabel = m.displayNumber;
   ensure(!copy.scheduleNumbersLocked || (!Object.hasOwn(patch, "number") || patch.number === originalNumber) && (!Object.hasOwn(patch, "displayNumber") || patch.displayNumber === originalLabel), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
@@ -32019,6 +32130,7 @@ function addEntry(t2, eid2, name6, club, players, seed = 0) {
   const e = eventOf(t2, eid2);
   ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u53C2\u52A0\u8005\u8FFD\u52A0\u306F\u3067\u304D\u307E\u305B\u3093");
   ensure(!e.entries.some((p2) => p2.players.length === players.length && p2.players.every((id) => players.includes(id))), "\u540C\u3058\u9078\u624B\u69CB\u6210\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
+  assertEntryEligibility(t2, e, players, name6);
   const p = { id: uid(), name: name6, club, players, seed };
   e.entries.push(p);
   return p;
@@ -32054,6 +32166,7 @@ function drawInto(t2, eid2, kind, count = 1, mode = "seed", entries, source, nam
   ensure(new Set(pool3.map((p) => p.id)).size === pool3.length, "\u53C2\u52A0ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
   ensure(pool3.every((p) => !p.players.some((id) => id.startsWith("TEAM-PENDING-"))), "\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u3092\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
   const players = pool3.flatMap((p) => p.players);
+  assertEntryEligibility(t2, e, players);
   ensure(new Set(players).size === players.length, "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u306E\u53C2\u52A0\u67A0\u306B\u3044\u307E\u3059");
   ensure(!t2.stages.some((s3) => s3.eventId === eid2 && !source), "\u521D\u671F\u7D44\u5408\u305B\u306F\u4F5C\u6210\u6E08\u307F\u3067\u3059");
   ensure(Number.isInteger(count) && count >= 1 && count <= Math.floor(pool3.length / 2), "\u5404\u30EA\u30FC\u30B02\u7D44\u4EE5\u4E0A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -32196,7 +32309,7 @@ function descendants(t2, id) {
   return out;
 }
 function guardCorrection(t2, m, updateFinals = false) {
-  ensure(!descendants(t2, m.id).some((n2) => finished(n2) || ["called", "playing"].includes(n2.status)), "\u52DD\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5F8C\u7D9A\u8A66\u5408\u3092\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u53D6\u6D88\u3057\u3066\u304B\u3089\u3001\u5143\u306E\u8A66\u5408\u3092\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!descendants(t2, m.id).some((n2) => finished(n2) || protectedFixture(n2)), "\u52DD\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5F8C\u7D9A\u8A66\u5408\u3092\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u53D6\u6D88\u3057\u3066\u304B\u3089\u3001\u5143\u306E\u8A66\u5408\u3092\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
   if (!updateFinals) ensure(!t2.stages.some((s2) => s2.source === m.stageId), "\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306E\u4E88\u9078\u8A02\u6B63\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
 }
 function updateQualifications(t2, sourceId) {
@@ -32218,7 +32331,7 @@ function updateQualifications(t2, sourceId) {
     ensure(next.length === rule.previous.length && next.every((id) => !!id) && new Set(next).size === next.length, "\u8A02\u6B63\u5F8C\u306E\u9032\u51FA\u8005\u306B\u6B20\u843D\u3084\u91CD\u8907\u304C\u3042\u308A\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u67A0\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
     if (next.every((id, i) => id === rule.previous[i])) continue;
     const matches = t2.matches.filter((n2) => n2.stageId === stage.id);
-    ensure(!stage.locked && !t2.stages.some((s2) => s2.source === stage.id) && matches.every((n2) => ["waiting", "bye"].includes(n2.status)), "\u6C7A\u52DD\u9032\u51FA\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!stage.locked && !t2.stages.some((s2) => s2.source === stage.id) && matches.every((n2) => !protectedFixture(n2)), "\u6C7A\u52DD\u9032\u51FA\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
     changed = true;
     const mapping = new Map(rule.previous.map((id, i) => [id, next[i]]));
     const replace = (id) => mapping.get(id) ?? id;
@@ -32399,7 +32512,7 @@ function promote(t2, sid2, top, kind, byRank = false) {
 }
 function moveEntryInto(t2, sid2, pid, target) {
   const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !t2.matches.some((m) => m.stageId === sid2 && m.status !== "waiting") && !t2.stages.some((x) => x.source === sid2), "\u958B\u59CB\u524D\u306E\u30EA\u30FC\u30B0\u3060\u3051\u8ABF\u6574\u3067\u304D\u307E\u3059");
+  ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !t2.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))) && !t2.stages.some((x) => x.source === sid2), "\u958B\u59CB\u524D\u306E\u30EA\u30FC\u30B0\u3060\u3051\u8ABF\u6574\u3067\u304D\u307E\u3059");
   const dst = s2.groups.find((g) => g.id === target);
   ensure(dst, "\u79FB\u52D5\u5148\u306A\u3057");
   const src2 = s2.groups.find((g) => g.entries.includes(pid));
@@ -32472,19 +32585,54 @@ function teamCancelRubberInto(t2, id, index) {
 function compare(a, b) {
   ensure(a.origin === b.origin, "\u5225\u5927\u4F1A\u3067\u3059\uFF08\u7531\u6765ID\u4E0D\u4E00\u81F4\uFF09");
   const diff = [];
-  const check2 = (item, x, y) => {
-    if (JSON.stringify(x) !== JSON.stringify(y)) diff.push({ item, main: x, sub: y });
+  const check2 = (item, main, sub) => {
+    if (JSON.stringify(main) !== JSON.stringify(sub)) diff.push({ item, main, sub });
+  };
+  const progressSettings = (t2) => ({
+    courts: t2.courts,
+    rest: t2.restMinutes,
+    mode: t2.scheduleMode,
+    playerRest: [...t2.playerRest ?? []].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
+  });
+  const fixture2 = (t2, m) => m && {
+    number: m.number,
+    displayNumber: m.displayNumber,
+    left: m.left,
+    right: m.right,
+    winner: m.winner,
+    draw: m.draw || false,
+    decision: m.decision,
+    startedAt: m.startedAt,
+    finishedAt: m.finishedAt,
+    games: m.games,
+    termination: m.termination,
+    retirementGames: m.retirementGames,
+    status: m.status,
+    rubbers: m.rubbers,
+    scheduledDate: plannedDate(t2, m) ?? "",
+    court: m.court,
+    time: m.time,
+    duration: m.duration,
+    queueOrder: m.queueOrder,
+    manualSchedule: !!m.manualSchedule,
+    referee: m.referee ?? ""
   };
   check2("\u7DCF\u8A66\u5408\u6570", a.matches.length, b.matches.length);
-  check2("\u9032\u884C\u8A2D\u5B9A", { courts: a.courts, rest: a.restMinutes, mode: a.scheduleMode }, { courts: b.courts, rest: b.restMinutes, mode: b.scheduleMode });
+  check2("\u9032\u884C\u8A2D\u5B9A", progressSettings(a), progressSettings(b));
+  check2("\u958B\u50AC\u65E5\u7A0B", a.competitionDays ?? [], b.competitionDays ?? []);
   check2("\u5165\u529B\u6E08\u307F\u8A66\u5408\u6570", a.matches.filter(finished).length, b.matches.filter(finished).length);
-  for (const id of /* @__PURE__ */ new Set([...a.matches.map((m) => m.id), ...b.matches.map((m) => m.id)])) {
-    const x = a.matches.find((m) => m.id === id), y = b.matches.find((m) => m.id === id);
-    check2(`\u8A66\u5408 ${x?.displayNumber || x?.number || y?.displayNumber || y?.number} / ${id}`, x && { number: x.number, displayNumber: x.displayNumber, left: x.left, right: x.right, winner: x.winner, draw: x.draw || false, decision: x.decision, startedAt: x.startedAt, finishedAt: x.finishedAt, games: x.games, termination: x.termination, retirementGames: x.retirementGames, status: x.status, rubbers: x.rubbers, court: x.court, time: x.time, duration: x.duration }, y && { number: y.number, displayNumber: y.displayNumber, left: y.left, right: y.right, winner: y.winner, draw: y.draw || false, decision: y.decision, startedAt: y.startedAt, finishedAt: y.finishedAt, games: y.games, termination: y.termination, retirementGames: y.retirementGames, status: y.status, rubbers: y.rubbers, court: y.court, time: y.time, duration: y.duration });
+  const byIdA = new Map(a.matches.map((m) => [m.id, m]));
+  const byIdB = new Map(b.matches.map((m) => [m.id, m]));
+  for (const id of /* @__PURE__ */ new Set([...byIdA.keys(), ...byIdB.keys()])) {
+    const x = byIdA.get(id), y = byIdB.get(id);
+    const label2 = x ? matchNumber(x, a) : matchNumber(y, b);
+    check2(`\u8A66\u5408 ${label2} / ${id}`, fixture2(a, x), fixture2(b, y));
   }
   check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
-  for (const s2 of a.stages.filter((s3) => s3.kind === "league")) for (const g of s2.groups) {
-    if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
+  for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
+    for (const g of s2.groups) {
+      if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
+    }
   }
   return diff;
 }
@@ -32540,7 +32688,7 @@ function swapEntries(t2, sid2, first, second) {
   return atomicMutation(t2, (d) => {
     const s2 = d.stages.find((x) => x.id === sid2);
     ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !d.stages.some((x) => x.source === sid2), "\u7DE8\u96C6\u3067\u304D\u308B\u4E88\u9078\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
-    ensure(!d.matches.some((m) => m.stageId === sid2 && m.status !== "waiting"), "\u8A66\u5408\u958B\u59CB\u5F8C\u306F\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093");
+    ensure(!d.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))), "\u8A66\u5408\u958B\u59CB\u5F8C\u306F\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093");
     const a = s2.groups.find((g) => g.entries.includes(first)), b = s2.groups.find((g) => g.entries.includes(second));
     ensure(a && b && first !== second, "\u4EA4\u63DB\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
     const ai = a.entries.indexOf(first), bi = b.entries.indexOf(second);
@@ -38517,11 +38665,11 @@ function load_props_pairs(HP, TOP, props, opts2) {
   else for (var j = 0; j < HP.length; ++j) v2 = v2.concat(HP[j].map(function(hp) {
     return { v: hp };
   }));
-  var parts = typeof TOP == "string" ? parseVector(TOP, opts2).map(function(x) {
+  var parts2 = typeof TOP == "string" ? parseVector(TOP, opts2).map(function(x) {
     return x.v;
   }) : TOP;
   var idx = 0, len2 = 0;
-  if (parts.length > 0) for (var i = 0; i !== v2.length; i += 2) {
+  if (parts2.length > 0) for (var i = 0; i !== v2.length; i += 2) {
     len2 = +v2[i + 1].v;
     switch (v2[i].v) {
       case "Worksheets":
@@ -38540,7 +38688,7 @@ function load_props_pairs(HP, TOP, props, opts2) {
       case "Hojas de c\xE1lculo":
       case "Werkbladen":
         props.Worksheets = len2;
-        props.SheetNames = parts.slice(idx, idx + len2);
+        props.SheetNames = parts2.slice(idx, idx + len2);
         break;
       case "Named Ranges":
       case "Rangos con nombre":
@@ -38548,12 +38696,12 @@ function load_props_pairs(HP, TOP, props, opts2) {
       case "Benannte Bereiche":
       case "Navngivne omr\xE5der":
         props.NamedRanges = len2;
-        props.DefinedNames = parts.slice(idx, idx + len2);
+        props.DefinedNames = parts2.slice(idx, idx + len2);
         break;
       case "Charts":
       case "Diagramme":
         props.Chartsheets = len2;
-        props.ChartNames = parts.slice(idx, idx + len2);
+        props.ChartNames = parts2.slice(idx, idx + len2);
         break;
     }
     idx += len2;
@@ -60233,6 +60381,9 @@ function buildDiagnostic(logs, detail) {
 }
 
 // src/storage.ts
+function draftBelongsTo(draft, id) {
+  return (draft.tournamentId ?? draft.id.split(":").at(-3)) === id;
+}
 async function hash(value2) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value2))), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -60528,17 +60679,28 @@ var Store = class _Store {
       throw failure || e;
     }
   }
-  async retryPending(op) {
-    const p = (await this.rows("pending")).find((p2) => p2.id === op);
-    ensure(p, "\u518D\u8A66\u884C\u8981\u6C42\u306A\u3057");
-    const t2 = await this.save(p.t, p.expected, p.op, p.action);
+  async retryPending(op, tournamentId) {
+    const tx = this.db.transaction("pending"), end = done(tx);
+    const pending = await req(tx.objectStore("pending").get(op));
+    await end;
+    ensure(pending, "\u518D\u8A66\u884C\u8981\u6C42\u306A\u3057");
+    ensure(tournamentId === void 0 || pending.t.id === tournamentId, "\u518D\u8A66\u884C\u3059\u308B\u64CD\u4F5C\u306E\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+    const t2 = await this.save(pending.t, pending.expected, pending.op, pending.action);
     await this.remove("pending", op);
     return t2;
   }
   async pruneLogs(keep = 500) {
-    const logs = await this.rows("logs");
-    const tx = this.db.transaction("logs", "readwrite"), end = done(tx);
-    logs.sort((a, b) => b.at.localeCompare(a.at)).slice(keep).forEach((l) => tx.objectStore("logs").delete(l.id));
+    ensure(Number.isSafeInteger(keep) && keep >= 0, "\u4FDD\u6301\u30ED\u30B0\u4EF6\u6570\u4E0D\u6B63");
+    const tx = this.db.transaction("logs", "readwrite"), end = done(tx), store = tx.objectStore("logs");
+    const request = store.getAll();
+    request.onsuccess = () => {
+      try {
+        const logs = request.result;
+        logs.sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(keep).forEach((l) => store.delete(l.id));
+      } catch {
+        tx.abort();
+      }
+    };
     await end;
   }
   async log(operation, error2, phase = "\u64CD\u4F5C") {
@@ -60841,7 +61003,7 @@ function dialog(c, heading, body, commit, ready) {
       yes.disabled = no.disabled = false;
     }
   });
-  panel.showModal();
+  showHelpableDialog(panel);
   ready?.(panel);
 }
 async function communityAction(c, action, id) {
@@ -60877,14 +61039,14 @@ async function communityAction(c, action, id) {
     }
     case "ClubDelete": {
       ensure(club, "\u30C1\u30FC\u30E0\u304C\u3042\u308A\u307E\u305B\u3093");
-      if (!confirm("\u30C1\u30FC\u30E0\u3092\u9000\u5F79\u3057\u3001\u65B0\u898F\u306E\u9078\u629E\u80A2\u304B\u3089\u5916\u3057\u307E\u3059\u3002\u5927\u4F1A\u3068\u7DF4\u7FD2\u5C65\u6B74\u306F\u4FDD\u6301\u3057\u307E\u3059\u304B\uFF1F")) return;
+      if (!await confirmWithHelp("\u30C1\u30FC\u30E0\u3092\u9000\u5F79\u3057\u3001\u65B0\u898F\u306E\u9078\u629E\u80A2\u304B\u3089\u5916\u3057\u307E\u3059\u3002\u5927\u4F1A\u3068\u7DF4\u7FD2\u5C65\u6B74\u306F\u4FDD\u6301\u3057\u307E\u3059\u304B\uFF1F")) return;
       await put([{ ...club, status: "\u4F11\u6B62" }]);
       return;
     }
     case "PersonSave": {
       const name6 = value("cm-person-name").trim(), clubId = value("cm-person-club");
       ensure(name6 && name6.length <= 120 && clubs.some((x) => x.id === clubId), "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      if ((person?.name !== name6 || person.clubId !== clubId) && duplicateName(people.filter((p) => p.id !== id), name6, clubId) && !confirm("\u540C\u3058\u6240\u5C5E\u306B\u540C\u540D\u306E\u9078\u624B\u304C\u3044\u307E\u3059\u3002\u5225\u4EBA\u3068\u3057\u3066\u767B\u9332\u3057\u307E\u3059\u304B\uFF1F")) return;
+      if ((person?.name !== name6 || person.clubId !== clubId) && duplicateName(people.filter((p) => p.id !== id), name6, clubId) && !await confirmWithHelp("\u540C\u3058\u6240\u5C5E\u306B\u540C\u540D\u306E\u9078\u624B\u304C\u3044\u307E\u3059\u3002\u5225\u4EBA\u3068\u3057\u3066\u767B\u9332\u3057\u307E\u3059\u304B\uFF1F")) return;
       const row = { ...person, id: person?.id ?? uid(), kind: "player", status: person?.status ?? "\u6709\u52B9", name: name6, clubId, kana: value("cm-person-kana").slice(0, 120), grade: value("cm-person-grade").slice(0, 120), gender: value("cm-person-gender").slice(0, 120) };
       preferredClub = clubId;
       editedPerson = "";
@@ -60893,7 +61055,7 @@ async function communityAction(c, action, id) {
     }
     case "PersonStatus": {
       ensure(person, "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-      if (!confirm(person.status === "\u6709\u52B9" ? "\u9000\u56E3\u3068\u3057\u3066\u65B0\u898F\u9078\u629E\u304B\u3089\u5916\u3057\u307E\u3059\u304B\uFF1F" : "\u3053\u306E\u9078\u624B\u3092\u540D\u7C3F\u306B\u5FA9\u5E30\u3055\u305B\u307E\u3059\u304B\uFF1F")) return;
+      if (!await confirmWithHelp(person.status === "\u6709\u52B9" ? "\u9000\u56E3\u3068\u3057\u3066\u65B0\u898F\u9078\u629E\u304B\u3089\u5916\u3057\u307E\u3059\u304B\uFF1F" : "\u3053\u306E\u9078\u624B\u3092\u540D\u7C3F\u306B\u5FA9\u5E30\u3055\u305B\u307E\u3059\u304B\uFF1F")) return;
       await put([{ ...person, status: person.status === "\u6709\u52B9" ? "\u4F11\u6B62" : "\u6709\u52B9" }]);
       return;
     }
@@ -61018,14 +61180,14 @@ async function communityAction(c, action, id) {
       } else if (action === "Attendance") {
         const member = p.members.find((x) => x.id === id);
         ensure(member, "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-        if (!member.inactive && !confirm("\u3053\u306E\u9078\u624B\u304C\u51FA\u5834\u3059\u308B\u5F97\u70B9\u672A\u5165\u529B\u306E\u7D44\u5408\u305B\u306F\u53D6\u6D88\u3055\u308C\u307E\u3059\u3002\u9000\u51FA\u3057\u307E\u3059\u304B\uFF1F")) return;
+        if (!member.inactive && !await confirmWithHelp("\u3053\u306E\u9078\u624B\u304C\u51FA\u5834\u3059\u308B\u5F97\u70B9\u672A\u5165\u529B\u306E\u7D44\u5408\u305B\u306F\u53D6\u6D88\u3055\u308C\u307E\u3059\u3002\u9000\u51FA\u3057\u307E\u3059\u304B\uFF1F")) return;
         changeAttendance(p, id, !member.inactive);
       } else if (action === "More") addSessionRounds(p, Number(value("cm-more")));
       else if (action === "Begin") startSessionMatch(p, id);
       else {
         const m = p.matches.find((x) => x.id === id);
         ensure(m, "\u5BFE\u8C61\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-        const score2 = prompt("\u5DE6-\u53F3\u306E\u7D42\u4E86\u5F97\u70B9\uFF0821\u70B9\u3001\u4E0A\u965030\uFF09", m.games[0]?.join("-") || "21-15");
+        const score2 = await promptWithHelp("\u5DE6-\u53F3\u306E\u7D42\u4E86\u5F97\u70B9\uFF0821\u70B9\u3001\u4E0A\u965030\uFF09", m.games[0]?.join("-") || "21-15");
         if (score2 === null) return;
         ensure(/^\d{1,2}-\d{1,2}$/.test(score2), "\u4F8B\uFF1A21-15");
         sessionScore(p, id, [score2.split("-").map(Number)]);
@@ -61116,9 +61278,9 @@ function formatRanges(t2, ranges) {
 }
 function parseDays(t2, text2) {
   return text2.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((line) => {
-    const parts = line.split("|").map((s2) => s2.trim());
-    const [date, start, end, courts, rest, ranges, pauses] = parts;
-    ensure((parts.length === 6 || parts.length === 7) && validDay(date), "\u958B\u50AC\u65E5\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\uFF1A" + line);
+    const parts2 = line.split("|").map((s2) => s2.trim());
+    const [date, start, end, courts, rest, ranges, pauses] = parts2;
+    ensure((parts2.length === 6 || parts2.length === 7) && validDay(date), "\u958B\u50AC\u65E5\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\uFF1A" + line);
     const breaks = pauses ? pauses.split(",").map((item) => {
       const [start2, end2] = item.trim().split("-");
       return { start: minute(start2), end: minute(end2, true) };
@@ -61153,254 +61315,6 @@ function formatPrintSplit(t2, s2) {
   if (s2?.kind === "times") return s2.starts.map((b) => b.date + " " + clockText(b.time)).join("\n");
   if (s2?.kind === "ranges") return s2.pages.map((p) => p.title + " | " + formatRanges(t2, p.ranges)).join("\n");
   return "";
-}
-
-// src/bulk-registration.ts
-function previewTeamBatch(t2, teamId, text2) {
-  const team = t2.registrationTeams?.find((x) => x.id === teamId);
-  ensure(team, "\u4E00\u62EC\u767B\u9332\u3059\u308B\u6240\u5C5E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(text2.length <= 15e4, "\u4E00\u62EC\u767B\u9332\u306E\u6587\u5B57\u6570\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3057\u305F");
-  const result2 = [];
-  const used = new Set(t2.roster?.filter((p) => p.teamId === teamId).map((p) => p.name.normalize("NFKC").trim()));
-  const first = nextTeamRank(t2, teamId);
-  for (const raw of text2.replace(/^\uFEFF/, "").split(/\r?\n/)) {
-    if (!raw.trim()) continue;
-    let cells = [];
-    let error2 = "";
-    try {
-      cells = raw.includes("	") ? raw.split("	", 4) : parseCsv(raw)[0] ?? [];
-    } catch {
-      error2 = "\u533A\u5207\u308A\u30FB\u5F15\u7528\u7B26\u304C\u4E0D\u6B63";
-    }
-    const [name6 = "", kana = ""] = cells.map((s2) => s2.trim());
-    if (!error2 && (!name6 || cells.length > 2 || name6.length > 120 || kana.length > 120)) error2 = "\u6C0F\u540D\u304C\u7A7A\u6B04\u30013\u5217\u4EE5\u4E0A\u3001\u307E\u305F\u306F120\u6587\u5B57\u8D85";
-    const normalized = name6.normalize("NFKC").trim();
-    result2.push({ name: name6, kana, rank: first + result2.length, duplicate: used.has(normalized), error: error2 });
-    used.add(normalized);
-  }
-  ensure(result2.length > 0 && result2.length <= 1e3, "1\u301C1000\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  return { team, result: result2 };
-}
-function commitTeamBatch(t2, teamId, text2, duplicateAccepted = false) {
-  initializeRegistration(t2);
-  const { team, result: result2 } = previewTeamBatch(t2, teamId, text2);
-  ensure(!result2.some((r) => r.error), "\u5165\u529B\u30A8\u30E9\u30FC\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(duplicateAccepted || !result2.some((r) => r.duplicate), "\u540C\u540D\u5019\u88DC\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  const entries = result2.map((r) => ({ id: uid(), name: r.name, kana: r.kana, teamRank: r.rank, club: team.name, teamId }));
-  t2.roster.push(...entries);
-  return entries;
-}
-
-// src/application-xlsx.ts
-var import_exceljs2 = __toESM(require_exceljs_min(), 1);
-var events = (t2) => t2.events;
-var code = (e) => e.code ?? "ID-" + e.id;
-var format = "BDMT-APPLICATION-1";
-var fixed = (t2) => ["\u6240\u5C5E\u30C1\u30FC\u30E0", "\u9078\u624B\u9806\u4F4D", "\u6C0F\u540D", "\u3075\u308A\u304C\u306A", "\u6027\u5225", ...t2.applicationFields === "age" ? ["\u5E74\u9F62"] : t2.applicationFields === "grade" ? ["\u5B66\u5E74"] : [], "\u53C2\u52A0\u8005ID\uFF08\u518D\u63D0\u51FA\u7528\u30FB\u4EFB\u610F\uFF09"];
-async function applicationWorkbook(t2) {
-  ensure(fixed(t2).length + events(t2).length <= 200, "\u7533\u8FBC\u66F8\u306F\u5408\u8A08200\u5217\u4EE5\u5185\u3067\u3059");
-  const wb = new import_exceljs2.default.Workbook(), ws = wb.addWorksheet("\u53C2\u52A0\u7533\u8FBC"), meta = wb.addWorksheet("\u5927\u4F1A\u60C5\u5831");
-  ws.addRow([...fixed(t2), ...events(t2).map(code)]);
-  ws.views = [{ state: "frozen", ySplit: 1 }];
-  ws.getRow(1).font = { bold: true };
-  ws.columns.forEach((column, i) => column.width = i < fixed(t2).length ? 23 : 13);
-  meta.addRows([[format, t2.id, t2.applicationFields ?? "none", t2.origin, "TEAM-PAIR"], ["\u5927\u4F1A\u540D", t2.name], ["\u8A18\u5165\u65B9\u6CD5", "\u30B7\u30F3\u30B0\u30EB\u30B9\u30FB\u56E3\u4F53\u306F\u25CB\u3001\u30C0\u30D6\u30EB\u30B9\u306F\u6240\u5C5E\u3054\u3068\u306B\u540C\u3058\u756A\u53F7\u30922\u540D\u3002\u7570\u6240\u5C5E\u30DA\u30A2\u306F\u4E21\u540D\u306E\u6B04\u306B M1\u3001M2 \u7B49\u3092\u5165\u529B\u3002\u7A7A\u6B04\u306F\u51FA\u5834\u306A\u3057\u3002"], ["\u518D\u63D0\u51FA", "\u521D\u56DE\u3068\u540C\u3058\u6240\u5C5E\u30FB\u9806\u4F4D\u30FB\u6C0F\u540D\u30FB\u3075\u308A\u304C\u306A\u3001\u307E\u305F\u306F\u904B\u55B6\u8005\u304B\u3089\u6848\u5185\u3055\u308C\u305F\u53C2\u52A0\u8005ID\u3092\u5165\u529B\u3002"], ...events(t2).map((e) => [e.id, code(e), e.type, e.name])]);
-  return wb;
-}
-async function previewApplications(input4, files) {
-  ensure(files.length > 0 && files.length <= 30, "\u7533\u8FBC\u30D5\u30A1\u30A4\u30EB\u306F\u4E00\u5EA6\u306B1\u301C30\u4EF6\u3067\u3059");
-  const t2 = structuredClone(input4);
-  initializeRegistration(t2);
-  const staged = /* @__PURE__ */ new Map();
-  const pairs = [];
-  const details = [];
-  for (const [index, file] of files.entries()) {
-    try {
-      const sheets2 = await readSheets(file.bytes, file.name);
-      const meta = sheets2.find((s2) => s2.name === "\u5927\u4F1A\u60C5\u5831")?.rows, rows = sheets2.find((s2) => s2.name === "\u53C2\u52A0\u7533\u8FBC")?.rows;
-      ensure(meta?.[0]?.[0] === format && (meta[0][1] === t2.id || meta[0][3] === t2.origin) && rows, "\u7570\u306A\u308B\u5927\u4F1A\u3001\u307E\u305F\u306F\u672A\u5BFE\u5FDC\u306E\u7533\u8FBC\u30D5\u30A1\u30A4\u30EB\u3067\u3059");
-      ensure(meta[0][2] === (t2.applicationFields ?? "none"), "\u7533\u8FBC\u9805\u76EE\u8A2D\u5B9A\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u69D8\u5F0F\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
-      const base = fixed(t2), ids = [];
-      ensure(rows[0] && base.every((s2, i) => rows[0][i] === s2), "\u7533\u8FBC\u898B\u51FA\u3057\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059");
-      const headers = rows[0].slice(base.length);
-      const byCode = new Map(events(t2).map((e) => [code(e), e]));
-      for (const head2 of headers) {
-        const e = byCode.get(head2);
-        ensure(e && meta.some((r) => r[0] === e.id && r[1] === head2 && r[2] === e.type) && !ids.includes(e.id), "\u672A\u767B\u9332\u30FB\u91CD\u8907\u30FB\u5909\u66F4\u6E08\u307F\u306E\u7A2E\u76EE\u30B3\u30FC\u30C9\uFF1A" + head2);
-        ids.push(e.id);
-      }
-      ensure(ids.length === byCode.size, "\u7A2E\u76EE\u6B04\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059\u3002\u6700\u65B0\u306E\u69D8\u5F0F\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
-      const local = /* @__PURE__ */ new Map();
-      for (const [i, row] of rows.slice(1).entries()) {
-        if (!row.some((v2) => v2.trim())) continue;
-        const [club, rank, name6, kana, gender] = row.map((v2) => v2.trim());
-        ensure(club && name6, "\u884C " + (i + 2) + "\uFF1A\u6240\u5C5E\u307E\u305F\u306F\u6C0F\u540D\u304C\u7A7A\u6B04\u3067\u3059");
-        ensure(/^\d+$/.test(rank) && Number.isSafeInteger(Number(rank)) && Number(rank) > 0, "\u884C " + (i + 2) + "\uFF1A\u9078\u624B\u9806\u4F4D\u306F\u6B63\u306E\u6574\u6570\u3067\u3059");
-        const team = registerTeam(t2, club), teamRank = Number(rank);
-        const supplied = row[base.length - 1]?.trim();
-        const existing = t2.roster.find((p2) => p2.teamId === team.id && (supplied ? p2.id === supplied : p2.teamRank === teamRank));
-        ensure(!supplied || existing?.id === supplied, "\u53C2\u52A0\u8005ID\u3068\u6240\u5C5E\u30FB\u9806\u4F4D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093\uFF1A" + name6);
-        ensure(!existing || supplied || existing.name === name6 && (existing.kana ?? "") === kana, "\u540C\u3058\u6240\u5C5E\u30FB\u9806\u4F4D\u306B\u5225\u306E\u767B\u9332\u304C\u3042\u308A\u307E\u3059\u3002\u672C\u4EBA\u78BA\u8A8D\u5F8C\u3001\u53C2\u52A0\u8005ID\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + name6);
-        ensure(!existing || !staged.has(existing.id), "\u7533\u8FBC\u306E\u91CD\u8907\uFF1A" + name6);
-        const age = t2.applicationFields === "age" && row[5]?.trim() ? Number(row[5]) : void 0;
-        const person = { teamId: team.id, teamRank, name: name6, kana, gender, age: t2.applicationFields === "age" ? age : existing?.age, grade: t2.applicationFields === "grade" ? row[5]?.trim() : existing?.grade };
-        const old = existing && JSON.stringify(existing);
-        const p = putParticipant(t2, person, existing?.id);
-        const selection = /* @__PURE__ */ new Map();
-        for (const [j, id] of ids.entries()) {
-          const event = eventOf(t2, id), cell = row[base.length + j]?.trim().normalize("NFKC") ?? "";
-          if (!cell) {
-            selection.set(id, "");
-            continue;
-          }
-          eligible(event, p);
-          if (event.type !== "doubles") ensure(["\u25CB", "\u3007", "\u25EF"].includes(cell), "\u30B7\u30F3\u30B0\u30EB\u30B9\u306F\u25CB\u3067\u8A18\u5165\uFF1A" + name6 + " " + code(event));
-          else {
-            const pairNumber = cell.replace(/^M/i, "");
-            ensure(/^[0-9]+$/.test(pairNumber) && Number.isSafeInteger(Number(pairNumber)) && Number(pairNumber) > 0, "\u6B63\u306E\u30DA\u30A2\u756A\u53F7\uFF08\u7570\u6240\u5C5E\u306FM\u4ED8\u304D\uFF09\u3092\u8A18\u5165\uFF1A" + name6 + " " + code(event));
-            const scope = meta[0][4] === "TEAM-PAIR" ? /^m/i.test(cell) ? "@mixed" : team.id : "@legacy";
-            const k = JSON.stringify([index, id, scope, Number(pairNumber)]);
-            const pair = local.get(k) ?? { eventId: id, label: cell, ids: [], rank: meta[0][4] === "TEAM-PAIR" ? Number(pairNumber) : void 0 };
-            pair.ids.push(p.id);
-            local.set(k, pair);
-          }
-          selection.set(id, cell);
-        }
-        staged.set(p.id, selection);
-        const previous = events(input4).filter((e) => e.entries.some((x) => x.players.includes(p.id))).map(code).join("\u30FB") || "\u306A\u3057";
-        const next = [...selection].filter(([, mark]) => mark).map(([id, mark]) => code(eventOf(t2, id)) + (mark === "\u25CB" || mark === "\u3007" || mark === "\u25EF" ? "" : " #" + mark)).join("\u30FB") || "\u306A\u3057";
-        const changes2 = old ? ["name", "kana", "gender", "age", "grade", "teamRank"].flatMap((k) => {
-          const before = JSON.parse(old)[k], after = p[k];
-          const labels = { name: "\u6C0F\u540D", kana: "\u3075\u308A\u304C\u306A", gender: "\u6027\u5225", age: "\u5E74\u9F62", grade: "\u5B66\u5E74", teamRank: "\u6240\u5C5E\u5185\u9806\u4F4D" };
-          return before === after ? [] : [labels[k] + " " + (before ?? "\u7A7A\u6B04") + " \u2192 " + (after ?? "\u7A7A\u6B04")];
-        }) : [];
-        details.push((old ? old === JSON.stringify(p) ? "\u65E2\u5B58" : "\u5C5E\u6027\u66F4\u65B0" : "\u65B0\u898F") + " " + team.name + " #" + teamRank + " " + p.name + "\uFF08" + previous + " \u2192 " + next + "\uFF09" + (changes2.length ? " \uFF0F " + changes2.join("\u30FB") : ""));
-      }
-      for (const p of local.values()) {
-        ensure(p.ids.length === 2, "\u30DA\u30A2\u756A\u53F7 " + p.label + " \u306E\u9078\u624B\u304C " + p.ids.length + " \u540D\u3067\u3059\uFF082\u540D\u5FC5\u8981\uFF09");
-        pairs.push(p);
-      }
-    } catch (error2) {
-      throw Error(file.name + "\uFF1A" + (error2 instanceof Error ? error2.message : String(error2)));
-    }
-  }
-  ensure(staged.size > 0, "\u7533\u8FBC\u30C7\u30FC\u30BF\u304C\u7A7A\u3067\u3059");
-  for (const e of events(t2)) {
-    const submitted = (id) => staged.get(id)?.get(e.id);
-    const drawn = t2.stages.some((s2) => s2.eventId === e.id);
-    if (e.type !== "doubles") {
-      for (const [id] of staged) {
-        const registered = e.entries.some((x) => x.players.includes(id)), wanted = !!submitted(id);
-        if (registered === wanted) continue;
-        ensure(!drawn, e.name + "\uFF1A\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u30A8\u30F3\u30C8\u30EA\u30FC\u5909\u66F4\u306F\u3067\u304D\u307E\u305B\u3093");
-        setRegistration(t2, e.id, id, wanted);
-      }
-    } else {
-      const requests = pairs.filter((p) => p.eventId === e.id);
-      const unchanged = new Set(requests.filter((p) => e.entries.some((x) => p.ids.every((id) => x.players.includes(id)))));
-      const remove = e.entries.filter((x) => x.players.some((id) => staged.has(id)) && !requests.some((p) => p.ids.every((id) => x.players.includes(id))));
-      const drafts = (e.pairDrafts ?? []).filter((p) => p.players.some((id) => staged.has(id)));
-      ensure(remove.every((x) => x.players.every((id) => staged.has(id))), e.name + "\uFF1A\u65E2\u5B58\u30DA\u30A2\u3092\u5909\u66F4\u3059\u308B\u3068\u304D\u306F2\u540D\u5206\u306E\u7533\u8FBC\u3092\u542B\u3081\u3066\u304F\u3060\u3055\u3044");
-      const add = requests.filter((p) => !unchanged.has(p));
-      ensure(!drawn || !remove.length && !add.length && !drafts.length, e.name + "\uFF1A\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u30DA\u30A2\u5909\u66F4\u306F\u3067\u304D\u307E\u305B\u3093");
-      if (remove.length) e.entries = e.entries.filter((x) => !remove.includes(x));
-      if (drafts.length) e.pairDrafts = e.pairDrafts.filter((x) => !drafts.includes(x));
-      const matching = (p) => e.entries.find((x) => p.ids.every((id) => x.players.includes(id)));
-      const ranked2 = requests.filter((p) => p.rank !== void 0);
-      const targeted = new Set(ranked2.flatMap((p) => matching(p)?.id ? [matching(p).id] : []));
-      const reservations = new Set(pairSlots(e).filter((p) => !p.id || !targeted.has(p.id)).map((p) => pairScope(t2, p.players) + ":" + pairDisplay(t2, e, p)));
-      for (const p of ranked2) {
-        const key4 = pairScope(t2, p.ids) + ":" + p.rank;
-        ensure(!reservations.has(key4), e.name + "\uFF1A\u540C\u3058\u6240\u5C5E\u306E\u30DA\u30A2\u9806\u4F4D\u304C\u91CD\u8907\uFF1A" + p.label);
-        reservations.add(key4);
-      }
-      for (const p of ranked2) {
-        const entry = matching(p);
-        if (entry && entry.pairRank !== p.rank) {
-          if (entry.pairRank !== void 0) details.push(e.name + " " + entry.name + " \u30DA\u30A2\u9806\u4F4D " + entry.pairRank + " \u2192 " + p.rank);
-          entry.pairRank = p.rank;
-        }
-      }
-      for (const p of add) addPair(t2, e, allocatePair(e), p.ids, p.rank);
-    }
-  }
-  validate(t2);
-  return { t: t2, details };
-}
-
-// src/bracket-zoom.ts
-function mountBracketZoom(host, views) {
-  for (const control of host.querySelectorAll(".bracket-view")) {
-    const scroller = control.querySelector(".bracket-pan");
-    const surface = control.querySelector(".bracket-surface");
-    const canvas = control.querySelector(".bracket-canvas");
-    const key4 = control.dataset.group;
-    const previous = views.get(key4);
-    const w = parseFloat(canvas.style.width), h = parseFloat(canvas.style.height);
-    let zoom = 0, fit = 1, automatic = previous?.zoom === void 0;
-    const apply3 = (next, x = scroller.clientWidth / 2, y = scroller.clientHeight / 2) => {
-      const old = zoom || next;
-      const focusX = (scroller.scrollLeft + x) / old, focusY = (scroller.scrollTop + y) / old;
-      zoom = Math.min(3, Math.max(fit, next));
-      canvas.style.transform = "scale(" + zoom + ")";
-      surface.style.width = Math.ceil(w * zoom) + "px";
-      surface.style.height = Math.ceil(h * zoom) + "px";
-      scroller.scrollTo(focusX * zoom - x, focusY * zoom - y);
-      control.querySelector("output").value = Math.round(zoom * 100) + "%";
-      views.set(key4, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop });
-    };
-    const resize = () => {
-      if (!scroller.clientWidth) return;
-      fit = Math.min(1, scroller.clientWidth / w, Math.max(200, innerHeight * 0.66) / h);
-      apply3(automatic ? fit : zoom || previous?.zoom || fit, 0, 0);
-    };
-    resize();
-    if (previous && !automatic) scroller.scrollTo(previous.left, previous.top);
-    if (typeof ResizeObserver === "undefined") continue;
-    const observer = new ResizeObserver(resize);
-    observer.observe(scroller);
-    control.querySelector("[data-fit]").addEventListener("click", () => {
-      automatic = true;
-      resize();
-      scroller.scrollTo(0, 0);
-    });
-    control.querySelector("[data-zoom-in]").addEventListener("click", () => {
-      automatic = false;
-      apply3(zoom * 1.55);
-    });
-    control.querySelector("[data-zoom-out]").addEventListener("click", () => {
-      automatic = false;
-      apply3(zoom / 1.55);
-    });
-    const span = (t2) => Math.hypot(t2[0].clientX - t2[1].clientX, t2[0].clientY - t2[1].clientY);
-    let pinch;
-    scroller.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 2) {
-        e.preventDefault();
-        pinch = { span: span(e.touches), zoom };
-      }
-    }, { passive: false });
-    scroller.addEventListener("touchmove", (e) => {
-      if (e.touches.length !== 2 || !pinch || !pinch.span) return;
-      e.preventDefault();
-      automatic = false;
-      const { left, top } = scroller.getBoundingClientRect();
-      apply3(pinch.zoom * span(e.touches) / pinch.span, (e.touches[0].clientX + e.touches[1].clientX) / 2 - left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - top);
-    }, { passive: false });
-    const end = () => {
-      pinch = void 0;
-    };
-    scroller.addEventListener("touchend", end);
-    scroller.addEventListener("touchcancel", end);
-    scroller.addEventListener("scroll", () => views.set(key4, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop }), { passive: true });
-    const teardown = new MutationObserver(() => {
-      if (!control.isConnected) {
-        observer.disconnect();
-        teardown.disconnect();
-      }
-    });
-    teardown.observe(host, { childList: true });
-  }
 }
 
 // node_modules/tslib/tslib.es6.js
@@ -65743,11 +65657,11 @@ var CustomFontSubsetEmbedder = (
     CustomFontSubsetEmbedder2.prototype.serializeFont = function() {
       var _this = this;
       return new Promise(function(resolve, reject) {
-        var parts = [];
+        var parts2 = [];
         _this.subset.encodeStream().on("data", function(bytes) {
-          return parts.push(bytes);
+          return parts2.push(bytes);
         }).on("end", function() {
-          return resolve(mergeUint8Arrays(parts));
+          return resolve(mergeUint8Arrays(parts2));
         }).on("error", function(err2) {
           return reject(err2);
         });
@@ -75116,17 +75030,17 @@ var splitFieldName = function(fullyQualifiedName) {
   if (fullyQualifiedName.length === 0) {
     throw new Error("PDF field names must not be empty strings");
   }
-  var parts = fullyQualifiedName.split(".");
-  for (var idx = 0, len2 = parts.length; idx < len2; idx++) {
-    if (parts[idx] === "") {
+  var parts2 = fullyQualifiedName.split(".");
+  for (var idx = 0, len2 = parts2.length; idx < len2; idx++) {
+    if (parts2[idx] === "") {
       throw new Error('Periods in PDF field names must be separated by at least one character: "' + fullyQualifiedName + '"');
     }
   }
-  if (parts.length === 1)
-    return { nonTerminal: [], terminal: parts[0] };
+  if (parts2.length === 1)
+    return { nonTerminal: [], terminal: parts2[0] };
   return {
-    nonTerminal: parts.slice(0, parts.length - 1),
-    terminal: parts[parts.length - 1]
+    nonTerminal: parts2.slice(0, parts2.length - 1),
+    terminal: parts2[parts2.length - 1]
   };
 };
 var addFieldToParent = function(_a2, _b2, partialName) {
@@ -76811,11 +76725,20 @@ var border = rgb(0.72, 0.75, 0.79);
 var shade = rgb(0.93, 0.95, 0.97);
 var time = (value2) => String(Math.floor(value2 / 60)).padStart(2, "0") + ":" + String(value2 % 60).padStart(2, "0");
 var status = { waiting: "\u5F85\u6A5F", called: "\u547C\u51FA\u6E08", playing: "\u9032\u884C\u4E2D", completed: "\u7D42\u4E86", bye: "\u514D\u9664" };
+function schedulePdfMatches(t2, opts2) {
+  return scheduleOrder(t2).filter((m) => (!opts2.date || plannedDate(t2, m) === opts2.date) && (!opts2.eventId || m.eventId === opts2.eventId));
+}
+function scheduleMatchNumber(t2, m) {
+  const event = t2.events.find((e) => e.id === m.eventId);
+  const code3 = event?.code ?? (event ? "E" + event.id.slice(0, 8) : "");
+  const number = String(matchNumber(m, t2));
+  return !code3 || number === code3 || number.startsWith(code3 + "-") ? number : code3 + " / " + number;
+}
 function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
   const [w, h] = opts2.landscape ? [PageSizes.A4[1], PageSizes.A4[0]] : PageSizes.A4;
   const left = 22, available = w - left * 2;
   const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p]));
-  const all = scheduleOrder(t2);
+  const all = schedulePdfMatches(t2, opts2);
   let page2, y = 0, headers = [], widths = [], title3 = "", pageNumber = 0;
   const widthsAtUnit = /* @__PURE__ */ new Map();
   const width = (s2, size) => {
@@ -76880,12 +76803,38 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
   const detail = (m) => {
     const a = entries.get(m.left), b = entries.get(m.right);
     return [
-      { text: String(matchNumber(m, t2)), atomic: true },
+      { text: scheduleMatchNumber(t2, m) },
       ...opts2.names ? [{ text: a?.name || "\u672A\u78BA\u5B9A" }, { text: b?.name || "\u672A\u78BA\u5B9A" }] : [],
       ...opts2.clubs ? [{ text: a?.club || "\u672A\u767B\u9332" }, { text: b?.club || "\u672A\u767B\u9332" }] : [],
-      ...opts2.status ? [{ text: status[m.status] }] : []
+      ...opts2.status ? [{ text: status[m.status] }] : [],
+      ...opts2.score && matchScore(m) ? [{ text: matchScore(m) }] : [],
+      ...opts2.referee && m.referee ? [{ text: "\u5BE9\u5224 " + m.referee }] : []
     ];
   };
+  if (court !== void 0 && (opts2.time !== void 0 || court === 0 || opts2.referee)) {
+    title3 = court === 0 ? "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408" : court + "\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868";
+    const showTime = opts2.time === true && court !== 0;
+    headers = [...showTime ? ["\u958B\u59CB", "\u7D42\u4E86"] : [], "\u8A66\u5408\u756A\u53F7", "\u5BFE\u6226\u60C5\u5831"];
+    widths = [...showTime ? [53, 53] : [], 95, available - 95 - (showTime ? 106 : 0)];
+    if (!opts2.names && !opts2.clubs && !opts2.status && !opts2.score && !opts2.referee) {
+      headers.pop();
+      widths[widths.length - 2] += widths.pop();
+    }
+    const ms = all.filter((m) => m.court === court);
+    fresh();
+    let day = "";
+    for (const m of ms) {
+      const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+      if (t2.competitionDays && date !== day) {
+        day = date;
+        row(headers.map((_2, i) => i === 0 ? [{ text: date, atomic: false }] : []));
+      }
+      const [number, ...info] = detail(m);
+      row([...showTime ? [[{ text: time(m.time), atomic: true }], [{ text: time(m.time + m.duration), atomic: true }]] : [], [number], ...headers.at(-1) === "\u5BFE\u6226\u60C5\u5831" ? [info] : []]);
+    }
+    opts2.preview?.([{ title: title3, pageCount: pageNumber, count: ms.length, dates: [...new Set(ms.map((m) => plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"))], events: [...new Set(ms.map((m) => t2.events.find((e) => e.id === m.eventId)?.code ?? ""))], range: ms.length ? matchNumber(ms[0], t2) + " \u301C " + matchNumber(ms.at(-1), t2) : "\u306A\u3057", unassigned: court === 0 ? ms.length : 0, minNumber: 0, minDetail: 0, warning: "" }]);
+    return;
+  }
   if (court !== void 0) {
     title3 = court + "\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868";
     headers = ["\u958B\u59CB", "\u7D42\u4E86", "\u8A66\u5408\u756A\u53F7", "\u5DE6", "\u53F3", "\u72B6\u614B"];
@@ -76904,7 +76853,19 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     return;
   }
   const previews = [];
-  for (const part of splitTimetable(t2, opts2.split)) {
+  const parts2 = splitTimetable(t2, opts2.split, all);
+  const pages = opts2.autoPages && (!opts2.split || opts2.split.kind === "one" || opts2.split.kind === "days") ? parts2.flatMap((part) => {
+    const columns = part.fixtures.reduce((max3, m) => Math.max(max3, calendarCourts(t2, plannedDate(t2, m))), 1);
+    const rows = timetableRows(t2, part.fixtures, columns);
+    const details = Number(!!opts2.names) * 2 + Number(!!opts2.clubs) * 2 + Number(!!opts2.status) + Number(!!opts2.score) + Number(!!opts2.referee);
+    const capacity = Math.floor((h - 105) / (13 + Math.ceil(columns / 6) * 8 * details));
+    return rows.length <= capacity ? [part] : Array.from({ length: Math.ceil(rows.length / capacity) }, (_2, i) => ({
+      title: part.title + "\u3000" + (i + 1) + " / " + Math.ceil(rows.length / capacity),
+      fixtures: rows.slice(i * capacity, (i + 1) * capacity).flatMap((row2) => row2.cells.filter((m) => !!m))
+    }));
+  }) : parts2;
+  ensure(pages.length <= 500, "\u5E33\u7968\u304C500\u30DA\u30FC\u30B8\u3092\u8D85\u3048\u307E\u3059\u3002\u65E5\u7A0B\u30FB\u7A2E\u76EE\u307E\u305F\u306F\u8868\u793A\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044");
+  for (const part of pages) {
     let write4 = function(value2, x, baseline, size, span2) {
       const cleanValue = clean(value2);
       const actual = fitToWidth(cleanValue, size, span2);
@@ -76917,11 +76878,14 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const unassigned = part.fixtures.filter((m) => !m.court).length;
     const columns = dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2);
     const multi = dates.length > 1;
-    const margin = 16, span = w - 2 * margin, axis = multi ? 57 : 36, cell = (span - axis) / columns;
+    const margin = 16, span = w - 2 * margin, axis = opts2.time === false ? multi ? 48 : 25 : multi ? 57 : 36, cell = (span - axis) / columns;
     const pad2 = Math.min(1.6, cell * 0.09), inner = cell - 2 * pad2;
-    const rows = timetableRows(t2, part.fixtures, columns);
+    const sourceRows = timetableRows(t2, part.fixtures, columns);
+    const assignedRows = sourceRows.filter((r) => r.time !== void 0);
+    const rows = [...assignedRows, ...sourceRows.filter((r) => r.time === void 0)];
+    const unassignedHeader = unassigned ? 16 : 0;
     const top = h - 45, bottom = 28;
-    const hasDetails = !!(opts2.names || opts2.clubs || opts2.status);
+    const hasDetails = !!(opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
     const wrapTo = (text2, size, limit = inner) => {
       const result2 = [];
       let line = "";
@@ -76956,7 +76920,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     }
     const keyRows = Array.from({ length: Math.ceil(legend.length / legendColumns) }, (_2, i) => legend.slice(i * legendColumns, (i + 1) * legendColumns));
     const legendHeight = keyRows.reduce((total, r) => total + Math.max(...r.map((lines2) => lines2.length)) * 8 + 2, 0);
-    const budget = top - bottom - 15 - legendHeight;
+    const budget = top - bottom - 15 - legendHeight - unassignedHeader;
     const rowCount = Math.max(1, rows.length);
     const idealNumbers = hasDetails ? 7 : 9;
     const numbers = Math.min(idealNumbers, budget / rowCount / (hasDetails ? 1.95 : 1.4));
@@ -76988,13 +76952,20 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const linesX = Array.from({ length: columns + 1 }, (_2, i) => margin + axis + i * cell);
     const rule = (y3) => page2.drawLine({ start: { x: margin, y: y3 }, end: { x: w - margin, y: y3 }, color: border, thickness: 0.28 });
     page2.drawRectangle({ x: margin, y: top - 15, width: span, height: 15, color: shade });
-    write4("\u6642\u523B", margin + 2, top - 11, 8, axis - 4);
+    write4(opts2.time === false ? multi ? "\u958B\u50AC\u65E5" : "\u9806" : "\u6642\u523B", margin + 2, top - 11, 8, axis - 4);
     for (const [j, x] of linesX.slice(0, -1).entries()) write4(j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
     let y2 = top - 15;
     rule(top);
     rule(y2);
+    let assignedBottom = y2;
     for (const [i, r] of rows.entries()) {
-      const startLabel = (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
+      if (i === assignedRows.length && unassigned) {
+        page2.drawRectangle({ x: margin, y: y2 - unassignedHeader, width: span, height: unassignedHeader, color: shade });
+        write4("\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\uFF08\u30B3\u30FC\u30C8\u5217\u3068\u306F\u7121\u95A2\u4FC2\uFF09", margin + 3, y2 - 11, 8, span - 6);
+        y2 -= unassignedHeader;
+        rule(y2);
+      }
+      const startLabel = opts2.time === false ? multi ? r.date : r.time === void 0 ? "\u672A\u5272\u5F53" : String(i + 1) : (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
       write4(startLabel, margin + 1, y2 - numbers, Math.min(8, numbers), axis - 2);
       for (const [j, item] of fittedCells[i].entries()) {
         if (!item) continue;
@@ -77007,14 +76978,16 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
       }
       y2 -= numHeight + gap + rowDetail[i];
       rule(y2);
+      if (i < assignedRows.length) assignedBottom = y2;
     }
-    for (const x of [margin, ...linesX]) page2.drawLine({ start: { x, y: top }, end: { x, y: y2 }, color: border, thickness: 0.28 });
+    for (const x of [margin, ...linesX]) page2.drawLine({ start: { x, y: top }, end: { x, y: assignedBottom }, color: border, thickness: 0.28 });
+    if (unassigned) for (const x of [margin, w - margin]) page2.drawLine({ start: { x, y: assignedBottom }, end: { x, y: y2 }, color: border, thickness: 0.28 });
     let keyY = y2 - 2;
     for (const r of keyRows) {
       r.forEach((lines2, i) => lines2.forEach((s2, j) => write4(s2, margin + i * keyWidth, keyY - (j + 1) * 8, legendSize, keyWidth - 4)));
       keyY -= Math.max(...r.map((lines2) => lines2.length)) * 8 + 2;
     }
-    const warning = Math.min(minNumber, minDetail) < 6 ? "\u4E00\u90E8\u306E\u6587\u5B57\u304C6pt\u672A\u6E80\u3067\u3059\u3002\u7C21\u6613\u7248\u3001A4\u6A2A\u3001\u5206\u5272\u3001\u307E\u305F\u306F\u30B3\u30FC\u30C8\u5225\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002" : "";
+    const warning = Math.min(minNumber, minDetail) < 6 ? "\u4E00\u90E8\u304C6pt\u672A\u6E80\u3067\u3059\u3002\u7C21\u6613\u7248\u30FB\u30B3\u30FC\u30C8\u5225\u306E\u51FA\u529B\u3001\u7528\u7D19\u306E\u5411\u304D\u3001\u5206\u5272\u30FB\u81EA\u52D5\u6539\u30DA\u30FC\u30B8\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002" : "";
     if (warning) {
       write4(warning, margin, 16, 7, span - 32);
       opts2.warn?.(warning);
@@ -77034,6 +77007,257 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
   }
   opts2.preview?.(previews);
   return previews.map((p) => p.warning).find(Boolean);
+}
+
+// src/bulk-registration.ts
+function previewTeamBatch(t2, teamId, text2) {
+  const team = t2.registrationTeams?.find((x) => x.id === teamId);
+  ensure(team, "\u4E00\u62EC\u767B\u9332\u3059\u308B\u6240\u5C5E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(text2.length <= 15e4, "\u4E00\u62EC\u767B\u9332\u306E\u6587\u5B57\u6570\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3057\u305F");
+  const result2 = [];
+  const used = new Set(t2.roster?.filter((p) => p.teamId === teamId).map((p) => p.name.normalize("NFKC").trim()));
+  const first = nextTeamRank(t2, teamId);
+  for (const raw of text2.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    if (!raw.trim()) continue;
+    let cells = [];
+    let error2 = "";
+    try {
+      cells = raw.includes("	") ? raw.split("	", 4) : parseCsv(raw)[0] ?? [];
+    } catch {
+      error2 = "\u533A\u5207\u308A\u30FB\u5F15\u7528\u7B26\u304C\u4E0D\u6B63";
+    }
+    const [name6 = "", kana = ""] = cells.map((s2) => s2.trim());
+    if (!error2 && (!name6 || cells.length > 2 || name6.length > 120 || kana.length > 120)) error2 = "\u6C0F\u540D\u304C\u7A7A\u6B04\u30013\u5217\u4EE5\u4E0A\u3001\u307E\u305F\u306F120\u6587\u5B57\u8D85";
+    const normalized = name6.normalize("NFKC").trim();
+    result2.push({ name: name6, kana, rank: first + result2.length, duplicate: used.has(normalized), error: error2 });
+    used.add(normalized);
+  }
+  ensure(result2.length > 0 && result2.length <= 1e3, "1\u301C1000\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  return { team, result: result2 };
+}
+function commitTeamBatch(t2, teamId, text2, duplicateAccepted = false) {
+  initializeRegistration(t2);
+  const { team, result: result2 } = previewTeamBatch(t2, teamId, text2);
+  ensure(!result2.some((r) => r.error), "\u5165\u529B\u30A8\u30E9\u30FC\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(duplicateAccepted || !result2.some((r) => r.duplicate), "\u540C\u540D\u5019\u88DC\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  const entries = result2.map((r) => ({ id: uid(), name: r.name, kana: r.kana, teamRank: r.rank, club: team.name, teamId }));
+  t2.roster.push(...entries);
+  return entries;
+}
+
+// src/application-xlsx.ts
+var import_exceljs2 = __toESM(require_exceljs_min(), 1);
+var events = (t2) => t2.events;
+var code = (e) => e.code ?? "ID-" + e.id;
+var format = "BDMT-APPLICATION-1";
+var fixed = (t2) => ["\u6240\u5C5E\u30C1\u30FC\u30E0", "\u9078\u624B\u9806\u4F4D", "\u6C0F\u540D", "\u3075\u308A\u304C\u306A", "\u6027\u5225", ...t2.applicationFields === "age" ? ["\u5E74\u9F62"] : t2.applicationFields === "grade" ? ["\u5B66\u5E74"] : [], "\u53C2\u52A0\u8005ID\uFF08\u518D\u63D0\u51FA\u7528\u30FB\u4EFB\u610F\uFF09"];
+async function applicationWorkbook(t2) {
+  ensure(fixed(t2).length + events(t2).length <= 200, "\u7533\u8FBC\u66F8\u306F\u5408\u8A08200\u5217\u4EE5\u5185\u3067\u3059");
+  const wb = new import_exceljs2.default.Workbook(), ws = wb.addWorksheet("\u53C2\u52A0\u7533\u8FBC"), meta = wb.addWorksheet("\u5927\u4F1A\u60C5\u5831");
+  ws.addRow([...fixed(t2), ...events(t2).map(code)]);
+  ws.views = [{ state: "frozen", ySplit: 1 }];
+  ws.getRow(1).font = { bold: true };
+  ws.columns.forEach((column, i) => column.width = i < fixed(t2).length ? 23 : 13);
+  meta.addRows([[format, t2.id, t2.applicationFields ?? "none", t2.origin, "TEAM-PAIR"], ["\u5927\u4F1A\u540D", t2.name], ["\u8A18\u5165\u65B9\u6CD5", "\u30B7\u30F3\u30B0\u30EB\u30B9\u30FB\u56E3\u4F53\u306F\u25CB\u3001\u30C0\u30D6\u30EB\u30B9\u306F\u6240\u5C5E\u3054\u3068\u306B\u540C\u3058\u756A\u53F7\u30922\u540D\u3002\u7570\u6240\u5C5E\u30DA\u30A2\u306F\u540C\u3058\u7533\u8FBC\u66F8\u306B2\u540D\u3092\u8A18\u8F09\u3057\u3001\u4E21\u540D\u306E\u6B04\u306B M1\u3001M2 \u7B49\u306E\u540C\u3058\u756A\u53F7\u3092\u5165\u529B\u3002\u7A7A\u6B04\u306F\u51FA\u5834\u306A\u3057\u3002"], ["\u518D\u63D0\u51FA", "\u521D\u56DE\u3068\u540C\u3058\u6240\u5C5E\u30FB\u9806\u4F4D\u30FB\u6C0F\u540D\u30FB\u3075\u308A\u304C\u306A\u3001\u307E\u305F\u306F\u904B\u55B6\u8005\u304B\u3089\u6848\u5185\u3055\u308C\u305F\u53C2\u52A0\u8005ID\u3092\u5165\u529B\u3002"], ...events(t2).map((e) => [e.id, code(e), e.type, e.name])]);
+  return wb;
+}
+async function previewApplications(input4, files) {
+  ensure(files.length > 0 && files.length <= 30, "\u7533\u8FBC\u30D5\u30A1\u30A4\u30EB\u306F\u4E00\u5EA6\u306B1\u301C30\u4EF6\u3067\u3059");
+  const t2 = structuredClone(input4);
+  initializeRegistration(t2);
+  const staged = /* @__PURE__ */ new Map();
+  const pairs = [];
+  const details = [];
+  for (const [index, file] of files.entries()) {
+    try {
+      const sheets2 = await readSheets(file.bytes, file.name);
+      const meta = sheets2.find((s2) => s2.name === "\u5927\u4F1A\u60C5\u5831")?.rows, rows = sheets2.find((s2) => s2.name === "\u53C2\u52A0\u7533\u8FBC")?.rows;
+      ensure(meta?.[0]?.[0] === format && (meta[0][1] === t2.id || meta[0][3] === t2.origin) && rows, "\u7570\u306A\u308B\u5927\u4F1A\u3001\u307E\u305F\u306F\u672A\u5BFE\u5FDC\u306E\u7533\u8FBC\u30D5\u30A1\u30A4\u30EB\u3067\u3059");
+      ensure(meta[0][2] === (t2.applicationFields ?? "none"), "\u7533\u8FBC\u9805\u76EE\u8A2D\u5B9A\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u69D8\u5F0F\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
+      const base = fixed(t2), ids = [];
+      ensure(rows[0] && base.every((s2, i) => rows[0][i] === s2), "\u7533\u8FBC\u898B\u51FA\u3057\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059");
+      const headers = rows[0].slice(base.length);
+      const byCode = new Map(events(t2).map((e) => [code(e), e]));
+      for (const head2 of headers) {
+        const e = byCode.get(head2);
+        ensure(e && meta.some((r) => r[0] === e.id && r[1] === head2 && r[2] === e.type) && !ids.includes(e.id), "\u672A\u767B\u9332\u30FB\u91CD\u8907\u30FB\u5909\u66F4\u6E08\u307F\u306E\u7A2E\u76EE\u30B3\u30FC\u30C9\uFF1A" + head2);
+        ids.push(e.id);
+      }
+      ensure(ids.length === byCode.size, "\u7A2E\u76EE\u6B04\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059\u3002\u6700\u65B0\u306E\u69D8\u5F0F\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
+      const local = /* @__PURE__ */ new Map();
+      for (const [i, row] of rows.slice(1).entries()) {
+        if (!row.some((v2) => v2.trim())) continue;
+        const [club, rank, name6, kana, gender] = row.map((v2) => v2.trim());
+        ensure(club && name6, "\u884C " + (i + 2) + "\uFF1A\u6240\u5C5E\u307E\u305F\u306F\u6C0F\u540D\u304C\u7A7A\u6B04\u3067\u3059");
+        ensure(/^\d+$/.test(rank) && Number.isSafeInteger(Number(rank)) && Number(rank) > 0, "\u884C " + (i + 2) + "\uFF1A\u9078\u624B\u9806\u4F4D\u306F\u6B63\u306E\u6574\u6570\u3067\u3059");
+        const team = registerTeam(t2, club), teamRank = Number(rank);
+        const supplied = row[base.length - 1]?.trim();
+        const existing = t2.roster.find((p2) => p2.teamId === team.id && (supplied ? p2.id === supplied : p2.teamRank === teamRank));
+        ensure(!supplied || existing?.id === supplied, "\u53C2\u52A0\u8005ID\u3068\u6240\u5C5E\u30FB\u9806\u4F4D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093\uFF1A" + name6);
+        ensure(!existing || supplied || existing.name === name6 && (existing.kana ?? "") === kana, "\u540C\u3058\u6240\u5C5E\u30FB\u9806\u4F4D\u306B\u5225\u306E\u767B\u9332\u304C\u3042\u308A\u307E\u3059\u3002\u672C\u4EBA\u78BA\u8A8D\u5F8C\u3001\u53C2\u52A0\u8005ID\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + name6);
+        ensure(!existing || !staged.has(existing.id), "\u7533\u8FBC\u306E\u91CD\u8907\uFF1A" + name6);
+        const age = t2.applicationFields === "age" && row[5]?.trim() ? Number(row[5]) : void 0;
+        const person = { teamId: team.id, teamRank, name: name6, kana, gender, age: t2.applicationFields === "age" ? age : existing?.age, grade: t2.applicationFields === "grade" ? row[5]?.trim() : existing?.grade };
+        const old = existing && JSON.stringify(existing);
+        const p = putParticipant(t2, person, existing?.id);
+        const selection = /* @__PURE__ */ new Map();
+        for (const [j, id] of ids.entries()) {
+          const event = eventOf(t2, id), cell = row[base.length + j]?.trim().normalize("NFKC") ?? "";
+          if (!cell) {
+            selection.set(id, "");
+            continue;
+          }
+          eligible(event, p);
+          if (event.type !== "doubles") ensure(["\u25CB", "\u3007", "\u25EF"].includes(cell), (event.type === "team" ? "\u56E3\u4F53\u6226" : "\u30B7\u30F3\u30B0\u30EB\u30B9") + "\u306F\u25CB\u3067\u8A18\u5165\uFF1A" + name6 + " " + code(event));
+          else {
+            const pairNumber = cell.replace(/^M/i, "");
+            ensure(/^[0-9]+$/.test(pairNumber) && Number.isSafeInteger(Number(pairNumber)) && Number(pairNumber) > 0, "\u6B63\u306E\u30DA\u30A2\u756A\u53F7\uFF08\u7570\u6240\u5C5E\u306FM\u4ED8\u304D\uFF09\u3092\u8A18\u5165\uFF1A" + name6 + " " + code(event));
+            const scope = meta[0][4] === "TEAM-PAIR" ? /^m/i.test(cell) ? "@mixed" : team.id : "@legacy";
+            const k = JSON.stringify([index, id, scope, Number(pairNumber)]);
+            const pair = local.get(k) ?? { eventId: id, label: cell, ids: [], rank: meta[0][4] === "TEAM-PAIR" ? Number(pairNumber) : void 0 };
+            pair.ids.push(p.id);
+            local.set(k, pair);
+          }
+          selection.set(id, cell);
+        }
+        staged.set(p.id, selection);
+        const previous = events(input4).filter((e) => e.entries.some((x) => x.players.includes(p.id))).map(code).join("\u30FB") || "\u306A\u3057";
+        const next = [...selection].filter(([, mark]) => mark).map(([id, mark]) => code(eventOf(t2, id)) + (mark === "\u25CB" || mark === "\u3007" || mark === "\u25EF" ? "" : " #" + mark)).join("\u30FB") || "\u306A\u3057";
+        const changes2 = old ? ["name", "kana", "gender", "age", "grade", "teamRank"].flatMap((k) => {
+          const before = JSON.parse(old)[k], after = p[k];
+          const labels = { name: "\u6C0F\u540D", kana: "\u3075\u308A\u304C\u306A", gender: "\u6027\u5225", age: "\u5E74\u9F62", grade: "\u5B66\u5E74", teamRank: "\u6240\u5C5E\u5185\u9806\u4F4D" };
+          return before === after ? [] : [labels[k] + " " + (before ?? "\u7A7A\u6B04") + " \u2192 " + (after ?? "\u7A7A\u6B04")];
+        }) : [];
+        details.push((old ? old === JSON.stringify(p) ? "\u65E2\u5B58" : "\u5C5E\u6027\u66F4\u65B0" : "\u65B0\u898F") + " " + team.name + " #" + teamRank + " " + p.name + "\uFF08" + previous + " \u2192 " + next + "\uFF09" + (changes2.length ? " \uFF0F " + changes2.join("\u30FB") : ""));
+      }
+      for (const p of local.values()) {
+        ensure(p.ids.length === 2, "\u30DA\u30A2\u756A\u53F7 " + p.label + " \u306E\u9078\u624B\u304C " + p.ids.length + " \u540D\u3067\u3059\uFF082\u540D\u5FC5\u8981\uFF09");
+        if (meta[0][4] === "TEAM-PAIR" && /^m/i.test(p.label)) {
+          ensure(pairScope(t2, p.ids) === "@mixed", "\u30DA\u30A2\u756A\u53F7 " + p.label + "\uFF1A\u7570\u306A\u308B\u6240\u5C5E\u306E\u9078\u624B2\u540D\u3092\u540C\u3058\u7533\u8FBC\u66F8\u306B\u8A18\u5165\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u540C\u3058\u6240\u5C5E\u306E\u5834\u5408\u306F\u6570\u5B57\u306E\u307F\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044");
+        }
+        pairs.push(p);
+      }
+    } catch (error2) {
+      throw Error(file.name + "\uFF1A" + (error2 instanceof Error ? error2.message : String(error2)));
+    }
+  }
+  ensure(staged.size > 0, "\u7533\u8FBC\u30C7\u30FC\u30BF\u304C\u7A7A\u3067\u3059");
+  for (const e of events(t2)) {
+    const submitted = (id) => staged.get(id)?.get(e.id);
+    const drawn = t2.stages.some((s2) => s2.eventId === e.id);
+    if (e.type !== "doubles") {
+      for (const [id] of staged) {
+        const registered = e.entries.some((x) => x.players.includes(id)), wanted = !!submitted(id);
+        if (registered === wanted) continue;
+        ensure(!drawn, e.name + "\uFF1A\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u30A8\u30F3\u30C8\u30EA\u30FC\u5909\u66F4\u306F\u3067\u304D\u307E\u305B\u3093");
+        setRegistration(t2, e.id, id, wanted);
+      }
+    } else {
+      const requests = pairs.filter((p) => p.eventId === e.id);
+      const unchanged = new Set(requests.filter((p) => e.entries.some((x) => p.ids.every((id) => x.players.includes(id)))));
+      const remove = e.entries.filter((x) => x.players.some((id) => staged.has(id)) && !requests.some((p) => p.ids.every((id) => x.players.includes(id))));
+      const drafts = (e.pairDrafts ?? []).filter((p) => p.players.some((id) => staged.has(id)));
+      ensure(remove.every((x) => x.players.every((id) => staged.has(id))), e.name + "\uFF1A\u65E2\u5B58\u30DA\u30A2\u3092\u5909\u66F4\u3059\u308B\u3068\u304D\u306F2\u540D\u5206\u306E\u7533\u8FBC\u3092\u542B\u3081\u3066\u304F\u3060\u3055\u3044");
+      const add = requests.filter((p) => !unchanged.has(p));
+      ensure(!drawn || !remove.length && !add.length && !drafts.length, e.name + "\uFF1A\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u30DA\u30A2\u5909\u66F4\u306F\u3067\u304D\u307E\u305B\u3093");
+      if (remove.length) e.entries = e.entries.filter((x) => !remove.includes(x));
+      if (drafts.length) e.pairDrafts = e.pairDrafts.filter((x) => !drafts.includes(x));
+      const matching = (p) => e.entries.find((x) => p.ids.every((id) => x.players.includes(id)));
+      const ranked2 = requests.filter((p) => p.rank !== void 0);
+      const targeted = new Set(ranked2.flatMap((p) => matching(p)?.id ? [matching(p).id] : []));
+      const reservations = new Set(pairSlots(e).filter((p) => !p.id || !targeted.has(p.id)).map((p) => pairScope(t2, p.players) + ":" + pairDisplay(t2, e, p)));
+      for (const p of ranked2) {
+        const key4 = pairScope(t2, p.ids) + ":" + p.rank;
+        ensure(!reservations.has(key4), e.name + "\uFF1A\u540C\u3058\u6240\u5C5E\u306E\u30DA\u30A2\u9806\u4F4D\u304C\u91CD\u8907\uFF1A" + p.label);
+        reservations.add(key4);
+      }
+      for (const p of ranked2) {
+        const entry = matching(p);
+        if (entry && entry.pairRank !== p.rank) {
+          if (entry.pairRank !== void 0) details.push(e.name + " " + entry.name + " \u30DA\u30A2\u9806\u4F4D " + entry.pairRank + " \u2192 " + p.rank);
+          entry.pairRank = p.rank;
+        }
+      }
+      for (const p of add) addPair(t2, e, allocatePair(e), p.ids, p.rank);
+    }
+  }
+  validate(t2);
+  return { t: t2, details };
+}
+
+// src/bracket-zoom.ts
+function mountBracketZoom(host, views) {
+  for (const control of host.querySelectorAll(".bracket-view")) {
+    const scroller = control.querySelector(".bracket-pan");
+    const surface = control.querySelector(".bracket-surface");
+    const canvas = control.querySelector(".bracket-canvas");
+    const key4 = control.dataset.group;
+    const previous = views.get(key4);
+    const w = parseFloat(canvas.style.width), h = parseFloat(canvas.style.height);
+    let zoom = 0, fit = 1, automatic = previous?.zoom === void 0;
+    const apply3 = (next, x = scroller.clientWidth / 2, y = scroller.clientHeight / 2) => {
+      const old = zoom || next;
+      const focusX = (scroller.scrollLeft + x) / old, focusY = (scroller.scrollTop + y) / old;
+      zoom = Math.min(3, Math.max(fit, next));
+      canvas.style.transform = "scale(" + zoom + ")";
+      surface.style.width = Math.ceil(w * zoom) + "px";
+      surface.style.height = Math.ceil(h * zoom) + "px";
+      scroller.scrollTo(focusX * zoom - x, focusY * zoom - y);
+      control.querySelector("output").value = Math.round(zoom * 100) + "%";
+      views.set(key4, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop });
+    };
+    const resize = () => {
+      if (!scroller.clientWidth) return;
+      fit = Math.min(1, scroller.clientWidth / w, Math.max(200, innerHeight * 0.66) / h);
+      apply3(automatic ? fit : zoom || previous?.zoom || fit, 0, 0);
+    };
+    resize();
+    if (previous && !automatic) scroller.scrollTo(previous.left, previous.top);
+    if (typeof ResizeObserver === "undefined") continue;
+    const observer = new ResizeObserver(resize);
+    observer.observe(scroller);
+    control.querySelector("[data-fit]").addEventListener("click", () => {
+      automatic = true;
+      resize();
+      scroller.scrollTo(0, 0);
+    });
+    control.querySelector("[data-zoom-in]").addEventListener("click", () => {
+      automatic = false;
+      apply3(zoom * 1.55);
+    });
+    control.querySelector("[data-zoom-out]").addEventListener("click", () => {
+      automatic = false;
+      apply3(zoom / 1.55);
+    });
+    const span = (t2) => Math.hypot(t2[0].clientX - t2[1].clientX, t2[0].clientY - t2[1].clientY);
+    let pinch;
+    scroller.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        pinch = { span: span(e.touches), zoom };
+      }
+    }, { passive: false });
+    scroller.addEventListener("touchmove", (e) => {
+      if (e.touches.length !== 2 || !pinch || !pinch.span) return;
+      e.preventDefault();
+      automatic = false;
+      const { left, top } = scroller.getBoundingClientRect();
+      apply3(pinch.zoom * span(e.touches) / pinch.span, (e.touches[0].clientX + e.touches[1].clientX) / 2 - left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - top);
+    }, { passive: false });
+    const end = () => {
+      pinch = void 0;
+    };
+    scroller.addEventListener("touchend", end);
+    scroller.addEventListener("touchcancel", end);
+    scroller.addEventListener("scroll", () => views.set(key4, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop }), { passive: true });
+    const teardown = new MutationObserver(() => {
+      if (!control.isConnected) {
+        observer.disconnect();
+        teardown.disconnect();
+      }
+    });
+    teardown.observe(host, { childList: true });
+  }
 }
 
 // node_modules/@pdf-lib/fontkit/dist/fontkit.es.js
@@ -77121,19 +77345,19 @@ function fromByteArray(uint8) {
   var tmp;
   var len2 = uint8.length;
   var extraBytes = len2 % 3;
-  var parts = [];
+  var parts2 = [];
   var maxChunkLength = 16383;
   for (var i = 0, len22 = len2 - extraBytes; i < len22; i += maxChunkLength) {
-    parts.push(encodeChunk(uint8, i, i + maxChunkLength > len22 ? len22 : i + maxChunkLength));
+    parts2.push(encodeChunk(uint8, i, i + maxChunkLength > len22 ? len22 : i + maxChunkLength));
   }
   if (extraBytes === 1) {
     tmp = uint8[len2 - 1];
-    parts.push(lookup3[tmp >> 2] + lookup3[tmp << 4 & 63] + "==");
+    parts2.push(lookup3[tmp >> 2] + lookup3[tmp << 4 & 63] + "==");
   } else if (extraBytes === 2) {
     tmp = (uint8[len2 - 2] << 8) + uint8[len2 - 1];
-    parts.push(lookup3[tmp >> 10] + lookup3[tmp >> 4 & 63] + lookup3[tmp << 2 & 63] + "=");
+    parts2.push(lookup3[tmp >> 10] + lookup3[tmp >> 4 & 63] + lookup3[tmp << 2 & 63] + "=");
   }
-  return parts.join("");
+  return parts2.join("");
 }
 var base64Js = {
   byteLength: byteLength_1,
@@ -80866,8 +81090,8 @@ if (!safer.constants) {
 var safer_1 = safer;
 var BOMChar = "\uFEFF";
 var PrependBOM = PrependBOMWrapper;
-function PrependBOMWrapper(encoder, options2) {
-  this.encoder = encoder;
+function PrependBOMWrapper(encoder2, options2) {
+  this.encoder = encoder2;
   this.addBOM = true;
 }
 PrependBOMWrapper.prototype.write = function(str) {
@@ -80881,8 +81105,8 @@ PrependBOMWrapper.prototype.end = function() {
   return this.encoder.end();
 };
 var StripBOM = StripBOMWrapper;
-function StripBOMWrapper(decoder, options2) {
-  this.decoder = decoder;
+function StripBOMWrapper(decoder2, options2) {
+  this.decoder = decoder2;
   this.pass = false;
   this.options = options2 || {};
 }
@@ -91109,9 +91333,9 @@ var lib = createCommonjsModule(function(module) {
   iconv.defaultCharSingleByte = "?";
   iconv.encode = function encode(str, encoding, options2) {
     str = "" + (str || "");
-    var encoder = iconv.getEncoder(encoding, options2);
-    var res = encoder.write(str);
-    var trail = encoder.end();
+    var encoder2 = iconv.getEncoder(encoding, options2);
+    var res = encoder2.write(str);
+    var trail = encoder2.end();
     return trail && trail.length > 0 ? Buffer3.concat([res, trail]) : res;
   };
   iconv.decode = function decode3(buf, encoding, options2) {
@@ -91122,9 +91346,9 @@ var lib = createCommonjsModule(function(module) {
       }
       buf = Buffer3.from("" + (buf || ""), "binary");
     }
-    var decoder = iconv.getDecoder(encoding, options2);
-    var res = decoder.write(buf);
-    var trail = decoder.end();
+    var decoder2 = iconv.getDecoder(encoding, options2);
+    var res = decoder2.write(buf);
+    var trail = decoder2.end();
     return trail ? res + trail : res;
   };
   iconv.encodingExists = function encodingExists(enc) {
@@ -91171,14 +91395,14 @@ var lib = createCommonjsModule(function(module) {
     return ("" + encoding).toLowerCase().replace(/:\d{4}$|[^0-9a-z]/g, "");
   };
   iconv.getEncoder = function getEncoder(encoding, options2) {
-    var codec = iconv.getCodec(encoding), encoder = new codec.encoder(options2, codec);
-    if (codec.bomAware && options2 && options2.addBOM) encoder = new bomHandling.PrependBOM(encoder, options2);
-    return encoder;
+    var codec = iconv.getCodec(encoding), encoder2 = new codec.encoder(options2, codec);
+    if (codec.bomAware && options2 && options2.addBOM) encoder2 = new bomHandling.PrependBOM(encoder2, options2);
+    return encoder2;
   };
   iconv.getDecoder = function getDecoder(encoding, options2) {
-    var codec = iconv.getCodec(encoding), decoder = new codec.decoder(options2, codec);
-    if (codec.bomAware && !(options2 && options2.stripBOM === false)) decoder = new bomHandling.StripBOM(decoder, options2);
-    return decoder;
+    var codec = iconv.getCodec(encoding), decoder2 = new codec.decoder(options2, codec);
+    if (codec.bomAware && !(options2 && options2.stripBOM === false)) decoder2 = new bomHandling.StripBOM(decoder2, options2);
+    return decoder2;
   };
   var nodeVer = typeof process2 !== "undefined" && process2.versions && process2.versions.node;
   if (nodeVer) {
@@ -94152,18 +94376,18 @@ var GetIntrinsic = function GetIntrinsic2(name6, allowMissing) {
   if (arguments.length > 1 && typeof allowMissing !== "boolean") {
     throw new TypeError('"allowMissing" argument must be a boolean');
   }
-  var parts = stringToPath(name6);
-  var value2 = getBaseIntrinsic("%" + (parts.length > 0 ? parts[0] : "") + "%", allowMissing);
-  for (var i = 1; i < parts.length; i += 1) {
+  var parts2 = stringToPath(name6);
+  var value2 = getBaseIntrinsic("%" + (parts2.length > 0 ? parts2[0] : "") + "%", allowMissing);
+  for (var i = 1; i < parts2.length; i += 1) {
     if (value2 != null) {
-      if ($gOPD && i + 1 >= parts.length) {
-        var desc = $gOPD(value2, parts[i]);
-        if (!allowMissing && !(parts[i] in value2)) {
+      if ($gOPD && i + 1 >= parts2.length) {
+        var desc = $gOPD(value2, parts2[i]);
+        if (!allowMissing && !(parts2[i] in value2)) {
           throw new $TypeError("base intrinsic for " + name6 + " exists, but the property is not available.");
         }
-        value2 = desc ? desc.get || desc.value : value2[parts[i]];
+        value2 = desc ? desc.get || desc.value : value2[parts2[i]];
       } else {
-        value2 = value2[parts[i]];
+        value2 = value2[parts2[i]];
       }
     }
   }
@@ -106188,19 +106412,19 @@ function fromByteArray$1(uint8) {
   var tmp;
   var len2 = uint8.length;
   var extraBytes = len2 % 3;
-  var parts = [];
+  var parts2 = [];
   var maxChunkLength = 16383;
   for (var i = 0, len22 = len2 - extraBytes; i < len22; i += maxChunkLength) {
-    parts.push(encodeChunk$1(uint8, i, i + maxChunkLength > len22 ? len22 : i + maxChunkLength));
+    parts2.push(encodeChunk$1(uint8, i, i + maxChunkLength > len22 ? len22 : i + maxChunkLength));
   }
   if (extraBytes === 1) {
     tmp = uint8[len2 - 1];
-    parts.push(lookup$1[tmp >> 2] + lookup$1[tmp << 4 & 63] + "==");
+    parts2.push(lookup$1[tmp >> 2] + lookup$1[tmp << 4 & 63] + "==");
   } else if (extraBytes === 2) {
     tmp = (uint8[len2 - 2] << 8) + uint8[len2 - 1];
-    parts.push(lookup$1[tmp >> 10] + lookup$1[tmp >> 4 & 63] + lookup$1[tmp << 2 & 63] + "=");
+    parts2.push(lookup$1[tmp >> 10] + lookup$1[tmp >> 4 & 63] + lookup$1[tmp << 2 & 63] + "=");
   }
-  return parts.join("");
+  return parts2.join("");
 }
 var base64Js$1 = {
   byteLength: byteLength_1$1,
@@ -109657,7 +109881,7 @@ async function generateReportPdf(t2, fontBytes, selection) {
     } else if (kind === "team-league") ensure(teamLeagues(eventId), "\u5BFE\u8C61\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
     else if (kind === "results") list(t2.matches.filter((m) => m.eventId === eventId), "\u7A2E\u76EE\u5225\u8A66\u5408\u7D50\u679C");
     else if (kind === "court") {
-      ensure(Number.isInteger(court) && court >= 1 && court <= timetableCourts(t2), "\u30B3\u30FC\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(Number.isInteger(court) && court >= 0 && court <= timetableCourts(t2), "\u30B3\u30FC\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       schedule(court);
     } else schedule();
     return pdf.save();
@@ -109703,6 +109927,19 @@ async function generateReportPdf(t2, fontBytes, selection) {
   }
   return pdf.save();
 }
+async function embedCertificateBackground(pdf, background) {
+  return background.startsWith("data:image/png") ? pdf.embedPng(background) : pdf.embedJpg(background);
+}
+async function validateCertificateBackground(background) {
+  const image = new Image();
+  image.src = background;
+  try {
+    await image.decode();
+    await embedCertificateBackground(await PDFDocument_default.create(), background);
+  } catch {
+    throw new Error("\u8CDE\u72B6\u80CC\u666F\u306E\u753B\u50CF\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u6B63\u5E38\u306APNG\u307E\u305F\u306FJPEG\u3092\u9078\u3073\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+  }
+}
 async function generateCertificatePdf(t2, sid2, fontBytes) {
   validate(t2);
   const s2 = t2.stages.find((s3) => s3.id === sid2);
@@ -109716,7 +109953,7 @@ async function generateCertificatePdf(t2, sid2, fontBytes) {
   })();
   const { pdf, font } = await document2(fontBytes), c = t2.certificate || { background: "", x: 0, y: 0, fontSize: 28 };
   let bg;
-  if (c.background) bg = c.background.startsWith("data:image/png") ? await pdf.embedPng(c.background) : await pdf.embedJpg(c.background);
+  if (c.background) bg = await embedCertificateBackground(pdf, c.background);
   for (const r of ranks) {
     const page2 = pdf.addPage(PageSizes.A4), { width, height } = page2.getSize();
     if (bg) page2.drawImage(bg, { x: 0, y: 0, width, height });
@@ -109883,7 +110120,7 @@ function offerPdf(bytes, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 6e4);
   }, { once: true });
   document.body.append(dialog2);
-  dialog2.showModal();
+  showHelpableDialog(dialog2);
 }
 
 // src/governance.ts
@@ -109986,6 +110223,7 @@ function replaceEntryInto(t2, eid2, entry, remove = false) {
   ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3092\u5148\u306B\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
   if (remove) e.entries = e.entries.filter((p) => p.id !== entry.id);
   else {
+    assertEntryEligibility(t2, e, entry.players, entry.name);
     const i = e.entries.findIndex((p) => p.id === entry.id);
     if (i >= 0) e.entries[i] = entry;
     else e.entries.push(entry);
@@ -110326,17 +110564,27 @@ async function formsWorkbook(t2) {
 
 // src/maintenance.ts
 async function historyExport(db2, t2) {
-  const [current, all] = await Promise.all([db2.raw(t2.id), db2.rows("snapshots")]);
+  const tx = db2.db.transaction(["tournaments", "snapshots"], "readonly"), end = done(tx);
+  const currentRequest = tx.objectStore("tournaments").get(t2.id), snapshotsRequest = tx.objectStore("snapshots").getAll();
+  await end;
+  const current = currentRequest.result, all = snapshotsRequest.result;
   ensure(current && current.revision === t2.revision, "\u66F4\u65B0\u7AF6\u5408\uFF1A\u5927\u4F1A\u3092\u518D\u8AAD\u8FBC");
   await db2.decode(current);
   const value2 = { format: "bdmt-history-v1", tournamentId: t2.id, current, snapshots: all.filter((s2) => s2.tournamentId === t2.id) };
-  for (const s2 of value2.snapshots) ensure(await hash(s2.json) === s2.hash, "\u4E16\u4EE3\u306E\u7834\u640D\u3092\u691C\u51FA\u3002\u6574\u7406\u3092\u4E2D\u6B62");
-  return JSON.stringify(value2);
+  const text2 = JSON.stringify(value2);
+  await readHistory(text2);
+  return text2;
 }
 async function readHistory(text2) {
   ensure(new TextEncoder().encode(text2).length <= 40 * 1024 * 1024, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u306F40MiB\u4EE5\u5185");
   const file = JSON.parse(text2);
-  ensure(file.format === "bdmt-history-v1" && file.current?.id === file.tournamentId && Array.isArray(file.snapshots) && file.snapshots.length <= 20, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u5F62\u5F0F\u4E0D\u6B63");
+  ensure(file && file.format === "bdmt-history-v1" && typeof file.tournamentId === "string" && file.current?.id === file.tournamentId && Array.isArray(file.snapshots) && file.snapshots.length <= 20, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u5F62\u5F0F\u4E0D\u6B63");
+  ensure(Number.isSafeInteger(file.current.revision) && file.current.revision >= 1, "\u4E16\u4EE3\u306E\u66F4\u65B0\u756A\u53F7\u4E0D\u6B63");
+  const revisions = /* @__PURE__ */ new Set([file.current.revision]);
+  for (const snapshot of file.snapshots) {
+    ensure(snapshot && snapshot.tournamentId === file.tournamentId && snapshot.id === file.tournamentId + ":" + snapshot.revision && Number.isSafeInteger(snapshot.revision) && snapshot.revision >= 1 && snapshot.revision < file.current.revision && !revisions.has(snapshot.revision), "\u4E16\u4EE3\u306E\u7BA1\u7406\u60C5\u5831\u30FB\u66F4\u65B0\u756A\u53F7\u91CD\u8907\u307E\u305F\u306F\u4E0D\u6B63");
+    revisions.add(snapshot.revision);
+  }
   for (const env2 of [file.current, ...file.snapshots]) {
     ensure(typeof env2.json === "string" && await hash(env2.json) === env2.hash, "\u4E16\u4EE3\u306ESHA\u4E0D\u4E00\u81F4");
     const t2 = validate(JSON.parse(env2.json));
@@ -110382,14 +110630,25 @@ async function confirmBackup(db2, t2) {
   await db2.put("templates", { id: "backup:" + t2.id, revision: t2.revision, hash: current.hash, confirmedAt: Date.now() });
 }
 async function backupStatus(db2, t2) {
-  const record = (await db2.rows("templates")).find((r) => r.id === "backup:" + t2.id);
-  return record && record.revision === t2.revision ? "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u4FDD\u5B58\u3092\u5229\u7528\u8005\u304C\u78BA\u8A8D\u6E08\u307F" : "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306F\u672A\u78BA\u8A8D\u3067\u3059";
+  const [records, current] = await Promise.all([db2.rows("templates"), db2.raw(t2.id)]);
+  const record = records.find((r) => r.id === "backup:" + t2.id);
+  return record && current && record.revision === t2.revision && current.revision === t2.revision && record.hash === current.hash ? "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u4FDD\u5B58\u3092\u5229\u7528\u8005\u304C\u78BA\u8A8D\u6E08\u307F" : "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306F\u672A\u78BA\u8A8D\u3067\u3059";
 }
 
 // src/masters.ts
-async function savePlayer(db2, p) {
-  ensure(/^[\w-]{1,100}$/.test(p.id) && p.name.trim() && p.name.length <= 120 && ["\u6709\u52B9", "\u4F11\u6B62"].includes(p.status), "\u9078\u624B\u30DE\u30B9\u30BF\u30FC\u4E0D\u6B63");
-  await db2.put("masters", { ...p, kind: "player" });
+function playerRecord(player) {
+  ensure(/^[\w-]{1,100}$/.test(player.id) && player.name.trim() && player.name.length <= 120 && ["\u6709\u52B9", "\u4F11\u6B62"].includes(player.status), "\u9078\u624B\u30DE\u30B9\u30BF\u30FC\u4E0D\u6B63");
+  return { ...player, kind: "player" };
+}
+async function savePlayer(db2, player) {
+  await db2.put("masters", playerRecord(player));
+}
+async function addMasterPlayer(db2, player, clubName) {
+  const name6 = clubName.trim();
+  const existing = (await db2.rows("masters")).find((row) => row.kind === "club" && row.name === name6);
+  const club = name6 && !existing ? { id: uid(), name: name6, kind: "club", status: "\u6709\u52B9" } : void 0;
+  const record = playerRecord({ ...player, id: uid(), clubId: existing?.id ?? club?.id ?? "", status: "\u6709\u52B9" });
+  await db2.insertMany("masters", club ? [club, record] : [record]);
 }
 async function saveClub(db2, c) {
   ensure(c.name.trim() && c.id, "\u56E3\u4F53\u540D\u304C\u5FC5\u8981\u3067\u3059");
@@ -110399,7 +110658,10 @@ function registerMaster(t2, eid2, player, clubName) {
   const e = t2.events.find((e2) => e2.id === eid2);
   ensure(e && e.type === "singles" && !t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u524D\u306E\u30B7\u30F3\u30B0\u30EB\u30B9\u7A2E\u76EE\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(player.status === "\u6709\u52B9" && !e.entries.some((p) => p.players.includes(player.id)), "\u4F11\u6B62\u4E2D\u307E\u305F\u306F\u767B\u9332\u6E08\u307F\u3067\u3059");
-  e.entries.push({ id: uid(), name: player.name, club: clubName, players: [player.id], seed: 0, kana: player.kana, gender: player.gender, grade: player.grade, status: player.status, reception: "\u672A\u53D7\u4ED8" });
+  const registered = e.entryEligibility ? collectRoster(t2).players.find((p) => p.id === player.id) : void 0;
+  const gender = registered?.gender ?? player.gender, grade = registered?.grade ?? player.grade;
+  eligible(e, { id: player.id, name: player.name, club: clubName, gender, grade, age: registered?.age });
+  e.entries.push({ id: uid(), name: player.name, club: clubName, players: [player.id], seed: 0, kana: player.kana, gender, grade, status: player.status, reception: "\u672A\u53D7\u4ED8" });
 }
 function annualStats(tours, year) {
   const unique = /* @__PURE__ */ new Map();
@@ -110448,24 +110710,57 @@ function annualStats(tours, year) {
 
 // src/package.ts
 var import_jszip = __toESM(require_jszip_min(), 1);
-async function pack(t2) {
+var sharedHeader = "BDMTS001\n";
+var maxJson = 25 * 1024 * 1024;
+var encoder = new TextEncoder();
+var decoder = new TextDecoder("utf-8", { fatal: true });
+async function parts(t2) {
   validate(t2);
-  const json = JSON.stringify(t2);
-  ensure(new TextEncoder().encode(json).length <= 25 * 1024 * 1024, "\u5927\u4F1AJSON\u304C25MB\u3092\u8D85\u3048\u307E\u3059\u3002\u4FDD\u7BA1\u7D44\u5408\u305B\u30FB\u5C65\u6B74\u3082\u5225\u9014\u66F8\u304D\u51FA\u3057\u3066\u5BB9\u91CF\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  const manifest = { format: "bdmt", formatVersion: 1, schemaVersion: t2.schema, tournamentId: t2.id, revision: t2.revision, sha256: await hash(json), bytes: new TextEncoder().encode(json).length, created: (/* @__PURE__ */ new Date()).toISOString() };
+  const json = JSON.stringify(t2), bytes = encoder.encode(json).length;
+  ensure(bytes <= maxJson, "\u5927\u4F1AJSON\u304C25MB\u3092\u8D85\u3048\u307E\u3059\u3002\u4FDD\u7BA1\u7D44\u5408\u305B\u30FB\u5C65\u6B74\u3082\u5225\u9014\u66F8\u304D\u51FA\u3057\u3066\u5BB9\u91CF\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  const manifest = { format: "bdmt", formatVersion: 1, schemaVersion: t2.schema, tournamentId: t2.id, revision: t2.revision, sha256: await hash(json), bytes, created: (/* @__PURE__ */ new Date()).toISOString() };
+  return { json, manifest };
+}
+async function pack(t2) {
+  const { json, manifest } = await parts(t2);
   return new import_jszip.default().file("manifest.json", JSON.stringify(manifest)).file("tournament.json", json).generateAsync({ type: "blob", compression: "STORE" });
+}
+async function packShared(t2) {
+  const { json, manifest } = await parts(t2);
+  return new Blob([sharedHeader, JSON.stringify(manifest), "\n", json], { type: "application/octet-stream" });
 }
 async function unpack(bytes) {
   ensure(bytes.byteLength <= 30 * 1024 * 1024, "\u30D1\u30C3\u30B1\u30FC\u30B8\u306F30MB\u4EE5\u5185\u3067\u3059");
-  inspectZip(bytes, 26 * 1024 * 1024, 2);
-  const zip = await import_jszip.default.loadAsync(bytes, { checkCRC32: true });
-  ensure(Object.keys(zip.files).length === 2 && zip.file("manifest.json") && zip.file("tournament.json"), "\u30D1\u30C3\u30B1\u30FC\u30B8\u69CB\u6210\u304C\u4E0D\u6B63");
-  const meta = JSON.parse(await zip.file("manifest.json").async("string"));
-  ensure(meta.format === "bdmt" && meta.formatVersion === 1 && [1, 2].includes(meta.schemaVersion) && Number.isInteger(meta.bytes) && meta.bytes <= 25 * 1024 * 1024, "\u5F62\u5F0F\u30FB\u30D0\u30FC\u30B8\u30E7\u30F3\u304C\u4E0D\u4E00\u81F4");
-  const json = await zip.file("tournament.json").async("string");
-  ensure(new TextEncoder().encode(json).length === meta.bytes && await hash(json) === meta.sha256, "SHA-256\u7167\u5408\u306B\u5931\u6557\u3057\u307E\u3057\u305F");
+  const buffer2 = new Uint8Array(bytes);
+  const prefix2 = new TextDecoder().decode(buffer2.subarray(0, 9));
+  let meta, json;
+  if (prefix2 === sharedHeader) {
+    const end = buffer2.indexOf(10, sharedHeader.length);
+    ensure(end >= sharedHeader.length && end < 4096, "\u5171\u6709\u30D5\u30A1\u30A4\u30EB\u306E\u30D8\u30C3\u30C0\u30FC\u304C\u4E0D\u6B63\u3067\u3059\u3002\u9001\u4FE1\u5143\u304B\u3089\u30D5\u30A1\u30A4\u30EB\u3092\u518D\u53D6\u5F97\u3057\u3066\u304F\u3060\u3055\u3044");
+    try {
+      meta = JSON.parse(decoder.decode(buffer2.subarray(sharedHeader.length, end)));
+      json = decoder.decode(buffer2.subarray(end + 1));
+    } catch {
+      throw Error("\u5171\u6709\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093\u3002\u9001\u4FE1\u5143\u304B\u3089\u30D5\u30A1\u30A4\u30EB\u3092\u518D\u53D6\u5F97\u3057\u3066\u304F\u3060\u3055\u3044");
+    }
+  } else {
+    ensure(!prefix2.startsWith("BDMTE001"), "\u6697\u53F7\u5316\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3067\u3059\u3002\u300C\u6697\u53F7\u5316\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u5FA9\u5143\u300D\u3067\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(buffer2[0] === 80 && buffer2[1] === 75, "\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059\u3002\u89E3\u51CD\u3057\u305F manifest.json \u3084 tournament.json \u3067\u306F\u306A\u304F\u3001\u53D7\u4FE1\u3057\u305F .bdmt \u307E\u305F\u306F .zip \u3092\u305D\u306E\u307E\u307E\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    try {
+      inspectZip(bytes, 26 * 1024 * 1024, 2);
+    } catch (e) {
+      throw Error(e.message + "\u3002\u89E3\u51CD\u30FB\u518D\u5727\u7E2E\u3092\u884C\u308F\u305A\u3001\u9001\u4FE1\u5143\u304B\u3089\u30D5\u30A1\u30A4\u30EB\u3092\u518D\u53D6\u5F97\u3057\u3066\u304F\u3060\u3055\u3044");
+    }
+    const zip = await import_jszip.default.loadAsync(bytes, { checkCRC32: true });
+    const manifest = zip.file("manifest.json"), payload = zip.file("tournament.json");
+    ensure(Object.keys(zip.files).length === 2 && manifest && payload, "\u30D1\u30C3\u30B1\u30FC\u30B8\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059\u3002\u9001\u4FE1\u5143\u306E\u5143\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    meta = JSON.parse(await manifest.async("string"));
+    json = await payload.async("string");
+  }
+  ensure(meta?.format === "bdmt" && meta.formatVersion === 1 && [1, 2].includes(meta.schemaVersion) && Number.isInteger(meta.bytes) && meta.bytes > 0 && meta.bytes <= maxJson, "\u5F62\u5F0F\u30FB\u30D0\u30FC\u30B8\u30E7\u30F3\u304C\u4E0D\u4E00\u81F4\u3067\u3059");
+  ensure(encoder.encode(json).length === meta.bytes && await hash(json) === meta.sha256, "SHA-256\u7167\u5408\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u9001\u4FE1\u5143\u304B\u3089\u30D5\u30A1\u30A4\u30EB\u3092\u518D\u53D6\u5F97\u3057\u3066\u304F\u3060\u3055\u3044");
   const t2 = validate(JSON.parse(json));
-  ensure(t2.schema === meta.schemaVersion && t2.id === meta.tournamentId && t2.revision === meta.revision, "\u30D1\u30C3\u30B1\u30FC\u30B8\u306E\u8B58\u5225\u60C5\u5831\u304C\u4E0D\u4E00\u81F4");
+  ensure(t2.schema === meta.schemaVersion && t2.id === meta.tournamentId && t2.revision === meta.revision, "\u30D1\u30C3\u30B1\u30FC\u30B8\u306E\u8B58\u5225\u60C5\u5831\u304C\u4E0D\u4E00\u81F4\u3067\u3059");
   return t2;
 }
 
@@ -110866,8 +111161,8 @@ function primeWorkbook(value2) {
 function mappingHtml() {
   return sheets.length ? select2("\u30B7\u30FC\u30C8", "sheetPick", sheets.map((s2, i) => ({ id: String(i), name: s2.name }))) + input2("\u8868\u793A\u540D\u306E\u5217\u756A\u53F7\uFF081\u958B\u59CB\uFF09", "colName", 1, "number") + input2("\u6240\u5C5E\u5217", "colClub", 2, "number") + input2("\u69CB\u6210ID\u5217", "colPlayers", 3, "number") + input2("\u30B7\u30FC\u30C9\u5217", "colSeed", 4, "number") + select2("1\u884C\u76EE", "hasHeader", [{ id: "yes", name: "\u898B\u51FA\u3057" }, { id: "no", name: "\u30C7\u30FC\u30BF" }]) + button3("\u30DE\u30C3\u30D4\u30F3\u30B0\u7D50\u679C\u3092\u30D7\u30EC\u30D3\u30E5\u30FC", "xMapPreview") + button3("\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u78BA\u8A8D\u3057\u3066\u767B\u9332", "xMapImport") + '<pre id="mappedPreview"></pre>' : "";
 }
-var reason = (label2 = "\u5909\u66F4\u7406\u7531") => {
-  const s2 = prompt(label2);
+var reason = async (label2 = "\u5909\u66F4\u7406\u7531") => {
+  const s2 = await promptWithHelp(label2);
   ensure(typeof s2 === "string" && s2.trim(), "\u7406\u7531\u306E\u5165\u529B\u304C\u5FC5\u8981\u3067\u3059");
   return s2;
 };
@@ -110876,8 +111171,8 @@ async function renderAdvanced(c) {
   const e = eventOf(t2, c.eid || t2.events[0]?.id);
   const s2 = t2.stages.find((s3) => s3.id === c.sid) || t2.stages.find((s3) => s3.eventId === e.id);
   const masters = await db2.rows("masters");
-  const pending = await db2.rows("pending");
-  const drafts = await db2.rows("drafts");
+  const pending = (await db2.rows("pending")).filter((p) => p.t?.id === t2.id);
+  const drafts = (await db2.rows("drafts")).filter((d) => draftBelongsTo(d, t2.id));
   let html = "<section><h2>\u904B\u55B6\u8A2D\u5B9A\u30FB\u5B89\u5168\u306A\u5909\u66F4</h2><p>\u5927\u4F1A\u30FB\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u9078\u629E\u306F\u300C\u7D44\u5408\u305B\u300D\u753B\u9762\u3068\u5171\u901A\u3067\u3059\u3002\u7D50\u679C\u3092\u5909\u3048\u308B\u64CD\u4F5C\u306F\u7406\u7531\u30FB\u5F71\u97FF\u78BA\u8A8D\u5F8C\u306B\u4FDD\u5B58\u3057\u307E\u3059\u3002</p></section>";
   if (s2) {
     html += sec("\u540C\u9806\u4F4D\u88C1\u5B9A", s2.kind === "league" ? s2.groups.map((g) => {
@@ -110897,7 +111192,7 @@ async function renderAdvanced(c) {
   html += sec("\u5168\u5E33\u7968\u30FB\u8CDE\u72B6", `${button3("\u30B3\u30FC\u30C8\u5225\u30FB\u9078\u624B\u5225\u30FB\u56E3\u4F53\u30FB\u6A39\u5F62\u56F3\u3092\u8868\u793A", "xReports")}${button3("\u5E33\u7968PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfReport")}${s2 ? button3("\u9078\u629E\u30B9\u30C6\u30FC\u30B8\u306E\u8CDE\u72B6\u3092\u8868\u793A", "xCertificates") + button3("\u8CDE\u72B6PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfCertificate") : ""}<label>\u8CDE\u72B6\u80CC\u666FPNG/JPEG\uFF082MB\u4EE5\u5185\uFF09<input type="file" id="certificateBg" accept="image/png,image/jpeg"></label>${input2("\u6A2A\u4F4D\u7F6E px", "certX", t2.certificate?.x || 0, "number")}${input2("\u7E26\u4F4D\u7F6E px", "certY", t2.certificate?.y || 0, "number")}${input2("\u6587\u5B57\u30B5\u30A4\u30BA px", "certFont", t2.certificate?.fontSize || 28, "number")}${button3("\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58", "xCertificateTemplate")}`);
   html += sec("\u6697\u53F7\u5316\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u30FB\u5FA9\u5143\u524D\u30D7\u30EC\u30D3\u30E5\u30FC", `<p>AES-256-GCM\u3001\u30D1\u30B9\u30EF\u30FC\u30C98\u6587\u5B57\u4EE5\u4E0A\u3002\u5FD8\u308C\u305F\u30D1\u30B9\u30EF\u30FC\u30C9\u306E\u5FA9\u65E7\u306F\u3067\u304D\u307E\u305B\u3093\u3002\u901A\u5E38.bdmt\u3082\u7DAD\u6301\u3057\u307E\u3059\u3002</p>${input2("\u30D1\u30B9\u30EF\u30FC\u30C9", "backupPassword", "", "password")}${button3("\u6697\u53F7\u5316\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u51FA\u529B", "xEncrypt")}<input type="file" id="encryptedFile" accept=".bdmtx">${button3("\u5FA9\u53F7\u3057\u3066\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "xDecrypt")}`);
   html += sec("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u78BA\u8A8D\u3068\u4E16\u4EE3\u6574\u7406", `<p>${escapeHtml(await backupStatus(db2, t2))}</p>${button3("\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u306E\u4FDD\u5B58\u5B9F\u7269\u3092\u78BA\u8A8D\u3057\u305F", "xBackupConfirm")}${button3("\u516820\u4E16\u4EE3\u3092\u5916\u90E8JSON\u3078\u4FDD\u5B58", "xHistoryExport")}<input type="file" id="historyFile" accept=".bdmthistory,.json">${input2("\u6B8B\u3059\u4E16\u4EE3\u6570\uFF081\u301C20\uFF09", "historyKeep", 5, "number")}${button3("\u4FDD\u5B58\u3057\u305F\u4E16\u4EE3JSON\u3092\u691C\u8A3C\u3057\u3066\u53E4\u3044\u5185\u90E8\u4E16\u4EE3\u3092\u6574\u7406", "xHistoryPrune")}${button3("\u4E16\u4EE3JSON\u304B\u3089\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "xHistoryRestore")}<p>\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u3073\u76F4\u3057SHA\u3092\u691C\u8A3C\u3057\u3066\u304B\u3089\u6574\u7406\u3057\u307E\u3059\u3002\u64CD\u4F5CID\u30FB\u524A\u9664\u4FDD\u8B77\u8A18\u9332\u306F\u6D88\u53BB\u3057\u307E\u305B\u3093\u3002</p>`);
-  html += sec("\u518D\u8A66\u884C\u30FB\u4E0B\u66F8\u304D\u30FB\u5C65\u6B74\u7BA1\u7406", `<p>\u518D\u8A66\u884C\u5F85\u3061${pending.length}\u4EF6</p>${pending.map((p) => `<p>${escapeHtml(p.action)} / \u57FA\u6E96${p.expected} ${button3("\u540C\u64CD\u4F5CID\u3067\u518D\u8A66\u884C", "xPending", `data-id="${p.id}"`)}</p>`).join("")}<p>\u4E0B\u66F8\u304D${drafts.length}\u4EF6\uFF08\u30BF\u30D6\u5225\uFF09\u3002\u300C\u5165\u529B\u5024\u3092\u78BA\u8A8D\u300D\u3067\u4FDD\u5B58\u6E08\u307F\u5927\u4F1A\u3068\u5225\u306E\u30D5\u30A1\u30A4\u30EB\u3078\u53D6\u308A\u51FA\u305B\u307E\u3059\u3002</p>${drafts.slice(-30).map((d) => `<p>${escapeHtml(d.page || "\u4FDD\u5B58\u3055\u308C\u305F\u753B\u9762")} / \u66F4\u65B0${d.base} ${button3("\u5165\u529B\u5024\u3092\u78BA\u8A8D", "xDraftInspect", `data-id="${escapeHtml(d.id)}"`)}${button3("\u6BD4\u8F03\u3057\u3066\u9078\u629E\u5FA9\u5143", "xDraftRestore", `data-id="${escapeHtml(d.id)}"`)}</p>`).join("")}${button3("\u8A3A\u65AD\u30ED\u30B0\u3092500\u4EF6\u306B\u6574\u7406", "xPrune")}<p>\u4FDD\u7BA1\u3057\u305F\u7D44\u5408\u305B${t2.archives?.length || 0}\u4EF6 / \u8A02\u6B63${t2.corrections?.length || 0}\u4EF6</p>${button3("\u53D6\u6D88\u6E08\u307F\u7D44\u5408\u305B\u30FB\u8A02\u6B63\u8A18\u9332\u3092\u51FA\u529B", "xArchives")}`);
+  html += sec("\u518D\u8A66\u884C\u30FB\u4E0B\u66F8\u304D\u30FB\u5C65\u6B74\u7BA1\u7406", `<p>\u5BFE\u8C61\u5927\u4F1A\uFF1A${escapeHtml(t2.name)}</p><p>\u518D\u8A66\u884C\u5F85\u3061${pending.length}\u4EF6</p>${pending.map((p) => `<p>${escapeHtml(p.action)} / \u57FA\u6E96${p.expected} ${button3("\u540C\u64CD\u4F5CID\u3067\u518D\u8A66\u884C", "xPending", `data-id="${p.id}"`)}</p>`).join("")}<p>\u4E0B\u66F8\u304D${drafts.length}\u4EF6\uFF08\u30BF\u30D6\u5225\uFF09\u3002\u300C\u5165\u529B\u5024\u3092\u78BA\u8A8D\u300D\u3067\u4FDD\u5B58\u6E08\u307F\u5927\u4F1A\u3068\u5225\u306E\u30D5\u30A1\u30A4\u30EB\u3078\u53D6\u308A\u51FA\u305B\u307E\u3059\u3002</p>${drafts.slice(-30).map((d) => `<p>${escapeHtml(d.page || "\u4FDD\u5B58\u3055\u308C\u305F\u753B\u9762")} / \u66F4\u65B0${d.base} ${button3("\u5165\u529B\u5024\u3092\u78BA\u8A8D", "xDraftInspect", `data-id="${escapeHtml(d.id)}"`)}${button3("\u6BD4\u8F03\u3057\u3066\u9078\u629E\u5FA9\u5143", "xDraftRestore", `data-id="${escapeHtml(d.id)}"`)}</p>`).join("")}${button3("\u8A3A\u65AD\u30ED\u30B0\u3092500\u4EF6\u306B\u6574\u7406", "xPrune")}<p>\u4FDD\u7BA1\u3057\u305F\u7D44\u5408\u305B${t2.archives?.length || 0}\u4EF6 / \u8A02\u6B63${t2.corrections?.length || 0}\u4EF6</p>${button3("\u53D6\u6D88\u6E08\u307F\u7D44\u5408\u305B\u30FB\u8A02\u6B63\u8A18\u9332\u3092\u51FA\u529B", "xArchives")}`);
   return html;
 }
 async function advancedAction(c, act2, b) {
@@ -110908,28 +111203,28 @@ async function advancedAction(c, act2, b) {
       const gid = b.dataset.group, g = t2.stages.flatMap((s3) => s3.groups).find((g2) => g2.id === gid);
       const order = g.entries.map((id) => ({ id, rank: n("rank-" + id) })).sort((a, b2) => a.rank - b2.rank);
       ensure(new Set(order.map((x) => x.rank)).size === order.length, "\u9806\u4F4D\u3092\u91CD\u8907\u306A\u304F\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      const r = reason("\u88C1\u5B9A\u7406\u7531\uFF08\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u5B9A\u65B9\u6CD5\uFF09");
+      const r = await reason("\u88C1\u5B9A\u7406\u7531\uFF08\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u5B9A\u65B9\u6CD5\uFF09");
       await c.save("\u9806\u4F4D\u624B\u52D5\u88C1\u5B9A", (x) => adjudicate(x, gid, order.map((x2) => x2.id), r));
       break;
     }
     case "xRevoke": {
-      const r = reason("\u88C1\u5B9A\u53D6\u6D88\u7406\u7531");
+      const r = await reason("\u88C1\u5B9A\u53D6\u6D88\u7406\u7531");
       await c.save("\u88C1\u5B9A\u53D6\u6D88", (x) => revokeRuling(x, b.dataset.group, r));
       break;
     }
     case "xCancelFinals": {
       ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
       const impact = stageDependents(t2, s2.id);
-      const r = reason("\u6C7A\u52DD\u53D6\u6D88\u30FB\u5143\u7D50\u679C\u8A02\u6B63\u306E\u7406\u7531");
-      ensure(confirm(`\u6C7A\u52DD${impact.matches.length}\u8A66\u5408\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u9032\u884C\u304B\u3089\u9664\u5916\u3057\u307E\u3059\u304B\uFF1F`), "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
-      const ack = impact.protected.length ? confirm(`\u5165\u529B\u6E08\u307F\u7D50\u679C${impact.protected.length}\u8A66\u5408\u3082\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88\u3059\u3053\u3068\u3092\u627F\u8A8D\u3057\u307E\u3059\u304B\uFF1F`) : false;
+      const r = await reason("\u6C7A\u52DD\u53D6\u6D88\u30FB\u5143\u7D50\u679C\u8A02\u6B63\u306E\u7406\u7531");
+      ensure(await confirmWithHelp(`\u6C7A\u52DD${impact.matches.length}\u8A66\u5408\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u9032\u884C\u304B\u3089\u9664\u5916\u3057\u307E\u3059\u304B\uFF1F`), "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
+      const ack = impact.protected.length ? await confirmWithHelp(`\u5165\u529B\u6E08\u307F\u7D50\u679C${impact.protected.length}\u8A66\u5408\u3082\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88\u3059\u3053\u3068\u3092\u627F\u8A8D\u3057\u307E\u3059\u304B\uFF1F`) : false;
       await c.save("\u6C7A\u52DD\u53D6\u6D88\u30FB\u7D50\u679C\u4FDD\u7BA1", (x) => cancelFinals(x, s2.id, r, ack));
       break;
     }
     case "xRegenerate": {
       ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
-      const r = reason("\u518D\u751F\u6210\u7406\u7531");
-      const ack = confirm("\u73FE\u5728\u306E\u7D50\u679C\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u65B0\u3057\u3044\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u307E\u3059\u304B\uFF1F");
+      const r = await reason("\u518D\u751F\u6210\u7406\u7531");
+      const ack = await confirmWithHelp("\u73FE\u5728\u306E\u7D50\u679C\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u65B0\u3057\u3044\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u307E\u3059\u304B\uFF1F");
       ensure(ack, "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
       await c.save("\u7D44\u5408\u305B\u518D\u751F\u6210", (x) => {
         regenerate(x, s2.id, r, ack);
@@ -110938,13 +111233,13 @@ async function advancedAction(c, act2, b) {
     }
     case "xLock": {
       ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
-      const r = reason();
+      const r = await reason();
       await c.save("\u7D44\u5408\u305B\u78BA\u5B9A\u72B6\u614B", (x) => lockDraw(x, s2.id, !s2.locked, r));
       break;
     }
     case "xBracket": {
       ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
-      const r = reason();
+      const r = await reason();
       const slots = v("bracketSlots").split(/\r?\n/).map((x) => x.trim() === "-" ? "" : /^\d+$/.test(x.trim()) ? s2.groups[0].entries[Number(x.trim()) - 1] ?? "\u7121\u52B9" : x.trim());
       await c.save("\u624B\u52D5\u67A0\u914D\u7F6E", (x) => editBracket(x, s2.id, slots, r));
       break;
@@ -110956,7 +111251,7 @@ async function advancedAction(c, act2, b) {
       });
       break;
     case "xEventRule": {
-      const r = reason();
+      const r = await reason();
       await c.save("\u7A2E\u76EE\u8A2D\u5B9A", (x) => {
         const type = v("xType"), sizes = v("xTeamSizes").split(",").map(Number);
         updateEvent(x, eid2, { type, rule: { base: n("xBase"), cap: v("xDeuce") === "yes" ? n("xCap") : n("xBase"), wins: n("xWins"), deuce: v("xDeuce") === "yes" }, ...type === "team" ? { team: { ...v("xTieBreak") === "manual" ? { tieBreak: "manual" } : {}, allowDraw: v("xAllowDraw") === "yes", drawValue: Number(v("xDrawValue")), ...v("xEligibility").trim() ? { eligibility: JSON.parse(v("xEligibility")) } : {}, mode: v("xTeamMode"), rubbers: sizes.length, maxAppearances: n("xMaxAppear"), orderSizes: sizes, ranking: v("xRanking").split(",") } } : {} }, r);
@@ -110964,10 +111259,10 @@ async function advancedAction(c, act2, b) {
       break;
     }
     case "xClearEventDraws": {
-      const r = reason("\u5168\u7D44\u5408\u305B\u53D6\u6D88\u7406\u7531");
+      const r = await reason("\u5168\u7D44\u5408\u305B\u53D6\u6D88\u7406\u7531");
       const ms = t2.matches.filter((m) => m.eventId === eid2);
       ensure(!ms.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u53D6\u6D88\u304C\u5148\u3067\u3059");
-      ensure(confirm(`\u7A2E\u76EE\u306E${ms.length}\u8A66\u5408\u3092\u7D50\u679C\u3054\u3068\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88\u3057\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
+      ensure(await confirmWithHelp(`\u7A2E\u76EE\u306E${ms.length}\u8A66\u5408\u3092\u7D50\u679C\u3054\u3068\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88\u3057\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
       await c.save("\u53C2\u52A0\u8005\u5909\u66F4\u524D\u306E\u7D44\u5408\u305B\u4FDD\u7BA1", (x) => archive(x, x.stages.filter((s3) => s3.eventId === eid2).map((s3) => s3.id), r));
       break;
     }
@@ -110975,17 +111270,17 @@ async function advancedAction(c, act2, b) {
     case "xEntryRemove": {
       const p = eventOf(t2, eid2).entries.find((p2) => p2.id === v("xEntry"));
       ensure(p, "\u53C2\u52A0\u8005\u306A\u3057");
-      const r = reason();
+      const r = await reason();
       await c.save("\u53C2\u52A0\u8005\u5909\u66F4\uFF1A" + r, (x) => replaceEntry(x, eid2, { ...p, name: v("xEntryName") || p.name, club: v("xEntryClub"), players: v("xEntryPlayers") ? v("xEntryPlayers").split("/") : p.players, reception: v("xReception") }, act2 === "xEntryRemove"));
       break;
     }
     case "xMasterAdd": {
-      let club = (await db2.rows("masters")).find((m) => m.kind === "club" && m.name === v("masterClub"));
-      if (!club && v("masterClub")) {
-        club = { id: uid(), name: v("masterClub"), kind: "club" };
-        await saveClub(db2, { ...club, status: "\u6709\u52B9" });
-      }
-      await savePlayer(db2, { id: uid(), name: v("masterName"), kana: v("masterKana"), gender: v("masterGender"), grade: v("masterGrade"), clubId: club?.id || "", status: "\u6709\u52B9" });
+      await addMasterPlayer(db2, {
+        name: v("masterName"),
+        kana: v("masterKana"),
+        gender: v("masterGender"),
+        grade: v("masterGrade")
+      }, v("masterClub"));
       await c.render();
       break;
     }
@@ -111015,14 +111310,16 @@ async function advancedAction(c, act2, b) {
       const data2 = JSON.parse(await f.text());
       ensure(data2.format === "bdmt-masters-v1" && Array.isArray(data2.rows) && data2.rows.length <= 1e4, "\u5F62\u5F0F\u4E0D\u6B63");
       for (const p of data2.rows) ensure(/^[\w-]{1,100}$/.test(p.id) && p.name?.trim() && ["club", "player"].includes(p.kind) && (p.kind === "club" || typeof p.clubId === "string" && ["\u6709\u52B9", "\u4F11\u6B62"].includes(p.status || "")), "\u30DE\u30B9\u30BF\u30FC\u9805\u76EE\u4E0D\u6B63");
-      ensure(confirm(`${data2.rows.length}\u4EF6\u3092\u8FFD\u52A0\u3002ID\u91CD\u8907\u306F\u5168\u4F53\u3092\u62D2\u5426\u3057\u307E\u3059\u3002`), "\u4E2D\u6B62");
+      ensure(await confirmWithHelp(`${data2.rows.length}\u4EF6\u3092\u8FFD\u52A0\u3002ID\u91CD\u8907\u306F\u5168\u4F53\u3092\u62D2\u5426\u3057\u307E\u3059\u3002`), "\u4E2D\u6B62");
       await db2.insertMany("masters", data2.rows);
       await c.render();
       break;
     }
     case "xMasterPractice": {
       const players = (await db2.rows("masters")).filter((p) => p.kind === "player" && p.status === "\u6709\u52B9");
-      const rounds = Number(prompt("\u7DF4\u7FD2\u306E\u5DE1\u6570", "5"));
+      const entered = await promptWithHelp("\u7DF4\u7FD2\u306E\u5DE1\u6570", "5");
+      if (entered === null) break;
+      const rounds = Number(entered);
       ensure(Number.isInteger(rounds), "\u5DE1\u6570\u3092\u5165\u529B");
       await c.save("\u30DE\u30B9\u30BF\u30FC\u9023\u643A\u7DF4\u7FD2", (x) => {
         generatePracticeFromMasters(x, players, x.courts, rounds);
@@ -111064,7 +111361,7 @@ async function advancedAction(c, act2, b) {
       const rows = mapRoster(sheet.rows, { name: n("colName") - 1, club: n("colClub") - 1, players: n("colPlayers") - 1, seed: n("colSeed") - 1 }, v("hasHeader") === "yes");
       if (act2 === "xMapPreview") document.getElementById("mappedPreview").textContent = JSON.stringify(rows, null, 2);
       else {
-        ensure(confirm(`${rows.length}\u7D44\u3092\u8FFD\u52A0\u3057\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
+        ensure(await confirmWithHelp(`${rows.length}\u7D44\u3092\u8FFD\u52A0\u3057\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
         await c.save("\u5217\u30DE\u30C3\u30D4\u30F3\u30B0\u53D6\u8FBC", (x) => rows.forEach((r) => addEntry(x, eid2, r.name, r.club, r.players, r.seed)));
       }
       break;
@@ -111079,7 +111376,7 @@ async function advancedAction(c, act2, b) {
     }
     case "xGasImport":
       ensure(migration && !migration.errors.length, "\u5148\u306B\u30D7\u30EC\u30D3\u30E5\u30FC\u3057\u3001\u30A8\u30E9\u30FC\u3092\u89E3\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-      ensure(confirm(`${migration.tournaments.length}\u5927\u4F1A\u3092\u5225ID\u3067\u53D6\u308A\u8FBC\u307F\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
+      ensure(await confirmWithHelp(`${migration.tournaments.length}\u5927\u4F1A\u3092\u5225ID\u3067\u53D6\u308A\u8FBC\u307F\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
       await db2.importBundle(migration.tournaments, migration.masterRecords);
       c.notice("\u5225\u5927\u4F1A\u3068\u3057\u3066\u53D6\u8FBC\u5B8C\u4E86\u3002\u79FB\u884C\u5831\u544A\u66F8\u3082\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
       break;
@@ -111088,19 +111385,26 @@ async function advancedAction(c, act2, b) {
       download(new Blob([JSON.stringify(migration, null, 2)], { type: "application/json" }), "GAS\u79FB\u884C\u5831\u544A.json");
       break;
     case "xScheduleImport": {
-      const f = document.getElementById("scheduleFile").files?.[0];
-      ensure(f, "CSV\u3092\u9078\u629E");
-      const rows = (await readSheets(await f.arrayBuffer(), f.name))[0].rows.slice(1);
-      await c.save("\u4E88\u5B9A\u8868\u53D6\u8FBC", (x) => {
+      const file = document.getElementById("scheduleFile").files?.[0];
+      ensure(file, "CSV\u3092\u9078\u629E");
+      const rows = (await readSheets(await file.arrayBuffer(), file.name))[0].rows.slice(1);
+      await c.save("\u4E88\u5B9A\u8868\u53D6\u8FBC", (draft) => {
         const ids = /* @__PURE__ */ new Set();
-        for (const r of rows) {
-          ensure(!ids.has(r[0]), "\u8A66\u5408ID\u91CD\u8907");
-          ids.add(r[0]);
-          const m = x.matches.find((m2) => m2.id === r[0]);
-          ensure(m && m.status === "waiting", "\u672A\u958B\u59CB\u8A66\u5408ID\u3092\u6307\u5B9A");
-          Object.assign(m, { court: Number(r[1]), time: Number(r[2]), duration: Number(r[3]) });
+        for (const [index, row] of rows.entries()) {
+          const [id, ...values2] = row.map((value2) => value2.trim());
+          ensure(
+            id && values2.length === 3 && values2.every((value2) => /^\d+$/.test(value2)),
+            `\u4E88\u5B9A\u8868CSV\u306E\u30C7\u30FC\u30BF\u884C${index + 1}\uFF1A\u8A66\u5408ID\u3092\u6307\u5B9A\u3057\u3001\u30B3\u30FC\u30C8\u756A\u53F7\u30FB\u958B\u59CB\u5206\u30FB\u6240\u8981\u5206\u306F\u7A7A\u6B04\u306B\u305B\u305A0\u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044`
+          );
+          ensure(!ids.has(id), "\u8A66\u5408ID\u91CD\u8907");
+          ids.add(id);
+          const match = draft.matches.find((m) => m.id === id);
+          ensure(match, "\u4E88\u5B9A\u8868CSV\u306E\u8A66\u5408ID\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093");
+          ensure(canEditSchedule(match), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
+          const [court, time2, duration] = values2.map(Number);
+          Object.assign(match, { court, time: time2, duration });
         }
-        validateSchedule(x);
+        validateSchedule(draft);
       });
       break;
     }
@@ -111129,21 +111433,21 @@ async function advancedAction(c, act2, b) {
       document.getElementById("main").innerHTML = button3("\u5370\u5237\u30FBPDF\u4FDD\u5B58", "print") + certificateHtml(t2, s2.id);
       break;
     case "xCertificateTemplate": {
-      const f = document.getElementById("certificateBg").files?.[0];
-      let background = t2.certificate?.background || "";
-      if (f) {
-        ensure(["image/png", "image/jpeg"].includes(f.type) && f.size <= 2 * 1024 * 1024, "PNG/JPEG 2MB\u4EE5\u5185");
-        background = await new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = () => resolve(String(r.result));
-          r.onerror = () => reject(r.error);
-          r.readAsDataURL(f);
-        });
-      }
-      const template = { background, x: n("certX"), y: n("certY"), fontSize: n("certFont") };
+      const file = document.getElementById("certificateBg").files?.[0];
+      const template = { background: t2.certificate?.background || "", x: n("certX"), y: n("certY"), fontSize: n("certFont") };
       ensure(Math.abs(template.x) <= 200 && Math.abs(template.y) <= 300 && template.fontSize >= 12 && template.fontSize <= 80, "\u4F4D\u7F6E\u30FB\u6587\u5B57\u30B5\u30A4\u30BA\u3092\u78BA\u8A8D");
-      await c.save("\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8", (x) => {
-        x.certificate = template;
+      if (file) {
+        ensure(["image/png", "image/jpeg"].includes(file.type) && file.size <= 2 * 1024 * 1024, "PNG/JPEG 2MB\u4EE5\u5185");
+        template.background = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+        await validateCertificateBackground(template.background);
+      }
+      await c.save("\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8", (draft) => {
+        draft.certificate = template;
       });
       await db2.put("templates", { id: "certificate", ...template });
       break;
@@ -111157,27 +111461,29 @@ async function advancedAction(c, act2, b) {
       const f = document.getElementById("encryptedFile").files?.[0];
       ensure(f && f.size <= 31 * 1024 * 1024, "\u6697\u53F7\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E");
       const tour = await unpack(await decrypt(await f.arrayBuffer(), v("backupPassword")));
-      ensure(confirm(`${tour.name} / ${tour.matches.length}\u8A66\u5408 / \u66F4\u65B0${tour.revision}\u3002\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
+      ensure(await confirmWithHelp(`${tour.name} / ${tour.matches.length}\u8A66\u5408 / \u66F4\u65B0${tour.revision}\u3002\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F`), "\u4E2D\u6B62");
       await c.open(await db2.importCopy(tour));
       break;
     }
-    case "xPending":
-      await c.open(await db2.retryPending(b.dataset.id));
+    case "xPending": {
+      const operation = b.dataset.id;
+      await c.open(await db2.retryPending(operation, t2.id), operation);
       break;
+    }
     case "xDraftRestore": {
-      const d = (await db2.rows("drafts")).find((d2) => d2.id === b.dataset.id);
+      const d = (await db2.rows("drafts")).find((d2) => d2.id === b.dataset.id && draftBelongsTo(d2, t2.id));
       ensure(d, "\u4E0B\u66F8\u304D\u306A\u3057");
       await c.restoreInput(d);
       break;
     }
     case "xDraftInspect": {
-      const d = (await db2.rows("drafts")).find((d2) => d2.id === b.dataset.id);
+      const d = (await db2.rows("drafts")).find((d2) => d2.id === b.dataset.id && draftBelongsTo(d2, t2.id));
       ensure(d, "\u4E0B\u66F8\u304D\u306A\u3057");
       download(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }), "\u5165\u529B\u4E0B\u66F8\u304D.json");
       break;
     }
     case "xBackupConfirm":
-      ensure(confirm("\u30D5\u30A1\u30A4\u30EB\u30A2\u30D7\u30EA\u7B49\u3067.bdmt/.bdmtx\u306E\u5B9F\u7269\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u4F5C\u6210\u30DC\u30BF\u30F3\u3060\u3051\u3067\u306F\u5916\u90E8\u4FDD\u5B58\u306E\u4FDD\u8A3C\u306B\u306A\u308A\u307E\u305B\u3093\u3002"), "\u672A\u78BA\u8A8D");
+      ensure(await confirmWithHelp("\u30D5\u30A1\u30A4\u30EB\u30A2\u30D7\u30EA\u7B49\u3067.bdmt/.bdmtx\u306E\u5B9F\u7269\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u4F5C\u6210\u30DC\u30BF\u30F3\u3060\u3051\u3067\u306F\u5916\u90E8\u4FDD\u5B58\u306E\u4FDD\u8A3C\u306B\u306A\u308A\u307E\u305B\u3093\u3002"), "\u672A\u78BA\u8A8D");
       await confirmBackup(db2, t2);
       await c.render();
       break;
@@ -111190,15 +111496,17 @@ async function advancedAction(c, act2, b) {
       ensure(f && f.size <= 40 * 1024 * 1024, "40MiB\u4EE5\u5185\u306E\u4E16\u4EE3JSON\u3092\u9078\u629E");
       const text2 = await f.text(), proof = await readHistory(text2);
       if (act2 === "xHistoryPrune") {
-        ensure(confirm("\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u306B\u542B\u307E\u308C\u308B\u53E4\u3044\u5185\u90E8\u4E16\u4EE3\u3060\u3051\u3092\u524A\u9664\u3057\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
+        ensure(await confirmWithHelp("\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u306B\u542B\u307E\u308C\u308B\u53E4\u3044\u5185\u90E8\u4E16\u4EE3\u3060\u3051\u3092\u524A\u9664\u3057\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
         await pruneSnapshots(db2, t2, text2, n("historyKeep"));
         c.notice("\u4E16\u4EE3\u306ESHA\u3092\u7167\u5408\u3057\u5185\u90E8\u4E16\u4EE3\u3092\u6574\u7406\u3057\u307E\u3057\u305F");
       } else {
-        const revision = Number(prompt("\u5FA9\u5143\u3059\u308B\u66F4\u65B0\u756A\u53F7\uFF1A" + [proof.current, ...proof.snapshots].map((r) => r.revision).join(",")));
+        const requested = await promptWithHelp("\u5FA9\u5143\u3059\u308B\u66F4\u65B0\u756A\u53F7\uFF1A" + [proof.current, ...proof.snapshots].map((r) => r.revision).join(","));
+        if (requested === null) break;
+        const revision = Number(requested);
         const row = [proof.current, ...proof.snapshots].find((r) => r.revision === revision);
         ensure(row, "\u4E16\u4EE3\u306A\u3057");
         const incoming = validate(JSON.parse(row.json));
-        ensure(confirm(incoming.name + " / \u66F4\u65B0" + revision + " / " + incoming.matches.length + "\u8A66\u5408\u3092\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
+        ensure(await confirmWithHelp(incoming.name + " / \u66F4\u65B0" + revision + " / " + incoming.matches.length + "\u8A66\u5408\u3092\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
         await c.open(await db2.importCopy(incoming));
       }
       break;
@@ -111283,6 +111591,7 @@ var epoch = 0;
 var saving = false;
 var draftToApply;
 var retry;
+var retryForCurrentTournament = () => retry?.t.id === t?.id ? retry : void 0;
 var section = (title3, body) => `<section><h2>${esc(title3)}</h2>${body}</section>`;
 var button4 = (text2, act2, extra = "") => `<button data-act="${act2}" ${extra}>${esc(text2)}</button>`;
 var input3 = (label2, id, value2 = "", type = "text") => `<label for="${id}">${esc(label2)}</label><input id="${id}" type="${type}" value="${esc(value2)}">`;
@@ -111434,7 +111743,7 @@ async function render() {
   if (page === "home") {
     const list = await db.list();
     if (token !== epoch) return;
-    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", `<p class="muted">\u5404\u7AEF\u672B\u304C\u72EC\u7ACB\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u5927\u4F1A\u958B\u59CB\u524D\u3068\u7D42\u4E86\u5F8C\u306B\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>${table9(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list.map((x) => [esc(x.name), esc(x.date), x.revision, button4("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled" : ""}`)]))}`) + section("\u30C1\u30FC\u30E0\u3068\u7DF4\u7FD2", button4("\u30C1\u30FC\u30E0\u7BA1\u7406", "nav", 'data-page="community"') + button4("\u7DF4\u7FD2\u3092\u958B\u304F", "nav", 'data-page="practice-home"')) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input3("\u5927\u4F1A\u540D", "newName") + button4("\u65B0\u898F\u4F5C\u6210", "create")) + section("\u5FA9\u65E7\u30FB\u8A3A\u65AD", button4("\u5168\u5927\u4F1A\u306E\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u8868\u793A", "recovery") + button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")) + section("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u304B\u3089\u53D6\u8FBC", `<input type="file" id="importFile" accept=".bdmt">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}`);
+    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", `<p class="muted">\u5404\u7AEF\u672B\u304C\u72EC\u7ACB\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u5927\u4F1A\u958B\u59CB\u524D\u3068\u7D42\u4E86\u5F8C\u306B\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>${table9(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list.map((x) => [esc(x.name), esc(x.date), x.revision, button4("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled" : ""}`)]))}`) + section("\u30C1\u30FC\u30E0\u3068\u7DF4\u7FD2", button4("\u30C1\u30FC\u30E0\u7BA1\u7406", "nav", 'data-page="community"') + button4("\u7DF4\u7FD2\u3092\u958B\u304F", "nav", 'data-page="practice-home"')) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input3("\u5927\u4F1A\u540D", "newName") + button4("\u65B0\u898F\u4F5C\u6210", "create")) + section("\u5FA9\u65E7\u30FB\u8A3A\u65AD", button4("\u5168\u5927\u4F1A\u306E\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u8868\u793A", "recovery") + button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")) + section("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u304B\u3089\u53D6\u8FBC", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}`);
     return;
   }
   if (page === "recovery") {
@@ -111453,10 +111762,6 @@ async function render() {
       "\u5168\u5927\u4F1A\u306E\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7",
       '<p>\u5FA9\u5143\u306F\u5225\u5927\u4F1A\u3068\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002</p><ul class="snapshot-list">' + rows + "</ul>" + button4("\u5927\u4F1A\u4E00\u89A7\u3078", "nav", 'data-page="home"')
     );
-    return;
-  }
-  if (page === "help") {
-    $2("main").innerHTML = section("iPhone\u3067\u4F7F\u3046", `<ol><li>\u914D\u5E03\u7528dist\u306E\u5168\u30D5\u30A1\u30A4\u30EB\u3092\u540C\u3058HTTPS URL\u3078\u914D\u7F6E\u3057\u307E\u3059\u3002\u521D\u56DE\u306F\u901A\u4FE1\u304C\u5FC5\u8981\u3067\u3059\u3002</li><li>Safari\u3067\u958B\u304D\u300C\u5171\u6709\u300D\u2192\u300C\u30DB\u30FC\u30E0\u753B\u9762\u306B\u8FFD\u52A0\u300D\u3002\u30DB\u30FC\u30E0\u753B\u9762\u304B\u3089\u8D77\u52D5\u3057\u3066\u304F\u3060\u3055\u3044\u3002</li><li>\u300C\u30AA\u30D5\u30E9\u30A4\u30F3\u6E96\u5099\u5B8C\u4E86\u300D\u3092\u78BA\u8A8D\u3057\u3001\u4E00\u5EA6\u7D42\u4E86\u3057\u3066\u6A5F\u5185\u30E2\u30FC\u30C9\u3067\u518D\u8D77\u52D5\u3057\u307E\u3059\u3002</li><li>\u7DF4\u7FD2\u7528\u5927\u4F1A\u3092\u4F5C\u6210\u3057\u3001\u5F97\u70B9\u4FDD\u5B58\u2192\u518D\u8D77\u52D5\u2192\u30D5\u30A1\u30A4\u30EB\u51FA\u529B\u2192\u5FA9\u5143\u307E\u3067\u78BA\u8A8D\u3057\u307E\u3059\u3002</li></ol><p>\u30DB\u30FC\u30E0\u753B\u9762\u7248\u3068Safari\u30BF\u30D6\u3001\u5225\u306EURL\u3067\u306F\u4FDD\u5B58\u9818\u57DF\u304C\u7570\u306A\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002\u5229\u7528\u3059\u308B\u8D77\u52D5\u65B9\u6CD5\u3068URL\u3092\u56FA\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p><p>\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306F\u300C\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u4F5C\u6210\u300D\u2192\u5171\u6709\u2192\u300C\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58\u300D\u3002\u4FDD\u5B58\u5148\u3067\u5B9F\u30D5\u30A1\u30A4\u30EB\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u81EA\u52D5\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8\u3082\u540C\u3058\u30D6\u30E9\u30A6\u30B6\u4FDD\u5B58\u9818\u57DF\u5185\u306A\u306E\u3067\u3001\u5916\u90E8\u4FDD\u5B58\u306E\u4EE3\u308F\u308A\u306B\u306F\u306A\u308A\u307E\u305B\u3093\u3002</p><p>\u5370\u5237\u753B\u9762\u304B\u3089PDF\u4FDD\u5B58\u304C\u53EF\u80FD\u3067\u3059\u3002iPhone\u3067\u306F\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u62E1\u5927\u3057\u3066\u5171\u6709\u2192\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p><p>RC3\uFF1A\u904B\u55B6\u8A2D\u5B9A\u306B\u540C\u9806\u4F4D\u88C1\u5B9A\u30FB\u6C7A\u52DD\u53D6\u6D88\u30FB\u56E3\u4F53\u30EB\u30FC\u30EB\u30FBGAS\u79FB\u884C\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u8FFD\u52A0\u3057\u307E\u3057\u305F\u3002\u5B9F\u5927\u4F1A\u524D\u306B\u540C\u68B1\u306E\u53D7\u5165\u30C1\u30A7\u30C3\u30AF\u3092\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>`);
     return;
   }
   if (page === "community" || page === "practice-home") {
@@ -111583,19 +111888,31 @@ async function render() {
       else html += section(s2.name, table9(["\u56DE\u6226", "\u756A\u53F7", "\u5DE6", "\u53F3", "\u52DD\u8005"], t.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").map((m) => [m.round, esc(label(m, t)), name5(m.left), name5(m.right), m.winner ? name5(m.winner) : "\u672A\u78BA\u5B9A"])));
     }
   }
-  if (page === "results") html += section(
-    "\u500B\u5225PDF\u51FA\u529B",
-    select3("\u5E33\u7968", "pdfKind", [{ id: "draw", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D44\u5408\u305B" }, { id: "bracket", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D50\u679C" }, { id: "results", name: "\u9078\u629E\u7A2E\u76EE\u306E\u8A66\u5408\u7D50\u679C\u4E00\u89A7" }, { id: "team-league", name: "\u9078\u629E\u7A2E\u76EE\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" }, { id: "all-courts", name: "\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB" }, { id: "court", name: "\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868" }]) + select3("\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868\u306E\u30B3\u30FC\u30C8", "pdfCourt", Array.from({ length: timetableCourts(t) }, (_2, i) => ({ id: String(i + 1), name: i + 1 + "\u30B3\u30FC\u30C8" }))) + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19", "pdfOrientation", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5185\u5BB9", "pdfPreset", [{ id: "simple", name: "\u7C21\u6613\u7248 \xB7 \u8A66\u5408\u756A\u53F7\u3068\u6642\u523B" }, { id: "standard", name: "\u6A19\u6E96\u7248 \xB7 \u9078\u624B\u540D\u3082\u8868\u793A" }, { id: "detail", name: "\u8A73\u7D30\u7248 \xB7 \u9078\u624B\u540D\u30FB\u6240\u5C5E\u30FB\u9032\u884C\u72B6\u614B" }, { id: "custom", name: "\u30AB\u30B9\u30BF\u30E0" }]) + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5206\u5272", "pdfSplit", [
-      { id: "one", name: "\u5168\u65E5\u7A0B\u30921\u30DA\u30FC\u30B8" },
-      { id: "days", name: "\u958B\u50AC\u65E5\u3054\u3068" },
-      { id: "boundaries", name: "\u8A66\u5408\u756A\u53F7\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
-      { id: "events", name: "\u7A2E\u76EE\u3054\u3068" },
-      { id: "stages", name: "\u30B9\u30C6\u30FC\u30B8\u3054\u3068" },
-      { id: "rounds", name: "\u30E9\u30A6\u30F3\u30C9\u3054\u3068" },
-      { id: "times", name: "\u6307\u5B9A\u65E5\u6642\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
-      { id: "ranges", name: "\u30DA\u30FC\u30B8\u3054\u3068\u306B\u7BC4\u56F2\u30FB\u8A66\u5408\u3092\u6307\u5B9A" }
-    ], t.printSplit?.kind ?? "one") + `<label for="pdfSplitText">\u5206\u5272\u306E\u8A73\u7D30</label><textarea id="pdfSplitText" rows="3">${esc(formatPrintSplit(t, t.printSplit))}</textarea><p>\u8A66\u5408\u756A\u53F7\u6307\u5B9A\u306F BS-41 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3057\u3001\u8907\u6570\u5883\u754C\u306F1\u884C\u305A\u3064\u5165\u529B\u3002\u65E5\u6642\u306F YYYY-MM-DD HH:MM\u3002\u7BC4\u56F2\u306F\u300C\u30DA\u30FC\u30B8\u898B\u51FA\u3057 | BS:best:8; GS:matches:GS-1,GS-3\u300D\u30921\u884C\u305A\u3064\u3002\u672A\u6307\u5B9A\u306F\u5225\u30DA\u30FC\u30B8\u306B\u6B8B\u3057\u307E\u3059\u3002</p>` + rangeGuide(t) + button4("PDF\u5206\u5272\u8A2D\u5B9A\u3092\u4FDD\u5B58", "savePdfSplit") + `<div class="actions"><label><input type="checkbox" id="pdfNames"> \u9078\u624B\u540D</label><label><input type="checkbox" id="pdfClubs"> \u6240\u5C5E</label><label><input type="checkbox" id="pdfStatus"> \u9032\u884C\u72B6\u614B</label></div>` + button4("\u9078\u629E\u3057\u305FPDF\u3092\u4F5C\u6210", "preparePdf")
-  );
+  if (page === "results") {
+    const prefs = t.schedulePdf;
+    html += section(
+      "\u500B\u5225PDF\u51FA\u529B",
+      select3("\u5E33\u7968", "pdfKind", [{ id: "draw", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D44\u5408\u305B" }, { id: "bracket", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D50\u679C" }, { id: "results", name: "\u9078\u629E\u7A2E\u76EE\u306E\u8A66\u5408\u7D50\u679C\u4E00\u89A7" }, { id: "team-league", name: "\u9078\u629E\u7A2E\u76EE\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" }, { id: "all-courts", name: "\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB" }, { id: "court", name: "\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868" }]) + select3("\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868\u306E\u30B3\u30FC\u30C8", "pdfCourt", [...Array.from({ length: timetableCourts(t) }, (_2, i) => ({ id: String(i + 1), name: i + 1 + "\u30B3\u30FC\u30C8" })), { id: "0", name: "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u306E\u307F" }]) + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19", "pdfOrientation", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }], prefs?.landscape ? "landscape" : "portrait") + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5185\u5BB9", "pdfPreset", [{ id: "simple", name: "\u7C21\u6613\u7248 \xB7 \u8A66\u5408\u756A\u53F7\u3068\u6642\u523B" }, { id: "standard", name: "\u6A19\u6E96\u7248 \xB7 \u9078\u624B\u540D\u3082\u8868\u793A" }, { id: "detail", name: "\u8A73\u7D30\u7248 \xB7 \u9078\u624B\u540D\u30FB\u6240\u5C5E\u30FB\u9032\u884C\u72B6\u614B" }, { id: "custom", name: "\u30AB\u30B9\u30BF\u30E0" }], prefs?.preset ?? "simple") + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u958B\u50AC\u65E5", "pdfDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))], prefs?.date) + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7A2E\u76EE", "pdfEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], prefs?.eventId) + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5206\u5272", "pdfSplit", [
+        { id: "one", name: "\u5168\u65E5\u7A0B\u30921\u30DA\u30FC\u30B8" },
+        { id: "days", name: "\u958B\u50AC\u65E5\u3054\u3068" },
+        { id: "boundaries", name: "\u8A66\u5408\u756A\u53F7\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
+        { id: "events", name: "\u7A2E\u76EE\u3054\u3068" },
+        { id: "stages", name: "\u30B9\u30C6\u30FC\u30B8\u3054\u3068" },
+        { id: "rounds", name: "\u30E9\u30A6\u30F3\u30C9\u3054\u3068" },
+        { id: "times", name: "\u6307\u5B9A\u65E5\u6642\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
+        { id: "ranges", name: "\u30DA\u30FC\u30B8\u3054\u3068\u306B\u7BC4\u56F2\u30FB\u8A66\u5408\u3092\u6307\u5B9A" }
+      ], t.printSplit?.kind ?? "one") + `<label for="pdfSplitText">\u5206\u5272\u306E\u8A73\u7D30</label><textarea id="pdfSplitText" rows="3">${esc(formatPrintSplit(t, t.printSplit))}</textarea><p>\u8A66\u5408\u756A\u53F7\u6307\u5B9A\u306F BS-41 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3057\u3001\u8907\u6570\u5883\u754C\u306F1\u884C\u305A\u3064\u5165\u529B\u3002\u65E5\u6642\u306F YYYY-MM-DD HH:MM\u3002\u7BC4\u56F2\u306F\u300C\u30DA\u30FC\u30B8\u898B\u51FA\u3057 | BS:best:8; GS:matches:GS-1,GS-3\u300D\u30921\u884C\u305A\u3064\u3002\u672A\u6307\u5B9A\u306F\u5225\u30DA\u30FC\u30B8\u306B\u6B8B\u3057\u307E\u3059\u3002</p>` + rangeGuide(t) + `<fieldset><legend>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8A18\u8F09\u9805\u76EE</legend><div class="actions">
+   <label><input type="checkbox" checked disabled> \u8A66\u5408\u756A\u53F7\u30FB\u7A2E\u76EE\u30B3\u30FC\u30C9</label>
+   <label><input type="checkbox" id="pdfTime" ${prefs?.time === false ? "" : "checked"}> \u8A66\u5408\u4E88\u5B9A\u6642\u523B</label>
+   <label><input type="checkbox" id="pdfNames" ${prefs?.names ? "checked" : ""}> \u9078\u624B\u540D</label>
+   <label><input type="checkbox" id="pdfClubs" ${prefs?.clubs ? "checked" : ""}> \u6240\u5C5E\u30C1\u30FC\u30E0\u540D</label>
+   <label><input type="checkbox" id="pdfStatus" ${prefs?.status ? "checked" : ""}> \u9032\u884C\u72B6\u6CC1</label>
+   <label><input type="checkbox" id="pdfAutoPages" ${prefs?.autoPages ? "checked" : ""}> \u884C\u6570\u306B\u5FDC\u3058\u3066\u81EA\u52D5\u6539\u30DA\u30FC\u30B8\uFF08\u5168\u65E5\u7A0B\u30FB\u958B\u50AC\u65E5\u3054\u3068\uFF09</label>
+   <label><input type="checkbox" id="pdfScore" ${prefs?.score ? "checked" : ""}> \u8A66\u5408\u7D50\u679C\u30FB\u30B9\u30B3\u30A2</label>
+   <label><input type="checkbox" id="pdfReferee" ${prefs?.referee ? "checked" : ""}> \u5BE9\u5224\u62C5\u5F53</label>
+   </div></fieldset>` + button4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u3092\u4FDD\u5B58", "savePdfSplit") + button4("\u9078\u629E\u3057\u305FPDF\u3092\u4F5C\u6210", "preparePdf")
+    );
+  }
   if (page === "results") {
     const sheets2 = t.matches.filter((m) => m.eventId === eid && m.left && m.right && m.status !== "bye" && (eventOf(t, m.eventId).type !== "team" || !!m.rubbers?.length));
     const multi = new Set(t.matches.filter((m) => m.left && m.right && m.status !== "bye" && (eventOf(t, m.eventId).type !== "team" || !!m.rubbers?.length)).map((m) => m.eventId)).size > 1;
@@ -111612,7 +111929,7 @@ async function render() {
   if (page === "backup") {
     const snapshots = (await db.rows("snapshots")).filter((x) => x.tournamentId === t.id).sort((a, b) => b.revision - a.revision);
     if (token !== epoch) return;
-    html = section("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7", `<p>\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8\u306F\u76F4\u8FD120\u4E16\u4EE3\u3067\u3059\u3002\u7AEF\u672B\u6545\u969C\u30FB\u30D6\u30E9\u30A6\u30B6\u30C7\u30FC\u30BF\u6D88\u53BB\u306B\u306F\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002</p><div class="actions">${button4("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210", "export")}${button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")}${button4("\u4FDD\u5B58\u9818\u57DF\u306E\u72B6\u614B", "storageInfo")}${button4("\u4FDD\u5B58\u3092\u518D\u8A66\u884C", "retry", retry ? "" : "disabled")}</div><div id="downloadArea"></div><p id="storageInfo"></p>`) + section("\u5FA9\u5143\u30FB\u30E1\u30A4\u30F3\u30B5\u30D6\u7167\u5408", `<input type="file" id="importFile" accept=".bdmt"><div class="actions">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}${button4("\u73FE\u5728\u306E\u5927\u4F1A\u3068\u7167\u5408", "compare")}</div><div id="comparison"></div>`) + section("\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8", '<ul class="snapshot-list">' + snapshots.map((s2) => `<li><strong>${esc(t.name)}</strong><span>\u66F4\u65B0 ${s2.revision}\u3000${esc(new Date(s2.savedAt).toLocaleString("ja-JP"))}</span>${button4("\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "snapshot", `data-id="${esc(s2.id)}"`)}</li>`).join("") + "</ul>") + section("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u306E\u6551\u51FA", button4("\u524A\u9664\u6E08\u307F\u4E00\u89A7\u3092\u8868\u793A", "trash") + '<div id="trashList"></div>');
+    html = section("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7", `<p>\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8\u306F\u76F4\u8FD120\u4E16\u4EE3\u3067\u3059\u3002\u7AEF\u672B\u6545\u969C\u30FB\u30D6\u30E9\u30A6\u30B6\u30C7\u30FC\u30BF\u6D88\u53BB\u306B\u306F\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002</p><div class="actions">${button4("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210", "export") + button4("\u65E7\u7248\u5411\u3051ZIP\u3092\u4F5C\u6210", "export", "data-legacy")}${button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")}${button4("\u4FDD\u5B58\u9818\u57DF\u306E\u72B6\u614B", "storageInfo")}${button4("\u4FDD\u5B58\u3092\u518D\u8A66\u884C", "retry", retryForCurrentTournament() ? "" : "disabled data-fixed-disabled")}</div><div id="downloadArea"></div><p id="storageInfo"></p>`) + section("\u5FA9\u5143\u30FB\u30E1\u30A4\u30F3\u30B5\u30D6\u7167\u5408", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream"><div class="actions">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}${button4("\u73FE\u5728\u306E\u5927\u4F1A\u3068\u7167\u5408", "compare")}</div><div id="comparison"></div>`) + section("\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8", '<ul class="snapshot-list">' + snapshots.map((s2) => `<li><strong>${esc(t.name)}</strong><span>\u66F4\u65B0 ${s2.revision}\u3000${esc(new Date(s2.savedAt).toLocaleString("ja-JP"))}</span>${button4("\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "snapshot", `data-id="${esc(s2.id)}"`)}</li>`).join("") + "</ul>") + section("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u306E\u6551\u51FA", button4("\u524A\u9664\u6E08\u307F\u4E00\u89A7\u3092\u8868\u793A", "trash") + '<div id="trashList"></div>');
   }
   $2("main").innerHTML = heading + html;
   if (page === "matches") mountVirtualTimetable($2("main"), t, showProgress, scheduleDay || void 0);
@@ -111662,27 +111979,32 @@ function captureDraft() {
     await db.log("\u4E0B\u66F8\u304D", e, "IndexedDB");
   });
 }
+function draftField(id) {
+  if (id === "event" || id === "stage") return;
+  const field = document.getElementById(id);
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement)) return;
+  if (!field.closest("#main") || field.type === "file" || field.type === "password") return;
+  return field;
+}
+function applyDraftField(id, value2) {
+  const field = draftField(id);
+  if (!field) return;
+  if (field instanceof HTMLInputElement && field.type === "checkbox") field.checked = value2 === "true";
+  else if (!(field instanceof HTMLSelectElement) || Array.from(field.options).some((option) => option.value === value2)) field.value = value2;
+}
 async function restoreDraft() {
   const key4 = draftKey(), token = epoch;
   if (!key4) return;
-  const ds = await db.rows("drafts");
+  const drafts = await db.rows("drafts");
   if (token !== epoch) return;
-  const d = ds.find((d2) => d2.id === key4);
-  if (d) {
-    if (d.base !== t.revision) {
-      notice("\u53E4\u3044\u66F4\u65B0\u756A\u53F7\u306E\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059\u3002\u4FDD\u5B58\u30FB\u5FA9\u65E7\u306E\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002", true);
-      return;
-    }
-    for (const [id, v2] of Object.entries(d.fields)) {
-      const field = document.getElementById(id);
-      if (field instanceof HTMLInputElement && field.type === "checkbox") {
-        field.checked = v2 === "true";
-        continue;
-      }
-      if (field && (!(field instanceof HTMLSelectElement) || Array.from(field.options).some((option) => option.value === v2))) field.value = v2;
-    }
-    notice("\u5165\u529B\u9014\u4E2D\u306E\u4E0B\u66F8\u304D\u3092\u5FA9\u5143\u3057\u307E\u3057\u305F");
+  const draft = drafts.find((d) => d.id === key4);
+  if (!draft || draft.eid && draft.eid !== eid || draft.sid && draft.sid !== sid) return;
+  if (draft.base !== t.revision) {
+    notice("\u53E4\u3044\u66F4\u65B0\u756A\u53F7\u306E\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059\u3002\u4FDD\u5B58\u30FB\u5FA9\u65E7\u306E\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002", true);
+    return;
   }
+  for (const [id, value2] of Object.entries(draft.fields)) applyDraftField(id, value2);
+  notice("\u5165\u529B\u9014\u4E2D\u306E\u4E0B\u66F8\u304D\u3092\u5FA9\u5143\u3057\u307E\u3057\u305F");
 }
 async function mutate(action, fn) {
   ensure(!saving, "\u4FDD\u5B58\u4E2D\u3067\u3059\u3002\u5B8C\u4E86\u5F8C\u306B\u64CD\u4F5C\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -111692,7 +112014,7 @@ async function mutate(action, fn) {
   fn(copy);
   if (scheduleNumberingLocked(t) || scheduleNumberingLocked(copy)) copy.scheduleNumbersLocked = true;
   validate(copy);
-  retry = { t: copy, expected: t.revision, op: uid(), action };
+  retry = { t: copy, expected: t.revision, op: uid(), action, draftId: draftKey() };
   saving = true;
   $2("main").inert = true;
   try {
@@ -111703,13 +112025,14 @@ async function mutate(action, fn) {
   }
 }
 async function persistRetry() {
-  ensure(retry, "\u518D\u8A66\u884C\u3059\u308B\u4FDD\u5B58\u304C\u3042\u308A\u307E\u305B\u3093");
+  const pending = retryForCurrentTournament();
+  ensure(pending, "\u4FDD\u5B58\u3092\u518D\u8A66\u884C\u3059\u308B\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
   notice("\u4FDD\u5B58\u4E2D\u2026");
-  await db.queue(retry.t, retry.expected, retry.op, retry.action, tab);
-  t = await db.retryPending(retry.op);
+  await db.queue(pending.t, pending.expected, pending.op, pending.action, tab);
+  t = await db.retryPending(pending.op, pending.t.id);
   changes?.postMessage({ id: t.id, revision: t.revision, tab });
   retry = void 0;
-  await db.removeDraft(draftKey());
+  await db.removeDraft(pending.draftId);
   await render();
   notice(`\u4FDD\u5B58\u5B8C\u4E86 \xB7 \u66F4\u65B0 ${t.revision}\uFF08\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3082\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\uFF09`);
 }
@@ -111728,31 +112051,78 @@ function games(prefix2 = "game") {
   }
   return list;
 }
+function readSchedulePdf() {
+  return {
+    landscape: val2("pdfOrientation") === "landscape",
+    names: checked("pdfNames"),
+    clubs: checked("pdfClubs"),
+    status: checked("pdfStatus"),
+    referee: checked("pdfReferee"),
+    score: checked("pdfScore"),
+    autoPages: checked("pdfAutoPages"),
+    time: checked("pdfTime"),
+    date: val2("pdfDate"),
+    eventId: val2("pdfEvent"),
+    preset: val2("pdfPreset")
+  };
+}
 async function fileTournament() {
   const f = $2("importFile").files?.[0];
   ensure(f, "\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(f.size <= 30 * 1024 * 1024, "\u30D5\u30A1\u30A4\u30EB\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
   return unpack(await f.arrayBuffer());
 }
+async function compareDraft(draft) {
+  ensure(t && draftBelongsTo(draft, t.id), "\u4E0B\u66F8\u304D\u306E\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+  page = draft.page || draft.id.split(":").at(-2) || "manage";
+  mid = draft.mid || draft.id.split(":").at(-1) || "";
+  eid = draft.eid || eid;
+  sid = draft.sid || sid;
+  await render();
+  draftToApply = draft;
+  const overlay = document.createElement("dialog");
+  overlay.id = "draftCompare";
+  overlay.className = "draft-dialog";
+  overlay.setAttribute("aria-labelledby", "draftCompareTitle");
+  const comparison = Object.entries(draft.fields).flatMap(([id, value2], index) => {
+    const field = draftField(id);
+    if (!field) return [];
+    const label2 = field.labels?.[0]?.textContent?.trim() || field.getAttribute("aria-label") || id;
+    const checkbox = field instanceof HTMLInputElement && field.type === "checkbox";
+    const current = checkbox ? String(field.checked) : field.value;
+    const description = (saved) => {
+      if (checkbox) return saved === "true" ? "\u30AA\u30F3" : "\u30AA\u30D5";
+      if (field instanceof HTMLSelectElement) return Array.from(field.options).find((option) => option.value === saved)?.label || (saved ? "\uFF08\u73FE\u5728\u9078\u3079\u306A\u3044\u5024\uFF09" : "\uFF08\u7A7A\u6B04\uFF09");
+      return saved || "\uFF08\u7A7A\u6B04\uFF09";
+    };
+    return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label2)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value2))}</label>`;
+  });
+  overlay.innerHTML = '<h2 id="draftCompareTitle">\u53E4\u3044\u4E0B\u66F8\u304D\u3068\u73FE\u5728\u753B\u9762\u3092\u6BD4\u8F03</h2><p>\u9078\u629E\u9805\u76EE\u3060\u3051\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143\u3057\u307E\u3059\u3002\u5927\u4F1A\u3078\u306E\u78BA\u5B9A\u4FDD\u5B58\u306F\u5225\u64CD\u4F5C\u3067\u3059\u3002</p>' + comparison.join("") + button4("\u9078\u629E\u9805\u76EE\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143", "draftApply") + button4("\u6BD4\u8F03\u3092\u9589\u3058\u308B", "draftClose");
+  overlay.addEventListener("close", () => {
+    overlay.remove();
+    draftToApply = void 0;
+  }, { once: true });
+  document.body.append(overlay);
+  showHelpableDialog(overlay);
+}
 function context2() {
-  return { t, db, eid: currentEvent()?.id || eid, sid, save: mutate, render, notice, restoreInput: async (d) => {
-    page = d.page || d.id.split(":").at(-2) || "manage";
-    mid = d.mid || d.id.split(":").at(-1) || "";
-    eid = d.eid || eid;
-    sid = d.sid || sid;
-    await render();
-    draftToApply = d;
-    const overlay = document.createElement("section");
-    overlay.id = "draftCompare";
-    overlay.className = "draft-dialog";
-    overlay.setAttribute("role", "dialog");
-    overlay.innerHTML = "<h2>\u53E4\u3044\u4E0B\u66F8\u304D\u3068\u73FE\u5728\u753B\u9762\u3092\u6BD4\u8F03</h2><p>\u9078\u629E\u9805\u76EE\u3060\u3051\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143\u3057\u307E\u3059\u3002\u5927\u4F1A\u3078\u306E\u78BA\u5B9A\u4FDD\u5B58\u306F\u5225\u64CD\u4F5C\u3067\u3059\u3002</p>" + Object.entries(d.fields).filter(([id]) => document.getElementById(id)).map(([id, value2], i) => `<label><input type="checkbox" id="draftChoice${i}" data-field="${esc(id)}">${esc(id)}<br>\u73FE\u5728\uFF1A${esc(val2(id))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(value2)}</label>`).join("") + button4("\u9078\u629E\u9805\u76EE\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143", "draftApply") + button4("\u6BD4\u8F03\u3092\u9589\u3058\u308B", "draftClose");
-    document.body.append(overlay);
-  }, open: async (value2) => {
-    t = value2;
-    page = "matches";
-    await render();
-  } };
+  return {
+    t,
+    db,
+    eid: currentEvent()?.id || eid,
+    sid,
+    save: mutate,
+    render,
+    notice,
+    restoreInput: compareDraft,
+    open: async (value2, completedOperation) => {
+      if (completedOperation && retry?.op === completedOperation) retry = void 0;
+      if (completedOperation) changes?.postMessage({ id: value2.id, revision: value2.revision, tab });
+      t = value2;
+      page = "matches";
+      await render();
+    }
+  };
 }
 async function act(action, b) {
   if (action.startsWith("cm")) {
@@ -111787,7 +112157,7 @@ async function act(action, b) {
           notice(String(error2), true);
         }
       });
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "regPairRank":
@@ -111807,14 +112177,14 @@ async function act(action, b) {
     case "calendarSave": {
       const days2 = parseDays(t, val2("competitionDays"));
       ensure(new Set(days2.map((d) => d.date)).size === days2.length, "\u958B\u50AC\u65E5\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      if (t.matches.some((m) => m.court) && !confirm("\u958B\u50AC\u65E5\u304C\u5909\u308F\u308B\u672A\u958B\u59CB\u8A66\u5408\u306E\u5272\u5F53\u3092\u89E3\u9664\u3057\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
+      if (t.matches.some((m) => m.court) && !await confirmWithHelp("\u958B\u50AC\u65E5\u304C\u5909\u308F\u308B\u672A\u958B\u59CB\u8A66\u5408\u306E\u5272\u5F53\u3092\u89E3\u9664\u3057\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
       await mutate("\u958B\u50AC\u65E5\u7A0B\u3092\u4FDD\u5B58", (c) => configureCalendar(c, days2));
       break;
     }
     case "calendarMove": {
       const id = val2("calendarMatch"), date = val2("calendarDestination");
       ensure(id && date, "\u8A66\u5408\u3068\u79FB\u52D5\u5148\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      if (!confirm("\u9078\u629E\u3057\u305F\u8A66\u5408\u3092\u79FB\u52D5\u3057\u3001\u30B3\u30FC\u30C8\u30FB\u6642\u523B\u3092\u672A\u5272\u5F53\u306B\u3057\u307E\u3059\u3002\u8A66\u5408\u756A\u53F7\u3068\u7D44\u5408\u305B\u306F\u4FDD\u6301\u3057\u307E\u3059\u3002")) break;
+      if (!await confirmWithHelp("\u9078\u629E\u3057\u305F\u8A66\u5408\u3092\u79FB\u52D5\u3057\u3001\u30B3\u30FC\u30C8\u30FB\u6642\u523B\u3092\u672A\u5272\u5F53\u306B\u3057\u307E\u3059\u3002\u8A66\u5408\u756A\u53F7\u3068\u7D44\u5408\u305B\u306F\u4FDD\u6301\u3057\u307E\u3059\u3002")) break;
       await mutate("\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u79FB\u52D5", (c) => moveFixture(c, id, date));
       break;
     }
@@ -111840,14 +112210,15 @@ async function act(action, b) {
       break;
     case "savePdfSplit": {
       const split = parsePrintSplit(t, val2("pdfSplit"), val2("pdfSplitText"));
-      splitTimetable(t, split);
-      const controls = ["pdfKind", "pdfCourt", "pdfOrientation", "pdfPreset"].map((id) => [id, val2(id)]);
-      const checkboxes = ["pdfNames", "pdfClubs", "pdfStatus"].map((id) => [id, checked(id)]);
-      await mutate("PDF\u5206\u5272\u8A2D\u5B9A\u3092\u4FDD\u5B58", (c) => {
+      const prefs = readSchedulePdf();
+      splitTimetable(t, split, schedulePdfMatches(t, prefs));
+      const kind = val2("pdfKind"), court = val2("pdfCourt");
+      await mutate("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u3092\u4FDD\u5B58", (c) => {
         c.printSplit = split;
+        c.schedulePdf = prefs;
       });
-      for (const [id, value2] of controls) $2(id).value = value2;
-      for (const [id, value2] of checkboxes) $2(id).checked = value2;
+      $2("pdfKind").value = kind;
+      $2("pdfCourt").value = court;
       break;
     }
     case "regFilter":
@@ -111891,7 +112262,7 @@ async function act(action, b) {
         await navigator.clipboard.writeText(id);
         notice("\u518D\u63D0\u51FA\u7528\u306E\u53C2\u52A0\u8005\u756A\u53F7\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F");
       } catch {
-        prompt("Excel\u518D\u63D0\u51FA\u7528\u306E\u53C2\u52A0\u8005\u756A\u53F7", id);
+        await promptWithHelp("Excel\u518D\u63D0\u51FA\u7528\u306E\u53C2\u52A0\u8005\u756A\u53F7", id);
       }
       break;
     }
@@ -111948,7 +112319,7 @@ async function act(action, b) {
           notice(String(e2), true);
         }
       });
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "regApplicationConfig":
@@ -111983,7 +112354,7 @@ async function act(action, b) {
           notice(String(e), true);
         }
       });
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "draftStart": {
@@ -112035,7 +112406,7 @@ async function act(action, b) {
         close();
         await render();
       }));
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "draftCommit": {
@@ -112071,16 +112442,17 @@ async function act(action, b) {
       break;
     }
     case "draftClose":
-      document.getElementById("draftCompare")?.remove();
+      document.querySelector("#draftCompare")?.close();
       break;
     case "draftApply": {
       ensure(draftToApply, "\u4E0B\u66F8\u304D\u306A\u3057");
-      document.querySelectorAll("#draftCompare input:checked").forEach((box) => {
-        const id = box.dataset.field;
-        const field = document.getElementById(id);
-        if (field) field.value = draftToApply.fields[id];
-      });
-      document.getElementById("draftCompare")?.remove();
+      for (const choice of document.querySelectorAll("#draftCompare input:checked")) {
+        const id = choice.dataset.field;
+        applyDraftField(id, draftToApply.fields[id]);
+      }
+      document.querySelector("#draftCompare")?.close();
+      syncGamePickers();
+      updateScorePreview();
       notice("\u9078\u629E\u3057\u305F\u4E0B\u66F8\u304D\u3092\u5165\u529B\u6B04\u3078\u623B\u3057\u307E\u3057\u305F\u3002\u78BA\u8A8D\u3057\u3066\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
       break;
     }
@@ -112150,10 +112522,10 @@ async function act(action, b) {
       break;
     case "practiceScore": {
       const p = t.practice.find((p2) => p2.id === b.dataset.session), m = p.matches.find((m2) => m2.id === b.dataset.id);
-      const value2 = prompt("\u5DE6-\u53F3\u306E\u7D42\u4E86\u5F97\u70B9\uFF0821\u70B9\u3001\u30C7\u30E5\u30FC\u30B9\u3042\u308A\u4E0A\u965030\uFF09", m.games[0]?.join("-") || "21-15");
+      const value2 = await promptWithHelp("\u5DE6-\u53F3\u306E\u7D42\u4E86\u5F97\u70B9\uFF0821\u70B9\u3001\u30C7\u30E5\u30FC\u30B9\u3042\u308A\u4E0A\u965030\uFF09", m.games[0]?.join("-") || "21-15");
       if (value2 === null) return;
       ensure(/^\d{1,2}-\d{1,2}$/.test(value2), "\u4F8B\uFF1A21-15");
-      const reason2 = m.games.length ? prompt("\u7DF4\u7FD2\u7D50\u679C\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
+      const reason2 = m.games.length ? await promptWithHelp("\u7DF4\u7FD2\u7D50\u679C\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       await mutate("\u7DF4\u7FD2\u5F97\u70B9\u4FDD\u5B58", (c) => {
         const before = structuredClone(m);
@@ -112267,7 +112639,7 @@ async function act(action, b) {
     }
     case "slotChoose": {
       const stage = t.stages.find((s2) => s2.id === sid);
-      ensure(stage.kind === "league" && !stage.locked && !t.matches.some((m) => m.stageId === sid && m.status !== "waiting") && !t.stages.some((s2) => s2.source === sid), "\u8A66\u5408\u958B\u59CB\u5F8C\u307E\u305F\u306F\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306F\u5165\u66FF\u3067\u304D\u307E\u305B\u3093");
+      ensure(stage.kind === "league" && !stage.locked && !t.matches.some((m) => m.stageId === sid && (m.status !== "waiting" || protectedFixture(m))) && !t.stages.some((s2) => s2.source === sid), "\u8A66\u5408\u958B\u59CB\u30FB\u5185\u8A33\u5165\u529B\u30FB\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306F\u5165\u66FF\u3067\u304D\u307E\u305B\u3093");
       const source = b.dataset.id;
       const candidates2 = stage.groups.flatMap((g) => g.entries).filter((id) => id !== source);
       const panel = document.createElement("dialog");
@@ -112291,7 +112663,7 @@ async function act(action, b) {
         }
       }));
       panel.addEventListener("close", () => panel.remove());
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "bracketSlot": {
@@ -112328,7 +112700,7 @@ async function act(action, b) {
         }
       }));
       panel.addEventListener("close", () => panel.remove());
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "swapEntry": {
@@ -112336,7 +112708,7 @@ async function act(action, b) {
       ensure(stage.kind === "league" && !stage.locked && !t.matches.some((m) => m.stageId === sid && m.status !== "waiting") && !t.stages.some((s2) => s2.source === sid), "\u958B\u59CB\u5F8C\u307E\u305F\u306F\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306F\u5165\u66FF\u3067\u304D\u307E\u305B\u3093");
       const source = b.dataset.id;
       const candidates2 = stage.groups.flatMap((g) => g.entries).filter((id) => id !== source);
-      const choice = prompt("\u4EA4\u63DB\u5148\u306E\u9078\u624B\u3092\u9078\u629E\uFF08\u756A\u53F7\uFF09\n" + candidates2.map((id, i) => `${i + 1}. ${ranked(id)}`).join("\n"));
+      const choice = await promptWithHelp("\u4EA4\u63DB\u5148\u306E\u9078\u624B\u3092\u9078\u629E\uFF08\u756A\u53F7\uFF09\n" + candidates2.map((id, i) => `${i + 1}. ${ranked(id)}`).join("\n"));
       if (choice === null) return;
       const index = Number(choice) - 1;
       ensure(Number.isInteger(index) && index >= 0 && index < candidates2.length, "\u9078\u629E\u756A\u53F7\u304C\u4E0D\u6B63\u3067\u3059");
@@ -112344,22 +112716,22 @@ async function act(action, b) {
       break;
     }
     case "entryDelete":
-      if (!confirm("\u3053\u306E\u53C2\u52A0\u8005\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F\u7D44\u5408\u305B\u751F\u6210\u5F8C\u306F\u62D2\u5426\u3055\u308C\u307E\u3059\u3002")) return;
+      if (!await confirmWithHelp("\u3053\u306E\u53C2\u52A0\u8005\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F\u7D44\u5408\u305B\u751F\u6210\u5F8C\u306F\u62D2\u5426\u3055\u308C\u307E\u3059\u3002")) return;
       await mutate("\u53C2\u52A0\u8005\u524A\u9664", (c) => removeEntry(c, eid, b.dataset.id));
       break;
     case "entryEdit": {
       const p = eventOf(t, eid).entries.find((p2) => p2.id === b.dataset.id);
-      const n2 = prompt("\u8868\u793A\u540D", p.name);
+      const n2 = await promptWithHelp("\u8868\u793A\u540D", p.name);
       if (n2 === null) return;
-      const club = prompt("\u6240\u5C5E", p.club);
+      const club = await promptWithHelp("\u6240\u5C5E", p.club);
       if (club === null) return;
-      const rank = prompt("\u6240\u5C5E\u5185\u30E9\u30F3\u30AF\uFF08\u6570\u5B57\u306E\u307F\u3001\u7A7A\u6B04\u53EF\uFF09", p.rank ? String(p.rank) : "");
+      const rank = await promptWithHelp("\u6240\u5C5E\u5185\u30E9\u30F3\u30AF\uFF08\u6570\u5B57\u306E\u307F\u3001\u7A7A\u6B04\u53EF\uFF09", p.rank ? String(p.rank) : "");
       if (rank === null) return;
       ensure(rank === "" || /^[1-9]\d*$/.test(rank), "\u30E9\u30F3\u30AF\u306F1\u4EE5\u4E0A\u306E\u6574\u6570");
-      const seed = prompt("\u30B7\u30FC\u30C9\u9806\u4F4D\uFF080\u306F\u6307\u5B9A\u306A\u3057\uFF09", String(p.seed));
+      const seed = await promptWithHelp("\u30B7\u30FC\u30C9\u9806\u4F4D\uFF080\u306F\u6307\u5B9A\u306A\u3057\uFF09", String(p.seed));
       if (seed === null) return;
       const team = eventOf(t, eid).type === "team";
-      const roster = team ? prompt("\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u306E\u6C0F\u540D\u307E\u305F\u306F\u5171\u901A\u9078\u624BID\uFF08/ \u533A\u5207\u308A\u3002\u540C\u540D\u5225\u4EBA\u306F\u5225ID\uFF09", p.players.some((x) => x.startsWith("TEAM-PENDING-")) ? "" : p.players.join("/")) : null;
+      const roster = team ? await promptWithHelp("\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u306E\u6C0F\u540D\u307E\u305F\u306F\u5171\u901A\u9078\u624BID\uFF08/ \u533A\u5207\u308A\u3002\u540C\u540D\u5225\u4EBA\u306F\u5225ID\uFF09", p.players.some((x) => x.startsWith("TEAM-PENDING-")) ? "" : p.players.join("/")) : null;
       if (team && roster === null) return;
       const members = team ? roster.split("/").map((x) => x.trim()).filter(Boolean) : p.players;
       ensure(!team || members.length > 0, "\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u30921\u540D\u4EE5\u4E0A\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -112369,7 +112741,10 @@ async function act(action, b) {
         ensure(!c.stages.some((s2) => s2.eventId === eid), "\u7D44\u5408\u305B\u5F8C\u306E\u7DE8\u96C6\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059");
         const ev = eventOf(c, eid);
         setRegistrationSeed(c, eid, p.id, Number(seed));
-        if (team) ensure(!ev.entries.some((x) => x.id !== p.id && x.players.length === members.length && x.players.every((id) => members.includes(id))), "\u540C\u3058\u30E1\u30F3\u30D0\u30FC\u69CB\u6210\u306E\u56E3\u4F53\u304C\u5B58\u5728\u3057\u307E\u3059");
+        if (team) {
+          ensure(!ev.entries.some((x) => x.id !== p.id && x.players.length === members.length && x.players.every((id) => members.includes(id))), "\u540C\u3058\u30E1\u30F3\u30D0\u30FC\u69CB\u6210\u306E\u56E3\u4F53\u304C\u5B58\u5728\u3057\u307E\u3059");
+          assertEntryEligibility(c, ev, members, n2);
+        }
         Object.assign(ev.entries.find((x) => x.id === p.id), { name: n2, club, rank: rank ? Number(rank) : void 0, seed: Number(seed), players: members });
       });
       break;
@@ -112381,7 +112756,7 @@ async function act(action, b) {
       await mutate("\u30E9\u30F3\u30AF\u672A\u5165\u529B\u3060\u3051\u518D\u62BD\u9078", (c) => redrawUnranked(c, sid));
       break;
     case "draw":
-      if (val2("mode") === "seed" && !currentEvent()?.entries.some((p) => p.seed) && !confirm("\u3053\u306E\u7A2E\u76EE\u306B\u306F\u30B7\u30FC\u30C9\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30B7\u30FC\u30C9\u306A\u3057\u3067\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u307E\u3059\u304B\uFF1F")) break;
+      if (val2("mode") === "seed" && !currentEvent()?.entries.some((p) => p.seed) && !await confirmWithHelp("\u3053\u306E\u7A2E\u76EE\u306B\u306F\u30B7\u30FC\u30C9\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30B7\u30FC\u30C9\u306A\u3057\u3067\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u307E\u3059\u304B\uFF1F")) break;
       await mutate("\u7D44\u5408\u305B\u4F5C\u6210", (c) => {
         if (val2("kind") === "exchange") {
           const [hour, minute2] = val2("exchangeEnd").split(":").map(Number);
@@ -112393,7 +112768,7 @@ async function act(action, b) {
       break;
     case "entryLevel": {
       const entry = eventOf(t, eid).entries.find((p) => p.id === b.dataset.id);
-      const value2 = prompt("\u30EC\u30D9\u30EB\uFF08\u4F8B\uFF1A\u521D\u7D1A\u30FB\u4E2D\u7D1A\u30FB\u4E0A\u7D1A\uFF09", entry.level || "");
+      const value2 = await promptWithHelp("\u30EC\u30D9\u30EB\uFF08\u4F8B\uFF1A\u521D\u7D1A\u30FB\u4E2D\u7D1A\u30FB\u4E0A\u7D1A\uFF09", entry.level || "");
       if (value2 === null) return;
       ensure(value2.trim().length <= 32, "\u30EC\u30D9\u30EB\u306F32\u6587\u5B57\u4EE5\u5185\u3067\u3059");
       await mutate("\u53C2\u52A0\u8005\u30EC\u30D9\u30EB\u8A2D\u5B9A", (c) => {
@@ -112404,7 +112779,7 @@ async function act(action, b) {
     }
     case "eventDelete": {
       const id = eid, info = deletionSummary(t, id);
-      if (!confirm(`\u7A2E\u76EE\u300C${info.name}\u300D\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F
+      if (!await confirmWithHelp(`\u7A2E\u76EE\u300C${info.name}\u300D\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F
 \u53C2\u52A0\u8005 ${info.players}\u4EBA / ${info.entrants}\u67A0
 \u8A66\u5408 ${info.matches}\u4EF6\u30FB\u7D50\u679C\u5165\u529B\u6E08\u307F ${info.results}\u4EF6
 \u5143\u306E\u5927\u4F1A\u306F\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u5927\u4F1A\u540D\u7C3F\u3068\u4ED6\u7A2E\u76EE\u306F\u4FDD\u6301\u3057\u307E\u3059\u3002`)) break;
@@ -112424,7 +112799,7 @@ async function act(action, b) {
     case "exchangeEnd": {
       const id = b.dataset.id;
       const op = action === "exchangeJoin" ? "\u9014\u4E2D\u53C2\u52A0" : action === "exchangeLeave" ? "\u9014\u4E2D\u96E2\u8131" : action === "exchangeRest" ? "\u9078\u624B\u5225\u4F11\u61A9\u8A2D\u5B9A" : action === "exchangeEnd" ? "\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\u5909\u66F4" : "\u4EA4\u6D41\u6226\u624B\u52D5\u5BFE\u6226";
-      if (action === "exchangeLeave" && !confirm("\u3053\u306E\u53C2\u52A0\u67A0\u3092\u96E2\u8131\u306B\u3057\u307E\u3059\u304B\uFF1F \u672A\u5B9F\u65BD\u306E\u81EA\u52D5\u7D44\u5408\u305B\u306F\u518D\u8A08\u7B97\u3055\u308C\u307E\u3059\u3002")) break;
+      if (action === "exchangeLeave" && !await confirmWithHelp("\u3053\u306E\u53C2\u52A0\u67A0\u3092\u96E2\u8131\u306B\u3057\u307E\u3059\u304B\uFF1F \u672A\u5B9F\u65BD\u306E\u81EA\u52D5\u7D44\u5408\u305B\u306F\u518D\u8A08\u7B97\u3055\u308C\u307E\u3059\u3002")) break;
       await mutate(op, (c) => {
         if (action === "exchangeJoin") {
           const name6 = val2("exName" + id).trim();
@@ -112462,12 +112837,12 @@ async function act(action, b) {
       await mutate("\u624B\u52D5\u8ABF\u6574", (c) => moveEntry(c, sid, val2("movePlayer"), val2("moveGroup")));
       break;
     case "renumberSchedule": {
-      if (!confirm("\u73FE\u5728\u306E\u4E88\u5B9A\u9806\u3067\u5168\u7A2E\u76EE\u3092\u518D\u63A1\u756A\u3057\u307E\u3059\u3002\u914D\u5E03\u6E08\u307F\u5E33\u7968\u306F\u518D\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
+      if (!await confirmWithHelp("\u73FE\u5728\u306E\u4E88\u5B9A\u9806\u3067\u5168\u7A2E\u76EE\u3092\u518D\u63A1\u756A\u3057\u307E\u3059\u3002\u914D\u5E03\u6E08\u307F\u5E33\u7968\u306F\u518D\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
       await mutate("\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A", numberBySchedule);
       break;
     }
     case "schedule":
-      if (!scheduleNumberingLocked(t) && t.matches.some((m) => m.displayNumber) && !confirm("\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A\u3057\u3001\u624B\u52D5\u8868\u793A\u756A\u53F7\u3082\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
+      if (!scheduleNumberingLocked(t) && t.matches.some((m) => m.displayNumber) && !await confirmWithHelp("\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A\u3057\u3001\u624B\u52D5\u8868\u793A\u756A\u53F7\u3082\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
       await mutate("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u4F5C\u6210", (c) => {
         const [h, m] = val2("start").split(":").map(Number);
         replan(c, h * 60 + m, num("duration"), num("gap"), val2("scheduleMode"), num("rest"), Date.now(), true);
@@ -112484,7 +112859,7 @@ async function act(action, b) {
       const panel = document.createElement("dialog");
       panel.className = "player-picker schedule-picker";
       const opts2 = Array.from({ length: calendarCourts(t, plannedDate(t, m)) }, (_2, i) => `<option value="${i + 1}" ${m.court === i + 1 ? "selected" : ""}>${i + 1}\u30B3\u30FC\u30C8</option>`).join("");
-      panel.innerHTML = `<form method="dialog"><h2>${esc(label(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
+      panel.innerHTML = `<form method="dialog"><h2>${esc(label(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
       document.body.append(panel);
       panel.querySelector("[data-score]").addEventListener("click", async () => {
         panel.close();
@@ -112501,6 +112876,24 @@ async function act(action, b) {
           notice(String(e), true);
         }
       });
+      const judgeButton = panel.querySelector("[data-save-referee]");
+      judgeButton.addEventListener("click", async () => {
+        const field = panel.querySelector('[name="referee"]');
+        if (judgeButton.disabled) return;
+        const feedback = panel.querySelector("[data-referee-feedback]");
+        const referee = field.value;
+        judgeButton.disabled = true;
+        feedback.textContent = "\u4FDD\u5B58\u4E2D\u2026";
+        try {
+          await mutate("\u5BE9\u5224\u62C5\u5F53\u3092\u4FDD\u5B58", (c) => setMatchReferee(c, m.id, referee));
+          panel.close();
+        } catch (e) {
+          feedback.textContent = "\u5BE9\u5224\u62C5\u5F53\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\uFF1A" + String(e);
+          notice(String(e), true);
+        } finally {
+          judgeButton.disabled = false;
+        }
+      });
       panel.querySelector("[data-start]")?.addEventListener("click", async () => {
         panel.close();
         try {
@@ -112510,7 +112903,7 @@ async function act(action, b) {
         }
       });
       panel.querySelector("[data-unpin]")?.addEventListener("click", async () => {
-        if (!confirm("\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u30FB\u6642\u523B\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
+        if (!await confirmWithHelp("\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u30FB\u6642\u523B\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
         panel.close();
         try {
           await mutate("\u4EA4\u6D41\u6226\u4E88\u5B9A\u5272\u5F53\u89E3\u9664", (c) => releaseExchangeBooking(c, m.id));
@@ -112533,7 +112926,10 @@ async function act(action, b) {
           ensure(displayNumber.length > 0 && displayNumber.length <= 48, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
           ensure(Number.isInteger(order) && order > 0 && Number.isInteger(court) && court >= 0 && Number.isInteger(duration) && duration > 0, "\u6570\u5024\u304C\u4E0D\u6B63\u3067\u3059");
           const effectiveLabel = displayNumber === label(m, t) ? m.displayNumber : displayNumber;
-          await mutate("\u8A66\u5408\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8\u7DE8\u96C6", (c) => editSchedule(c, m.id, { queueOrder: order, displayNumber: effectiveLabel, court, time: hh * 60 + mm, duration }));
+          await mutate("\u8A66\u5408\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8\u7DE8\u96C6", (c) => {
+            editSchedule(c, m.id, { queueOrder: order, displayNumber: effectiveLabel, court, time: hh * 60 + mm, duration });
+            setMatchReferee(c, m.id, String(data2.get("referee") ?? ""));
+          });
         } catch (err2) {
           notice(String(err2), true);
         } finally {
@@ -112543,7 +112939,7 @@ async function act(action, b) {
       panel.querySelector("form").addEventListener("submit", () => {
         $2("main").inert = true;
       });
-      panel.showModal();
+      showHelpableDialog(panel);
       break;
     }
     case "formScore":
@@ -112551,6 +112947,8 @@ async function act(action, b) {
       {
         const m = t.matches.find((m2) => m2.id === b.dataset.id);
         ensure(m?.left && m.right, "\u5BFE\u6226\u8005\u306F\u672A\u78BA\u5B9A\u3067\u3059");
+        eid = m.eventId;
+        sid = m.stageId;
       }
       rememberMatches();
       mid = b.dataset.id;
@@ -112581,13 +112979,13 @@ async function act(action, b) {
     }
     case "termination": {
       const m = t.matches.find((x) => x.id === mid);
-      const kind = prompt("\u68C4\u6A29\u533A\u5206\u3092\u9078\u629E\uFF081\uFF1A\u8A66\u5408\u524D\u306E\u68C4\u6A29\u30012\uFF1A\u9014\u4E2D\u68C4\u6A29\uFF09", "1");
+      const kind = await promptWithHelp("\u68C4\u6A29\u533A\u5206\u3092\u9078\u629E\uFF081\uFF1A\u8A66\u5408\u524D\u306E\u68C4\u6A29\u30012\uFF1A\u9014\u4E2D\u68C4\u6A29\uFF09", "1");
       if (kind === null) return;
       ensure(kind === "1" || kind === "2", "1\u307E\u305F\u306F2\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-      const losing = prompt("\u68C4\u6A29\u3057\u305F\u5074\uFF08\u5DE6 \u307E\u305F\u306F \u53F3\uFF09");
+      const losing = await promptWithHelp("\u68C4\u6A29\u3057\u305F\u5074\uFF08\u5DE6 \u307E\u305F\u306F \u53F3\uFF09");
       if (losing === null) return;
       ensure(losing === "\u5DE6" || losing === "\u53F3", "\u68C4\u6A29\u3057\u305F\u5074\u306F\u300C\u5DE6\u300D\u307E\u305F\u306F\u300C\u53F3\u300D\u3067\u3059");
-      const reason2 = prompt("\u68C4\u6A29\u306E\u7406\u7531");
+      const reason2 = await promptWithHelp("\u68C4\u6A29\u306E\u7406\u7531");
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const played = kind === "2" && (eventOf(t, m.eventId).type !== "team" || !!m.rubbers?.length) ? games() : [];
       await mutate("\u68C4\u6A29\uFF1A" + reason2, (c) => {
@@ -112597,8 +112995,8 @@ async function act(action, b) {
       break;
     }
     case "walkover": {
-      if (!confirm("\u9078\u629E\u5074\u3092\u4E0D\u6226\u52DD\u3068\u3057\u3066\u78BA\u5B9A\u3057\u307E\u3059\u304B\uFF1F")) return;
-      const reason2 = prompt("\u4E0D\u6226\u52DD\u306E\u7406\u7531");
+      if (!await confirmWithHelp("\u9078\u629E\u5074\u3092\u4E0D\u6226\u52DD\u3068\u3057\u3066\u78BA\u5B9A\u3057\u307E\u3059\u304B\uFF1F")) return;
+      const reason2 = await promptWithHelp("\u4E0D\u6226\u52DD\u306E\u7406\u7531");
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const before = structuredClone(t.matches.find((m) => m.id === mid));
       await mutate("\u4E0D\u6226\u52DD\uFF1A" + reason2, (c) => {
@@ -112609,8 +113007,8 @@ async function act(action, b) {
       break;
     }
     case "cancel": {
-      if (!confirm("\u3053\u306E\u8A66\u5408\u306E\u7D50\u679C\u3068\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u307E\u3059\u304B\uFF1F")) return;
-      const reason2 = prompt("\u53D6\u6D88\u7406\u7531");
+      if (!await confirmWithHelp("\u3053\u306E\u8A66\u5408\u306E\u7D50\u679C\u3068\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u307E\u3059\u304B\uFF1F")) return;
+      const reason2 = await promptWithHelp("\u53D6\u6D88\u7406\u7531");
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const before = structuredClone(t.matches.find((m) => m.id === mid));
       await mutate("\u7D50\u679C\u53D6\u6D88\uFF1A" + reason2, (c) => {
@@ -112620,9 +113018,9 @@ async function act(action, b) {
       break;
     }
     case "teamDecide": {
-      const winner = val2("teamDecisionWinner"), reason2 = prompt("\u5927\u4F1A\u898F\u5B9A\u3068\u5B9F\u969B\u306E\u6C7A\u7740\uFF08\u4EE3\u8868\u6226\u7D50\u679C\u30FB\u88C1\u5B9A\u6839\u62E0\uFF09");
+      const winner = val2("teamDecisionWinner"), reason2 = await promptWithHelp("\u5927\u4F1A\u898F\u5B9A\u3068\u5B9F\u969B\u306E\u6C7A\u7740\uFF08\u4EE3\u8868\u6226\u7D50\u679C\u30FB\u88C1\u5B9A\u6839\u62E0\uFF09");
       ensure(reason2?.trim(), "\u6839\u62E0\u304C\u5FC5\u8981\u3067\u3059");
-      ensure(confirm("\u5185\u8A33\u5F97\u70B9\u3092\u4FDD\u6301\u3057\u3001\u9078\u629E\u3057\u305F\u52DD\u8005\u3067\u6C7A\u7740\u3092\u78BA\u5B9A\u3057\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
+      ensure(await confirmWithHelp("\u5185\u8A33\u5F97\u70B9\u3092\u4FDD\u6301\u3057\u3001\u9078\u629E\u3057\u305F\u52DD\u8005\u3067\u6C7A\u7740\u3092\u78BA\u5B9A\u3057\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
       await mutate("\u56E3\u4F53\u540C\u70B9\u6C7A\u7740", (x) => teamDecide(x, mid, winner, reason2));
       break;
     }
@@ -112649,7 +113047,7 @@ async function act(action, b) {
       break;
     }
     case "teamOrderRemove":
-      if (confirm("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u308A\u6D88\u3057\u307E\u3059\u304B\uFF1F")) await mutate("\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u53D6\u6D88", (c) => {
+      if (await confirmWithHelp("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u308A\u6D88\u3057\u307E\u3059\u304B\uFF1F")) await mutate("\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u53D6\u6D88", (c) => {
         const m = c.matches.find((m2) => m2.id === mid);
         ensure(m?.status === "waiting" && !m.rubbers?.some((r) => r.games.length), "\u9032\u884C\u6E08\u307F\u306E\u30AA\u30FC\u30C0\u30FC\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
         delete m.rubbers;
@@ -112669,7 +113067,7 @@ async function act(action, b) {
     }
     case "rubberCancel": {
       const index = Number(b.dataset.index), before = structuredClone(t.matches.find((m) => m.id === mid));
-      const reason2 = prompt("\u3053\u306E\u56E3\u4F53\u5185\u8A33\u306E\u53D6\u6D88\u7406\u7531");
+      const reason2 = await promptWithHelp("\u3053\u306E\u56E3\u4F53\u5185\u8A33\u306E\u53D6\u6D88\u7406\u7531");
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       await mutate("\u56E3\u4F53\u5185\u8A33\u53D6\u6D88", (c) => {
         teamCancelRubber(c, mid, index);
@@ -112679,7 +113077,7 @@ async function act(action, b) {
     }
     case "rubberScore": {
       const before = structuredClone(t.matches.find((m) => m.id === mid));
-      const index = Number(b.dataset.index), reason2 = before.rubbers[index].games.length ? prompt("\u5185\u8A33\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
+      const index = Number(b.dataset.index), reason2 = before.rubbers[index].games.length ? await promptWithHelp("\u5185\u8A33\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const gs = games("rubber" + index + "game"), choice = val2("rubber" + index + "winnerChoice");
       ensure(!choice || choice === result(gs, eventOf(t, before.eventId).rule), "\u52DD\u8005\u3068\u5F97\u70B9\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
@@ -112695,7 +113093,7 @@ async function act(action, b) {
       notice("\u5225\u5927\u4F1A\u3068\u3057\u3066\u8907\u88FD\u3057\u307E\u3057\u305F");
       break;
     case "delete":
-      if (!confirm("\u5927\u4F1A\u3092\u4E00\u89A7\u304B\u3089\u524A\u9664\u3057\u307E\u3059\u3002\u4FDD\u5B58\u30FB\u5FA9\u65E7\u306E\u524A\u9664\u6E08\u307F\u4E00\u89A7\u304B\u3089\u6551\u51FA\u3067\u304D\u307E\u3059\u3002")) return;
+      if (!await confirmWithHelp("\u5927\u4F1A\u3092\u4E00\u89A7\u304B\u3089\u524A\u9664\u3057\u307E\u3059\u3002\u4FDD\u5B58\u30FB\u5FA9\u65E7\u306E\u524A\u9664\u6E08\u307F\u4E00\u89A7\u304B\u3089\u6551\u51FA\u3067\u304D\u307E\u3059\u3002")) return;
       await db.delete(t.id, t.revision);
       t = void 0;
       page = "home";
@@ -112703,25 +113101,35 @@ async function act(action, b) {
       notice("\u5927\u4F1A\u3092\u524A\u9664\u6E08\u307F\u9818\u57DF\u3078\u79FB\u52D5\u3057\u307E\u3057\u305F");
       break;
     case "export": {
-      const blob = await pack(t);
-      const filename = `\u5927\u4F1A_${t.date}_r${t.revision}.bdmt`;
+      const legacy = b.hasAttribute("data-legacy"), blob = await (legacy ? pack : packShared)(t);
+      const filename = `\u5927\u4F1A_${t.date}_r${t.revision}.bdmt${legacy ? ".zip" : ""}`;
       download(blob, filename);
       const url = URL.createObjectURL(blob);
       $2("downloadArea").innerHTML = `<a href="${url}" download="${filename}">\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a> ${button4("\u5171\u6709\u3057\u3066\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58", "share")}`;
-      lastFile = new File([blob], filename, { type: "application/zip" });
+      lastFile = new File([blob], filename, { type: blob.type });
       notice("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002\u300C\u30D5\u30A1\u30A4\u30EB\u300D\u306B\u4FDD\u5B58\u3057\u3001\u4FDD\u5B58\u5148\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
       break;
     }
     case "share": {
       ensure(lastFile, "\u5148\u306B\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
-      if (navigator.canShare?.({ files: [lastFile] })) await navigator.share({ files: [lastFile] });
-      else download(lastFile, lastFile.name);
+      if (navigator.canShare?.({ files: [lastFile] })) {
+        try {
+          await navigator.share({ files: [lastFile] });
+        } catch (e) {
+          if (e.name === "AbortError") break;
+          download(lastFile, lastFile.name);
+          notice("\u5171\u6709\u753B\u9762\u3092\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3057\u305F\u30D5\u30A1\u30A4\u30EB\u3092\u6DFB\u4ED8\u3057\u3066\u304F\u3060\u3055\u3044");
+        }
+      } else {
+        download(lastFile, lastFile.name);
+        notice("\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3057\u305F\u30D5\u30A1\u30A4\u30EB\u3092\u9001\u4FE1\u5148\u306E\u30A2\u30D7\u30EA\u3067\u6DFB\u4ED8\u3057\u3066\u304F\u3060\u3055\u3044");
+      }
       break;
     }
     case "import":
       {
         const incoming = await fileTournament();
-        ensure(confirm(`${incoming.name} / ${incoming.matches.length}\u8A66\u5408 / \u66F4\u65B0${incoming.revision}\u3002\u5143\u30C7\u30FC\u30BF\u3092\u4FDD\u6301\u3057\u3066\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F`), "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
+        ensure(await confirmWithHelp(`${incoming.name} / ${incoming.matches.length}\u8A66\u5408 / \u66F4\u65B0${incoming.revision}\u3002\u5143\u30C7\u30FC\u30BF\u3092\u4FDD\u6301\u3057\u3066\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F`), "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
         t = await db.importCopy(incoming);
       }
       page = "matches";
@@ -112729,8 +113137,12 @@ async function act(action, b) {
       notice("\u5143\u306E\u5927\u4F1A\u3092\u4FDD\u6301\u3057\u3066\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3057\u305F");
       break;
     case "compare": {
-      const other = await fileTournament(), diff = compare(t, other);
-      $2("comparison").innerHTML = `<p>${diff.length}\u4EF6\u306E\u4E0D\u4E00\u81F4\uFF08\u81EA\u52D5\u4E0A\u66F8\u304D\u306F\u884C\u3044\u307E\u305B\u3093\uFF09</p>` + table9(["\u9805\u76EE", "\u73FE\u5728", "\u6BD4\u8F03\u5148"], diff.map((d) => [esc(d.item), `<pre>${esc(JSON.stringify(d.main, null, 2))}</pre>`, `<pre>${esc(JSON.stringify(d.sub, null, 2))}</pre>`]));
+      const output = $2("comparison");
+      output.replaceChildren();
+      const filename = $2("importFile").files?.[0]?.name;
+      const other = await fileTournament();
+      const diff = compare(t, other);
+      output.innerHTML = `<p>\u7167\u5408\u30D5\u30A1\u30A4\u30EB\uFF1A${esc(filename)}</p><p>${diff.length}\u4EF6\u306E\u4E0D\u4E00\u81F4\uFF08\u81EA\u52D5\u4E0A\u66F8\u304D\u306F\u884C\u3044\u307E\u305B\u3093\uFF09</p>` + table9(["\u9805\u76EE", "\u73FE\u5728", "\u6BD4\u8F03\u5148"], diff.map((d) => [esc(d.item), `<pre>${esc(JSON.stringify(d.main, null, 2))}</pre>`, `<pre>${esc(JSON.stringify(d.sub, null, 2))}</pre>`]));
       break;
     }
     case "snapshot":
@@ -112755,7 +113167,7 @@ async function act(action, b) {
       await persistRetry();
       break;
     case "logs": {
-      const detailed = confirm("\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u306B\u9078\u624B\u540D\u30FB\u5165\u529B\u4E0B\u66F8\u304D\u3082\u542B\u3081\u307E\u3059\u304B\uFF1F\u30AD\u30E3\u30F3\u30BB\u30EB\u306A\u3089\u51E6\u7406\u30ED\u30B0\u3060\u3051\u3092\u51FA\u529B\u3057\u307E\u3059\u3002");
+      const detailed = await confirmWithHelp("\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u306B\u9078\u624B\u540D\u30FB\u5165\u529B\u4E0B\u66F8\u304D\u3082\u542B\u3081\u307E\u3059\u304B\uFF1F\u30AD\u30E3\u30F3\u30BB\u30EB\u306A\u3089\u51E6\u7406\u30ED\u30B0\u3060\u3051\u3092\u51FA\u529B\u3057\u307E\u3059\u3002");
       download(new Blob([JSON.stringify(buildDiagnostic(await db.rows("logs"), detailed ? { drafts: await db.rows("drafts"), pending: retry } : void 0), null, 2)], { type: "application/json" }), "\u8A3A\u65AD\u30ED\u30B0.json");
       notice(detailed ? "\u8A73\u7D30\u8A3A\u65AD\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002\u5171\u6709\u524D\u306B\u500B\u4EBA\u60C5\u5831\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : "\u51E6\u7406\u30ED\u30B0\u306E\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F");
       break;
@@ -112783,7 +113195,7 @@ async function act(action, b) {
       ensure(kind, "\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       let warning = "", pages = [];
       const split = kind === "all-courts" ? parsePrintSplit(t, val2("pdfSplit"), val2("pdfSplitText")) : void 0;
-      const bytes = await generateReportPdf(t, await loadPdfFont(), { kind, eventId: eid, court: num("pdfCourt"), schedule: { landscape: kind === "all-courts" && val2("pdfOrientation") === "landscape", names: checked("pdfNames"), clubs: checked("pdfClubs"), status: checked("pdfStatus"), split, warn: (message) => warning = message, preview: (value2) => pages = value2 } });
+      const bytes = await generateReportPdf(t, await loadPdfFont(), { kind, eventId: eid, court: num("pdfCourt"), schedule: { ...readSchedulePdf(), split, warn: (message) => warning = message, preview: (value2) => pages = value2 } });
       const deliver = () => {
         offerPdf(bytes, "\u5927\u4F1A\u5E33\u7968-" + kind + ".pdf");
         notice(warning || "PDF\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002\u4FDD\u5B58\u5148\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044", !!warning);
@@ -112794,12 +113206,12 @@ async function act(action, b) {
       }
       const panel = document.createElement("dialog");
       panel.className = "player-picker";
-      panel.innerHTML = "<h2>\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u51FA\u529B\u30D7\u30EC\u30D3\u30E5\u30FC</h2><p>" + pages.length + "\u30DA\u30FC\u30B8 \xB7 \u8A66\u5408\u91CD\u8907\u306A\u3057</p>" + (warning ? '<p class="error">' + esc(warning) + "</p>" : "") + '<div class="picker-options">' + table9(["\u9801\u30FB\u5BFE\u8C61", "\u65E5\u7A0B\u30FB\u7A2E\u76EE", "\u8A66\u5408\u756A\u53F7\u306E\u7BC4\u56F2", "\u8A66\u5408\u6570 / \u672A\u5272\u5F53", "\u6587\u5B57\u30B5\u30A4\u30BA"], pages.map((r, i) => [
+      panel.innerHTML = "<h2>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u51FA\u529B\u30D7\u30EC\u30D3\u30E5\u30FC</h2><p>" + pages.reduce((n2, p) => n2 + (p.pageCount ?? 1), 0) + "\u30DA\u30FC\u30B8 \xB7 \u8A66\u5408\u91CD\u8907\u306A\u3057</p>" + (warning ? '<p class="error">' + esc(warning) + "</p>" : "") + '<div class="picker-options">' + table9(["\u9801\u30FB\u5BFE\u8C61", "\u65E5\u7A0B\u30FB\u7A2E\u76EE", "\u8A66\u5408\u756A\u53F7\u306E\u7BC4\u56F2", "\u8A66\u5408\u6570 / \u672A\u5272\u5F53", "\u6587\u5B57\u30B5\u30A4\u30BA"], pages.map((r, i) => [
         esc(i + 1 + " " + r.title),
         esc([...r.dates, ...r.events].join(" \uFF0F ")),
         esc(r.range),
         r.count + " / " + r.unassigned,
-        "\u756A\u53F7 " + r.minNumber.toFixed(1) + "pt" + (r.minDetail ? " / \u8A73\u7D30 " + r.minDetail.toFixed(1) + "pt" : "")
+        r.minNumber ? "\u756A\u53F7 " + r.minNumber.toFixed(1) + "pt" + (r.minDetail ? " / \u8A73\u7D30 " + r.minDetail.toFixed(1) + "pt" : "") : "\u2014"
       ])) + "</div><button data-confirm>\u3053\u306E\u5185\u5BB9\u3067\u51FA\u529B</button><button data-edit>\u8A2D\u5B9A\u3078\u623B\u308B</button>";
       document.body.append(panel);
       panel.addEventListener("close", () => panel.remove());
@@ -112811,7 +113223,7 @@ async function act(action, b) {
         panel.close();
         notice("\u51FA\u529B\u8A2D\u5B9A\u3092\u8ABF\u6574\u3067\u304D\u307E\u3059");
       });
-      panel.showModal();
+      showHelpableDialog(panel);
       notice(warning || "\u51FA\u529B\u7BC4\u56F2\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044", !!warning);
       break;
     }
@@ -112882,6 +113294,7 @@ document.addEventListener("change", async (e) => {
   const el = e.target;
   syncChosenGame(e);
   updateScorePreview();
+  if (el.id === "importFile") document.getElementById("comparison")?.replaceChildren();
   if (el.id === "scheduleDay") {
     scheduleDay = el.value;
     await render();
@@ -112889,10 +113302,10 @@ document.addEventListener("change", async (e) => {
   }
   if (el.id === "pdfPreset") {
     const v2 = el.value;
-    for (const [id, on2] of [["pdfNames", v2 === "standard" || v2 === "detail"], ["pdfClubs", v2 === "detail"], ["pdfStatus", v2 === "detail"]]) {
+    for (const [id, on2] of [["pdfTime", true], ["pdfNames", v2 === "standard" || v2 === "detail"], ["pdfClubs", v2 === "detail"], ["pdfStatus", v2 === "detail"], ["pdfScore", false], ["pdfReferee", false]]) {
       if (v2 !== "custom") $2(id).checked = on2;
     }
-  } else if (["pdfNames", "pdfClubs", "pdfStatus"].includes(el.id)) {
+  } else if (["pdfTime", "pdfNames", "pdfClubs", "pdfStatus", "pdfScore", "pdfReferee"].includes(el.id)) {
     $2("pdfPreset").value = "custom";
   }
   if (el.id === "boardEvent") {
@@ -112901,19 +113314,34 @@ document.addEventListener("change", async (e) => {
     return;
   }
   if (el.id === "event" || el.id === "stage") {
-    if (busy) return;
-    await draftQueue;
-    if (el.id === "event") {
-      eid = el.value;
-      sid = "";
-    } else sid = el.value;
-    slotCount = 0;
-    await render();
+    if (busy || saving) return;
+    const selection = el.value;
+    busy = true;
+    $2("main").inert = true;
+    try {
+      await draftQueue;
+      if (el.id === "event") {
+        eid = selection;
+        sid = "";
+      } else sid = selection;
+      slotCount = 0;
+      await render();
+    } catch (error2) {
+      notice("\u9078\u629E\u3057\u305F\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u3092\u8868\u793A\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\uFF1A" + String(error2), true);
+    } finally {
+      busy = false;
+      $2("main").inert = false;
+    }
   } else captureDraft();
 });
 document.addEventListener("click", async (event) => {
   const b = event.target.closest("[data-act]");
-  if (!b || busy || saving) return;
+  if (!b) return;
+  if (b.dataset.act === "nav" && b.dataset.page === "help") {
+    openManual();
+    return;
+  }
+  if (busy || saving) return;
   busy = true;
   $2("main").inert = true;
   document.querySelectorAll("button").forEach((b2) => b2.disabled = true);
@@ -112931,7 +113359,7 @@ document.addEventListener("click", async (event) => {
   } finally {
     busy = false;
     $2("main").inert = false;
-    document.querySelectorAll("button").forEach((b2) => b2.disabled = b2.hasAttribute("data-fixed-disabled") || b2.dataset.act === "retry" && !retry);
+    document.querySelectorAll("button").forEach((b2) => b2.disabled = b2.hasAttribute("data-fixed-disabled") || b2.dataset.act === "retry" && !retryForCurrentTournament());
   }
 });
 window.addEventListener("beforeunload", (e) => {

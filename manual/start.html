@@ -1,0 +1,211 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>導入・共有マニュアル RC6.8.1</title><link rel="stylesheet" href="manual.css"><script src="search.js" defer></script><body>
+<header id="contents"><h1>導入・共有マニュアル <small>RC6.8.1</small></h1><p>バドミントン大会運営システム v1.0 Offline RC6.8.1</p><nav>
+ <a href="index.html">全機能</a>　<a href="quick.html">当日用</a>　<a href="start.html">導入・共有</a>
+　<a href="start.pdf">このマニュアルのPDF</a></nav></header>
+<div class="search"><label for="query">キーワード検索</label><input id="query" type="search" autocomplete="off" placeholder="例：タイムテーブル、復元"><p id="search-count" aria-live="polite"></p><ul id="search-results"></ul></div>
+<h2>目次</h2><ul>
+<li><a href="#group-0">導入・起動</a></li>
+<li><a href="#group-1">操作ごとの設定値・復旧手順</a></li>
+<li><a href="#group-2">保存・練習・トラブル対応</a></li>
+</ul><h2>目的から探す</h2><ul>
+<li><a href="#offline">オフラインで使いたい</a></li>
+<li><a href="#backup">Androidに大会を送りたい</a></li>
+<li><a href="#restore">大会を復元したい</a></li>
+</ul><h2>詳細目次</h2>
+<h3 id="group-0">導入・起動</h3><ul>
+<li><a href="#install">導入と対応端末</a></li>
+<li><a href="#offline">オフライン運用の準備</a></li>
+<li><a href="#update">更新と公開ファイルの配置</a></li>
+<li><a href="#manual">使い方・目次・検索</a></li>
+</ul>
+<h3 id="group-1">操作ごとの設定値・復旧手順</h3><ul>
+<li><a href="#decision-help">確認と理由の入力中に使い方を読む</a></li>
+<li><a href="#encrypted-restore">暗号化大会ファイルの保存・復号・確認</a></li>
+</ul>
+<h3 id="group-2">保存・練習・トラブル対応</h3><ul>
+<li><a href="#save">端末内保存・下書き・再試行</a></li>
+<li><a href="#backup">大会ファイル作成・LINE共有・暗号化</a></li>
+<li><a href="#restore">大会復元・スナップショット・破損時</a></li>
+<li><a href="#compare">メイン・サブ端末の大会照合</a></li>
+<li><a href="#communitybackup">共通名簿・練習履歴のバックアップ</a></li>
+<li><a href="#errors">エラー・診断・保存領域</a></li>
+</ul>
+<article id="install"><h2>導入と対応端末</h2><div class="guide"><div>
+<p>大会データは利用中のブラウザとサイトの保存領域に保存されます。iPhone、Android、Windowsで同じ大会を扱う場合は、共有ファイルを引き渡します。</p>
+<p>iPhoneではSafariで公開URLを開く。共有メニューから「ホーム画面に追加」を選び、できたアイコンで起動する。アプリ内ブラウザで開いた場合はSafariに切り替える。</p>
+<p>AndroidではChromeで公開URLを開く。メニューの「アプリをインストール」または「ホーム画面に追加」を選ぶ。WindowsではChromeまたはEdgeで開き、アドレスバーやブラウザメニューのインストール操作を使う。インストール表示がない場合は同じURLを通常のタブで開いて利用できる。</p>
+<p>公開URLは https://badminton-system.github.io/badminton-offline-rc6-4/ 。導入と更新には最初に通信が必要。旧アカウント名のURLで運用していた場合は、旧URLで大会を外部保存し、新URLで復元する。サイトの保存領域はURLのオリジンをまたいで共有されない。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-home.webp"><img src="screens/chromium-home.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#offline">オフライン運用の準備</a>
+ · <a href="#update">更新と公開ファイルの配置</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+</p></article>
+<article id="offline"><h2>オフライン運用の準備</h2><div class="guide"><div>
+<p>通信が使える状態でアプリを開き、ヘッダーの「オフライン準備完了」を確認する。利用するブラウザやホーム画面アイコンを決め、機内モードなどで通信を切り、同じ方法で起動する。</p>
+<p>大会一覧が表示されることに加え、練習用大会で得点保存、ファイル出力、「使い方」の画像とPDFを確認する。「準備未完了」なら通信を戻して再読込する。端末の空き容量を確保し、外部ファイルへ保存済みか確認する。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-home.webp"><img src="screens/chromium-home.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#save">端末内保存・下書き・再試行</a>
+ · <a href="#manual">使い方・目次・検索</a>
+ · <a href="#errors">エラー・診断・保存領域</a>
+</p></article>
+<article id="update"><h2>更新と公開ファイルの配置</h2><div class="guide"><div>
+<p>更新前に、同じ公開URLで「保存・復旧」から大会ファイルを保存し、別途「名簿・練習記録の保存・復元」から共通バックアップも確保する。保存先に実物があることを確認する。</p>
+<p>現在の版に対応する差分ZIPを展開する。GitHubの Settings → Pages で公開元のブランチ・ディレクトリを確認し、差分ZIP内の public/ の中身だけを、その公開ディレクトリへ相対パスを保って上書きする。public/ フォルダ自体を公開先に作らない。public/index.html の配置先は既存 index.html と同じ階層。manifest、sw.js、app.js、manual/ なども CHANGED_FILES.json の changed を確認し、手元で変更一式を用意してからまとめてコミットする。</p>
+<p>CHANGED_FILES.json の delete に挙がるものだけを削除する。空なら削除不要。新規配置はソースZIP内の static-site.zip を別途展開し、同じ公開ディレクトリに index.html と関連ファイルを配置する。</p>
+<p>Pages の配信完了後に通信可能な状態で公開URLを開き直す。画面下部と「使い方」のタイトルの両方がRC6.8.1で、ヘッダーが「オフライン準備完了」になることを確認する。開発者ツールを使える場合は build.json の assets と、Service Workerが使用するキャッシュ名の末尾を照合する。大会・結果・名簿を開き、通信遮断後に再起動する。</p>
+<p>版が一致しない、または準備が終わらない場合は配信ファイル・公開元・接続を確認し、同URLで更新を待つ。アプリデータを削除する前にバックアップの実物を確認する。配信不良の復旧は前の配布資産を一式戻す。新しいURLへ移る場合は大会ファイルを復元し、元大会は保存したままにする。</p>
+<p>更新用差分ZIP配置のときは、ご自身の現在版と差分ZIPの元版を合わせる。public/の中身を既存のindex.htmlと同じ階層に配置し、公開前にテスト用フォルダでオフライン再起動と既存データ保持を確認する。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-update.webp"><img src="screens/chromium-update.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.7から更新しオフライン準備が完了した画面（架空大会・参考）"></a><figcaption>RC6.7から更新しオフライン準備が完了した画面（架空大会・参考）。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#save">端末内保存・下書き・再試行</a>
+ · <a href="#communitybackup">共通名簿・練習履歴のバックアップ</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+</p></article>
+<article id="manual"><h2>使い方・目次・検索</h2><div class="guide"><div>
+<p>アプリ上部の「使い方」でマニュアルを重ねて開く。全機能、当日用、導入・共有を選ぶ。通常目次と逆引きから目的の節へ移動できる。検索欄は入力したキーワードを含む節を表示する。</p>
+<p>「閉じる」で元の画面へ戻る。大会や入力欄を保存・切替する操作を必要としない。PDFのリンクを開くか、端末のPDFビューアから保存する。目次へ戻るリンクとPDFしおりを利用できる。</p>
+<p>コートや組合せ、取込確認などの編集ダイアログでは、ダイアログ内の「使い方」を押す。「閉じる」で元のダイアログへ戻る。保存やキャンセルは元のダイアログで実行する。アプリの確認・入力にも「使い方」がある。OSのファイル選択や共有を開いた状態では、選択するか閉じてからアプリの操作説明に戻る。</p>
+<p>上部「使い方」→HTMLの「全機能」「当日用」「導入・共有」で切替。「キーワード検索」に画面の表示名を入力し、候補の見出しを選びます。「目次へ戻る」で先頭へ。「このマニュアルのPDF」から開き、保存や印刷は端末側の機能を使います。</p>
+<p>選択した版の「このマニュアルのPDF」は、それぞれ全機能版、当日用、導入・共有版を開きます。検索欄には例えば「未割当」や「復元」を入力し、複数の語は空白で区切ってすべてを含む節を探します。検索語を消すと検索結果が消え、目次はそのまま使えます。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-manual.webp"><img src="screens/chromium-manual.webp" loading="lazy" alt="RC6.8.1の実画面：マニュアル検索・移動の試験画面（架空大会・参考）"></a><figcaption>マニュアル検索・移動の試験画面（架空大会・参考）。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#offline">オフライン運用の準備</a>
+ · <a href="#errors">エラー・診断・保存領域</a>
+</p></article>
+<article id="decision-help"><h2>確認と理由の入力中に使い方を読む</h2><div class="guide"><div>
+<p>取消、復元、削除、規定変更などでアプリの「確認」「入力」が開きます。内容を判断できないときは開いたダイアログ内の「使い方」を押し、キーワードから該当節を読んで「閉じる」。元のダイアログに戻ります。編集中の理由や選択はそのまま保持します。</p>
+<p>「OK」でその手順を進めます。確認後に理由入力が続く操作は、理由入力でも「OK」が必要です。「キャンセル」かEscで途中の操作を中止できます。診断ログの詳細出力のように、画面にキャンセル時の出力が明記されている場合は、その表示に従います。</p>
+<p>OSのファイル選択・共有の画面では、ファイルを選ぶか閉じてからアプリ内で操作手順を確認できます。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-decision-reason.webp"><img src="screens/chromium-decision-reason.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#manual">使い方・目次・検索</a>
+ · <a href="index.html#score">得点入力・訂正・履歴・取消</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+ · <a href="index.html#diagnostics">診断ログ整理と取消済み記録の出力</a>
+</p></article>
+<article id="save"><h2>端末内保存・下書き・再試行</h2><div class="guide"><div>
+<p>保存完了の表示を確認する。IndexedDBには大会データと内部スナップショットが保持される。内部の世代は端末の保存領域内のため、外部ファイルへ定期保存する。</p>
+<p>再試行待ち・下書きの通知が出たら運営設定で内容と元の大会版を確認する。下書きの比較では必要な項目だけ入力欄に戻す。反映後は画面を確認して正式に保存する。保存領域の状態では容量と永続化許可を確認できる。</p>
+<p>保留操作の再試行は、運営設定の「再試行・下書き・履歴管理」で基準更新番号と操作を確認して「同操作IDで再試行」を押す。版が競合したら強行せず、入力値を確認してから最新版と比較する。「比較して選択復元」は入力値を戻す段階で、確定保存は各画面の保存操作で行う。</p>
+<p>保存失敗直後は「保存を再試行」で同じ操作を再送する。同じ端末の別タブで「別タブで大会が更新されました」と出たら、いまの画面で連続保存せず、大会一覧から同じ大会を開き直してください。運営設定の「再試行・下書き・履歴管理」で対象大会名を確認し、「比較して選択復元」を開きます。他の大会の未保存入力や再試行はここに表示されません。別端末間はメイン・サブ照合を使います。下書き比較では必要な欄だけ選んで「選択項目を入力欄へ復元」。その時点では入力欄に戻るだけなので内容確認後に保存する。例えば別タブで主催者が確定し、手元の会場だけを戻したい場合は「会場」だけを選び、主催者の最新値が残っていることを確認して「設定を保存」。「比較を閉じる」は比較を終了する操作。</p>
+<p>比較画面にはチェック項目の現在値と下書きのオン・オフが表示されます。項目を選んだ状態で「使い方」を開けます。閉じると選択項目がそのまま残ります。比較を閉じるか Esc キーを押すと、この画面で選んだ項目は反映されません。種目・ステージの切替は元画面で行います。</p>
+<p>保存再試行は対象大会を開いた状態で行う。保留中の操作が見つからない場合は大会を開き直す。下書き比較で選択した項目は入力欄に戻るだけで、確定保存は別操作となる。</p>
+<p>「入力値を確認」は対象大会の下書き内容を入力下書き.jsonとして出力する操作です。入力欄への復元は「比較して選択復元」を使います。JSONには入力内容が含まれるため共有前に個人情報を確認してください。</p>
+<p>運営設定の下書き一覧は現在の大会に属する直近最大30件です。確認用JSONを出しただけでは下書きを反映しません。選択復元で内容を入力欄に戻してから、通常の保存ボタンで確定します。</p>
+<p>「保存領域の状態」は使用量と上限の目安、永続化の許可を表示します。未許可・未対応の場合も大会の入力を消去せず、外部の大会ファイルから復元できる控えを先に確保してください。許可表示があっても物理端末の故障やブラウザのデータ消去には備えが必要です。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-tab-recovery.webp"><img src="screens/chromium-tab-recovery.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#backup">大会ファイル作成・LINE共有・暗号化</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+ · <a href="#errors">エラー・診断・保存領域</a>
+ · <a href="index.html#compare-detail">主端末と副端末の不一致を確かめる</a>
+</p></article>
+<article id="backup"><h2>大会ファイル作成・LINE共有・暗号化</h2><div class="guide"><div>
+<p>「保存・復旧」の「大会ファイルを作成」で .bdmt を保存する。共有対応端末では「共有してファイルに保存」からOS共有先を選ぶ。共有できないときは端末に保存して、送信アプリのファイル添付を使う。</p>
+<p>LINEは送信側で画像添付ではなくファイルを選び、.bdmt のまま送る。受信側はファイルを開くまたはダウンロード後、ファイル管理アプリの保存先を確認する。受信アプリのプレビューだけでは保存済みか判断しない。展開・改名・再圧縮は不要。</p>
+<p>RC6.7以前へ渡す必要がある場合は「旧版向けZIPを作成」を使う。旧ZIPが受信側で自動展開されるときはRC6.8で非ZIP共有ファイルを作り直す。暗号化が必要なら運営設定の暗号化大会ファイルを使い、パスワードは別経路で共有する。</p>
+<p>通常の大会ファイル名は大会_開催日_r更新番号.bdmt、旧版向けは末尾に.zipが付く。共有画面を利用者が取り消した場合は共有を終了し、共有機能が利用できない場合や取消以外の共有エラーではダウンロードへ切り替える。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-backup.webp"><img src="screens/chromium-backup.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+ · <a href="#compare">メイン・サブ端末の大会照合</a>
+ · <a href="#communitybackup">共通名簿・練習履歴のバックアップ</a>
+</p></article>
+<article id="restore"><h2>大会復元・スナップショット・破損時</h2><div class="guide"><div>
+<p>大会一覧または「保存・復旧」で元ファイルを選び「別大会として復元」。確認に大会名・試合数・更新が表示されるため、意図した大会か確認して進める。元大会と復元した大会は別々に残る。</p>
+<p>暗号化ファイルは対応する復元欄とパスワードを使用。ZIP終端やSHA-256のエラー時は元ファイルを再取得する。manifest.json や tournament.json だけを復元することはできない。</p>
+<p>内部バックアップ一覧では日時・更新番号を選び別大会へ復元。誤削除時は削除済み一覧を表示して救出する。復元後は組合せ、得点、予定と進行を確認する。</p>
+<p>大会一覧の「全大会の内部バックアップを表示」は、大会名・更新番号・日時を一覧で比較する操作。古い状態を残したいときは「別大会へ復元」。削除済み大会は「保存・復旧」→「削除済み一覧を表示」→「別大会へ救出」。外部ファイルは大会一覧の「大会ファイルから取込」または大会内「復元・メインサブ照合」のファイル欄で選択し、「別大会として復元」を押すまで保存されない。</p>
+<p>内部スナップショットは大会ごとに更新番号の新しい順で最大20世代を保持する。復元時に保存データのSHAを照合し、破損している場合は復元を中止する。正常な外部バックアップまたは別の世代を選ぶ。</p>
+<p>内部スナップショット行の「別大会へ復元」はその世代を新しい大会として開きます。同じ名前で並んだ場合は更新番号と作成日時を見て区別します。外部ファイルの復元ではファイルの試合数・更新番号と、押す前の一覧を照合します。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-backup.webp"><img src="screens/chromium-backup.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#backup">大会ファイル作成・LINE共有・暗号化</a>
+ · <a href="#compare">メイン・サブ端末の大会照合</a>
+ · <a href="#errors">エラー・診断・保存領域</a>
+</p></article>
+<article id="encrypted-restore"><h2>暗号化大会ファイルの保存・復号・確認</h2><div class="guide"><div>
+<p>現在の大会を開き「運営設定」→「暗号化バックアップ・復元前プレビュー」。8文字以上のパスワードを入力し「暗号化大会ファイルを出力」。大会暗号バックアップ.bdmtxをファイルとして保存します。パスワードは別に管理します。通常の大会共有ファイルとは取り込み口が異なります。</p>
+<p>復元時は同じ欄に作成時のパスワードを入力し、ファイル欄で暗号化大会ファイルを選び「復号して別大会へ復元」。大会名・試合数・更新番号を照合して「OK」。内容が違う場合は「キャンセル」で戻り、大会一覧に別大会が追加されていないことを確認してから、ファイルの選択をやり直します。パスワードが不明な場合は復旧せず、通常の大会バックアップなど別の保存物から復元します。誤ったパスワードの場合はファイルと入力を確認します。</p>
+<p>「復号して別大会へ復元」の直前のファイル選択で .bdmtx を指定する。通常バックアップとして選ぶと復号されない。誤パスワードで拒否された場合は元大会を変更せず正しいパスワードで再試行する。</p>
+<p>復号取込のファイルサイズ上限は31MiB（32,505,856バイト）です。形式やサイズの不正、誤ったパスワード、破損の場合は復元されません。</p>
+<p>暗号パスワードは前後の空白も照合に含まれるので、入力時に確認します。保存済み暗号ファイルをパスワードだけで復元することはできません。同じ画面のファイル欄で対象を選び、復号プレビューの件数を確認してください。</p>
+</div>
+<div>
+<figure><a href="screens/manual-encrypted-backup.webp"><img src="screens/manual-encrypted-backup.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#backup">大会ファイル作成・LINE共有・暗号化</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+ · <a href="index.html#history">外部保存確認・歴代バックアップ・診断</a>
+</p></article>
+<article id="compare"><h2>メイン・サブ端末の大会照合</h2><div class="guide"><div>
+<p>主端末から基準となる大会ファイルを共有し、副端末で別大会として復元する。担当コート・種目を事前に決める。複数端末で同じ試合を変更した場合は照合して責任者が判断する。</p>
+<p>「保存・復旧」で比較対象ファイルを選び「現在の大会と照合」。「照合ファイル」のファイル名を確認してから、組合せ・得点・進行の差を読む。ファイルを選び直すと前の結果は消える。破損や別大会で照合エラーなら案内を確認し、元のファイルを送り直してもらう。照合で自動上書きは行わない。違いの採否は控えと照合したうえで担当者が判断し、必要な訂正を主端末の試合画面で行う。</p>
+<p>照合処理を開始すると前回の照合表示を消去する。照合結果には選択したファイル名、不一致件数、項目ごとの現在値と比較先の値が表示される。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-comparison-conflict.webp"><img src="screens/chromium-comparison-conflict.webp" loading="lazy" alt="RC6.8.1の実画面：不一致照合の参考画面（架空大会・参考）"></a><figcaption>不一致照合の参考画面（架空大会・参考）。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#backup">大会ファイル作成・LINE共有・暗号化</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+ · <a href="index.html#score">得点入力・訂正・履歴・取消</a>
+</p></article>
+<article id="communitybackup"><h2>共通名簿・練習履歴のバックアップ</h2><div class="guide"><div>
+<p>練習またはチーム管理から共通バックアップを作成する。必要に応じ暗号化のパスワードを入力して保存する。ファイルを選択して復元候補を開き、同一・追加・競合の件数を確認する。</p>
+<p>取消では書込みを行わない。内容の異なる記録が競合する場合は表示された扱いを確認する。大会の対戦結果は大会ごとの別ファイルで保存する。</p>
+<p>「名簿と練習のバックアップ」の前に「暗号化パスワード（任意、8文字以上）」を設定できます。復元は「復元ファイル」を選択して「復元プレビュー」を押し、追加・同一・競合を確認します。大会復元の .bdmt とは取り込み口が異なります。</p>
+<p>共通バックアップはパスワードなしで .json、ありで .bdmtx を出力する。復元ファイルは30MiB以下とし、暗号化ファイルはパスワードを入力してプレビューする。既存データを保持し、新規IDだけを追加する。同一IDで内容が異なる場合は確定できない。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-community-backup.webp"><img src="screens/chromium-community-backup.webp" loading="lazy" alt="RC6.8.1の実画面：RC6.8.1 実画面・架空大会"></a><figcaption>RC6.8.1 実画面・架空大会。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="index.html#practice">独立練習・合同練習・履歴再開</a>
+ · <a href="#save">端末内保存・下書き・再試行</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+</p></article>
+<article id="errors"><h2>エラー・診断・保存領域</h2><div class="guide"><div>
+<p>「オフライン準備未完了」なら通信、空き容量、公開ファイルの配置を確認し、元のURLで再読込する。保存領域を削除すると大会が失われる場合があるため、先に外部保存を確かめる。</p>
+<p>「保存を再試行」は入力内容と競合を確認してから操作する。診断ログ出力は通常処理ログだけで取得できる。選手名・入力下書き込みの診断を依頼された場合は共有先と含有内容を確認する。</p>
+<p>出力警告は書式・分割を見直す。共有ファイルの整合性異常は送信元で再生成する。対戦者未確定、組合せ済み、進出済み等のメッセージは、元ステージや後続試合の状態を見直す。</p>
+<p>「保存領域の状態」は使用量・上限をバイト単位で表示し、永続化の許可を要求する。未対応・未許可の場合もあり、物理的な永続性は保証されない。診断ログ出力の確認で承認すると選手名・入力下書き等を含む詳細診断、取消を選ぶと処理ログのみを出力する。共有前に個人情報を確認する。</p>
+</div>
+<div>
+<figure><a href="screens/chromium-diagnostics.webp"><img src="screens/chromium-diagnostics.webp" loading="lazy" alt="RC6.8.1の実画面：診断機能の参考画面（架空大会・参考）"></a><figcaption>診断機能の参考画面（架空大会・参考）。赤枠がある画像では主な操作箇所を示しています。</figcaption></figure>
+</div>
+</div><p class="links"><a href="#contents">目次へ戻る</a>
+ · <a href="#offline">オフライン運用の準備</a>
+ · <a href="#save">端末内保存・下書き・再試行</a>
+ · <a href="#restore">大会復元・スナップショット・破損時</a>
+ · <a href="index.html#pdf">タイムテーブルPDF・項目・分割・プレビュー</a>
+</p></article>
+<footer>v1.0 Offline RC6.8.1</footer></body></html>
