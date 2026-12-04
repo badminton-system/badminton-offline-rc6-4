@@ -109813,6 +109813,34 @@ function wrap(font, text2, size, width) {
   lines.push(line);
   return lines;
 }
+function namedLeaguePdfParts(t2, gid) {
+  const stage = t2.stages.find((s2) => s2.kind === "league" && s2.groups.some((g) => g.id === gid));
+  ensure(stage, "\u5BFE\u8C61\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
+  const event = t2.events.find((e) => e.id === stage.eventId);
+  const team = event.type === "team", ranked2 = !stage.exchange || stage.exchange.ranked;
+  const cross = leagueCrossTable(t2, gid, team);
+  const ranks = new Map(ranked2 ? standings(t2, gid).map((r) => [r.id, r]) : []);
+  const decided = cross.matches.length > 0 && cross.matches.every(finished);
+  const labels = cross.members.map((m) => {
+    const e = entryOf(t2, m.id);
+    return m.number + " " + m.name + (e.club ? "\n\uFF08" + e.club + "\uFF09" : "");
+  });
+  const stats = ranked2 ? ["\u52DD\uFF0F\u6557\uFF0F\u5206", "\u52DD\u7387", ...team ? ["\u5BFE\u6226\u5DEE"] : [], "\u5F97\u5931G", "\u5F97\u5931\u70B9", "\u9806\u4F4D"] : [];
+  const statWidths = ranked2 ? [40, 37, ...team ? [34] : [], 34, 36, 39] : [];
+  const result2 = [];
+  for (let start = 0; start < labels.length; start += 5) {
+    const stop = Math.min(start + 5, labels.length);
+    const heading = event.name + " / " + stage.name + " / " + stage.groups.find((g) => g.id === gid).name + " " + (team ? "\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" : "\u76F8\u4E92\u5BFE\u6226\u8868") + (labels.length > 5 ? "\uFF08\u5BFE\u6226 " + (start + 1) + "\u301C" + stop + "\uFF09" : "") + (ranked2 && !decided ? "\uFF3B\u66AB\u5B9A\uFF3D" : "");
+    const headers = [team ? "\u56E3\u4F53\u540D\u30FB\u6240\u5C5E" : "\u9078\u624B\u540D\u30FB\u6240\u5C5E", ...labels.slice(start, stop), ...stats];
+    const weights = [100, ...Array(stop - start).fill(50), ...statWidths];
+    const rows = cross.members.map((member, index) => {
+      const r = ranks.get(member.id);
+      return [labels[index], ...cross.rows[index].slice(start + 1, stop + 1), ...r ? [r.wins + "\uFF0F" + r.losses + "\uFF0F" + r.draws, r.played ? (r.rate * 100).toFixed(1) + "%" : "\u2015", ...team ? [r.rd] : [], r.gd, r.pd, r.rank + (r.tied ? "\uFF08\u540C\u9806\u4F4D\uFF09" : "")] : []];
+    });
+    result2.push({ heading, headers, rows, weights });
+  }
+  return { note: cross.note, parts: result2 };
+}
 async function generateReportPdf(t2, fontBytes, selection) {
   validate(t2);
   ensure(t2.matches.length <= 2e4, "\u76F4\u63A5PDF\u306F20,000\u8A66\u5408\u4EE5\u5185\u3067\u3059\u3002Excel\u307E\u305F\u306F\u7A2E\u76EE\u3092\u5206\u3051\u3066\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -109842,10 +109870,10 @@ async function generateReportPdf(t2, fontBytes, selection) {
     }
     y -= 6;
   };
-  const table10 = (heads, rows) => {
-    const size = 8.5, cw = (width - margin * 2) / heads.length;
+  const table10 = (heads, rows, weights) => {
+    const size = 8.5, total = weights?.reduce((a, b) => a + b, 0) ?? heads.length, cols = heads.map((_2, i) => (width - margin * 2) * (weights?.[i] ?? 1) / total), xs = cols.map((_2, i) => margin + cols.slice(0, i).reduce((a, b) => a + b, 0));
     const draw2 = (row, header = false) => {
-      const cells = heads.map((_2, i) => wrap(font, safeText(font, row[i]), size, cw - 8)), count = Math.max(1, ...cells.map((c) => c.length));
+      const cells = heads.map((_2, i) => weights ? String(row[i] ?? "").split("\n").flatMap((v2) => wrap(font, safeText(font, v2), size, cols[i] - 8)) : wrap(font, safeText(font, row[i]), size, cols[i] - 8)), count = Math.max(1, ...cells.map((c) => c.length));
       let offset2 = 0;
       while (offset2 < count) {
         if (y < 59) {
@@ -109857,9 +109885,9 @@ async function generateReportPdf(t2, fontBytes, selection) {
         const take = Math.min(count - offset2, capacity), rh = Math.max(18, take * 12 + 6);
         cells.forEach((all, i) => {
           const lines = all.slice(offset2, offset2 + take);
-          if (offset2 && i === 0 && !lines.length) lines.push(wrap(font, safeText(font, String(row[0]) + "\uFF08\u7D9A\uFF09"), size, cw - 8)[0]);
-          page2.drawRectangle({ x: margin + i * cw, y: y - rh, width: cw, height: rh, borderColor: LINE, borderWidth: 0.4, ...header ? { color: rgb(0.96, 0.94, 0.95) } : {} });
-          lines.forEach((text2, j) => page2.drawText(text2, { x: margin + i * cw + 4, y: y - 12 - j * 12, size, font, color: INK }));
+          if (offset2 && i === 0 && !lines.length) lines.push(wrap(font, safeText(font, String(row[0]) + "\uFF08\u7D9A\uFF09"), size, cols[i] - 8)[0]);
+          page2.drawRectangle({ x: xs[i], y: y - rh, width: cols[i], height: rh, borderColor: LINE, borderWidth: 0.4, ...header ? { color: rgb(0.96, 0.94, 0.95) } : {} });
+          lines.forEach((text2, j) => page2.drawText(text2, { x: xs[i] + 4, y: y - 12 - j * 12, size, font, color: INK }));
         });
         y -= rh;
         offset2 += take;
@@ -109915,12 +109943,18 @@ async function generateReportPdf(t2, fontBytes, selection) {
     drawCourtSchedule(pdf, font, t2, selection?.schedule ?? { names: true, clubs: false, status: true }, court);
     y = 26;
   };
-  const teamLeagues = (eventId) => {
-    const stages = t2.stages.filter((s2) => s2.kind === "league" && (!eventId || s2.eventId === eventId) && t2.events.some((e) => e.id === s2.eventId && e.type === "team"));
-    for (const stage of stages) for (const group of stage.groups) for (const part of teamLeagueReport(t2, group.id)) {
-      heading(part.heading);
-      heading("\u2015 \u81EA\u5DF1\u5BFE\u6226 \uFF0F \xD7 \u5BFE\u6226\u9664\u5916 \uFF0F \u25CB \u52DD \uFF0F \u25CF \u6557 \uFF0F \u5206 \u5F15\u5206\u3051");
-      table10(part.headers, part.rows);
+  const namedLeagues = (eventId, teamOnly = false) => {
+    const stages = t2.stages.filter((s2) => s2.kind === "league" && (!eventId || s2.eventId === eventId) && (!teamOnly || t2.events.some((e) => e.id === s2.eventId && e.type === "team")));
+    let first = !!selection;
+    for (const stage of stages) for (const group of stage.groups) {
+      const report = namedLeaguePdfParts(t2, group.id);
+      for (const part of report.parts) {
+        if (!first) fresh();
+        first = false;
+        heading(part.heading);
+        heading(report.note + " \u25CB \u52DD \uFF0F \u25CF \u6557 \uFF0F \u5206 \u5F15\u5206\u3051");
+        table10(part.headers, part.rows, part.weights);
+      }
     }
     return stages.length;
   };
@@ -109931,9 +109965,12 @@ async function generateReportPdf(t2, fontBytes, selection) {
       ensure(stages.length, "\u5BFE\u8C61\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
       for (const stage of stages) diagram(stage, kind === "bracket");
       pdf.removePage(0);
-    } else if (kind === "team-league") ensure(teamLeagues(eventId), "\u5BFE\u8C61\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
-    else if (kind === "results") list(t2.matches.filter((m) => m.eventId === eventId), "\u7A2E\u76EE\u5225\u8A66\u5408\u7D50\u679C");
-    else if (kind === "court") {
+    } else if (kind === "team-league") {
+      ensure(namedLeagues(eventId, true), "\u5BFE\u8C61\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
+    } else if (kind === "results") {
+      namedLeagues(eventId);
+      list(t2.matches.filter((m) => m.eventId === eventId), "\u7A2E\u76EE\u5225\u8A66\u5408\u7D50\u679C");
+    } else if (kind === "court") {
       ensure(Number.isInteger(court) && court >= 0 && court <= timetableCourts(t2), "\u30B3\u30FC\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       schedule(court);
     } else schedule();
@@ -109942,30 +109979,8 @@ async function generateReportPdf(t2, fontBytes, selection) {
   heading("\u5927\u4F1A\u60C5\u5831");
   table10(["\u5927\u4F1A\u540D"], [[t2.name]]);
   table10(["\u958B\u50AC\u65E5", "\u7D42\u4E86\u65E5", "\u4F1A\u5834", "\u4E3B\u50AC\u8005", "\u72B6\u614B"], [[t2.date, t2.endDate || "", t2.venue, t2.organizer || "", t2.state || ""]]);
-  for (const s2 of t2.stages) {
-    if (s2.kind === "league") for (const g of s2.groups) {
-      heading(s2.name + " " + g.name);
-      if (!s2.exchange || s2.exchange.ranked) table10(["\u9806\u4F4D", "\u9078\u624B", "\u52DD", "\u6557", "\u5206", "\u5BFE\u6226\u5DEE", "\u5F97\u5931G", "\u5F97\u5931\u70B9"], standings(t2, g.id).map((r) => [r.rank, name6(r.id), r.wins, r.losses, r.draws, r.rd, r.gd, r.pd]));
-      const cross = leagueCrossTable(t2, g.id);
-      heading(g.name + " \u76F8\u4E92\u5BFE\u6226\u8868");
-      table10(["\u8AAC\u660E"], [[cross.note]]);
-      if (cross.members.length <= 12) {
-        table10(["\u756A\u53F7", "\u9078\u624B\u540D"], cross.members.map((m) => [m.number, m.name]));
-        table10(cross.headers, cross.rows);
-      } else {
-        if (s2.excludeClub && !s2.exchange) {
-          for (let start = 0; start < cross.members.length; start += 10) {
-            const end = start + 10;
-            heading("\u5BFE\u6226\u9664\u5916\uFF08\xD7\uFF09 " + (start + 1) + "\u301C" + Math.min(end, cross.members.length));
-            table10(["\u884C\u756A\u53F7", ...cross.headers.slice(1 + start, 1 + end)], cross.rows.map((row) => [row[0], ...row.slice(1 + start, 1 + end).map((x) => ["\xD7", "\u2014"].includes(x) ? x : "")]));
-          }
-        } else table10(["\u8AAC\u660E"], [["13\u7D44\u4EE5\u4E0A\u306F\u53EF\u8AAD\u6027\u306E\u305F\u3081\u5BFE\u6226\u4E00\u89A7\u3067\u8868\u793A\u3057\u307E\u3059\u3002"]]);
-        table10(["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u7D50\u679C"], cross.matches.map((m) => [matchNumber(m, t2), name6(m.left), name6(m.right), matchScore(m), m.draw ? "\u5F15\u5206\u3051" : m.winner ? name6(m.winner) : "\u672A\u5165\u529B"]));
-      }
-    }
-    else diagram(s2, true);
-  }
-  teamLeagues();
+  namedLeagues();
+  for (const s2 of t2.stages) if (s2.kind === "bracket") diagram(s2, true);
   list(t2.matches, "\u8A66\u5408\u7D50\u679C\u4E00\u89A7");
   schedule();
   for (let court = 1; court <= timetableCourts(t2); court++) if (t2.matches.some((m) => m.court === court && m.status !== "bye")) schedule(court);
