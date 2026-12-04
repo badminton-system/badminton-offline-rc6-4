@@ -1,0 +1,149 @@
+name: Reconstruct verified RC681 static deployment
+on:
+  push:
+    branches: [rc681-deployment-transfer]
+    paths: ['.github/workflows/rc681-deployment-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_TREE: ed47c28b7400819146224965f743844ecea7a8a3
+      PRODUCTION_BASE: 019d639f8682f1754d084ac3b097399be91a260f
+      READY_BRANCH: rc681-deployment-ready-c086a1d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 019d639f8682f1754d084ac3b097399be91a260f
+      - name: Recover exactly the approved static archive from transferred Git blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = badminton-system/badminton-offline-rc6-4
+          P="$RUNNER_TEMP/rc681-static"
+          mkdir -p "$P/chunks" "$P/site" "$P/evidence"
+          cat > "$P/chunks.tsv" <<'EOF'
+          chunk-0000.b64 0030c3c19e4a54fec58f26df12f0b365d0762274 800000
+          chunk-0001.b64 017ed956f3d5837867b49dc136d6a19a3871267e 800000
+          chunk-0002.b64 0da6a6614a3757b406d920c41c0d2cab9b41a217 800000
+          chunk-0003.b64 616d8b57558cdd851a78eb178768d6690a2088a3 800000
+          chunk-0004.b64 11fe1125cb2e608f085d3d55ef1382aee8516627 800000
+          chunk-0005.b64 a2b2398709a2d980fefd8db9ed1a32f9f21c7827 800000
+          chunk-0006.b64 79f5783b4e6062e240a1b8312e058ec317c56f14 800000
+          chunk-0007.b64 2f29e46cbbcb63bd50831715a32e6e78054bee39 800000
+          chunk-0008.b64 c31c2e080c3bedde8a65fa8c5dfdd91ea153fef5 800000
+          chunk-0009.b64 8d4edbde772d4605c0c681f32986c1ae83d348cb 800000
+          chunk-0010.b64 939ac464eee03574f0ba854a28b2f64258d23192 800000
+          chunk-0011.b64 7f45e6ca9c3418d6c8d30023568dd717ab42e580 800000
+          chunk-0012.b64 5a6ae4a9c5ae64044ad0894c2f48b5dc04618820 800000
+          chunk-0013.b64 37018a79e6a325f1bd9b1fb7e7a5c910022c3f4b 800000
+          chunk-0014.b64 7c29e8c7bc0d11c3004a567652fec4a59089f653 800000
+          chunk-0015.b64 7f61fc2f4c6852c60226db24544fe3793fc63112 800000
+          chunk-0016.b64 b6323e914dbafd04dfe498f7f6e6f0c67980d117 800000
+          chunk-0017.b64 a1acd1a4b9524250b0f180f864e3a8628562c60a 800000
+          chunk-0018.b64 d144ab7663eaaf0e2e802270efef154a354be83c 800000
+          chunk-0019.b64 038d1afb9246557f7dfa26428392b20573f91f09 800000
+          chunk-0020.b64 d23c693300d13b7b4a1ff5beb803abefeb189b24 800000
+          chunk-0021.b64 60c38cbba470838e59d30fe65a129cf8cc1cf00e 800000
+          chunk-0022.b64 07297ac231d4ffc8bbf6c4c765fd6da4aaeb5a0d 800000
+          chunk-0023.b64 802993c082b961be763bb03dd31a672d40e1893c 800000
+          chunk-0024.b64 25c8e519d157f9959f73d34ab6b7bf6d82427e15 800000
+          chunk-0025.b64 a647cfe9ba2337912bcfaf79bf2cf3d5d5428f2a 800000
+          chunk-0026.b64 0e452be1f2591ba42c9acb0f4eb18827f038d46d 800000
+          chunk-0027.b64 0adf2606b18b675ecef1a9697a3490dbf7c5e301 800000
+          chunk-0028.b64 f1c41e97a4a405c294e5ffdcffdc5578b406d668 800000
+          chunk-0029.b64 63da3e5cad15a701780f97d9e277026ec3e31dbb 800000
+          chunk-0030.b64 59fc3dda9ae93a497c96d6c107ed8a962a10be62 800000
+          chunk-0031.b64 fbc3aab59c8f89279d3e0ff2ec55eb470399194f 800000
+          chunk-0032.b64 5fb0ee2fb4c5b08d9eb77209af3a14ac46de0190 800000
+          chunk-0033.b64 4666b30d673c0c3ccd0cf1fcd5a51f7e3f0dc023 800000
+          chunk-0034.b64 29be51769cedc9b28e02643cfab62df540a69d5f 800000
+          chunk-0035.b64 f5d899d5967cbcf7c58fcfc7742acd1ab8869d4f 800000
+          chunk-0036.b64 91b87f9d14b34f13214c9994b681df70bde55242 800000
+          chunk-0037.b64 740cb2aa75c3075d2dfb08735893136f4d4cd843 800000
+          chunk-0038.b64 85f4626c83118697f47788a37e51a7c08e266621 800000
+          chunk-0039.b64 f59e7e58c8700c1c98659f20377fdabfcfb597da 800000
+          chunk-0040.b64 a0bd7e38e56ae5e5a3ca2f9e413929a37cca6f28 800000
+          chunk-0041.b64 7cd977c1dab2dc2ef3181ed2677a28610636bc13 800000
+          chunk-0042.b64 c97f4115452f85ac629cf34665a8b9a344d0c088 800000
+          chunk-0043.b64 8c7f092c13e29f1255897860876a403089bbbd79 800000
+          chunk-0044.b64 aeb1c45f0ba232c9073613473ab6ebeb79cef0a0 800000
+          chunk-0045.b64 6bb24b3da8a6b7cf5bb3e29c1ee274fd6e6c6b58 800000
+          chunk-0046.b64 80082ee353b073f70806153c8e0a8f6ab0178ad4 800000
+          chunk-0047.b64 21f8c436fce5125d1ee8fab22443d667ab5e376c 800000
+          chunk-0048.b64 890c5b21c64a5ef3a174616a60a2108396866e84 800000
+          chunk-0049.b64 7999195831f88316795e361dc5a8593171989eae 800000
+          chunk-0050.b64 ec00d37a38d0a6d52018a19fc72308a824123c2c 800000
+          chunk-0051.b64 8a38447f9beb5e9f048226755778ebf22db894c1 800000
+          chunk-0052.b64 f509276110e08a4fdcefbf890a0c43f13fdae98c 800000
+          chunk-0053.b64 4e823788e141116b4c980d3c3df2311a1e21be21 800000
+          chunk-0054.b64 c5ba03845a5914dfa9622a417fb0a9b5e0efdebf 800000
+          chunk-0055.b64 3fe6f51f7236a4c2644030f70a105c36feaa019f 800000
+          chunk-0056.b64 4968abbe18443a2ccb2e17f6af049eac0555a78d 800000
+          chunk-0057.b64 0199975ee6b3d921ba145f1913d4fccb18072175 800000
+          chunk-0058.b64 91542ca3aa84624165010d791702aeae1e4bc67a 800000
+          chunk-0059.b64 03e774312bb769c9e6563c2445ef6ae11510f1c4 800000
+          chunk-0060.b64 d7a6acf32c4ba8fa746a7ba1ba03f179125ea46d 800000
+          chunk-0061.b64 83c9d411d42f6e53e430496a0c812ed0c1106e7c 800000
+          chunk-0062.b64 717ad218935eb70d5aea771f0ee6118a644735c9 800000
+          chunk-0063.b64 ce642a8d31a71085fb4afb75f635e673f1c586a3 800000
+          chunk-0064.b64 b9387e53744f4b25cd20a0651c9c5eb6c20bab0d 800000
+          chunk-0065.b64 bc20a79401e88219c83dfeee45cce6ad705dfc1c 209936
+          EOF
+          export P
+          python3 - <<'PY'
+          import base64, concurrent.futures, hashlib, json, os, pathlib, urllib.request, tarfile
+          p=pathlib.Path(os.environ["P"])
+          rows=[line.split() for line in (p/"chunks.tsv").read_text().splitlines() if line.strip()]
+          assert len(rows)==66
+          def fetch(row):
+              name,sha,size=row
+              req=urllib.request.Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/git/blobs/"+sha,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"})
+              with urllib.request.urlopen(req,timeout=60) as resp:
+                  blob=json.load(resp)
+              assert blob["sha"]==sha and blob["encoding"]=="base64"
+              encoded=base64.b64decode(blob["content"])
+              assert len(encoded)==int(size)
+              assert hashlib.sha1(b"blob "+str(len(encoded)).encode()+b"\x00"+encoded).hexdigest()==sha
+              return base64.b64decode(encoded,validate=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              data=b"".join(pool.map(fetch,rows))
+          assert len(data)==39157450
+          assert hashlib.sha256(data).hexdigest()=="6cef831dce99f9e1144f3a3762389d8c103a736eb39744316e1d103cf540b3ec"
+          (p/"static.tar.gz").write_bytes(data)
+          with tarfile.open(p/"static.tar.gz","r:gz") as t:
+              members=t.getmembers()
+              assert all(m.isdir() or m.isfile() for m in members)
+              assert all(not pathlib.PurePosixPath(m.name).is_absolute() and ".." not in pathlib.PurePosixPath(m.name).parts for m in members)
+              assert len([m for m in members if m.isfile()])==82
+              t.extractall(p/"site",filter="data")
+          print("Verified transport SHA256; extracted 82 static files")
+          PY
+          export GIT_INDEX_FILE="$RUNNER_TEMP/rc681-deployment-index"
+          git --git-dir="$GITHUB_WORKSPACE/.git" read-tree --empty
+          cd "$P/site"
+          git --git-dir="$GITHUB_WORKSPACE/.git" --work-tree="$P/site" -c core.autocrlf=false -c core.filemode=false add --all --force .
+          TREE="$(git --git-dir="$GITHUB_WORKSPACE/.git" write-tree)"
+          test "$TREE" = "$EXPECTED_TREE"
+          git --git-dir="$GITHUB_WORKSPACE/.git" ls-tree -r "$TREE" > "$P/evidence/tree.txt"
+          test "$(wc -l < "$P/evidence/tree.txt")" -eq 82
+          cd "$GITHUB_WORKSPACE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$PRODUCTION_BASE"
+          COMMIT="$(printf '%s\n' 'Deploy verified RC6.8.1 static distribution (candidate c086a1d)' | git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$TREE" -p "$PRODUCTION_BASE")"
+          test "$(git show -s --format=%P "$COMMIT")" = "$PRODUCTION_BASE"
+          git push --force-with-lease="refs/heads/$READY_BRANCH:" origin "$COMMIT:refs/heads/$READY_BRANCH"
+          test "$(git ls-remote origin "refs/heads/$READY_BRANCH" | cut -f1)" = "$COMMIT"
+          printf '%s\n' "$COMMIT" > "$P/evidence/ready-commit.txt"
+          echo "READY_COMMIT=$COMMIT"
+          echo "VERIFIED_TREE=$TREE"
+          echo "Main has not been updated."
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc681-production-transfer-evidence
+          path: ${{ runner.temp }}/rc681-static/evidence
+          if-no-files-found: warn
