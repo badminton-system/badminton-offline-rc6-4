@@ -1,0 +1,58 @@
+name: Verify RC681 live Pages assets
+on:
+  push:
+    branches: [rc681-deployment-transfer]
+    paths: ['.github/workflows/rc681-live-pages-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 59f7f356d1114eee28baa82f8d14483e181e3af0
+      - name: Verify public Pages files against deployment commit
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/live-evidence"
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, json, os, pathlib, time, urllib.request, urllib.parse, subprocess
+          expected='59f7f356d1114eee28baa82f8d14483e181e3af0'
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==expected
+          files=[p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if p and not p.endswith('/.gitkeep')]
+          assert len(files)==80
+          root='https://badminton-system.github.io/badminton-offline-rc6-4/'
+          def verify(path):
+              local=pathlib.Path(path).read_bytes()
+              url=root+urllib.parse.quote(path,safe='/')+'?rc681_verify='+expected
+              error=''
+              for attempt in range(5):
+                  try:
+                      req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'RC681-live-acceptance'})
+                      with urllib.request.urlopen(req,timeout=60) as r:
+                          body=r.read()
+                          status=r.status
+                      if status==200 and body==local:
+                          return {'path':path,'status':'PASS','bytes':len(body),'sha256':hashlib.sha256(body).hexdigest()}
+                      error='byte mismatch: '+str(status)+' '+hashlib.sha256(body).hexdigest()
+                  except Exception as e:
+                      error=str(e)
+                  time.sleep(3*(attempt+1))
+              return {'path':path,'status':'FAIL','error':error,'expected_sha256':hashlib.sha256(local).hexdigest()}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              results=list(pool.map(verify,files))
+          bad=[r for r in results if r['status']!='PASS']
+          report={'commit':expected,'url':root,'checked':len(results),'passed':len(results)-len(bad),'failed':len(bad),'results':results}
+          (pathlib.Path(os.environ['RUNNER_TEMP'])/'live-evidence'/'live-pages.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in report.items() if k!='results'}))
+          print(json.dumps(bad))
+          assert not bad
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc681-live-pages-verification
+          path: ${{ runner.temp }}/live-evidence
+          if-no-files-found: warn
