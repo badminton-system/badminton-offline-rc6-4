@@ -31881,7 +31881,7 @@ function leagueScheduleOrder(t2) {
       byGroup.set(m.groupId, list);
     }
     for (const g of s2.groups) {
-      if (g.entries.length < 4) continue;
+      if (g.entries.length < 3) continue;
       const ms = byGroup.get(g.id) ?? [], n2 = g.entries.length;
       if (ms.length !== n2 * (n2 - 1) / 2) continue;
       const pairs = new Map(ms.map((m) => [key4(m.left, m.right), m]));
@@ -31889,17 +31889,21 @@ function leagueScheduleOrder(t2) {
       const entries = [...g.entries];
       if (entries.length % 2) entries.push("");
       const wheel = [...entries.filter((_2, i) => i % 2 === 0), ...entries.filter((_2, i) => i % 2 === 1).reverse()];
-      const sequence = [];
+      const rounds = [];
       for (let round = 0; round < wheel.length - 1; round++) {
+        const current = { bye: -1, matches: [] };
         for (let i = 0; i < wheel.length / 2; i++) {
           const a = wheel[i], b = wheel[wheel.length - 1 - i];
           if (a && b) {
             const m = pairs.get(key4(a, b));
-            if (m) sequence.push(m);
-          }
+            if (m) current.matches.push(m);
+          } else current.bye = g.entries.indexOf(a || b);
         }
+        rounds.push(current);
         wheel.splice(1, 0, wheel.pop());
       }
+      if (n2 % 2) rounds.sort((a, b) => b.bye - a.bye);
+      const sequence = rounds.flatMap((r) => r.matches);
       if (sequence.length !== ms.length || new Set(sequence.map((m) => m.id)).size !== ms.length) continue;
       const ranks = ms.map((m) => m.number).sort((a, b) => a - b);
       sequence.forEach((m, i) => order.set(m.id, ranks[i]));
