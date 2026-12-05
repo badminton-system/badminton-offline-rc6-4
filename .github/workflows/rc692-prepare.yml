@@ -42,7 +42,9 @@ jobs:
           sw=Path('sw.js').read_text()
           import re
           manifest=json.loads(re.search(r'const INTEGRITY=(\{[^;]*\});',sw).group(1))
-          assert len(manifest)==80
+          assert len(manifest)==81 and './' in manifest
+          assert manifest['./']==manifest['./index.html']
+          print('manifest entries including root alias',len(manifest))
           for name,h in manifest.items():
               path='index.html' if name=='./' else name[2:]
               assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==h,path
