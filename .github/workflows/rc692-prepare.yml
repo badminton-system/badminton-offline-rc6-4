@@ -1,0 +1,59 @@
+name: Prepare approved RC692 atomic update
+on:
+  push:
+    branches: [rc692-transfer-20261205]
+    paths: ['.github/workflows/rc692-prepare.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'badminton-system/badminton-offline-rc6-4' && github.ref == 'refs/heads/rc692-transfer-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify approved ZIP and prepare exact seven-file commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=4bbeb1fe0d543c34139043f4307f4225f3f4fdd7
+          test "$GITHUB_REF_NAME" = rc692-transfer-20261205
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
+          test "$(git ls-remote origin refs/heads/rollback-hf3-before-rc692-20261205 | cut -f1)" = "$base"
+          test "$(ls .rc692-transfer/part-*.b64 | wc -l)" = 6
+          cat .rc692-transfer/part-*.b64 | base64 -d > "$RUNNER_TEMP/update.zip"
+          echo '4b5c2b72adf2886ba3c53fd0bc48832dea36a3db4b6dcc5f6ff8c4c18ffa3047  '"$RUNNER_TEMP/update.zip" | sha256sum -c -
+          git worktree add --detach "$RUNNER_TEMP/ready" "$base"
+          cd "$RUNNER_TEMP/ready"
+          python - <<'PY'
+          import zipfile, os, json, hashlib
+          from pathlib import Path
+          expected={'app.js','index.html','build.json','sw.js','licenses.txt','manual/index.html','manual/distribution.html'}
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'])/'update.zip') as z:
+              assert len(z.namelist())==len(expected) and set(z.namelist())==expected and z.testzip() is None
+              for n in sorted(expected):
+                  b=z.read(n)
+                  Path(n).write_bytes(b)
+                  assert Path(n).read_bytes()==b
+                  print(n,len(b),hashlib.sha256(b).hexdigest())
+          assert json.loads(Path('build.json').read_text())=={'version':'1.0.0-rc.6.9.2','assets':'ce265a9f2e666c77'}
+          sw=Path('sw.js').read_text()
+          import re
+          manifest=json.loads(re.search(r'const INTEGRITY=(\{[^;]*\});',sw).group(1))
+          assert len(manifest)==80
+          for name,h in manifest.items():
+              path='index.html' if name=='./' else name[2:]
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==h,path
+          print('PUBLICATION_ASSET_INTEGRITY_PASS',len(manifest))
+          PY
+          git add -- app.js index.html build.json sw.js licenses.txt manual/index.html manual/distribution.html
+          test "$(git diff --cached --name-only | wc -l)" = 7
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Deploy verified RC6.9.2 (approved after backup)"
+          test "$(git rev-parse HEAD^)" = "$base"
+          git diff --exit-code HEAD -- .
+          git push origin "HEAD:refs/heads/rc692-ready-20261205"
+          echo "PREPARED_COMMIT=$(git rev-parse HEAD)"
+          echo 'Only preparation branch created; main is not modified.'
