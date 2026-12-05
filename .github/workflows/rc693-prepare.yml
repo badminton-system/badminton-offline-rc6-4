@@ -51,8 +51,16 @@ jobs:
           print('PUBLICATION_ASSET_INTEGRITY_PASS',len(manifest))
           PY
           git add -- app.js index.html build.json sw.js licenses.txt manual/index.html manual/distribution.html
-          test "$(git diff --cached --name-only | wc -l)" = 7
           git diff --cached --stat
+          python - <<'PY'
+          import subprocess
+          expected={'app.js','index.html','build.json','sw.js','licenses.txt','manual/index.html','manual/distribution.html'}
+          changed=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          assert {'app.js','build.json','index.html','sw.js','manual/distribution.html'} <= changed <= expected, changed
+          for n in sorted(expected-changed):
+              print('IDENTICAL_TO_RC692',n)
+          print('ACTUAL_CHANGED',sorted(changed))
+          PY
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Deploy verified RC6.9.3 (approved after backup)"
           test "$(git rev-parse HEAD^)" = "$base"
           git diff --exit-code HEAD -- .
