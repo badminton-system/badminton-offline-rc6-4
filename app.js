@@ -80365,7 +80365,7 @@ var resultPair = (a, b) => JSON.stringify([a, b].sort());
 function resultLines(m, id, e) {
   if (id !== m.left && id !== m.right) throw Error("\u5BFE\u6226\u9078\u624B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
   if (m.status !== "completed") return ["\u672A\u78BA\u5B9A"];
-  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\u25CF";
+  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
   const termination = terminationName(m);
   if (m.termination || m.walkover) {
     const status2 = m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover || m.termination === "walkover" ? "\u4E0D\u6226" : termination;
@@ -81080,6 +81080,11 @@ function validateLayout(layout, items) {
   for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
   return errors;
 }
+function clampPlacement(p, x, y, w, h) {
+  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
+  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps || bottom < p.top - eps) return void 0;
+  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
+}
 function createEditor(initial, items) {
   const source = copy(items), original = copy(initial), past = [], future = [];
   let current = copy(original);
@@ -81109,15 +81114,16 @@ function createEditor(initial, items) {
     state: () => copy(current),
     errors: () => check2(current),
     // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm) {
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false) {
       return apply3((next) => {
         assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p } = locate(next, id), s2 = source.find((x) => x.id === id);
+        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
         p.items = p.items.filter((a) => a.id !== id);
         const scale2 = mmToPt(widthMm) / s2.width, sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
         assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
         const { scaleY: _2, ...rest } = item;
         next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps ? { scaleY: sy2 } : {} });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
       });
     },
     move(id, page2, xMm, yMm) {
@@ -81126,6 +81132,17 @@ function createEditor(initial, items) {
         const { item, p } = locate(next, id);
         p.items = p.items.filter((a) => a.id !== id);
         next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
+      });
+    },
+    moveClamped(id, page2, x, y, removeEmpty = false) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
+        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
+        assert(pos, "outside printable bounds " + id);
+        p.items = p.items.filter((a) => a.id !== id);
+        target.items.push({ ...item, ...pos });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
       });
     },
     resize(id, widthMm) {
@@ -81213,6 +81230,28 @@ function transformMarks(item, placement) {
     if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
     return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
   });
+}
+function compactTimetableLayout(input4) {
+  const layout = structuredClone(input4.layout), byId = new Map(input4.items.map((i) => [i.id, i]));
+  for (let i = 1; i < layout.pages.length; ) {
+    const target = layout.pages[i - 1], source = layout.pages[i];
+    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
+    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
+    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
+      i++;
+      continue;
+    }
+    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
+    const candidate = structuredClone(layout);
+    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
+    candidate.pages.splice(i, 1);
+    if (validateLayout(candidate, input4.items).length) {
+      i++;
+      continue;
+    }
+    layout.pages = candidate.pages;
+  }
+  return layout;
 }
 
 // src/distribution-editor-output.ts
@@ -81323,11 +81362,11 @@ function distributionLayoutContext(t2, kind, scope, eventId) {
 }
 
 // src/distribution-editor-ui.ts
-function openDistributionEditor(title3, input4, font, save, context3) {
-  const editor = createEditor(input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
+function openDistributionEditor(title3, input4, font, save, context3, initialLayout) {
+  const editor = createEditor(initialLayout ?? input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
   const panel = document.createElement("dialog");
   panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u79FB\u52D5\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><p id="de-layout-status" role="status"></p><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><p id="de-layout-status" role="status"></p><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
   const field = (id) => panel.querySelector("#" + id);
   const select4 = (id) => field(id), number = (id) => {
     const raw = field(id).value;
@@ -81345,10 +81384,15 @@ function openDistributionEditor(title3, input4, font, save, context3) {
   };
   let busy2 = false, closed = false, bytes;
   let drag;
+  let scrollFrame = 0;
   let layoutStore;
   const layoutStatus = field("de-layout-status");
   const ratio = field("de-ratio");
   const status2 = field("de-status"), preview = field("de-preview"), saveButton = field("de-save");
+  preview.style.maxHeight = "none";
+  preview.style.overflow = "visible";
+  panel.style.overflowY = "auto";
+  panel.style.overflowAnchor = "none";
   const explain = (s2) => s2.replace("outside printable bounds", "\u5370\u5237\u7BC4\u56F2\u5916\uFF1A").replace("overlap", "\u5E33\u7968\u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\uFF1A").replace("font too small", "\u6587\u5B57\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("result area too small", "\u5F97\u70B9\u8A18\u5165\u6B04\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("page is not empty", "\u5E33\u7968\u306E\u3042\u308B\u30DA\u30FC\u30B8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093").replace("invalid geometry", "\u4F4D\u7F6E\u30FB\u5BF8\u6CD5\u304C\u4E0D\u6B63\u3067\u3059\uFF1A").replace("invalid page", "\u30DA\u30FC\u30B8\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF1A");
   function lock(value2) {
     busy2 = value2;
@@ -81398,6 +81442,57 @@ function openDistributionEditor(title3, input4, font, save, context3) {
     point.y = e.clientY;
     return point.matrixTransform(matrix.inverse());
   }
+  function targetPoint(d) {
+    const svgs = Array.from(preview.querySelectorAll("svg")), state = editor.state();
+    const clip2 = panel.getBoundingClientRect();
+    const target = svgs.findIndex((s2) => {
+      const b = s2.getBoundingClientRect();
+      return d.clientX >= Math.max(b.left, clip2.left) && d.clientX <= Math.min(b.right, clip2.right) && d.clientY >= Math.max(b.top, clip2.top, 0) && d.clientY <= Math.min(b.bottom, clip2.bottom, window.innerHeight);
+    });
+    d.valid = false;
+    if (target < 0) {
+      d.rect.setAttribute("visibility", "hidden");
+      return;
+    }
+    const svg = svgs[target], matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const point = svg.createSVGPoint();
+    point.x = d.clientX;
+    point.y = d.clientY;
+    const local = point.matrixTransform(matrix.inverse()), pos = clampPlacement(state.pages[target], local.x - (d.startX - d.x), local.y - (d.startY - d.y), d.width, d.height);
+    if (!pos) {
+      d.rect.setAttribute("visibility", "hidden");
+      return;
+    }
+    const overlay = svg.querySelector("[data-editor-overlay]");
+    if (!overlay) return;
+    overlay.append(d.rect);
+    d.rect.setAttribute("visibility", "visible");
+    d.rect.setAttribute("x", String(pos.x));
+    d.rect.setAttribute("y", String(pos.y));
+    d.targetPage = target;
+    d.targetX = pos.x;
+    d.targetY = pos.y;
+    d.valid = true;
+    select4("de-page").value = String(target);
+  }
+  function stopScroll() {
+    if (scrollFrame) cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+  }
+  function scrollDuringDrag() {
+    scrollFrame = 0;
+    const d = drag;
+    if (!d || d.resize !== "move" || closed) return;
+    const box = panel.getBoundingClientRect(), top = Math.max(0, box.top), bottom = Math.min(window.innerHeight, box.bottom), zone = 72;
+    const delta = d.clientY < top + zone ? -Math.min(22, Math.max(0, (top + zone - d.clientY) / 3)) : d.clientY > bottom - zone ? Math.min(22, Math.max(0, (d.clientY - bottom + zone) / 3)) : 0;
+    if (delta) {
+      const before = panel.scrollTop;
+      panel.scrollTop += delta;
+      if (panel.scrollTop !== before) targetPoint(d);
+    }
+    scrollFrame = requestAnimationFrame(scrollDuringDrag);
+  }
   function dragSize(d, dx, dy) {
     const w = d.resize === "x" || d.resize === "both" ? Math.max(1, d.width + dx) : d.width;
     const h = d.resize === "y" || d.resize === "both" && !ratio.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
@@ -81429,27 +81524,44 @@ function openDistributionEditor(title3, input4, font, save, context3) {
         frame.style.touchAction = "none";
         frame.style.cursor = "move";
         overlay.append(frame);
-        const begin = (e, resize) => {
-          if (busy2 || closed || drag || !e.isPrimary || e.button !== 0) return;
+        const begin = (e, resize, touch = false) => {
+          if (busy2 || closed || drag) return;
           const point = localPoint(svg, e);
           if (!point) return;
-          e.preventDefault();
-          e.stopPropagation();
           select4("de-item").value = a.id;
           selectItem();
           const ghost = box(a.x, a.y, w, h, "#90caf955", "#1565c0");
           ghost.setAttribute("pointer-events", "none");
           overlay.append(ghost);
-          drag = { id: a.id, page: page2, svg, pointer: e.pointerId, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost };
-          svg.setPointerCapture(e.pointerId);
+          drag = { id: a.id, page: page2, svg, pointer: e.pointerId, touch, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost, clientX: e.clientX, clientY: e.clientY, targetPage: page2, targetX: a.x, targetY: a.y, valid: true };
+          if (!touch) svg.setPointerCapture(e.pointerId);
+          if (resize === "move") scrollFrame = requestAnimationFrame(scrollDuringDrag);
         };
-        frame.addEventListener("pointerdown", (e) => begin(e, "move"));
+        const bindDrag = (element, resize) => {
+          element.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "touch" || !e.isPrimary || e.button !== 0 || busy2 || closed || drag) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (resize === "x" || resize === "y") ratio.checked = false;
+            begin(e, resize);
+          });
+          element.addEventListener("touchstart", (e) => {
+            if (busy2 || closed || drag || e.touches.length !== 1) return;
+            const t2 = e.changedTouches[0];
+            if (!t2) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (resize === "x" || resize === "y") ratio.checked = false;
+            begin({ clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier }, resize, true);
+          }, { passive: false });
+        };
+        bindDrag(frame, "move");
         const handle = box(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
         handle.setAttribute("data-editor-resize", a.id);
         handle.style.touchAction = "none";
         handle.style.cursor = "nwse-resize";
         overlay.append(handle);
-        handle.addEventListener("pointerdown", (e) => begin(e, "both"));
+        bindDrag(handle, "both");
         for (const axis of ["x", "y"]) {
           const hw = Math.min(14, w / 3), hh = Math.min(14, h / 3);
           const grip = box(axis === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
@@ -81457,16 +81569,14 @@ function openDistributionEditor(title3, input4, font, save, context3) {
           grip.style.touchAction = "none";
           grip.style.cursor = axis === "x" ? "ew-resize" : "ns-resize";
           overlay.append(grip);
-          grip.addEventListener("pointerdown", (e) => {
-            if (!busy2) ratio.checked = false;
-            begin(e, axis);
-          });
+          bindDrag(grip, axis);
         }
       }
+      svg.style.flexShrink = "0";
       svg.append(overlay);
-      svg.onpointermove = (e) => {
+      const move = (e, touch = false) => {
         const d = drag;
-        if (!d || d.svg !== svg || d.pointer !== e.pointerId) return;
+        if (!d || d.svg !== svg || d.pointer !== e.pointerId || d.touch !== touch) return;
         const point = localPoint(svg, e);
         if (!point) return;
         const dx = point.x - d.startX, dy = point.y - d.startY;
@@ -81475,39 +81585,85 @@ function openDistributionEditor(title3, input4, font, save, context3) {
           d.rect.setAttribute("width", String(size.w));
           d.rect.setAttribute("height", String(size.h));
         } else {
-          d.rect.setAttribute("x", String(d.x + dx));
-          d.rect.setAttribute("y", String(d.y + dy));
+          d.clientX = e.clientX;
+          d.clientY = e.clientY;
+          targetPoint(d);
         }
       };
-      svg.onpointerup = (e) => {
+      const end = (e, touch = false) => {
         const d = drag;
-        if (!d || d.svg !== svg || d.pointer !== e.pointerId) return;
+        if (!d || d.svg !== svg || d.pointer !== e.pointerId || d.touch !== touch) return;
         const point = localPoint(svg, e);
+        if (d.resize === "move") {
+          d.clientX = e.clientX;
+          d.clientY = e.clientY;
+          targetPoint(d);
+        }
         drag = void 0;
+        stopScroll();
         d.rect.remove();
-        if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+        if (!touch && svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
         if (!point) {
           decorate();
           return;
         }
         const dx = point.x - d.startX, dy = point.y - d.startY;
-        if (Math.abs(dx) + Math.abs(dy) < 0.5) {
-          decorate();
-          return;
+        if (d.resize === "move") {
+          if (!d.valid) {
+            selectItem();
+            decorate();
+            status2.textContent = "\u79FB\u52D5\u5148\u306E\u7528\u7D19\u5185\u3067\u6307\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044";
+            return;
+          }
+          if (d.targetPage === d.page && Math.abs(d.targetX - d.x) + Math.abs(d.targetY - d.y) < 0.5) {
+            selectItem();
+            decorate();
+            return;
+          }
+          change(() => editor.moveClamped(d.id, d.targetPage, d.targetX, d.targetY, field("de-auto-remove").checked));
+          if (!busy2) selectItem();
+        } else {
+          if (Math.abs(dx) + Math.abs(dy) < 0.5) {
+            decorate();
+            return;
+          }
+          const size = dragSize(d, dx, dy);
+          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), ptToMm(size.h)));
         }
-        const size = dragSize(d, dx, dy), move = d.resize === "move";
-        change(() => editor.transform(d.id, d.page, ptToMm(d.x + (move ? dx : 0)), ptToMm(d.y + (move ? dy : 0)), ptToMm(size.w), ptToMm(size.h)));
         if (!busy2) decorate();
       };
-      const cancel2 = (e) => {
-        if (drag?.svg === svg && drag.pointer === e.pointerId) {
+      const cancel2 = (pointer, touch = false) => {
+        if (drag?.svg === svg && drag.pointer === pointer && drag.touch === touch) {
           drag.rect.remove();
           drag = void 0;
+          stopScroll();
+          selectItem();
           decorate();
         }
       };
-      svg.onpointercancel = cancel2;
-      svg.onlostpointercapture = cancel2;
+      svg.onpointermove = (e) => move(e);
+      svg.onpointerup = (e) => end(e);
+      svg.onpointercancel = (e) => cancel2(e.pointerId);
+      svg.onlostpointercapture = (e) => cancel2(e.pointerId);
+      const touchPoint = (e) => {
+        if (!drag?.touch || drag.svg !== svg) return;
+        const t2 = Array.from(e.changedTouches).find((t3) => t3.identifier === drag?.pointer);
+        if (!t2) return;
+        e.preventDefault();
+        return { clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier };
+      };
+      svg.ontouchmove = (e) => {
+        const t2 = touchPoint(e);
+        if (t2) move(t2, true);
+      };
+      svg.ontouchend = (e) => {
+        const t2 = touchPoint(e);
+        if (t2) end(t2, true);
+      };
+      svg.ontouchcancel = (e) => {
+        const t2 = touchPoint(e);
+        if (t2) cancel2(t2.pointerId, true);
+      };
     });
   }
   async function redraw() {
@@ -81552,7 +81708,7 @@ function openDistributionEditor(title3, input4, font, save, context3) {
     decorate();
   };
   select4("de-blank-page").onchange = () => setNumber("de-blank", editor.state().pages[Number(select4("de-blank-page").value)].blankMm);
-  on2("de-apply", () => change(() => editor.transform(select4("de-item").value, Number(select4("de-page").value), number("de-x"), number("de-y"), number("de-width"), ratio.checked ? void 0 : number("de-height"))));
+  on2("de-apply", () => change(() => editor.transform(select4("de-item").value, Number(select4("de-page").value), number("de-x"), number("de-y"), number("de-width"), ratio.checked ? void 0 : number("de-height"), field("de-auto-remove").checked)));
   field("de-width").oninput = () => {
     if (ratio.checked) {
       const item = byId.get(select4("de-item").value);
@@ -81625,6 +81781,7 @@ function openDistributionEditor(title3, input4, font, save, context3) {
   });
   panel.addEventListener("close", () => {
     closed = true;
+    stopScroll();
     panel.remove();
   }, { once: true });
   document.body.append(panel);
@@ -81974,13 +82131,13 @@ function leagueCrossTable(t2, gid, pendingNumbers = false) {
   const rows = ids.map((id, i) => [String(i + 1), ...ids.map((other) => {
     if (id === other) return "\u2014";
     const m = selected2.get(pair(id, other));
-    if (!m) return stage.excludeClub && !opposing(entryOf(t2, id), entryOf(t2, other)) ? "\xD7" : stage.excludeClub ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B";
+    if (!m) return stage.excludeClub && !opposing(entryOf(t2, id), entryOf(t2, other)) ? "\u5BFE\u8C61\u5916" : stage.excludeClub ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B";
     if (!finished(m)) return pendingNumbers ? String(matchNumber(m, t2)) : "\u672A\u5165\u529B";
-    const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\u25CF";
+    const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
     let score2 = m.walkover ? "\u4E0D\u6226\u52DD" : m.rubbers ? m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : 0), 0) + "-" + m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "right" : "left") ? 1 : 0), 0) : m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join("/");
     return marker + " " + score2 + (m.stageId !== stage.id ? "\uFF08\u4E88\u9078\uFF09" : "");
   })]);
-  return { members, headers: ["\u9078\u624B\u756A\u53F7 / \u5BFE\u6226\u76F8\u624B", ...ids.map((_2, i) => String(i + 1))], rows, matches: [...selected2.values()], note: "\u5404\u884C\u304B\u3089\u898B\u305F\u5F97\u70B9\u3002\xD7\u306F\u540C\u6240\u5C5E\u7B49\u306B\u3088\u308B\u9664\u5916\u3001\u2014\u306F\u81EA\u5DF1\u5BFE\u6226\u3002\u4E88\u9078\u7D50\u679C\u306F\u6C7A\u52DD\u306E\u518D\u8A66\u5408\u304C\u78BA\u5B9A\u3059\u308B\u307E\u3067\u63A1\u7528\u3057\u307E\u3059\u3002" };
+  return { members, headers: ["\u9078\u624B\u756A\u53F7 / \u5BFE\u6226\u76F8\u624B", ...ids.map((_2, i) => String(i + 1))], rows, matches: [...selected2.values()], note: "\u5404\u884C\u304B\u3089\u898B\u305F\u5F97\u70B9\u3002\u25CB\u306F\u52DD\u3061\u3001\xD7\u306F\u8CA0\u3051\u3001\u5206\u306F\u5F15\u5206\u3051\u3002\u5BFE\u8C61\u5916\u306F\u540C\u6240\u5C5E\u7B49\u306B\u3088\u308B\u9664\u5916\u3001\u2014\u306F\u81EA\u5DF1\u5BFE\u6226\u3002\u4E88\u9078\u7D50\u679C\u306F\u6C7A\u52DD\u306E\u518D\u8A66\u5408\u304C\u78BA\u5B9A\u3059\u308B\u307E\u3067\u63A1\u7528\u3057\u307E\u3059\u3002" };
 }
 function teamLeagueReport(t2, gid) {
   const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
@@ -111240,7 +111397,7 @@ async function generateReportPdf(t2, fontBytes, selection) {
         if (!first) fresh();
         first = false;
         heading(part.heading);
-        heading(report2.note + " \u25CB \u52DD \uFF0F \u25CF \u6557 \uFF0F \u5206 \u5F15\u5206\u3051");
+        heading(report2.note);
         table10(part.headers, part.rows, part.weights);
       }
     }
@@ -113246,7 +113403,7 @@ async function render() {
   }
   if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u8868", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionDraw"));
   if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionResultEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionResultPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionResultGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionResultDraw"));
-  if (page === "results") html += section("\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionTimeEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u5BFE\u8C61\u65E5", "distributionTimeDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? []).map((d) => ({ id: d.date, name: d.date }))]) + select3("\u7528\u7D19", "distributionTimePaper", [{ id: "landscape", name: "A4\u6A2A" }, { id: "portrait", name: "A4\u7E26" }], "landscape") + select3("\u6642\u523B\u8868\u793A", "distributionTimeClock", [{ id: "on", name: "\u6642\u523B\u3092\u8868\u793A\uFF08\u6D41\u3057\u8FBC\u307F\u306F\u76EE\u5B89\uFF09" }, { id: "off", name: "\u9806\u756A\u306E\u307F" }]) + input3("\u4E0B\u90E8\u306B\u78BA\u4FDD\u3059\u308B\u7A7A\u767D\uFF08mm\u30FB0\u301C100\uFF09", "distributionTimeBlank", 0, "number") + '<label for="distributionTimeGroups">\u7A2E\u76EE\u533A\u5206\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeGroups" rows="3" placeholder="1-4=\u7537\u5B501\u90E8&#10;5-8=\u5973\u5B501\u90E8"></textarea><label for="distributionTimeHelpers">\u5BE9\u5224\u88DC\u52A9\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeHelpers" rows="3" placeholder="1=\u5317\u30AF\u30E9\u30D6&#10;2-4=\u5357\u30AF\u30E9\u30D6"></textarea><p class="muted">\u898B\u51FA\u3057\u306F\u5165\u529B\u3057\u305F\u5168\u5BFE\u8C61\u65E5\u306B\u5171\u901A\u3067\u8868\u793A\u3059\u308B\u5370\u5237\u7528\u306E\u6CE8\u8A18\u3067\u3059\u3002\u5B9F\u969B\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u30FB\u5BE9\u5224\u62C5\u5F53\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\u306F\u5225\u306E\u8868\u306B\u8868\u793A\u3057\u307E\u3059\u3002</p>' + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionTimeDraw"));
+  if (page === "results") html += section("\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionTimeEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u5BFE\u8C61\u65E5", "distributionTimeDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? []).map((d) => ({ id: d.date, name: d.date }))]) + select3("\u7528\u7D19", "distributionTimePaper", [{ id: "landscape", name: "A4\u6A2A" }, { id: "portrait", name: "A4\u7E26" }], "landscape") + select3("\u6642\u523B\u8868\u793A", "distributionTimeClock", [{ id: "on", name: "\u6642\u523B\u3092\u8868\u793A\uFF08\u6D41\u3057\u8FBC\u307F\u306F\u76EE\u5B89\uFF09" }, { id: "off", name: "\u9806\u756A\u306E\u307F" }]) + select3("\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8868\u306E\u914D\u7F6E", "distributionTimeCompact", [{ id: "on", name: "\u540C\u65E5\u306E\u7A7A\u304D\u306B\u307E\u3068\u3081\u308B\uFF08\u63A8\u5968\uFF09" }, { id: "off", name: "\u5225\u30DA\u30FC\u30B8\u306B\u3059\u308B" }], "on") + input3("\u4E0B\u90E8\u306B\u78BA\u4FDD\u3059\u308B\u7A7A\u767D\uFF08mm\u30FB0\u301C100\uFF09", "distributionTimeBlank", 0, "number") + '<label for="distributionTimeGroups">\u7A2E\u76EE\u533A\u5206\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeGroups" rows="3" placeholder="1-4=\u7537\u5B501\u90E8&#10;5-8=\u5973\u5B501\u90E8"></textarea><label for="distributionTimeHelpers">\u5BE9\u5224\u88DC\u52A9\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeHelpers" rows="3" placeholder="1=\u5317\u30AF\u30E9\u30D6&#10;2-4=\u5357\u30AF\u30E9\u30D6"></textarea><p class="muted">\u898B\u51FA\u3057\u306F\u5165\u529B\u3057\u305F\u5168\u5BFE\u8C61\u65E5\u306B\u5171\u901A\u3067\u8868\u793A\u3059\u308B\u5370\u5237\u7528\u306E\u6CE8\u8A18\u3067\u3059\u3002\u5B9F\u969B\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u30FB\u5BE9\u5224\u62C5\u5F53\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\u306F\u72EC\u7ACB\u3057\u305F\u8868\u3068\u3057\u3066\u8868\u793A\u3057\u307E\u3059\u3002\u7A7A\u304D\u306B\u307E\u3068\u3081\u308B\u8A2D\u5B9A\u3067\u306F\u3001\u540C\u65E5\u306E\u76F4\u524D\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u8868\u306E\u4E0B\u306B\u53CE\u307E\u308B\u5834\u5408\u306E\u307F\u540C\u4E00\u30DA\u30FC\u30B8\u306B\u914D\u7F6E\u3057\u307E\u3059\u3002</p>' + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionTimeDraw"));
   if (page === "results") {
     const prefs = t.schedulePdf;
     html += section(
@@ -114552,21 +114709,22 @@ async function act(action, b) {
       ensure(blankText.trim() !== "" && Number.isFinite(blankMm) && blankMm >= 0 && blankMm <= 100, "\u4E0B\u90E8\u7A7A\u767D\u306F0\u301C100mm\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
       const font = await loadPdfFont();
       const data2 = await distributionTimetable(t, { eventId: val2("distributionTimeEvent"), date: val2("distributionTimeDate"), orientation: val2("distributionTimePaper") === "portrait" ? "portrait" : "landscape", showTime: val2("distributionTimeClock") === "on", blankMm, courtGroups: parseCourtLabels(val2("distributionTimeGroups"), timetableCourts(t)), refereeHelpers: parseCourtLabels(val2("distributionTimeHelpers"), timetableCourts(t)) }, font);
+      const editorTitle = t.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", input4 = timetableEditorInput(data2.plan, data2.previews);
+      const initial = val2("distributionTimeCompact") === "on" ? compactTimetableLayout(input4) : input4.layout;
+      const output = initial.pages.length < input4.layout.pages.length ? await renderEditedDistribution(editorTitle, initial, input4.items, font) : data2;
       const panel = document.createElement("dialog");
       panel.className = "player-picker";
-      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB</h2><p>" + data2.plan.pages.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button><div class="picker-options">' + data2.previews.map((p) => p.svg).join("") + "</div>";
+      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB</h2><p>" + output.previews.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button><div class="picker-options">' + output.previews.map((p) => p.svg).join("") + "</div>";
       const buttons = panel.querySelectorAll("button");
       buttons[0].onclick = () => {
         panel.close();
-        offerPdf(data2.bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB.pdf");
+        offerPdf(output.bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB.pdf");
       };
       buttons[1].onclick = () => panel.close();
       const layoutContext = distributionLayoutContext(t, "time", [val2("distributionTimeEvent"), val2("distributionTimeDate"), val2("distributionTimePaper"), val2("distributionTimeClock"), val2("distributionTimeBlank"), val2("distributionTimeGroups"), val2("distributionTimeHelpers")], val2("distributionTimeEvent"));
-      const editorTitle = t.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
       buttons[2].onclick = () => {
-        const input4 = timetableEditorInput(data2.plan, data2.previews);
         panel.close();
-        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext);
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext, initial);
       };
       panel.addEventListener("close", () => panel.remove(), { once: true });
       document.body.append(panel);
