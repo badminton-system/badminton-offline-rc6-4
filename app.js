@@ -30550,8 +30550,8 @@ var decodeFromBase64 = function(base64) {
 var DATA_URI_PREFIX_REGEX = /^(data)?:?([\w\/\+]+)?;?(charset=[\w-]+|base64)?.*,/i;
 var decodeFromBase64DataUri = function(dataUri) {
   var trimmedUri = dataUri.trim();
-  var prefix2 = trimmedUri.substring(0, 100);
-  var res = prefix2.match(DATA_URI_PREFIX_REGEX);
+  var prefix3 = trimmedUri.substring(0, 100);
+  var res = prefix3.match(DATA_URI_PREFIX_REGEX);
   if (!res)
     return decodeFromBase64(trimmedUri);
   var fullMatch = res[0];
@@ -33031,11 +33031,11 @@ var PDFContext = (
       this.popGraphicsStateContentStreamRef = this.register(stream2);
       return this.popGraphicsStateContentStreamRef;
     };
-    PDFContext2.prototype.addRandomSuffix = function(prefix2, suffixLength) {
+    PDFContext2.prototype.addRandomSuffix = function(prefix3, suffixLength) {
       if (suffixLength === void 0) {
         suffixLength = 4;
       }
-      return prefix2 + "-" + Math.floor(this.rng.nextInt() * Math.pow(10, suffixLength));
+      return prefix3 + "-" + Math.floor(this.rng.nextInt() * Math.pow(10, suffixLength));
     };
     PDFContext2.create = function() {
       return new PDFContext2();
@@ -50859,11 +50859,11 @@ DBCSCodec.prototype._setEncodeSequence = function(seq, dbcsCode) {
   uCode = seq[seq.length - 1];
   node[uCode] = dbcsCode;
 };
-DBCSCodec.prototype._fillEncodeTable = function(nodeIdx, prefix2, skipEncodeChars) {
+DBCSCodec.prototype._fillEncodeTable = function(nodeIdx, prefix3, skipEncodeChars) {
   var node = this.decodeTables[nodeIdx];
   for (var i = 0; i < 256; i++) {
     var uCode = node[i];
-    var mbCode = prefix2 + i;
+    var mbCode = prefix3 + i;
     if (skipEncodeChars[mbCode]) continue;
     if (uCode >= 0) this._setEncodeChar(uCode, mbCode);
     else if (uCode <= NODE_START) this._fillEncodeTable(NODE_START - uCode, mbCode << 8, skipEncodeChars);
@@ -61986,24 +61986,24 @@ var NAMES = [
 NameTable.process = function(stream2) {
   var records = {};
   for (var _iterator = _createForOfIteratorHelperLoose(this.records), _step; !(_step = _iterator()).done; ) {
-    var record = _step.value;
-    var language = LANGUAGES[record.platformID][record.languageID];
-    if (language == null && this.langTags != null && record.languageID >= 32768) {
-      language = this.langTags[record.languageID - 32768].tag;
+    var record2 = _step.value;
+    var language = LANGUAGES[record2.platformID][record2.languageID];
+    if (language == null && this.langTags != null && record2.languageID >= 32768) {
+      language = this.langTags[record2.languageID - 32768].tag;
     }
     if (language == null) {
-      language = record.platformID + "-" + record.languageID;
+      language = record2.platformID + "-" + record2.languageID;
     }
-    var key4 = record.nameID >= 256 ? "fontFeatures" : NAMES[record.nameID] || record.nameID;
+    var key4 = record2.nameID >= 256 ? "fontFeatures" : NAMES[record2.nameID] || record2.nameID;
     if (records[key4] == null) {
       records[key4] = {};
     }
     var obj = records[key4];
-    if (record.nameID >= 256) {
-      obj = obj[record.nameID] || (obj[record.nameID] = {});
+    if (record2.nameID >= 256) {
+      obj = obj[record2.nameID] || (obj[record2.nameID] = {});
     }
-    if (typeof record.string === "string" || typeof obj[language] !== "string") {
-      obj[language] = record.string;
+    if (typeof record2.string === "string" || typeof obj[language] !== "string") {
+      obj[language] = record2.string;
     }
   }
   this.records = records;
@@ -69001,9 +69001,9 @@ var OTProcessor = /* @__PURE__ */ (function() {
       if (this.language) {
         for (var _iterator4 = _createForOfIteratorHelperLoose$d(this.language.featureIndexes), _step4; !(_step4 = _iterator4()).done; ) {
           var featureIndex = _step4.value;
-          var record = this.table.featureList[featureIndex];
+          var record2 = this.table.featureList[featureIndex];
           var substituteFeature = this.substituteFeatureForVariations(featureIndex);
-          this.features[record.tag] = substituteFeature || record.feature;
+          this.features[record2.tag] = substituteFeature || record2.feature;
         }
       }
     }
@@ -69041,8 +69041,8 @@ var OTProcessor = /* @__PURE__ */ (function() {
     if (this.variationsIndex === -1) {
       return null;
     }
-    var record = this.table.featureVariations.featureVariationRecords[this.variationsIndex];
-    var substitutions = record.featureTableSubstitution.substitutions;
+    var record2 = this.table.featureVariations.featureVariationRecords[this.variationsIndex];
+    var substitutions = record2.featureTableSubstitution.substitutions;
     for (var _iterator7 = _createForOfIteratorHelperLoose$d(substitutions), _step7; !(_step7 = _iterator7()).done; ) {
       var substitution = _step7.value;
       if (substitution.featureIndex === featureIndex) {
@@ -74031,9 +74031,9 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
     if (lang === void 0) {
       lang = "en";
     }
-    var record = this.name.records[key4];
-    if (record) {
-      return record[lang];
+    var record2 = this.name.records[key4];
+    if (record2) {
+      return record2[lang];
     }
     return null;
   };
@@ -76897,12 +76897,12 @@ var kOmitFirst5 = 16;
 var kOmitFirst6 = 17;
 var kOmitFirst7 = 18;
 var kOmitFirst9 = 20;
-function Transform$2(prefix2, transform2, suffix) {
-  this.prefix = new Uint8Array(prefix2.length);
+function Transform$2(prefix3, transform2, suffix) {
+  this.prefix = new Uint8Array(prefix3.length);
   this.transform = transform2;
   this.suffix = new Uint8Array(suffix.length);
-  for (var i = 0; i < prefix2.length; i++) {
-    this.prefix[i] = prefix2.charCodeAt(i);
+  for (var i = 0; i < prefix3.length; i++) {
+    this.prefix[i] = prefix3.charCodeAt(i);
   }
   for (var i = 0; i < suffix.length; i++) {
     this.suffix[i] = suffix.charCodeAt(i);
@@ -76926,7 +76926,7 @@ function ToUpperCase(p, i) {
   return 3;
 }
 var transformDictionaryWord = function transformDictionaryWord2(dst, idx, word, len2, transform2) {
-  var prefix2 = kTransforms[transform2].prefix;
+  var prefix3 = kTransforms[transform2].prefix;
   var suffix = kTransforms[transform2].suffix;
   var t2 = kTransforms[transform2].transform;
   var skip = t2 < kOmitFirst1 ? 0 : t2 - (kOmitFirst1 - 1);
@@ -76937,8 +76937,8 @@ var transformDictionaryWord = function transformDictionaryWord2(dst, idx, word, 
     skip = len2;
   }
   var prefix_pos = 0;
-  while (prefix_pos < prefix2.length) {
-    dst[idx++] = prefix2[prefix_pos++];
+  while (prefix_pos < prefix3.length) {
+    dst[idx++] = prefix3[prefix_pos++];
   }
   word += skip;
   len2 -= skip;
@@ -78570,8 +78570,8 @@ function matchNumber(m, t2) {
   if (t2 && m.status !== "bye") {
     const e = t2.events.find((e2) => e2.id === m.eventId);
     if (m.scheduleOrdinal !== void 0 || eventOrdinals(t2).planned.has(m.eventId)) {
-      const prefix2 = code3 || (e ? "E" + e.id.slice(0, 8) : "\u8A66\u5408");
-      return m.displayNumber || prefix2 + "-" + (m.scheduleOrdinal ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
+      const prefix3 = code3 || (e ? "E" + e.id.slice(0, 8) : "\u8A66\u5408");
+      return m.displayNumber || prefix3 + "-" + (m.scheduleOrdinal ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
     }
   }
   if (!t2 || !code3 || m.status === "bye") return m.displayNumber || (m.bracketNo === void 0 ? m.number : "No." + m.bracketNo);
@@ -78617,1004 +78617,6 @@ function renameStage(t2, id, value2) {
   }
 }
 
-// src/distribution-layout.ts
-function paper(o) {
-  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
-}
-function lines(s2, size, width, measure) {
-  const result2 = [];
-  let line = "";
-  for (const c of s2) {
-    if (c === "\n" || line && measure(line + c, size) > width) {
-      result2.push(line);
-      line = "";
-    }
-    if (c !== "\n") line += c;
-  }
-  result2.push(line);
-  return result2;
-}
-function label(r, x, y, values2, size) {
-  for (const value2 of values2) {
-    r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
-    y += size + 2;
-  }
-}
-function rule(r, x, y, x2, y2) {
-  r.marks.push({ kind: "line", x, y, x2, y2 });
-}
-function report(id, eventId, stageId) {
-  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
-}
-
-// src/distribution-league.ts
-function entrant(t2, e, a, grades, right = false) {
-  const person = (name6, grade) => {
-    const digit = grades && grade?.normalize("NFKC").trim().match(/^(?:小学校|小学|小|中学校|中学|中|高等学校|高校|高)?\s*([1-6])(?:\s*年生?)?$/)?.[1];
-    const mark = digit ? "\u2460\u2461\u2462\u2463\u2464\u2465"[Number(digit) - 1] : "";
-    return right ? name6 + mark : mark + name6;
-  };
-  const members = a.players.map((id) => t2.roster?.find((p) => p.id === id));
-  if (e.type === "doubles" && members.length === 2 && members.every((p) => p)) {
-    const shared = members[0].club === members[1].club;
-    return { names: members.map((p) => person(p.name, p.grade) + (!shared && p.club ? "(" + p.club + ")" : "")), club: shared ? members[0].club || a.club : "" };
-  }
-  if (e.type === "doubles") {
-    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
-    if (pair.length === 2 && pair.every(Boolean)) return { names: pair.map((n2, i) => person(members[i]?.name || n2, members[i]?.grade)), club: a.club };
-  }
-  return { names: [person(a.name, e.type === "singles" ? a.grade || members[0]?.grade : void 0)], club: a.club };
-}
-function opponentHeadings(t2, e, ids) {
-  const entries = new Map(e.entries.map((a) => [a.id, a]));
-  const full = ids.map((id) => {
-    const a = entries.get(id);
-    if (!a) return ["\u672A\u78BA\u5B9A"];
-    if (e.type === "team") return [a.name];
-    if (e.type === "singles") return [a.name];
-    const members = a.players.map((id2) => t2.roster?.find((p) => p.id === id2));
-    if (members.length === 2 && members.every((p) => p)) return members.map((p) => p.name);
-    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
-    return pair.length === 2 && pair.every(Boolean) ? pair : [a.name];
-  });
-  const short = full.map((names) => e.type === "team" ? names : names.map((n2) => {
-    const parts2 = n2.trim().split(/\s+/u);
-    return parts2.length === 2 ? parts2[0] : n2;
-  }));
-  const key4 = (a) => a.map((n2) => n2.normalize("NFKC").replace(/\s/g, "")).join("\uFF0F");
-  const collision = (list, i) => list.some((v2, j) => j !== i && key4(v2) === key4(list[i]));
-  const expanded = short.map((v2, i) => collision(short, i) ? full[i] : v2);
-  const numbered = expanded.map((v2, i) => collision(expanded, i));
-  return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
-}
-function readableLabel(text2, width, measure, base = 9, min2 = 8) {
-  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
-  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
-  const rows = [];
-  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
-  for (const paragraph of text2.split("\n")) {
-    let rest = paragraph;
-    while (rest) {
-      const chars3 = [...rest];
-      let fit = 0;
-      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
-      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      if (fit === chars3.length) {
-        rows.push(rest);
-        break;
-      }
-      let cut = fit;
-      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
-        cut = j;
-        break;
-      }
-      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
-      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
-      rows.push(chars3.slice(0, cut).join(""));
-      rest = chars3.slice(cut).join("");
-    }
-  }
-  return { rows: rows.length ? rows : [""], size: min2 };
-}
-function leagueReports(t2, e, s2, g, grades, w, h, measure) {
-  const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
-  if (!ids.length) return [];
-  const headings2 = opponentHeadings(t2, e, ids);
-  const labels = ids.map((id, i) => {
-    const a = entries.get(id);
-    const v2 = a ? entrant(t2, e, a, grades) : { names: ["\u672A\u78BA\u5B9A"], club: "" };
-    return { ...v2, names: v2.names.map((n2, j) => j === 0 ? headings2[i].reference + n2 : n2) };
-  });
-  const fit = (text2, span) => readableLabel(text2, span, measure);
-  const stack = (names, span) => {
-    const items = names.map((n2) => fit(n2, span)), size = Math.min(...items.map((v2) => v2.size));
-    return { size, rows: names.flatMap((n2) => readableLabel(n2, span, measure, size, size).rows) };
-  };
-  function cellLabel(index, width) {
-    const v2 = labels[index], club = v2.club ? "(" + v2.club + ")" : "", span = width - 6;
-    if (v2.names.length === 1) {
-      const n2 = v2.names[0];
-      if (!club || measure(n2 + club, 8) <= span) return [{ x: 0, ...fit(n2 + club, span) }];
-      return [{ x: 0, ...stack([n2, club], span) }];
-    }
-    if (!club) return [{ x: 0, ...stack(v2.names, span) }];
-    const nameNeed2 = Math.max(...v2.names.map((n2) => measure(n2, 8)));
-    const clubWidth = Math.min(width * 0.45, measure(club, 9) + 2, width - nameNeed2 - 9);
-    if (clubWidth < Math.min(measure(club, 8), measure("\uFF08\u6240\u5C5E", 8))) return [{ x: 0, ...stack([...v2.names, club], span) }];
-    return [{ x: 0, ...stack(v2.names, width - clubWidth - 7) }, { x: width - clubWidth - 6, ...fit(club, clubWidth) }];
-  }
-  function headerLabel(index, width) {
-    return [{ x: 0, ...stack(headings2[index].names, width - 6) }];
-  }
-  const partHeight = (p) => p.rows.length * (p.size + 2);
-  function drawParts(r, parts2, x, y, height, width, center = false) {
-    for (const p of parts2) {
-      const top = y + (height - partHeight(p)) / 2;
-      if (center) {
-        p.rows.forEach((v2, i) => label(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
-      } else label(r, x + 3 + p.x, top, p.rows, p.size);
-    }
-  }
-  const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
-  const key4 = (a, b) => JSON.stringify([a, b].sort());
-  const numbers = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) if (m.groupId === g.id && m.status !== "bye") {
-    const k = key4(m.left, m.right);
-    numbers.set(k, [numbers.get(k), String(matchNumber(m, t2))].filter(Boolean).join(" / "));
-  }
-  if (s2.source) {
-    const members = new Set(ids);
-    for (const m of t2.matches) if (m.stageId === s2.source && finished(m) && members.has(m.left) && members.has(m.right)) {
-      const k = key4(m.left, m.right);
-      if (!numbers.has(k)) numbers.set(k, String(matchNumber(m, t2)) + "\uFF08\u4E88\u9078\uFF09");
-    }
-  }
-  const titleParts = [e.name, s2.name + " \uFF0F " + g.name];
-  const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
-  const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
-  const summary = [26, 22], summaryW = summary[0] + summary[1];
-  const minCell = e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29;
-  const half = (w - 10) / 2;
-  const preferredName = Math.min(e.type === "team" ? 160 : 145, Math.max(84, nameNeed + 6));
-  const halfCell = e.type === "team" ? Math.max(minCell, Math.min(76, headerNeed + 6)) : minCell;
-  const halfName = e.type === "team" ? Math.min(preferredName, 120) : 84;
-  const canHalf = ids.length * halfCell + halfName + summaryW <= half;
-  const target = canHalf ? half : w;
-  const nameW = Math.min(preferredName, Math.max(84, target - summaryW - ids.length * minCell));
-  const preferredCell = Math.min(e.type === "team" ? 112 : 74, Math.max(minCell, headerNeed + 6, 36));
-  const cell = Math.max(minCell, Math.min(preferredCell, (target - nameW - summaryW) / ids.length));
-  const count = Math.max(1, Math.floor((target - nameW - summaryW + 1e-5) / cell)), out = [];
-  for (let c = 0; c < ids.length; c += count) {
-    const cols = ids.slice(c, c + count), widths = [nameW, ...cols.map(() => cell), ...summary], width = widths.reduce((a, b) => a + b, 0);
-    const title3 = { x: 0, ...stack(titleParts, nameW - 6) };
-    const heads = cols.map((_2, j) => headerLabel(c + j, cell));
-    const stats = ["\u52DD\u6557", "\u9806\u4F4D"].map((v2, i) => ({ x: 0, ...fit(v2, summary[i] - 6) }));
-    const headH = Math.max(22, partHeight(title3) + 6, ...heads.flat().map((p) => partHeight(p) + 6), ...stats.map((p) => partHeight(p) + 6));
-    let start = 0;
-    while (start < ids.length) {
-      const r = report(JSON.stringify([s2.id, g.id, c, start]), e.id, s2.id);
-      r.groupId = g.id;
-      r.width = width;
-      r.columnWidths = widths;
-      let x = 0, y = 0;
-      rule(r, 0, y, width, y);
-      drawParts(r, [title3], 0, y, headH, nameW, true);
-      x += nameW;
-      heads.forEach((parts2) => {
-        drawParts(r, parts2, x, y, headH, cell, true);
-        x += cell;
-      });
-      stats.forEach((p, i) => {
-        drawParts(r, [p], x, y, headH, summary[i], true);
-        x += summary[i];
-      });
-      y += headH;
-      rule(r, 0, y, width, y);
-      let row = start;
-      for (; row < ids.length; row++) {
-        const nums = cols.map((_2, j) => lines(numbers.get(key4(ids[row], ids[c + j])) || "", 7, cell - 6, measure));
-        const reserve = Math.max(20, 10 * (e.team?.rubbers ?? 2 * e.rule.wins - 1));
-        const rh = Math.max(cellHeight(row, nameW), Math.max(...nums.map((v2) => v2.length)) * 9 + reserve + 5);
-        if (y + rh > h) {
-          if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-          break;
-        }
-        r.rowHeight = Math.max(r.rowHeight, rh);
-        drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
-        cols.forEach((_2, j) => {
-          const left = nameW + j * cell;
-          if (row === c + j) rule(r, left, y, left + cell, y + rh);
-          else if (!numbers.has(key4(ids[row], ids[c + j]))) {
-            label(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
-          } else {
-            label(r, left + 3, y + 1, nums[j], 7);
-            r.resultAreas.push({ x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 });
-          }
-        });
-        y += rh;
-        rule(r, 0, y, width, y);
-      }
-      x = 0;
-      for (const v2 of widths) {
-        rule(r, x, 0, x, y);
-        x += v2;
-      }
-      rule(r, x, 0, x, y);
-      r.height = y;
-      out.push(r);
-      start = row;
-    }
-  }
-  return out;
-}
-
-// src/bracket-layout.ts
-function bracketLayout(t2, matches, results = true, resultNumbers = false) {
-  const segments = [], captions = [];
-  const index = new Map(matches.map((m) => [m.id, m]));
-  const used = new Set(matches.flatMap((m) => m.deps));
-  const final = matches.find((m) => !used.has(m.id));
-  if (!final) return { width: 680, height: 100, segments, captions };
-  const entries = new Map(t2.events.flatMap((e) => e.entries.map((p) => [p.id, p])));
-  const step = 120, edge = 200, center = edge + step * final.round, w = 2 * center;
-  const team = t2.events.find((e) => e.id === final.eventId)?.team;
-  const leaves = new Set(matches.flatMap((m) => [m.left, m.right]).filter(Boolean));
-  const labelHeight = Math.max(32, ...[...leaves].map((id) => {
-    const entry = entries.get(id);
-    return [entry?.name, entry?.club].filter(Boolean).reduce((height2, text2) => height2 + 16 * Math.ceil([...text2].length / 12), 0);
-  }));
-  const padding = Math.max(42, labelHeight / 2 + 8);
-  const pitch = Math.max(resultNumbers ? 78 : 64, (team?.rubbers ?? 0) * 16 + 16, labelHeight + 14);
-  function line(x1, y1, x2, y2, red = false) {
-    if (x1 !== x2 || y1 !== y2) segments.push({ x1, y1, x2, y2, red });
-  }
-  function players(m) {
-    return [0, 1].reduce((n2, i) => {
-      const child = index.get(feeder(m, i));
-      return n2 + (child ? players(child) : Number(!!(i ? m.right : m.left)));
-    }, 0);
-  }
-  function player(id, side, y2) {
-    const entry = entries.get(id), x = side < 0 ? edge : w - edge;
-    if (entry) captions.push({
-      x: x + side * 10,
-      y: y2,
-      align: side < 0 ? "end" : "start",
-      kind: "player",
-      entryId: id,
-      lines: [entry.name, entry.club].filter(Boolean)
-    });
-    return { x, y: y2, red: false };
-  }
-  function games2(m) {
-    if (m.rubbers?.length) return m.rubbers.map((r, i) => i + 1 + "\u672C " + r.games.map((g) => g.join("-")).join("/"));
-    return (m.retirementGames ?? m.games).map((g) => (m.winner === m.right ? [g[1], g[0]] : g).join("-"));
-  }
-  function counts(m) {
-    return [0, 1].map((i) => {
-      if (m.walkover) return m.winner === (i === 0 ? m.left : m.right) ? "" : "\xD7";
-      return String(m.rubbers?.length ? m.rubbers.filter((r) => r.winner === (i === 0 ? "left" : "right")).length : m.games.filter((g) => g[i] > g[1 - i]).length);
-    });
-  }
-  function caption(m, x, y2, side) {
-    const done3 = results && m.status === "completed", score2 = done3 ? games2(m) : [];
-    if (done3 && m.walkover && !score2.length && !resultNumbers) return;
-    captions.push({
-      x: x + side * 9,
-      y: y2 + (side === 0 ? 17 : done3 ? -8 * Math.max(1, score2.length + (resultNumbers ? 1 : 0)) : -8),
-      align: side < 0 ? "end" : side > 0 ? "start" : "middle",
-      kind: done3 ? "score" : "number",
-      lines: done3 ? resultNumbers ? [String(matchNumber(m, t2)), ...score2] : score2.length ? score2 : ["\u7D50\u679C\u3092\u78BA\u8A8D"] : [String(matchNumber(m, t2))],
-      match: m
-    });
-  }
-  function branch(m, side, cursor, outlet) {
-    const leaf = (id) => {
-      const p = player(id, side, cursor.y);
-      cursor.y += cursor.pitch;
-      return p;
-    };
-    if (m.status === "bye" && !m.deps.length) return leaf(m.left || m.right);
-    const [a, b] = [0, 1].map((i) => {
-      const child = index.get(feeder(m, i));
-      return child ? branch(child, side, cursor) : leaf(i ? m.right : m.left);
-    });
-    const x = center + side * step * (final.round - m.round), y2 = outlet ?? (a.y + b.y) / 2;
-    const done3 = results && m.status === "completed";
-    const low = Math.min(a.y, b.y), high = Math.max(a.y, b.y);
-    const joint = Math.min(high, Math.max(low, y2));
-    line(x, joint, x, y2, done3 && !!m.winner);
-    [a, b].forEach((p, i) => {
-      const won = done3 && !!m.winner && m.winner === (i === 0 ? m.left : m.right);
-      line(p.x, p.y, x, p.y, done3 ? won : p.red);
-      line(x, p.y, x, joint, won);
-      if (done3) {
-        const text2 = counts(m)[i];
-        if (text2) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text2], match: m.walkover ? m : void 0 });
-      }
-    });
-    caption(m, x, y2, side);
-    return { x, y: y2, red: done3 && !!m.winner };
-  }
-  const halves = [0, 1].map((i) => index.get(feeder(final, i)));
-  let height = 145;
-  let left, right;
-  if (halves.some(Boolean)) {
-    const counts2 = halves.map((half2) => half2 ? players(half2) : 1);
-    const span = (Math.max(2, ...counts2) - 1) * pitch;
-    const half = (i) => {
-      const side = i === 0 ? -1 : 1;
-      return halves[i] ? branch(halves[i], side, { y: padding + (counts2[i] === 1 ? span / 2 : 0), pitch: span / Math.max(1, counts2[i] - 1) }, padding + span / 2) : player(i === 0 ? final.left : final.right, side, padding + span / 2);
-    };
-    left = half(0);
-    right = half(1);
-    height = span + padding * 2 + 26;
-  } else {
-    const row = Math.max(65, padding);
-    left = player(final.left, -1, row);
-    right = player(final.right, 1, row);
-    height = Math.max(height, 2 * row + 30);
-  }
-  const y = halves.some(Boolean) ? (height - 26) / 2 : (left.y + right.y) / 2, finished4 = results && final.status === "completed";
-  [left, right].forEach((p, i) => {
-    const won = finished4 && !!final.winner && final.winner === (i === 0 ? final.left : final.right);
-    const red = finished4 ? won : p.red;
-    line(p.x, p.y, center, p.y, red);
-    const count = finished4 ? counts(final)[i] : "";
-    if (count) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count], match: final.walkover ? final : void 0 });
-  });
-  line(center, y, center, y - 35, finished4 && !!final.winner);
-  caption(final, center, y, 0);
-  return { width: w, height, segments, captions };
-}
-
-// src/print-bracket.ts
-function printableBrackets(t2, matches, results, resultNumbers = false, fits) {
-  const used = new Set(matches.flatMap((m) => m.deps)), root = matches.find((m) => !used.has(m.id));
-  if (!root) return [];
-  const index = new Map(matches.map((m) => [m.id, m]));
-  const collect = (m) => [m, ...m.deps.flatMap((id) => index.has(id) ? collect(index.get(id)) : [])];
-  const pages = [];
-  function section2(m) {
-    const tree = collect(m), layout = bracketLayout(t2, tree, results, resultNumbers);
-    if (tree.length === 1 || layout.height / layout.width <= 1.62 && tree.length <= 31 && (!fits || fits(layout))) {
-      pages.push({ title: "\u5BFE\u6226\u56F3 \xB7 " + matchNumber(m, t2), layout });
-      return;
-    }
-    const ids = [0, 1].map((i) => feeder(m, i));
-    for (const id of ids) {
-      const child = index.get(id);
-      if (child) section2(child);
-    }
-    const event = t2.events.find((e) => e.id === m.eventId);
-    const extra = ids.flatMap((id, i) => {
-      const x = index.get(id);
-      const side = i ? "right" : "left";
-      if (!x || m[side]) return [];
-      return [{ id: "print-source-" + i, name: String(matchNumber(x, t2)) + " \u306E\u52DD\u8005", club: "", seed: 0, players: [] }];
-    });
-    const resolved = {
-      ...m,
-      left: m.left || (ids[0] ? "print-source-0" : ""),
-      right: m.right || (ids[1] ? "print-source-1" : ""),
-      feeds: void 0,
-      deps: [],
-      round: 1,
-      displayNumber: String(matchNumber(m, t2))
-    };
-    const local = { ...t2, events: t2.events.map((e) => e === event ? { ...e, entries: [...e.entries, ...extra] } : e) };
-    pages.push({ title: "\u63A5\u7D9A \xB7 " + matchNumber(m, t2), layout: bracketLayout(local, [resolved], results, resultNumbers) });
-  }
-  section2(root);
-  return pages;
-}
-
-// src/distribution-bracket.ts
-function bracketReports(t2, e, s2, grades, w, h, measure) {
-  const matches = t2.matches.filter((m) => m.stageId === s2.id).map((m) => ({ ...m, left: feeder(m, 0) ? "" : m.left, right: feeder(m, 1) ? "" : m.right }));
-  const reports = [];
-  const groups = s2.groups.length ? s2.groups.map((g) => ({ id: g.id, name: s2.groups.length > 1 ? g.name : "", matches: matches.filter((m) => m.groupId === g.id) })) : [{ id: void 0, name: "", matches }];
-  for (const g of groups) if (g.matches.length) reports.push(...groupReports(t2, e, s2, g.matches, g.id, g.name, grades, w, h, measure));
-  if (s2.finalSlots?.length && !t2.stages.some((v2) => v2.source === s2.id)) {
-    const slots = s2.finalSlots.flatMap((slot) => {
-      const m = matches.find((m2) => m2.id === slot.matchId);
-      return m ? [String(matchNumber(m, t2)) + " \u306E" + (slot.side === "winner" ? "\u52DD\u8005" : "\u6557\u8005")] : [];
-    });
-    if (slots.length) {
-      const r = report(JSON.stringify([s2.id, "qualification"]), e.id, s2.id);
-      const text2 = lines(e.name + " \uFF0F \u6C7A\u52DD\u9032\u51FA\u6761\u4EF6\uFF08\u7D44\u5408\u305B\u672A\u78BA\u5B9A\uFF09", 11, w - 6, measure);
-      label(r, 2, 0, text2, 11);
-      const values2 = lines(slots.join("\u3001"), 9, w - 6, measure);
-      label(r, 2, text2.length * 13 + 4, values2, 9);
-      r.width = w;
-      r.height = text2.length * 13 + 8 + values2.length * 11;
-      reports.push(r);
-    }
-  }
-  return reports;
-}
-function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, measure) {
-  const edge = Math.min(145, w * 0.29), byId = new Map(e.entries.map((a) => [a.id, a]));
-  function playerLines(a) {
-    const right = a.align === "start", entry = byId.get(a.entryId || "");
-    const v2 = entry ? entrant(t2, e, entry, grades, right) : { names: a.lines, club: "" };
-    const club = v2.club ? "(" + v2.club + ")" : "", single = v2.names.length === 1;
-    const cw = !single && club ? Math.min(edge * 0.43, measure(club, 9) + 3) : 0, nw = edge - cw - 8;
-    const names = v2.names.flatMap((n2) => lines(n2 + (single ? club : ""), 9, nw, measure));
-    const clubs = cw ? lines(club, 9, cw, measure) : [];
-    return { right, single, nw, names, clubs, height: Math.max(names.length, clubs.length) * 11 };
-  }
-  function minimumScale(layout) {
-    let min2 = 0.36;
-    for (const align of ["start", "end"]) {
-      let prior;
-      for (const a of layout.captions.filter((a2) => a2.kind === "player" && a2.align === align).sort((a2, b) => a2.y - b.y)) {
-        const height = playerLines(a).height;
-        min2 = Math.max(min2, (height / 2 + 2) / a.y, (height / 2 + 2) / (layout.height - a.y));
-        if (prior) min2 = Math.max(min2, ((height + prior.height) / 2 + 3) / (a.y - prior.y));
-        prior = { y: a.y, height };
-      }
-    }
-    return min2;
-  }
-  const heading = (title3) => lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000" + title3, 11, w - 4, measure);
-  const reserve = heading("\u5BFE\u6226\u56F3 \xB7 " + matches.reduce((v2, m) => {
-    const n2 = String(matchNumber(m, t2));
-    return measure(n2, 11) > measure(v2, 11) ? n2 : v2;
-  }, "")).length * 13 + 8;
-  const parts2 = printableBrackets(t2, matches, false, false, (l) => minimumScale(l) * l.height <= h - reserve);
-  const reports = parts2.map(({ title: title3, layout }, i) => {
-    const r = report(JSON.stringify([s2.id, groupId ?? null, i]), e.id, s2.id), head2 = heading(title3), top = head2.length * 13 + 8;
-    r.groupId = groupId;
-    label(r, 2, 0, head2, 11);
-    const inner = layout.width - 400;
-    const scale2 = (w - 2 * edge) / inner;
-    const X2 = (v2) => edge + (v2 - 200) * scale2;
-    const scaleY = Math.max(minimumScale(layout), Math.min(0.75, (h - top) / layout.height));
-    const Y = (v2) => top + v2 * scaleY;
-    r.width = w;
-    r.height = top + layout.height * scaleY;
-    r.dedicated = matches.length > 15;
-    for (const a of layout.segments) rule(r, X2(a.x1), Y(a.y1), X2(a.x2), Y(a.y2));
-    for (const a of layout.captions) {
-      if (a.kind === "player") {
-        const { right, single, nw, names, clubs } = playerLines(a), x = right ? w - edge + 4 : 2, y = Y(a.y);
-        if (single) {
-          for (const [i2, text2] of names.entries()) label(r, right ? x : edge - 4 - measure(text2, 9), y - names.length * 11 / 2 + i2 * 11, [text2], 9);
-        } else {
-          label(r, x, y - names.length * 11 / 2, names, 9);
-          label(r, x + nw + 2, y - clubs.length * 11 / 2, clubs, 9);
-        }
-      } else {
-        const x = X2(a.x), y = Y(a.y), value2 = a.lines.join(" "), tw = measure(value2, 8);
-        label(r, x - (a.align === "middle" ? tw / 2 : a.align === "end" ? tw : 0), y - 8, [value2], 8);
-        r.resultAreas.push({ x: x - 18, y: y + 2, width: 36, height: 22 });
-      }
-    }
-    return r;
-  });
-  return reports;
-}
-
-// src/distribution-pages.ts
-function paginate(reports, orientation, top) {
-  const sheets2 = [], size = paper(orientation), margin = 24, gap = 10;
-  let page2, x = margin, y = top, row = 0;
-  for (const r of reports) {
-    if (r.width > size.width - 2 * margin + 1e-3 || r.height > size.height - top - margin + 1e-3) throw Error("\u5E33\u7968\u304C\u7528\u7D19\u306E\u5370\u5237\u7BC4\u56F2\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-    if (x > margin && x + r.width > size.width - margin + 1e-3) {
-      x = margin;
-      y += row + gap;
-      row = 0;
-    }
-    if (!page2 || r.dedicated || y + r.height > size.height - margin + 1e-3) {
-      page2 = { ...size, orientation, number: sheets2.length + 1, items: [] };
-      sheets2.push(page2);
-      x = margin;
-      y = top;
-      row = 0;
-    }
-    page2.items.push({ id: r.id, x, y, width: r.width, height: r.height });
-    x += r.width + gap;
-    row = Math.max(row, r.height);
-    if (r.dedicated) page2 = void 0;
-  }
-  return sheets2;
-}
-
-// src/distribution-output.ts
-async function distribution(t2, eventId, o, grades, fontBytes) {
-  const pdf = await PDFDocument_default.create();
-  pdf.registerFontkit(fontkit_es_default);
-  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
-  const measure = (v2, size) => font.widthOfTextAtSize(v2, size);
-  const { width, height } = paper(o), w = width - 48, title3 = lines(t2.name, 13, w, measure), top = 28 + 15 * title3.length;
-  const reports = [];
-  for (const s2 of t2.stages) {
-    if (eventId && s2.eventId !== eventId) continue;
-    const e = t2.events.find((v2) => v2.id === s2.eventId);
-    if (!e) continue;
-    if (s2.kind === "league") for (const g of s2.groups) reports.push(...leagueReports(t2, e, s2, g, grades, w, height - top - 24, measure));
-    else reports.push(...bracketReports(t2, e, s2, grades, w, height - top - 24, measure));
-  }
-  const sheets2 = paginate(reports, o, top);
-  if (!sheets2.length) throw Error("\u51FA\u529B\u3067\u304D\u308B\u78BA\u5B9A\u6E08\u307F\u306E\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u305B\u3093");
-  const byId = new Map(reports.map((r) => [r.id, r])), previews = [];
-  const escape = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  for (const sheet of sheets2) {
-    let draw3 = function(m, left = 0, above = 0) {
-      const x = m.x + left, y = m.y + above;
-      if (m.kind === "text") {
-        page2.drawText(m.text, { x, y: height - y, font, size: m.size });
-        svg.push('<text x="' + x + '" y="' + y + '" font-size="' + m.size + '">' + escape(m.text) + "</text>");
-      } else {
-        const x2 = left + m.x2, y2 = above + m.y2;
-        page2.drawLine({ start: { x, y: height - y }, end: { x: x2, y: height - y2 }, thickness: 0.6, color: rgb(0.15, 0.15, 0.15) });
-        svg.push('<line x1="' + x + '" y1="' + y + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#222" stroke-width=".6"/>');
-      }
-    };
-    var draw2 = draw3;
-    const page2 = pdf.addPage([width, height]), svg = [];
-    title3.forEach((text2, i) => draw3({ kind: "text", x: 24, y: 22 + i * 15, text: text2, size: 13 }));
-    draw3({ kind: "text", x: 24, y: height - 9, text: sheet.number + " / " + sheets2.length, size: 8 });
-    for (const item of sheet.items) for (const m of byId.get(item.id).marks) draw3(m, item.x, item.y);
-    previews.push('<svg role="img" aria-label="' + sheet.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + width + " " + height + '">' + svg.join("") + "</svg>");
-  }
-  return { previews, bytes: await pdf.save(), sheets: sheets2, reports, top };
-}
-
-// src/distribution-editor.ts
-var mmToPt = (mm) => mm * 72 / 25.4;
-var ptToMm = (pt) => pt * 25.4 / 72;
-var eps = 1e-6;
-var finite = (...ns) => ns.every(Number.isFinite);
-var copy = structuredClone;
-var assert = (ok, msg) => {
-  if (!ok) throw Error(msg);
-};
-function validateLayout(layout, items) {
-  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
-  if (byId.size !== items.length) errors.push("duplicate source item");
-  if (!layout.pages.length) errors.push("no pages");
-  for (const [index, p] of layout.pages.entries()) {
-    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
-      errors.push("invalid page " + index);
-      continue;
-    }
-    const bottom = p.height - 24 - mmToPt(p.blankMm);
-    if (bottom <= p.top) errors.push("no printable space " + index);
-    for (const a of p.items) {
-      const source = byId.get(a.id);
-      if (!source) {
-        errors.push("unknown item " + a.id);
-        continue;
-      }
-      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
-      seen.add(a.id);
-      if (!finite(a.x, a.y, a.scale, source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
-        errors.push("invalid geometry " + a.id);
-        continue;
-      }
-      const w = source.width * a.scale, h = source.height * a.scale;
-      if (a.x < 24 - eps || a.y < p.top - eps || a.x + w > p.width - 24 + eps || a.y + h > bottom + eps) errors.push("outside printable bounds " + a.id);
-      if (source.bodyPt * a.scale < 8 - eps || source.numberPt * a.scale < 7 - eps) errors.push("font too small " + a.id);
-      if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * a.scale < mmToPt(4) - eps)) errors.push("result area too small " + a.id);
-    }
-    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
-      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
-      if (!sa || !sb) continue;
-      if (a.x < b.x + sb.width * b.scale - eps && b.x < a.x + sa.width * a.scale - eps && a.y < b.y + sb.height * b.scale - eps && b.y < a.y + sa.height * a.scale - eps) errors.push("overlap " + a.id + " " + b.id);
-    }
-  }
-  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
-  return errors;
-}
-function createEditor(initial, items) {
-  const source = copy(items), original = copy(initial), past = [], future = [];
-  let current = copy(original);
-  const check2 = (next) => validateLayout(next, source);
-  const commit = (next) => {
-    const errors = check2(next);
-    if (errors.length) return { ok: false, errors };
-    past.push(copy(current));
-    if (past.length > 100) past.shift();
-    current = copy(next);
-    future.length = 0;
-    return { ok: true, errors: [] };
-  };
-  const apply3 = (fn) => {
-    const next = copy(current);
-    fn(next);
-    return commit(next);
-  };
-  const locate = (state, id) => {
-    for (const [index, p] of state.pages.entries()) {
-      const item = p.items.find((a) => a.id === id);
-      if (item) return { item, index, p };
-    }
-    throw Error("unknown item " + id);
-  };
-  return {
-    state: () => copy(current),
-    errors: () => check2(current),
-    // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p } = locate(next, id), s2 = source.find((x) => x.id === id);
-        p.items = p.items.filter((a) => a.id !== id);
-        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm), scale: mmToPt(widthMm) / s2.width });
-      });
-    },
-    move(id, page2, xMm, yMm) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p } = locate(next, id);
-        p.items = p.items.filter((a) => a.id !== id);
-        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
-      });
-    },
-    resize(id, widthMm) {
-      return apply3((next) => {
-        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
-        item.scale = mmToPt(widthMm) / s2.width;
-      });
-    },
-    blank(page2, mm) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        next.pages[page2].blankMm = mm;
-      });
-    },
-    addPage(templateIndex = 0) {
-      return apply3((next) => {
-        assert(next.pages[templateIndex], "unknown page");
-        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
-      });
-    },
-    removePage(page2) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        assert(!next.pages[page2].items.length, "page is not empty");
-        next.pages.splice(page2, 1);
-      });
-    },
-    undo() {
-      if (!past.length) return false;
-      future.push(copy(current));
-      current = past.pop();
-      return true;
-    },
-    redo() {
-      if (!future.length) return false;
-      past.push(copy(current));
-      current = future.pop();
-      return true;
-    },
-    reset() {
-      return commit(original);
-    }
-  };
-}
-
-// src/distribution-editor-adapter.ts
-var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
-function drawEditorInput(reports, sheets2, top) {
-  const items = reports.map((r) => {
-    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
-    return {
-      id: r.id,
-      width: r.width,
-      height: r.height,
-      numberPt: min(sizes, r.fontSize),
-      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
-      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
-      marks: structuredClone(r.marks),
-      resultAreas: structuredClone(r.resultAreas)
-    };
-  });
-  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
-}
-function timetableEditorInput(plan2, previews) {
-  const items = [], pages = [];
-  for (const [i, p] of plan2.pages.entries()) {
-    const top = p.top - 18, id = "timetable-page-" + p.number;
-    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
-    const last2 = p.rows.at(-1);
-    if (!last2) throw Error("empty timetable page");
-    items.push({ id, width: p.width - 48, height: last2.y + last2.height - top, bodyPt: 8, numberPt: 8, marks: marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top })), day: p.day, section: p.section });
-    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
-  }
-  return { items, layout: { pages } };
-}
-function transformMarks(item, placement) {
-  const s2 = placement.scale;
-  return item.marks.map((m) => {
-    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * s2 };
-    if (m.kind === "text") return { ...m, ...base, size: m.size * s2 };
-    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * s2 };
-    return { ...m, ...base, width: m.width * s2, height: m.height * s2 };
-  });
-}
-
-// src/distribution-editor-output.ts
-async function renderEditedDistribution(title3, layout, items, fontBytes) {
-  const errors = validateLayout(layout, items);
-  if (errors.length) throw Error(errors.join(" / "));
-  const pdf = await PDFDocument_default.create();
-  pdf.registerFontkit(fontkit_es_default);
-  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
-  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
-  const byId = new Map(items.map((i) => [i.id, i])), previews = [];
-  const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  for (const [index, p] of layout.pages.entries()) {
-    let draw3 = function(m) {
-      const { x, y } = m;
-      marks.push(m);
-      if (m.kind === "text") {
-        page2.drawText(m.text, { x, y: p.height - y, size: m.size, font, color: rgb(0.12, 0.12, 0.12) });
-        svg.push('<text x="' + x + '" y="' + y + '" font-size="' + m.size + '" fill="#222">' + esc2(m.text) + "</text>");
-      } else if (m.kind === "line") {
-        page2.drawLine({ start: { x, y: p.height - y }, end: { x: m.x2, y: p.height - m.y2 }, thickness: 0.6, color: rgb(0.15, 0.15, 0.15) });
-        svg.push('<line x1="' + x + '" y1="' + y + '" x2="' + m.x2 + '" y2="' + m.y2 + '" stroke="#222" stroke-width=".6"/>');
-      } else {
-        page2.drawRectangle({ x, y: p.height - y - m.height, width: m.width, height: m.height, borderWidth: 0.5, borderColor: rgb(0.25, 0.25, 0.25), ...m.head ? { color: rgb(0.94, 0.94, 0.94) } : {} });
-        svg.push('<rect x="' + x + '" y="' + y + '" width="' + m.width + '" height="' + m.height + '" fill="' + (m.head ? "#eee" : "none") + '" stroke="#444" stroke-width=".5"/>');
-      }
-    };
-    var draw2 = draw3;
-    const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
-    const headings2 = lines(title3, 12, p.width - 48, measure);
-    if (17 + 14 * (headings2.length - 1) > p.top - 5) throw Error("\u5927\u4F1A\u540D\u304C\u7DE8\u96C6\u7528\u30BF\u30A4\u30C8\u30EB\u6B04\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
-    headings2.forEach((text2, i) => draw3({ kind: "text", text: text2, x: 24, y: 17 + i * 14, size: 12 }));
-    for (const a of p.items) for (const m of transformMarks(byId.get(a.id), a)) draw3(m);
-    draw3({ kind: "text", text: index + 1 + " / " + layout.pages.length, x: 24, y: p.height - 9, size: 8 });
-    previews.push({ svg: '<svg role="img" aria-label="' + (index + 1) + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
-  }
-  return { bytes: await pdf.save(), previews };
-}
-
-// src/distribution-editor-ui.ts
-function openDistributionEditor(title3, input4, font, save) {
-  const editor = createEditor(input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
-  const panel = document.createElement("dialog");
-  panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u79FB\u52D5\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u62E1\u5927\u7E2E\u5C0F\u3067\u304D\u307E\u3059\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\u30FB\u7E26\u6A2A\u6BD4\u7DAD\u6301\uFF09</label><input id="de-width" type="number" step="any"><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
-  const field = (id) => panel.querySelector("#" + id);
-  const select4 = (id) => field(id), number = (id) => {
-    const raw = field(id).value;
-    if (!raw.trim() || !Number.isFinite(Number(raw))) throw Error("\u6570\u5024\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-    return Number(raw);
-  };
-  const setNumber = (id, value2) => {
-    field(id).value = String(Number(value2.toFixed(8)));
-  };
-  const addOption = (s2, value2, label3) => {
-    const option = document.createElement("option");
-    option.value = value2;
-    option.textContent = label3;
-    s2.append(option);
-  };
-  let busy2 = false, closed = false, bytes;
-  let drag;
-  const status2 = field("de-status"), preview = field("de-preview"), saveButton = field("de-save");
-  const explain = (s2) => s2.replace("outside printable bounds", "\u5370\u5237\u7BC4\u56F2\u5916\uFF1A").replace("overlap", "\u5E33\u7968\u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\uFF1A").replace("font too small", "\u6587\u5B57\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("result area too small", "\u5F97\u70B9\u8A18\u5165\u6B04\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("page is not empty", "\u5E33\u7968\u306E\u3042\u308B\u30DA\u30FC\u30B8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093").replace("invalid geometry", "\u4F4D\u7F6E\u30FB\u5BF8\u6CD5\u304C\u4E0D\u6B63\u3067\u3059\uFF1A").replace("invalid page", "\u30DA\u30FC\u30B8\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF1A");
-  function lock(value2) {
-    busy2 = value2;
-    panel.querySelectorAll("input,select,button").forEach((e) => {
-      if (e.id !== "de-close") e.disabled = value2;
-    });
-    saveButton.disabled = value2 || !bytes;
-  }
-  function selectItem() {
-    const state = editor.state(), id = select4("de-item").value;
-    for (const [i, p] of state.pages.entries()) {
-      const a = p.items.find((v2) => v2.id === id);
-      if (!a) continue;
-      select4("de-page").value = String(i);
-      setNumber("de-x", ptToMm(a.x));
-      setNumber("de-y", ptToMm(a.y));
-      setNumber("de-width", ptToMm(byId.get(id).width * a.scale));
-      break;
-    }
-  }
-  function refreshFields() {
-    const state = editor.state(), selected2 = select4("de-item").value, blankPage = Number(select4("de-blank-page").value) || 0;
-    select4("de-item").replaceChildren();
-    for (const [i, item] of input4.items.entries()) {
-      const heading = item.marks.filter((m) => m.kind === "text").find((m) => m.text)?.text ?? item.id;
-      addOption(select4("de-item"), item.id, i + 1 + "\uFF1A" + heading);
-    }
-    if (byId.has(selected2)) select4("de-item").value = selected2;
-    for (const id of ["de-page", "de-blank-page"]) {
-      const s2 = select4(id);
-      s2.replaceChildren();
-      state.pages.forEach((p, i) => addOption(s2, String(i), i + 1 + "\u30DA\u30FC\u30B8\uFF08" + p.items.length + "\u5E33\u7968\uFF09"));
-    }
-    select4("de-blank-page").value = String(Math.min(blankPage, state.pages.length - 1));
-    setNumber("de-blank", state.pages[Number(select4("de-blank-page").value)].blankMm);
-    selectItem();
-  }
-  const ns = "http://www.w3.org/2000/svg";
-  function localPoint(svg, e) {
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.createSVGPoint();
-    point.x = e.clientX;
-    point.y = e.clientY;
-    return point.matrixTransform(matrix.inverse());
-  }
-  function decorate() {
-    const state = editor.state();
-    preview.querySelectorAll("svg").forEach((svg, page2) => {
-      svg.querySelectorAll("[data-editor-overlay]").forEach((e) => e.remove());
-      const p = state.pages[page2];
-      if (!p) return;
-      const overlay = document.createElementNS(ns, "g");
-      overlay.setAttribute("data-editor-overlay", "");
-      const box = (x, y, w, h, fill3, stroke2) => {
-        const r = document.createElementNS(ns, "rect");
-        for (const [k, v2] of Object.entries({ x, y, width: w, height: h, fill: fill3, stroke: stroke2, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" })) r.setAttribute(k, String(v2));
-        return r;
-      };
-      if (p.blankMm > 0) {
-        const b = box(24, p.height - 24 - mmToPt(p.blankMm), p.width - 48, mmToPt(p.blankMm), "#dbeafe55", "#7294b8");
-        b.setAttribute("stroke-dasharray", "4 3");
-        b.setAttribute("pointer-events", "none");
-        overlay.append(b);
-      }
-      for (const a of p.items) {
-        const source = byId.get(a.id), w = source.width * a.scale, h = source.height * a.scale, selected2 = select4("de-item").value === a.id;
-        const frame = box(a.x, a.y, w, h, "transparent", selected2 ? "#1565c0" : "#78909c");
-        frame.setAttribute("data-editor-item", a.id);
-        frame.style.touchAction = "none";
-        frame.style.cursor = "move";
-        overlay.append(frame);
-        const begin = (e, resize) => {
-          if (busy2 || closed || drag || !e.isPrimary || e.button !== 0) return;
-          const point = localPoint(svg, e);
-          if (!point) return;
-          e.preventDefault();
-          e.stopPropagation();
-          select4("de-item").value = a.id;
-          selectItem();
-          const ghost = box(a.x, a.y, w, h, "#90caf955", "#1565c0");
-          ghost.setAttribute("pointer-events", "none");
-          overlay.append(ghost);
-          drag = { id: a.id, page: page2, svg, pointer: e.pointerId, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost };
-          svg.setPointerCapture(e.pointerId);
-        };
-        frame.addEventListener("pointerdown", (e) => begin(e, false));
-        const handle = box(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
-        handle.setAttribute("data-editor-resize", a.id);
-        handle.style.touchAction = "none";
-        handle.style.cursor = "nwse-resize";
-        overlay.append(handle);
-        handle.addEventListener("pointerdown", (e) => begin(e, true));
-      }
-      svg.append(overlay);
-      svg.onpointermove = (e) => {
-        const d = drag;
-        if (!d || d.svg !== svg || d.pointer !== e.pointerId) return;
-        const point = localPoint(svg, e);
-        if (!point) return;
-        const dx = point.x - d.startX, dy = point.y - d.startY;
-        if (d.resize) {
-          const w = Math.max(1, d.width + dx);
-          d.rect.setAttribute("width", String(w));
-          d.rect.setAttribute("height", String(d.height * w / d.width));
-        } else {
-          d.rect.setAttribute("x", String(d.x + dx));
-          d.rect.setAttribute("y", String(d.y + dy));
-        }
-      };
-      svg.onpointerup = (e) => {
-        const d = drag;
-        if (!d || d.svg !== svg || d.pointer !== e.pointerId) return;
-        const point = localPoint(svg, e);
-        drag = void 0;
-        d.rect.remove();
-        if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
-        if (!point) {
-          decorate();
-          return;
-        }
-        const dx = point.x - d.startX, dy = point.y - d.startY;
-        if (Math.abs(dx) + Math.abs(dy) < 0.5) {
-          decorate();
-          return;
-        }
-        change(() => editor.transform(d.id, d.page, ptToMm(d.x + (d.resize ? 0 : dx)), ptToMm(d.y + (d.resize ? 0 : dy)), ptToMm(d.resize ? Math.max(1, d.width + dx) : d.width)));
-        if (!busy2) decorate();
-      };
-      const cancel2 = (e) => {
-        if (drag?.svg === svg && drag.pointer === e.pointerId) {
-          drag.rect.remove();
-          drag = void 0;
-          decorate();
-        }
-      };
-      svg.onpointercancel = cancel2;
-      svg.onlostpointercapture = cancel2;
-    });
-  }
-  async function redraw() {
-    bytes = void 0;
-    lock(true);
-    status2.textContent = "\u30D7\u30EC\u30D3\u30E5\u30FC\u4F5C\u6210\u4E2D\u2026";
-    try {
-      const out = await renderEditedDistribution(title3, editor.state(), input4.items, font);
-      if (closed) return;
-      preview.innerHTML = out.previews.map((p) => p.svg).join("");
-      bytes = out.bytes;
-      decorate();
-      status2.textContent = out.previews.length + "\u30DA\u30FC\u30B8\u30FB\u914D\u7F6E\u691C\u67FB\u5408\u683C";
-    } catch (e) {
-      if (!closed) {
-        preview.replaceChildren();
-        status2.textContent = explain(String(e));
-      }
-    } finally {
-      if (!closed) lock(false);
-    }
-  }
-  function change(fn) {
-    if (busy2 || closed) return;
-    try {
-      const r = fn();
-      if (!r.ok) {
-        status2.textContent = r.errors.map(explain).join(" / ");
-        return;
-      }
-      refreshFields();
-      void redraw();
-    } catch (e) {
-      status2.textContent = explain(String(e));
-    }
-  }
-  const on2 = (id, fn) => {
-    field(id).onclick = fn;
-  };
-  select4("de-item").onchange = () => {
-    selectItem();
-    decorate();
-  };
-  select4("de-blank-page").onchange = () => setNumber("de-blank", editor.state().pages[Number(select4("de-blank-page").value)].blankMm);
-  on2("de-apply", () => change(() => editor.transform(select4("de-item").value, Number(select4("de-page").value), number("de-x"), number("de-y"), number("de-width"))));
-  on2("de-set-blank", () => change(() => editor.blank(Number(select4("de-blank-page").value), number("de-blank"))));
-  on2("de-add", () => change(() => editor.addPage(Number(select4("de-blank-page").value))));
-  on2("de-remove", () => change(() => editor.removePage(Number(select4("de-blank-page").value))));
-  on2("de-reset", () => change(() => editor.reset()));
-  on2("de-undo", () => {
-    if (!busy2 && editor.undo()) {
-      refreshFields();
-      void redraw();
-    }
-  });
-  on2("de-redo", () => {
-    if (!busy2 && editor.redo()) {
-      refreshFields();
-      void redraw();
-    }
-  });
-  on2("de-close", () => panel.close());
-  on2("de-save", () => {
-    if (!busy2 && bytes && !editor.errors().length) {
-      const out = bytes;
-      panel.close();
-      save(out);
-    }
-  });
-  panel.addEventListener("close", () => {
-    closed = true;
-    panel.remove();
-  }, { once: true });
-  document.body.append(panel);
-  panel.showModal();
-  refreshFields();
-  void redraw();
-}
-
 // src/atomic.ts
 function reconcile(target, source) {
   if (Array.isArray(source)) {
@@ -79640,499 +78642,6 @@ function atomicMutation(t2, work) {
   reconcile(t2, draft);
   invalidateMatchNumbers(t2);
   return result2;
-}
-
-// src/calendar.ts
-var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
-var dayOffset = (s2) => Date.parse(s2) / 6e4;
-var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
-function rangeMatches(t2, m, r) {
-  if (r.eventId && m.eventId !== r.eventId) return false;
-  if (r.kind === "all") return true;
-  if (r.kind === "matches") return r.ids.includes(m.id);
-  const stage = t2.stages.find((s2) => s2.id === m.stageId);
-  if (r.kind === "finals") return !!stage?.source;
-  if (r.kind === "stage") return m.stageId === r.id;
-  if (r.kind === "through-stage") {
-    const stop = t2.stages.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
-  }
-  if (r.kind === "through-match") {
-    const stop = t2.matches.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
-  }
-  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
-  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
-    const g = stage.groups.find((g2) => g2.id === m.groupId);
-    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
-    const limit = Math.log2(size) - Math.log2(r.value);
-    return r.kind === "best" ? m.round <= limit : m.round > limit;
-  }
-  return false;
-}
-function rangeProblems(t2, r) {
-  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
-  return "";
-}
-function plannedDate(t2, m) {
-  if (!t2.competitionDays?.length) return t2.date;
-  if (m.scheduledDate) return m.scheduledDate;
-  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
-}
-var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
-var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
-var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
-var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
-function moveFixture(t2, id, date) {
-  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
-}
-function moveFixtureInto(t2, id, date) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
-  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  m.scheduledDate = date;
-  m.dateOverride = true;
-  m.court = 0;
-  m.time = 0;
-  m.manualSchedule = false;
-  validateDayOrder(t2);
-}
-function configureCalendar(t2, days2) {
-  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
-}
-function configureCalendarInto(t2, days2) {
-  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
-  t2.competitionDays = sorted.length ? sorted : void 0;
-  for (const m of t2.matches) {
-    const old = previous.get(m.id);
-    if (protectedFixture(m)) {
-      if (sorted.length) {
-        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-        m.scheduledDate = old;
-      } else {
-        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-    } else {
-      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
-        m.court = 0;
-        m.time = 0;
-        m.manualSchedule = false;
-      }
-    }
-  }
-  validateDayOrder(t2);
-}
-function validateDayOrder(t2) {
-  if (!t2.competitionDays) return;
-  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const matchStages = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) {
-    const date = dates.get(m.id);
-    if (m.status === "bye" || !date) continue;
-    for (const id of m.deps) {
-      const dependency = dates.get(id);
-      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
-    }
-    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
-  }
-  for (const s2 of t2.stages.filter((s3) => s3.source)) {
-    const source = matchStages.get(s2.source);
-    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-  }
-}
-function scheduleOrder(t2, fixtures = t2.matches) {
-  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
-}
-function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
-  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
-  for (const m of scheduleOrder(t2, fixtures)) {
-    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
-    if (!m.court) {
-      const list = waiting.get(date) ?? [];
-      list.push(m);
-      waiting.set(date, list);
-      continue;
-    }
-    const key4 = date + " " + m.time, rows = byTime.get(key4) ?? [];
-    let row = rows.find((r) => !r.cells[m.court - 1]);
-    if (!row) {
-      row = { date, time: m.time, cells: Array.from({ length: columns }) };
-      rows.push(row);
-      byTime.set(key4, rows);
-    }
-    row.cells[m.court - 1] = m;
-  }
-  for (const rows of byTime.values()) output.push(...rows);
-  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
-    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
-    output.push({ date, cells });
-  }
-  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
-}
-function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
-  const pages = [];
-  const add = (title3, fixtures) => {
-    if (fixtures.length) pages.push({ title: title3, fixtures });
-  };
-  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
-  else if (split.kind === "boundaries") {
-    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
-    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
-    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
-    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
-  } else if (split.kind === "times") {
-    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
-    const locate = (m) => {
-      const date = plannedDate(t2, m);
-      let index = 0;
-      if (date && m.court) {
-        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
-      }
-      return index;
-    };
-    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
-  } else if (split.kind === "ranges") {
-    for (const pg of split.pages) {
-      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
-      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
-    }
-    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
-    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
-  } else {
-    const groups = /* @__PURE__ */ new Map();
-    for (const m of all) {
-      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
-      const [key4, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
-      const g = groups.get(key4) ?? { title: title3, fixtures: [] };
-      g.fixtures.push(m);
-      groups.set(key4, g);
-    }
-    pages.push(...groups.values());
-  }
-  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
-  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
-  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
-  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
-}
-
-// src/distribution-timetable.ts
-function parseCourtLabels(raw, max3) {
-  const out = {};
-  for (const line of raw.split(/\r?\n/).map((v2) => v2.trim()).filter(Boolean)) {
-    const m = line.match(/^(\d+)(?:\s*[-–－]\s*(\d+))?\s*[=＝]\s*(.+)$/u);
-    if (!m) throw Error("\u30B3\u30FC\u30C8\u6B04\u306F\u300C1-4=\u7A2E\u76EE\u540D\u300D\u306E\u5F62\u5F0F\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-    const a = Number(m[1]), b = Number(m[2] ?? m[1]), v2 = m[3].trim();
-    if (a < 1 || b < a || b > max3 || !v2 || v2.length > 100) throw Error("\u30B3\u30FC\u30C8\u756A\u53F7\u307E\u305F\u306F\u898B\u51FA\u3057\u306E\u9577\u3055\u304C\u4E0D\u6B63\u3067\u3059");
-    for (let n2 = a; n2 <= b; n2++) {
-      if (out[n2] !== void 0) throw Error(n2 + "\u30B3\u30FC\u30C8\u306E\u8A18\u8F09\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      out[n2] = v2;
-    }
-  }
-  return out;
-}
-function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", eventId = "", showTime = true, courtGroups = {}, refereeHelpers = {} } = {}, measure) {
-  if (!["portrait", "landscape"].includes(orientation) || !Number.isFinite(blankMm) || blankMm < 0 || blankMm > 100) throw Error("invalid page settings");
-  const p = paper(orientation), margin = 24, top = 58, head2 = 24, gap = 4, blank = blankMm * 72 / 25.4, bottom = p.height - margin - blank;
-  const width = p.width - 2 * margin, axis = showTime ? 42 : 30, minimum = 34, font = 8;
-  if (bottom - top - head2 < font + 8) throw Error("insufficient printable space");
-  const dates = /* @__PURE__ */ new Map(), pages = [];
-  const fixtures = scheduleOrder(t2).filter((m) => (!date || plannedDate(t2, m) === date) && (!eventId || m.eventId === eventId));
-  for (const m of fixtures) {
-    const day = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
-    if (!dates.has(day)) dates.set(day, { assigned: [], unassigned: [] });
-    dates.get(day)[m.court ? "assigned" : "unassigned"].push(m);
-  }
-  function newPage(day, section2, courts, extraHeaders) {
-    const page2 = { number: pages.length + 1, day, section: section2, courts, orientation, ...p, top, bottom, extraHeaders, blank: { x: margin, y: bottom, width, height: blank }, rows: [] };
-    pages.push(page2);
-    return page2;
-  }
-  const wrap2 = (v2, span) => lines(v2, font, span, measure);
-  const project = (m, day, section2) => ({ id: m.id, label: String(matchNumber(m, t2)), date: day, court: m.court, time: m.court ? m.time : null, section: section2 });
-  function addRows(day, section2, courts, rows, cellWidth, extraHeaders = []) {
-    if (!rows.length) return;
-    const startY = top + head2 + extraHeaders.reduce((s2, r) => s2 + r.height, 0);
-    let page2 = newPage(day, section2, courts, extraHeaders), y = startY;
-    for (const row of rows) {
-      const cells = row.cells.map((m, j) => m ? { ...project(m, day, section2), x: margin + (section2 === "assigned" ? axis : 0) + j * cellWidth, width: cellWidth, lines: wrap2(String(matchNumber(m, t2)), cellWidth - 2 * gap), font } : null);
-      const height = row.height ?? Math.max(22, ...cells.filter((c) => c !== null).map((c) => c.lines.length * (font + 2) + 2 * gap));
-      if (height > bottom - startY) throw Error("row exceeds printable page");
-      if (y + height > bottom) {
-        page2 = newPage(day, section2, courts, extraHeaders);
-        y = startY;
-      }
-      page2.rows.push({ y, height, rowKey: row.rowKey, time: row.time, timeLabel: row.time == null ? "" : showTime ? clockText(row.time) : "", cells: cells.map((c) => c ? { ...c, y, height } : null) });
-      y += height;
-    }
-  }
-  for (const [day, { assigned, unassigned }] of dates) {
-    const n2 = calendarCourts(t2, day), max3 = Math.max(1, Math.floor((width - axis) / minimum));
-    if (assigned.some((m) => m.court < 1 || m.court > n2)) throw Error("court outside day configuration");
-    const byTime = /* @__PURE__ */ new Map(), rows = [];
-    for (const m of assigned) {
-      const group = byTime.get(m.time) ?? [];
-      let row = group.find((r) => !r.cells[m.court - 1]);
-      if (!row) {
-        row = { time: m.time, cells: Array(n2).fill(null) };
-        group.push(row);
-        rows.push(row);
-        byTime.set(m.time, group);
-      }
-      row.cells[m.court - 1] = m;
-    }
-    const panels = Array.from({ length: Math.ceil(n2 / max3) }, (_2, k) => {
-      const start = k * max3, count = Math.min(max3, n2 - start);
-      return { start, courts: Array.from({ length: count }, (_3, j) => start + j + 1), cellWidth: (width - axis) / count };
-    });
-    const aligned = rows.map((r, rowKey) => ({ ...r, rowKey, height: Math.max(22, ...panels.flatMap((p2) => r.cells.slice(p2.start, p2.start + p2.courts.length).filter((m) => m !== null).map((m) => wrap2(String(matchNumber(m, t2)), p2.cellWidth - 2 * gap).length * (font + 2) + 2 * gap))) }));
-    const bands = [{ label: "\u7A2E\u76EE\u533A\u5206", values: courtGroups, merge: true }, { label: "\u5BE9\u5224\u88DC\u52A9", values: refereeHelpers, merge: false }].filter((b) => Array.from({ length: n2 }, (_2, i) => b.values[i + 1]).some(Boolean));
-    let bandY = top + head2;
-    const panelHeaders = panels.map(() => []);
-    for (const band of bands) {
-      const cellsByPanel = panels.map((panel) => {
-        const cells = [{ x: margin, width: axis, lines: wrap2(band.label, axis - 4), size: font }];
-        for (let j = 0; j < panel.courts.length; ) {
-          const value2 = band.values[panel.courts[j]] ?? "";
-          let k = j + 1;
-          if (band.merge && value2) while (k < panel.courts.length && (band.values[panel.courts[k]] ?? "") === value2) k++;
-          const span = (k - j) * panel.cellWidth;
-          cells.push({ x: margin + axis + j * panel.cellWidth, width: span, lines: wrap2(value2, span - 2 * gap), size: font });
-          j = k;
-        }
-        return cells;
-      });
-      const height = Math.max(20, ...cellsByPanel.flatMap((cells) => cells.map((c) => c.lines.length * (font + 2) + 6)));
-      for (const [i, cells] of cellsByPanel.entries()) panelHeaders[i].push({ y: bandY, height, cells });
-      bandY += height;
-    }
-    for (const [i, panel] of panels.entries()) if (aligned.length) {
-      addRows(day, "assigned", panel.courts, aligned.map((r) => ({ ...r, cells: r.cells.slice(panel.start, panel.start + panel.courts.length) })), panel.cellWidth, panelHeaders[i]);
-    }
-    if (unassigned.length) {
-      const count = Math.min(6, Math.max(1, Math.floor(width / 90))), rows2 = [];
-      for (let i = 0; i < unassigned.length; i += count) rows2.push({ time: null, cells: unassigned.slice(i, i + count) });
-      addRows(day, "unassigned", [], rows2, width / count);
-    }
-  }
-  return { pages, mode: t2.scheduleMode ?? "flow", approximateTime: t2.scheduleMode !== "fixed", fixtures: pages.flatMap((p2) => p2.rows.flatMap((r) => r.cells.filter((c) => c !== null))) };
-}
-
-// src/distribution-timetable-output.ts
-async function distributionTimetable(t2, options2, fontBytes) {
-  const pdf = await PDFDocument_default.create();
-  pdf.registerFontkit(fontkit_es_default);
-  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
-  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
-  const plan2 = timetablePlan(t2, options2, measure), previews = [];
-  if (!plan2.pages.length) throw Error("\u5BFE\u8C61\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-  for (const p of plan2.pages) {
-    const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
-    const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    const text2 = (s2, x, y, size, centerWidth = 0) => {
-      if (centerWidth) x += (centerWidth - measure(s2, size)) / 2;
-      if (!s2) return;
-      if (x < 23.99 || x + measure(s2, size) > p.width - 23.99 || y - size < 0 || y > p.height) throw Error("text outside page: " + s2);
-      page2.drawText(s2, { x, y: p.height - y, size, font, color: rgb(0.12, 0.12, 0.12) });
-      svg.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="#222">' + esc2(s2) + "</text>");
-      marks.push({ kind: "text", text: s2, x, y, size });
-    };
-    const rect = (x, y, width2, height, head2 = false) => {
-      page2.drawRectangle({ x, y: p.height - y - height, width: width2, height, borderWidth: 0.5, borderColor: rgb(0.25, 0.25, 0.25), ...head2 ? { color: rgb(0.94, 0.94, 0.94) } : {} });
-      svg.push('<rect x="' + x + '" y="' + y + '" width="' + width2 + '" height="' + height + '" fill="' + (head2 ? "#eee" : "none") + '" stroke="#444" stroke-width=".5"/>');
-      marks.push({ kind: "rect", x, y, width: width2, height, head: head2 });
-    };
-    const width = p.width - 48, axis = options2.showTime === false ? 30 : 42, assigned = p.section === "assigned";
-    const title3 = t2.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
-    const titleLines = lines(title3, 12, width, measure);
-    if (titleLines.length > 2) throw Error("\u5927\u4F1A\u540D\u304C\u9577\u3059\u304E\u307E\u3059");
-    titleLines.forEach((v2, i) => text2(v2, 24, 17 + i * 14, 12));
-    text2(p.day + "\u3000" + (assigned ? plan2.approximateTime ? "\u6D41\u3057\u8FBC\u307F\uFF08\u6642\u523B\u306F\u76EE\u5B89\uFF09" : "\u56FA\u5B9A\u6642\u523B" : "\u30B3\u30FC\u30C8\u672A\u5272\u5F53"), 24, 49, 9);
-    const cols = assigned ? p.courts.length : Math.max(...p.rows.map((r) => r.cells.length));
-    const cellWidth = assigned ? (width - axis) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
-    if (assigned) {
-      rect(24, p.top, axis, 24, true);
-      text2(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis);
-    }
-    const count = assigned ? cols : Math.round(width / cellWidth);
-    for (let c = 0; c < count; c++) {
-      const x = 24 + (assigned ? axis : 0) + c * cellWidth;
-      rect(x, p.top, cellWidth, 24, true);
-      if (assigned) text2(String(p.courts[c]) + "\u30B3\u30FC\u30C8", x, p.top + 16, 8, cellWidth);
-      else if (c === 0) text2("\u8A66\u5408\u756A\u53F7", x, p.top + 16, 8, cellWidth);
-    }
-    for (const band of p.extraHeaders) for (const cell of band.cells) {
-      rect(cell.x, band.y, cell.width, band.height, true);
-      cell.lines.forEach((v2, i) => text2(v2, cell.x, band.y + (band.height - cell.lines.length * (cell.size + 2)) / 2 + cell.size + i * (cell.size + 2), cell.size, cell.width));
-    }
-    for (const row of p.rows) {
-      if (assigned) {
-        rect(24, row.y, axis, row.height);
-        text2(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis);
-      }
-      for (let c = 0; c < count; c++) {
-        const x = 24 + (assigned ? axis : 0) + c * cellWidth, m = row.cells[c];
-        rect(x, row.y, cellWidth, row.height);
-        if (m) m.lines.forEach((v2, i) => text2(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth));
-      }
-    }
-    text2(p.number + " / " + plan2.pages.length, 24, p.height - 9, 8);
-    previews.push({ svg: '<svg role="img" aria-label="' + p.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
-  }
-  return { plan: plan2, previews, bytes: await pdf.save() };
-}
-
-// src/manual-dialog.ts
-function openManual() {
-  if (document.querySelector(".manual-dialog[open]")) return;
-  const previous = document.activeElement;
-  const panel = document.createElement("dialog");
-  panel.className = "manual-dialog";
-  panel.setAttribute("aria-label", "\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB");
-  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.9.0</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
-  panel.querySelector("button").addEventListener("click", () => panel.close());
-  panel.addEventListener("close", () => {
-    panel.remove();
-    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
-  }, { once: true });
-  document.body.append(panel);
-  panel.showModal();
-}
-function showHelpableDialog(dialog2) {
-  if (!dialog2.querySelector("[data-dialog-help]")) {
-    const help = document.createElement("button");
-    help.type = "button";
-    help.className = "dialog-help";
-    help.dataset.dialogHelp = "";
-    help.textContent = "\u4F7F\u3044\u65B9";
-    help.addEventListener("click", openManual);
-    dialog2.append(help);
-  }
-  dialog2.showModal();
-}
-function askWithHelp(message, initial) {
-  const dialog2 = document.createElement("dialog");
-  dialog2.className = "decision-dialog";
-  const title3 = document.createElement("h2");
-  title3.textContent = initial === void 0 ? "\u78BA\u8A8D" : "\u5165\u529B";
-  const messageId = "decision-message";
-  const description = document.createElement("p");
-  description.id = messageId;
-  description.className = "decision-message";
-  description.textContent = message;
-  dialog2.setAttribute("aria-label", title3.textContent);
-  dialog2.setAttribute("aria-describedby", messageId);
-  const form = document.createElement("form");
-  form.method = "dialog";
-  form.append(title3, description);
-  const input4 = initial === void 0 ? null : document.createElement("input");
-  if (input4) {
-    input4.type = "text";
-    input4.value = initial;
-    input4.autofocus = true;
-    input4.setAttribute("aria-labelledby", messageId);
-    form.append(input4);
-  }
-  const row = document.createElement("div");
-  row.className = "actions";
-  const cancel2 = document.createElement("button");
-  cancel2.type = "button";
-  cancel2.textContent = "\u30AD\u30E3\u30F3\u30BB\u30EB";
-  cancel2.dataset.decisionCancel = "";
-  if (!input4) cancel2.autofocus = true;
-  const approve = document.createElement("button");
-  approve.type = "submit";
-  approve.textContent = "OK";
-  approve.value = "approve";
-  approve.dataset.decisionApprove = "";
-  row.append(cancel2, approve);
-  form.append(row);
-  dialog2.append(form);
-  cancel2.addEventListener("click", () => dialog2.close());
-  return new Promise((resolve) => {
-    dialog2.addEventListener("close", () => {
-      const value2 = dialog2.returnValue === "approve" ? input4?.value ?? "" : null;
-      dialog2.remove();
-      resolve(value2);
-    }, { once: true });
-    document.body.append(dialog2);
-    showHelpableDialog(dialog2);
-  });
-}
-async function confirmWithHelp(message) {
-  return await askWithHelp(message) !== null;
-}
-function promptWithHelp(message, initial = "") {
-  return askWithHelp(message, initial);
-}
-
-// src/display.ts
-var matchStateName = {
-  waiting: "\u5F85\u6A5F",
-  called: "\u547C\u51FA\u6E08",
-  playing: "\u8A66\u5408\u4E2D",
-  completed: "\u7D42\u4E86",
-  bye: "\u521D\u6226\u514D\u9664"
-};
-function playerDirectory(t2) {
-  const people = /* @__PURE__ */ new Map();
-  for (const p of t2.roster ?? []) if (p.id !== p.name || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(p.id)) people.set(p.id, p);
-  for (const e of t2.events) for (const entry of e.entries) {
-    if (e.type === "team") continue;
-    const names = entry.name.split(/[／/]/).map((name6) => name6.trim());
-    entry.players.forEach((id, i) => {
-      if (!people.has(id) && (entry.players.length === 1 || names.length === entry.players.length))
-        people.set(id, { id, name: names[i], club: entry.club });
-    });
-  }
-  return people;
-}
-function playerText(directory, id, teamPlayers = []) {
-  const player = directory.get(id);
-  if (player) return player.name;
-  if (id.startsWith("TEAM-PENDING-")) return "\u9078\u624B\u672A\u767B\u9332";
-  if (/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(id))
-    return teamPlayers.includes(id) ? "\u6C0F\u540D\u672A\u767B\u9332\uFF08\u767B\u9332\u9806 " + (teamPlayers.indexOf(id) + 1) + "\uFF09" : "\u6C0F\u540D\u672A\u767B\u9332";
-  return id || "\u672A\u9078\u629E";
-}
-function playerMatchRows(t2) {
-  const directory = playerDirectory(t2), rows = /* @__PURE__ */ new Map();
-  const events2 = new Map(t2.events.map((e) => [e.id, e])), entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
-  for (const m of t2.matches) {
-    if (m.status === "bye") continue;
-    for (const side of ["left", "right"]) {
-      const entry = entries.get(m[side]), event = events2.get(m.eventId);
-      if (!entry || !event) continue;
-      const team = event.type === "team";
-      const ids = team ? [...new Set(m.rubbers?.flatMap((r) => r[side]) ?? [])] : entry.players;
-      for (const id of ids) {
-        const p = directory.get(id);
-        const row = rows.get(id) ?? { name: playerText(directory, id, entry.players), club: p?.club || entry.club || (team ? entry.name : ""), numbers: /* @__PURE__ */ new Set() };
-        row.numbers.add(String(matchNumber(m, t2)) + (team ? "\uFF08\u78BA\u5B9A\u30AA\u30FC\u30C0\u30FC\uFF09" : ""));
-        rows.set(id, row);
-      }
-    }
-  }
-  return [...rows.values()].map((row) => [row.name, row.club, [...row.numbers].join(" / ")]);
-}
-function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
-  return (m.rubbers ?? []).map((r, i) => [
-    i + 1 + "\u672C\u76EE " + (r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"),
-    r.left.map((id) => playerText(directory, id, entryOf(t2, m.left)?.players)).join(" \uFF0F "),
-    r.right.map((id) => playerText(directory, id, entryOf(t2, m.right)?.players)).join(" \uFF0F "),
-    r.games.map((g) => g.join("-")).join("/"),
-    r.winner ? entryOf(t2, r.winner === "left" ? m.left : m.right)?.name || (r.winner === "left" ? "\u5DE6\u5074" : "\u53F3\u5074") : "\u672A\u78BA\u5B9A"
-  ]);
 }
 
 // src/roster.ts
@@ -80575,6 +79084,190 @@ function releaseExchangeBooking(t2, id) {
     delete m.queueOrder;
     delete m.manualSchedule;
   });
+}
+
+// src/calendar.ts
+var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
+var dayOffset = (s2) => Date.parse(s2) / 6e4;
+var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
+function rangeMatches(t2, m, r) {
+  if (r.eventId && m.eventId !== r.eventId) return false;
+  if (r.kind === "all") return true;
+  if (r.kind === "matches") return r.ids.includes(m.id);
+  const stage = t2.stages.find((s2) => s2.id === m.stageId);
+  if (r.kind === "finals") return !!stage?.source;
+  if (r.kind === "stage") return m.stageId === r.id;
+  if (r.kind === "through-stage") {
+    const stop = t2.stages.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
+  }
+  if (r.kind === "through-match") {
+    const stop = t2.matches.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
+  }
+  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
+  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
+    const g = stage.groups.find((g2) => g2.id === m.groupId);
+    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
+    const limit = Math.log2(size) - Math.log2(r.value);
+    return r.kind === "best" ? m.round <= limit : m.round > limit;
+  }
+  return false;
+}
+function rangeProblems(t2, r) {
+  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
+  return "";
+}
+function plannedDate(t2, m) {
+  if (!t2.competitionDays?.length) return t2.date;
+  if (m.scheduledDate) return m.scheduledDate;
+  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
+}
+var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
+var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
+var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
+var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
+function moveFixture(t2, id, date) {
+  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
+}
+function moveFixtureInto(t2, id, date) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
+  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  m.scheduledDate = date;
+  m.dateOverride = true;
+  m.court = 0;
+  m.time = 0;
+  m.manualSchedule = false;
+  validateDayOrder(t2);
+}
+function configureCalendar(t2, days2) {
+  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
+}
+function configureCalendarInto(t2, days2) {
+  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
+  t2.competitionDays = sorted.length ? sorted : void 0;
+  for (const m of t2.matches) {
+    const old = previous.get(m.id);
+    if (protectedFixture(m)) {
+      if (sorted.length) {
+        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+        m.scheduledDate = old;
+      } else {
+        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+    } else {
+      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
+        m.court = 0;
+        m.time = 0;
+        m.manualSchedule = false;
+      }
+    }
+  }
+  validateDayOrder(t2);
+}
+function validateDayOrder(t2) {
+  if (!t2.competitionDays) return;
+  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const matchStages = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const date = dates.get(m.id);
+    if (m.status === "bye" || !date) continue;
+    for (const id of m.deps) {
+      const dependency = dates.get(id);
+      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
+    }
+    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
+  }
+  for (const s2 of t2.stages.filter((s3) => s3.source)) {
+    const source = matchStages.get(s2.source);
+    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+  }
+}
+function scheduleOrder(t2, fixtures = t2.matches) {
+  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
+}
+function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
+  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
+  for (const m of scheduleOrder(t2, fixtures)) {
+    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+    if (!m.court) {
+      const list = waiting.get(date) ?? [];
+      list.push(m);
+      waiting.set(date, list);
+      continue;
+    }
+    const key4 = date + " " + m.time, rows = byTime.get(key4) ?? [];
+    let row = rows.find((r) => !r.cells[m.court - 1]);
+    if (!row) {
+      row = { date, time: m.time, cells: Array.from({ length: columns }) };
+      rows.push(row);
+      byTime.set(key4, rows);
+    }
+    row.cells[m.court - 1] = m;
+  }
+  for (const rows of byTime.values()) output.push(...rows);
+  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
+    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
+    output.push({ date, cells });
+  }
+  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
+}
+function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
+  const pages = [];
+  const add = (title3, fixtures) => {
+    if (fixtures.length) pages.push({ title: title3, fixtures });
+  };
+  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
+  else if (split.kind === "boundaries") {
+    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
+    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
+    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
+    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
+  } else if (split.kind === "times") {
+    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
+    const locate = (m) => {
+      const date = plannedDate(t2, m);
+      let index = 0;
+      if (date && m.court) {
+        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
+      }
+      return index;
+    };
+    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
+  } else if (split.kind === "ranges") {
+    for (const pg of split.pages) {
+      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
+      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
+    }
+    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
+    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
+  } else {
+    const groups = /* @__PURE__ */ new Map();
+    for (const m of all) {
+      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
+      const [key4, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
+      const g = groups.get(key4) ?? { title: title3, fixtures: [] };
+      g.fixtures.push(m);
+      groups.set(key4, g);
+    }
+    pages.push(...groups.values());
+  }
+  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
+  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
+  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
+  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
 }
 
 // src/planning.ts
@@ -81665,6 +80358,1597 @@ function resolveFinalSlot(t2, slot) {
   const m = t2.matches.find((m2) => m2.id === slot.matchId);
   if (!m || m.status !== "completed" || !m.winner) return void 0;
   return slot.side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
+}
+
+// src/distribution-results.ts
+var resultPair = (a, b) => JSON.stringify([a, b].sort());
+function resultLines(m, id, e) {
+  if (id !== m.left && id !== m.right) throw Error("\u5BFE\u6226\u9078\u624B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+  if (m.status !== "completed") return ["\u672A\u78BA\u5B9A"];
+  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\u25CF";
+  const termination = terminationName(m);
+  if (m.termination || m.walkover) {
+    const status2 = m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover || m.termination === "walkover" ? "\u4E0D\u6226" : termination;
+    return [marker, status2, ...(m.retirementGames ?? []).map((g) => (left ? g : [g[1], g[0]]).join("-"))];
+  }
+  if (e.type === "team") {
+    const rubbers = m.rubbers ?? [], a = rubbers.filter((r) => r.winner === (left ? "left" : "right")).length, b = rubbers.filter((r) => r.winner === (left ? "right" : "left")).length;
+    return [marker, a + "-" + b, ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
+  }
+  return [marker, ...m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")), ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
+}
+function leagueResultProjection(t2, e, s2, g) {
+  const ids = g.entries, own = /* @__PURE__ */ new Map(), prior = /* @__PURE__ */ new Map(), members = new Set(ids);
+  const valid = (m) => m.status !== "bye" && members.has(m.left) && members.has(m.right) && m.left !== m.right;
+  if (s2.source && t2.stages.find((x) => x.id === s2.source)?.kind === "league") {
+    for (const m of t2.matches) if (m.stageId === s2.source && valid(m) && finished(m)) prior.set(resultPair(m.left, m.right), m);
+  }
+  for (const m of t2.matches) if (m.stageId === s2.id && m.groupId === g.id && valid(m)) own.set(resultPair(m.left, m.right), m);
+  const pairs = /* @__PURE__ */ new Map();
+  const entries = new Map(e.entries.map((x) => [x.id, x]));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = ids[i], b = ids[j], key4 = resultPair(a, b), m = own.get(key4), p = prior.get(key4), excluded = !!(s2.excludeClub && entries.has(a) && entries.has(b) && !opposing(entries.get(a), entries.get(b)));
+    const result2 = m && finished(m) ? m : p;
+    pairs.set(key4, { result: result2, pending: m && !finished(m) ? m : void 0, carried: !!result2 && result2 === p, excluded: !m && !p && excluded });
+  }
+  const complete = [...pairs.values()].every((p) => p.excluded || !!p.result && !p.pending) && [...pairs.values()].some((p) => !!p.result);
+  const ranked2 = !s2.exchange || !!s2.exchange.ranked;
+  const ranks = new Map(ranked2 ? standings(t2, g.id).map((r) => [r.id, r]) : []);
+  return { pairs, complete, ranked: ranked2, ranks };
+}
+
+// src/distribution-layout.ts
+function paper(o) {
+  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
+}
+function lines(s2, size, width, measure) {
+  const result2 = [];
+  let line = "";
+  for (const c of s2) {
+    if (c === "\n" || line && measure(line + c, size) > width) {
+      result2.push(line);
+      line = "";
+    }
+    if (c !== "\n") line += c;
+  }
+  result2.push(line);
+  return result2;
+}
+function label(r, x, y, values2, size) {
+  for (const value2 of values2) {
+    r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
+    y += size + 2;
+  }
+}
+function rule(r, x, y, x2, y2, red = false) {
+  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
+}
+function report(id, eventId, stageId) {
+  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
+}
+
+// src/distribution-league.ts
+function entrant(t2, e, a, grades, right = false) {
+  const person = (name6, grade) => {
+    const digit = grades && grade?.normalize("NFKC").trim().match(/^(?:小学校|小学|小|中学校|中学|中|高等学校|高校|高)?\s*([1-6])(?:\s*年生?)?$/)?.[1];
+    const mark = digit ? "\u2460\u2461\u2462\u2463\u2464\u2465"[Number(digit) - 1] : "";
+    return right ? name6 + mark : mark + name6;
+  };
+  const members = a.players.map((id) => t2.roster?.find((p) => p.id === id));
+  if (e.type === "doubles" && members.length === 2 && members.every((p) => p)) {
+    const shared = members[0].club === members[1].club;
+    return { names: members.map((p) => person(p.name, p.grade) + (!shared && p.club ? "(" + p.club + ")" : "")), club: shared ? members[0].club || a.club : "" };
+  }
+  if (e.type === "doubles") {
+    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
+    if (pair.length === 2 && pair.every(Boolean)) return { names: pair.map((n2, i) => person(members[i]?.name || n2, members[i]?.grade)), club: a.club };
+  }
+  return { names: [person(a.name, e.type === "singles" ? a.grade || members[0]?.grade : void 0)], club: a.club };
+}
+function opponentHeadings(t2, e, ids) {
+  const entries = new Map(e.entries.map((a) => [a.id, a]));
+  const full = ids.map((id) => {
+    const a = entries.get(id);
+    if (!a) return ["\u672A\u78BA\u5B9A"];
+    if (e.type === "team") return [a.name];
+    if (e.type === "singles") return [a.name];
+    const members = a.players.map((id2) => t2.roster?.find((p) => p.id === id2));
+    if (members.length === 2 && members.every((p) => p)) return members.map((p) => p.name);
+    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
+    return pair.length === 2 && pair.every(Boolean) ? pair : [a.name];
+  });
+  const short = full.map((names) => e.type === "team" ? names : names.map((n2) => {
+    const parts2 = n2.trim().split(/\s+/u);
+    return parts2.length === 2 ? parts2[0] : n2;
+  }));
+  const key4 = (a) => a.map((n2) => n2.normalize("NFKC").replace(/\s/g, "")).join("\uFF0F");
+  const collision = (list, i) => list.some((v2, j) => j !== i && key4(v2) === key4(list[i]));
+  const expanded = short.map((v2, i) => collision(short, i) ? full[i] : v2);
+  const numbered = expanded.map((v2, i) => collision(expanded, i));
+  return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
+}
+function readableLabel(text2, width, measure, base = 9, min2 = 8) {
+  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
+  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
+  const rows = [];
+  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
+  for (const paragraph of text2.split("\n")) {
+    let rest = paragraph;
+    while (rest) {
+      const chars3 = [...rest];
+      let fit = 0;
+      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
+      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      if (fit === chars3.length) {
+        rows.push(rest);
+        break;
+      }
+      let cut = fit;
+      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
+        cut = j;
+        break;
+      }
+      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
+      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
+      rows.push(chars3.slice(0, cut).join(""));
+      rest = chars3.slice(cut).join("");
+    }
+  }
+  return { rows: rows.length ? rows : [""], size: min2 };
+}
+function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
+  const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
+  if (!ids.length) return [];
+  const headings2 = opponentHeadings(t2, e, ids);
+  const labels = ids.map((id, i) => {
+    const a = entries.get(id);
+    const v2 = a ? entrant(t2, e, a, grades) : { names: ["\u672A\u78BA\u5B9A"], club: "" };
+    return { ...v2, names: v2.names.map((n2, j) => j === 0 ? headings2[i].reference + n2 : n2) };
+  });
+  const fit = (text2, span) => readableLabel(text2, span, measure);
+  const stack = (names, span) => {
+    const items = names.map((n2) => fit(n2, span)), size = Math.min(...items.map((v2) => v2.size));
+    return { size, rows: names.flatMap((n2) => readableLabel(n2, span, measure, size, size).rows) };
+  };
+  function cellLabel(index, width) {
+    const v2 = labels[index], club = v2.club ? "(" + v2.club + ")" : "", span = width - 6;
+    if (v2.names.length === 1) {
+      const n2 = v2.names[0];
+      if (!club || measure(n2 + club, 8) <= span) return [{ x: 0, ...fit(n2 + club, span) }];
+      return [{ x: 0, ...stack([n2, club], span) }];
+    }
+    if (!club) return [{ x: 0, ...stack(v2.names, span) }];
+    const nameNeed2 = Math.max(...v2.names.map((n2) => measure(n2, 8)));
+    const clubWidth = Math.min(width * 0.45, measure(club, 9) + 2, width - nameNeed2 - 9);
+    if (clubWidth < Math.min(measure(club, 8), measure("\uFF08\u6240\u5C5E", 8))) return [{ x: 0, ...stack([...v2.names, club], span) }];
+    return [{ x: 0, ...stack(v2.names, width - clubWidth - 7) }, { x: width - clubWidth - 6, ...fit(club, clubWidth) }];
+  }
+  function headerLabel(index, width) {
+    return [{ x: 0, ...stack(headings2[index].names, width - 6) }];
+  }
+  const partHeight = (p) => p.rows.length * (p.size + 2);
+  function drawParts(r, parts2, x, y, height, width, center = false) {
+    for (const p of parts2) {
+      const top = y + (height - partHeight(p)) / 2;
+      if (center) {
+        p.rows.forEach((v2, i) => label(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
+      } else label(r, x + 3 + p.x, top, p.rows, p.size);
+    }
+  }
+  const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
+  const key4 = (a, b) => JSON.stringify([a, b].sort());
+  const numbers = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) if (m.groupId === g.id && m.status !== "bye") {
+    const k = key4(m.left, m.right);
+    numbers.set(k, [numbers.get(k), String(matchNumber(m, t2))].filter(Boolean).join(" / "));
+  }
+  if (s2.source) {
+    const members = new Set(ids);
+    for (const m of t2.matches) if (m.stageId === s2.source && finished(m) && members.has(m.left) && members.has(m.right)) {
+      const k = key4(m.left, m.right);
+      if (!numbers.has(k)) numbers.set(k, String(matchNumber(m, t2)) + "\uFF08\u4E88\u9078\uFF09");
+    }
+  }
+  const projection = results ? leagueResultProjection(t2, e, s2, g) : void 0;
+  const titleParts = [e.name, s2.name + " \uFF0F " + g.name, ...projection ? [projection.ranked ? projection.complete ? "\u7D50\u679C" : "\u66AB\u5B9A\u7D50\u679C" : "\u4EA4\u6D41\u6226\u7D50\u679C\uFF08\u9806\u4F4D\u306A\u3057\uFF09"] : []];
+  const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
+  const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
+  const summary = results ? [35, 33] : [26, 22], summaryW = summary[0] + summary[1];
+  const minCell = results ? Math.max(42, e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29) : e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29;
+  const half = (w - 10) / 2;
+  const preferredName = Math.min(e.type === "team" ? 160 : 145, Math.max(84, nameNeed + 6));
+  const halfCell = e.type === "team" ? Math.max(minCell, Math.min(76, headerNeed + 6)) : minCell;
+  const halfName = e.type === "team" ? Math.min(preferredName, 120) : 84;
+  const canHalf = ids.length * halfCell + halfName + summaryW <= half;
+  const target = canHalf ? half : w;
+  const nameW = Math.min(preferredName, Math.max(84, target - summaryW - ids.length * minCell));
+  const preferredCell = Math.min(e.type === "team" ? 112 : 74, Math.max(minCell, headerNeed + 6, 36));
+  const cell = Math.max(minCell, Math.min(preferredCell, (target - nameW - summaryW) / ids.length));
+  const count = Math.max(1, Math.floor((target - nameW - summaryW + 1e-5) / cell)), out = [];
+  for (let c = 0; c < ids.length; c += count) {
+    const cols = ids.slice(c, c + count), widths = [nameW, ...cols.map(() => cell), ...summary], width = widths.reduce((a, b) => a + b, 0);
+    const title3 = { x: 0, ...stack(titleParts, nameW - 6) };
+    const heads = cols.map((_2, j) => headerLabel(c + j, cell));
+    const stats = ["\u52DD\u6557", "\u9806\u4F4D"].map((v2, i) => ({ x: 0, ...fit(v2, summary[i] - 6) }));
+    const headH = Math.max(22, partHeight(title3) + 6, ...heads.flat().map((p) => partHeight(p) + 6), ...stats.map((p) => partHeight(p) + 6));
+    let start = 0;
+    while (start < ids.length) {
+      const r = report(JSON.stringify([s2.id, g.id, c, start]), e.id, s2.id);
+      r.groupId = g.id;
+      r.width = width;
+      r.columnWidths = widths;
+      let x = 0, y = 0;
+      rule(r, 0, y, width, y);
+      drawParts(r, [title3], 0, y, headH, nameW, true);
+      x += nameW;
+      heads.forEach((parts2) => {
+        drawParts(r, parts2, x, y, headH, cell, true);
+        x += cell;
+      });
+      stats.forEach((p, i) => {
+        drawParts(r, [p], x, y, headH, summary[i], true);
+        x += summary[i];
+      });
+      y += headH;
+      rule(r, 0, y, width, y);
+      let row = start;
+      for (; row < ids.length; row++) {
+        const nums = cols.map((other, j) => {
+          if (!projection) return lines(numbers.get(key4(ids[row], ids[c + j])) || "", 7, cell - 6, measure);
+          const pair = projection.pairs.get(key4(ids[row], other)), m = pair?.result ?? pair?.pending;
+          return m ? lines(String(matchNumber(m, t2)), 7, cell - 6, measure) : [];
+        });
+        const reserve = Math.max(20, 10 * (e.team?.rubbers ?? 2 * e.rule.wins - 1));
+        const scores = cols.map((other, j) => {
+          if (!projection || row === c + j) return [];
+          const pair = projection.pairs.get(key4(ids[row], other));
+          const values2 = pair?.result ? [...resultLines(pair.result, ids[row], e), ...pair.carried ? ["\u4E88\u9078"] : [], ...pair.pending ? ["\u518D\u8A66\u5408\u672A\u78BA\u5B9A"] : []] : [pair?.excluded ? "\u5BFE\u8C61\u5916" : pair?.pending ? "\u672A\u78BA\u5B9A" : "\u672A\u8A2D\u5B9A"];
+          return values2.flatMap((v2) => lines(v2, 8, cell - 6, measure));
+        });
+        const rank = projection?.ranks.get(ids[row]);
+        const win = rank ? [rank.wins + "\u52DD", rank.losses + "\u6557", ...rank.draws ? [rank.draws + "\u5206"] : []] : [];
+        const rankText = rank ? [String(rank.rank), ...!projection.complete ? ["\u66AB\u5B9A"] : rank.tied ? ["\u88C1\u5B9A\u5F85\u3061"] : []] : [];
+        const winRows = win.flatMap((v2) => lines(v2, 8, summary[0] - 6, measure)), rankRows = rankText.flatMap((v2) => lines(v2, 8, summary[1] - 6, measure));
+        const rh = Math.max(cellHeight(row, nameW), Math.max(...nums.map((v2, j) => v2.length * 9 + Math.max(reserve, scores[j].length * 10) + 5)), Math.max(winRows.length, rankRows.length) * 10 + 8);
+        if (y + rh > h) {
+          if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+          break;
+        }
+        r.rowHeight = Math.max(r.rowHeight, rh);
+        drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
+        cols.forEach((_2, j) => {
+          const left = nameW + j * cell;
+          if (row === c + j) rule(r, left, y, left + cell, y + rh);
+          else if (projection) {
+            const no = nums[j];
+            if (no.length) label(r, left + 3, y + 1, no, 7);
+            label(r, left + 3, y + no.length * 9 + 2, scores[j], 8);
+          } else if (!numbers.has(key4(ids[row], ids[c + j]))) {
+            label(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
+          } else {
+            label(r, left + 3, y + 1, nums[j], 7);
+            r.resultAreas.push({ x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 });
+          }
+        });
+        if (projection) {
+          const x2 = nameW + cols.length * cell;
+          drawParts(r, [{ x: 0, rows: winRows, size: 8 }], x2, y, rh, summary[0], true);
+          drawParts(r, [{ x: 0, rows: rankRows, size: 8 }], x2 + summary[0], y, rh, summary[1], true);
+        }
+        y += rh;
+        rule(r, 0, y, width, y);
+      }
+      x = 0;
+      for (const v2 of widths) {
+        rule(r, x, 0, x, y);
+        x += v2;
+      }
+      rule(r, x, 0, x, y);
+      r.height = y;
+      out.push(r);
+      start = row;
+    }
+  }
+  return out;
+}
+
+// src/bracket-layout.ts
+function bracketLayout(t2, matches, results = true, resultNumbers = false) {
+  const segments = [], captions = [];
+  const index = new Map(matches.map((m) => [m.id, m]));
+  const used = new Set(matches.flatMap((m) => m.deps));
+  const final = matches.find((m) => !used.has(m.id));
+  if (!final) return { width: 680, height: 100, segments, captions };
+  const entries = new Map(t2.events.flatMap((e) => e.entries.map((p) => [p.id, p])));
+  const step = 120, edge = 200, center = edge + step * final.round, w = 2 * center;
+  const team = t2.events.find((e) => e.id === final.eventId)?.team;
+  const leaves = new Set(matches.flatMap((m) => [m.left, m.right]).filter(Boolean));
+  const labelHeight = Math.max(32, ...[...leaves].map((id) => {
+    const entry = entries.get(id);
+    return [entry?.name, entry?.club].filter(Boolean).reduce((height2, text2) => height2 + 16 * Math.ceil([...text2].length / 12), 0);
+  }));
+  const padding = Math.max(42, labelHeight / 2 + 8);
+  const pitch = Math.max(resultNumbers ? 78 : 64, (team?.rubbers ?? 0) * 16 + 16, labelHeight + 14);
+  function line(x1, y1, x2, y2, red = false) {
+    if (x1 !== x2 || y1 !== y2) segments.push({ x1, y1, x2, y2, red });
+  }
+  function players(m) {
+    return [0, 1].reduce((n2, i) => {
+      const child = index.get(feeder(m, i));
+      return n2 + (child ? players(child) : Number(!!(i ? m.right : m.left)));
+    }, 0);
+  }
+  function player(id, side, y2) {
+    const entry = entries.get(id), x = side < 0 ? edge : w - edge;
+    if (entry) captions.push({
+      x: x + side * 10,
+      y: y2,
+      align: side < 0 ? "end" : "start",
+      kind: "player",
+      entryId: id,
+      lines: [entry.name, entry.club].filter(Boolean)
+    });
+    return { x, y: y2, red: false };
+  }
+  function games2(m) {
+    if (m.rubbers?.length) return m.rubbers.map((r, i) => i + 1 + "\u672C " + r.games.map((g) => g.join("-")).join("/"));
+    return (m.retirementGames ?? m.games).map((g) => (m.winner === m.right ? [g[1], g[0]] : g).join("-"));
+  }
+  function counts(m) {
+    return [0, 1].map((i) => {
+      if (m.walkover) return m.winner === (i === 0 ? m.left : m.right) ? "" : "\xD7";
+      return String(m.rubbers?.length ? m.rubbers.filter((r) => r.winner === (i === 0 ? "left" : "right")).length : m.games.filter((g) => g[i] > g[1 - i]).length);
+    });
+  }
+  function caption(m, x, y2, side) {
+    const done3 = results && m.status === "completed", score2 = done3 ? games2(m) : [];
+    if (done3 && m.walkover && !score2.length && !resultNumbers) return;
+    captions.push({
+      x: x + side * 9,
+      y: y2 + (side === 0 ? 17 : done3 ? -8 * Math.max(1, score2.length + (resultNumbers ? 1 : 0)) : -8),
+      align: side < 0 ? "end" : side > 0 ? "start" : "middle",
+      kind: done3 ? "score" : "number",
+      lines: done3 ? resultNumbers ? [String(matchNumber(m, t2)), ...score2] : score2.length ? score2 : ["\u7D50\u679C\u3092\u78BA\u8A8D"] : [String(matchNumber(m, t2))],
+      match: m
+    });
+  }
+  function branch(m, side, cursor, outlet) {
+    const leaf = (id) => {
+      const p = player(id, side, cursor.y);
+      cursor.y += cursor.pitch;
+      return p;
+    };
+    if (m.status === "bye" && !m.deps.length) return leaf(m.left || m.right);
+    const [a, b] = [0, 1].map((i) => {
+      const child = index.get(feeder(m, i));
+      return child ? branch(child, side, cursor) : leaf(i ? m.right : m.left);
+    });
+    const x = center + side * step * (final.round - m.round), y2 = outlet ?? (a.y + b.y) / 2;
+    const done3 = results && m.status === "completed";
+    const low = Math.min(a.y, b.y), high = Math.max(a.y, b.y);
+    const joint = Math.min(high, Math.max(low, y2));
+    line(x, joint, x, y2, done3 && !!m.winner);
+    [a, b].forEach((p, i) => {
+      const won = done3 && !!m.winner && m.winner === (i === 0 ? m.left : m.right);
+      line(p.x, p.y, x, p.y, done3 ? won : p.red);
+      line(x, p.y, x, joint, won);
+      if (done3) {
+        const text2 = counts(m)[i];
+        if (text2) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text2], match: m.walkover ? m : void 0 });
+      }
+    });
+    caption(m, x, y2, side);
+    return { x, y: y2, red: done3 && !!m.winner };
+  }
+  const halves = [0, 1].map((i) => index.get(feeder(final, i)));
+  let height = 145;
+  let left, right;
+  if (halves.some(Boolean)) {
+    const counts2 = halves.map((half2) => half2 ? players(half2) : 1);
+    const span = (Math.max(2, ...counts2) - 1) * pitch;
+    const half = (i) => {
+      const side = i === 0 ? -1 : 1;
+      return halves[i] ? branch(halves[i], side, { y: padding + (counts2[i] === 1 ? span / 2 : 0), pitch: span / Math.max(1, counts2[i] - 1) }, padding + span / 2) : player(i === 0 ? final.left : final.right, side, padding + span / 2);
+    };
+    left = half(0);
+    right = half(1);
+    height = span + padding * 2 + 26;
+  } else {
+    const row = Math.max(65, padding);
+    left = player(final.left, -1, row);
+    right = player(final.right, 1, row);
+    height = Math.max(height, 2 * row + 30);
+  }
+  const y = halves.some(Boolean) ? (height - 26) / 2 : (left.y + right.y) / 2, finished4 = results && final.status === "completed";
+  [left, right].forEach((p, i) => {
+    const won = finished4 && !!final.winner && final.winner === (i === 0 ? final.left : final.right);
+    const red = finished4 ? won : p.red;
+    line(p.x, p.y, center, p.y, red);
+    const count = finished4 ? counts(final)[i] : "";
+    if (count) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count], match: final.walkover ? final : void 0 });
+  });
+  line(center, y, center, y - 35, finished4 && !!final.winner);
+  caption(final, center, y, 0);
+  return { width: w, height, segments, captions };
+}
+
+// src/print-bracket.ts
+function printableBrackets(t2, matches, results, resultNumbers = false, fits) {
+  const used = new Set(matches.flatMap((m) => m.deps)), root = matches.find((m) => !used.has(m.id));
+  if (!root) return [];
+  const index = new Map(matches.map((m) => [m.id, m]));
+  const collect = (m) => [m, ...m.deps.flatMap((id) => index.has(id) ? collect(index.get(id)) : [])];
+  const pages = [];
+  function section2(m) {
+    const tree = collect(m), layout = bracketLayout(t2, tree, results, resultNumbers);
+    if (tree.length === 1 || layout.height / layout.width <= 1.62 && tree.length <= 31 && (!fits || fits(layout))) {
+      pages.push({ title: "\u5BFE\u6226\u56F3 \xB7 " + matchNumber(m, t2), layout });
+      return;
+    }
+    const ids = [0, 1].map((i) => feeder(m, i));
+    for (const id of ids) {
+      const child = index.get(id);
+      if (child) section2(child);
+    }
+    const event = t2.events.find((e) => e.id === m.eventId);
+    const extra = ids.flatMap((id, i) => {
+      const x = index.get(id);
+      const side = i ? "right" : "left";
+      if (!x || m[side]) return [];
+      return [{ id: "print-source-" + i, name: String(matchNumber(x, t2)) + " \u306E\u52DD\u8005", club: "", seed: 0, players: [] }];
+    });
+    const resolved = {
+      ...m,
+      left: m.left || (ids[0] ? "print-source-0" : ""),
+      right: m.right || (ids[1] ? "print-source-1" : ""),
+      feeds: void 0,
+      deps: [],
+      round: 1,
+      displayNumber: String(matchNumber(m, t2))
+    };
+    const local = { ...t2, events: t2.events.map((e) => e === event ? { ...e, entries: [...e.entries, ...extra] } : e) };
+    pages.push({ title: "\u63A5\u7D9A \xB7 " + matchNumber(m, t2), layout: bracketLayout(local, [resolved], results, resultNumbers) });
+  }
+  section2(root);
+  return pages;
+}
+
+// src/distribution-bracket-results.ts
+function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w, h, measure) {
+  const entries = new Map(e.entries.map((a) => [a.id, a]));
+  const name6 = (id) => {
+    const a = entries.get(id);
+    if (!a) return "\u672A\u78BA\u5B9A";
+    const v2 = entrant(t2, e, a, grades);
+    return [...v2.names, ...v2.club ? ["(" + v2.club + ")"] : []].join("\n");
+  };
+  const widths = [w * 0.13, w * 0.25, w * 0.25, w * 0.19, w * 0.18], heads = ["\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u56E3\u4F53", "\u53F3\u9078\u624B\u30FB\u56E3\u4F53", "\u5F97\u70B9\uFF08\u5DE6-\u53F3\uFF09", "\u7D50\u679C"];
+  const head2 = lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000\u8A66\u5408\u7D50\u679C\u4E00\u89A7", 11, w - 4, measure);
+  const rows = [...matches].sort((a, b) => a.round - b.round || a.number - b.number).map((m) => {
+    const score2 = m.status === "bye" ? ["\u521D\u6226\u514D\u9664"] : m.status === "completed" && m.left && m.right ? resultLines(m, m.left, e).slice(1) : ["\u672A\u78BA\u5B9A"];
+    const winner = m.status === "bye" ? "\u521D\u6226\u514D\u9664" : m.status !== "completed" ? "\u672A\u78BA\u5B9A" : m.draw ? "\u5F15\u5206\u3051" : m.winner ? "\u52DD\u8005\uFF1A" + name6(m.winner) : "\u52DD\u8005\u672A\u78BA\u5B9A";
+    return [String(matchNumber(m, t2)), name6(m.left), name6(m.right), score2.join("\n"), winner];
+  });
+  const result2 = [];
+  let index = 0;
+  while (index < rows.length) {
+    const r = report(JSON.stringify([s2.id, groupId ?? null, "result-detail", index]), e.id, s2.id);
+    r.groupId = groupId;
+    r.width = w;
+    r.columnWidths = widths;
+    r.fontSize = 8;
+    r.dedicated = true;
+    label(r, 2, 0, head2, 11);
+    const start = head2.length * 13 + 8;
+    let y = start;
+    const writeRow = (values2, header = false) => {
+      const cells = values2.map((v2, i) => readableLabel(v2, widths[i] - 8, measure, 8, 8).rows);
+      const rh = Math.max(24, ...cells.map((v2) => v2.length * 10 + 8));
+      if (y + rh > h) {
+        if (header) throw Error("\u7D50\u679C\u4E00\u89A7\u306E\u898B\u51FA\u3057\u304C\u53CE\u307E\u308A\u307E\u305B\u3093");
+        return false;
+      }
+      let x2 = 0;
+      rule(r, 0, y, w, y);
+      for (const [i, c] of cells.entries()) {
+        label(r, x2 + 4, y + 4, c, 8);
+        x2 += widths[i];
+      }
+      y += rh;
+      return true;
+    };
+    writeRow(heads, true);
+    const first = index;
+    while (index < rows.length && writeRow(rows[index])) index++;
+    if (index === first) throw Error("\u8A66\u5408\u7D50\u679C\u4E00\u89A7\u306E1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
+    rule(r, 0, y, w, y);
+    let x = 0;
+    for (const width of widths) {
+      rule(r, x, start, x, y);
+      x += width;
+    }
+    rule(r, w, start, w, y);
+    r.height = y;
+    result2.push(r);
+  }
+  return result2;
+}
+
+// src/distribution-bracket.ts
+function bracketReports(t2, e, s2, grades, w, h, measure, results = false) {
+  const matches = t2.matches.filter((m) => m.stageId === s2.id).map((m) => results ? { ...m } : { ...m, left: feeder(m, 0) ? "" : m.left, right: feeder(m, 1) ? "" : m.right });
+  const reports = [];
+  const groups = s2.groups.length ? s2.groups.map((g) => ({ id: g.id, name: s2.groups.length > 1 ? g.name : "", matches: matches.filter((m) => m.groupId === g.id) })) : [{ id: void 0, name: "", matches }];
+  for (const g of groups) if (g.matches.length) {
+    reports.push(...groupReports(t2, e, s2, g.matches, g.id, g.name, grades, w, h, measure, results));
+    if (results) reports.push(...bracketResultDetails(t2, e, s2, g.id, g.name, g.matches, grades, w, h, measure));
+  }
+  if (s2.finalSlots?.length && !t2.stages.some((v2) => v2.source === s2.id)) {
+    const slots = s2.finalSlots.flatMap((slot) => {
+      const m = matches.find((m2) => m2.id === slot.matchId);
+      return m ? [String(matchNumber(m, t2)) + " \u306E" + (slot.side === "winner" ? "\u52DD\u8005" : "\u6557\u8005")] : [];
+    });
+    if (slots.length) {
+      const r = report(JSON.stringify([s2.id, "qualification"]), e.id, s2.id);
+      const text2 = lines(e.name + " \uFF0F \u6C7A\u52DD\u9032\u51FA\u6761\u4EF6\uFF08\u7D44\u5408\u305B\u672A\u78BA\u5B9A\uFF09", 11, w - 6, measure);
+      label(r, 2, 0, text2, 11);
+      const values2 = lines(slots.join("\u3001"), 9, w - 6, measure);
+      label(r, 2, text2.length * 13 + 4, values2, 9);
+      r.width = w;
+      r.height = text2.length * 13 + 8 + values2.length * 11;
+      reports.push(r);
+    }
+  }
+  return reports;
+}
+function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, measure, results = false) {
+  const edge = Math.min(145, w * 0.29), byId = new Map(e.entries.map((a) => [a.id, a]));
+  function playerLines(a) {
+    const right = a.align === "start", entry = byId.get(a.entryId || "");
+    const v2 = entry ? entrant(t2, e, entry, grades, right) : { names: a.lines, club: "" };
+    const club = v2.club ? "(" + v2.club + ")" : "", single = v2.names.length === 1;
+    const cw = !single && club ? Math.min(edge * 0.43, measure(club, 9) + 3) : 0, nw = edge - cw - 8;
+    const names = v2.names.flatMap((n2) => lines(n2 + (single ? club : ""), 9, nw, measure));
+    const clubs = cw ? lines(club, 9, cw, measure) : [];
+    return { right, single, nw, names, clubs, height: Math.max(names.length, clubs.length) * 11 };
+  }
+  function minimumScale(layout) {
+    let min2 = 0.36;
+    for (const align of ["start", "end"]) {
+      let prior;
+      for (const a of layout.captions.filter((a2) => a2.kind === "player" && a2.align === align).sort((a2, b) => a2.y - b.y)) {
+        const height = playerLines(a).height;
+        min2 = Math.max(min2, (height / 2 + 2) / a.y, (height / 2 + 2) / (layout.height - a.y));
+        if (prior) min2 = Math.max(min2, ((height + prior.height) / 2 + 3) / (a.y - prior.y));
+        prior = { y: a.y, height };
+      }
+    }
+    return min2;
+  }
+  const heading = (title3) => lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000" + title3 + (results ? "\uFF08\u8D64\u7DDA\uFF1A\u52DD\u3061\u4E0A\u304C\u308A\uFF0F\u5F97\u70B9\uFF1A\u7D50\u679C\u4E00\u89A7\uFF09" : ""), 11, w - 4, measure);
+  const reserve = heading("\u5BFE\u6226\u56F3 \xB7 " + matches.reduce((v2, m) => {
+    const n2 = String(matchNumber(m, t2));
+    return measure(n2, 11) > measure(v2, 11) ? n2 : v2;
+  }, "")).length * 13 + 8;
+  const parts2 = printableBrackets(t2, matches, results, results, (l) => minimumScale(l) * l.height <= h - reserve);
+  const reports = parts2.map(({ title: title3, layout }, i) => {
+    const r = report(JSON.stringify([s2.id, groupId ?? null, i]), e.id, s2.id), head2 = heading(title3), top = head2.length * 13 + 8;
+    r.groupId = groupId;
+    label(r, 2, 0, head2, 11);
+    const inner = layout.width - 400;
+    const scale2 = (w - 2 * edge) / inner;
+    const X2 = (v2) => edge + (v2 - 200) * scale2;
+    const scaleY = Math.max(minimumScale(layout), Math.min(0.75, (h - top) / layout.height));
+    const Y = (v2) => top + v2 * scaleY;
+    r.width = w;
+    r.height = top + layout.height * scaleY;
+    r.dedicated = matches.length > 15;
+    for (const a of results ? [...layout.segments].sort((a2, b) => Number(a2.red) - Number(b.red)) : layout.segments) rule(r, X2(a.x1), Y(a.y1), X2(a.x2), Y(a.y2), results && a.red);
+    for (const a of layout.captions) {
+      if (a.kind === "player") {
+        const { right, single, nw, names, clubs } = playerLines(a), x = right ? w - edge + 4 : 2, y = Y(a.y);
+        if (single) {
+          for (const [i2, text2] of names.entries()) label(r, right ? x : edge - 4 - measure(text2, 9), y - names.length * 11 / 2 + i2 * 11, [text2], 9);
+        } else {
+          label(r, x, y - names.length * 11 / 2, names, 9);
+          label(r, x + nw + 2, y - clubs.length * 11 / 2, clubs, 9);
+        }
+      } else {
+        if (results && a.kind === "count") continue;
+        const x = X2(a.x), y = Y(a.y + (results && a.kind === "score" && a.align !== "middle" ? 8 * Math.max(0, a.lines.length - 1) : 0)), value2 = results && a.match ? String(matchNumber(a.match, t2)) : a.lines.join(" "), tw = measure(value2, 8);
+        label(r, x - (a.align === "middle" ? tw / 2 : a.align === "end" ? tw : 0), y - 8, [value2], 8);
+        if (!results) r.resultAreas.push({ x: x - 18, y: y + 2, width: 36, height: 22 });
+      }
+    }
+    return r;
+  });
+  return reports;
+}
+
+// src/distribution-pages.ts
+function paginate(reports, orientation, top) {
+  const sheets2 = [], size = paper(orientation), margin = 24, gap = 10;
+  let page2, x = margin, y = top, row = 0;
+  for (const r of reports) {
+    if (r.width > size.width - 2 * margin + 1e-3 || r.height > size.height - top - margin + 1e-3) throw Error("\u5E33\u7968\u304C\u7528\u7D19\u306E\u5370\u5237\u7BC4\u56F2\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+    if (x > margin && x + r.width > size.width - margin + 1e-3) {
+      x = margin;
+      y += row + gap;
+      row = 0;
+    }
+    if (!page2 || r.dedicated || y + r.height > size.height - margin + 1e-3) {
+      page2 = { ...size, orientation, number: sheets2.length + 1, items: [] };
+      sheets2.push(page2);
+      x = margin;
+      y = top;
+      row = 0;
+    }
+    page2.items.push({ id: r.id, x, y, width: r.width, height: r.height });
+    x += r.width + gap;
+    row = Math.max(row, r.height);
+    if (r.dedicated) page2 = void 0;
+  }
+  return sheets2;
+}
+
+// src/distribution-output.ts
+async function distribution(t2, eventId, o, grades, fontBytes, results = false) {
+  const pdf = await PDFDocument_default.create();
+  pdf.registerFontkit(fontkit_es_default);
+  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
+  const measure = (v2, size) => font.widthOfTextAtSize(v2, size);
+  const { width, height } = paper(o), w = width - 48, title3 = lines(t2.name + (results ? "\u3000\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C" : ""), 13, w, measure), top = 28 + 15 * title3.length;
+  const reports = [];
+  for (const s2 of t2.stages) {
+    if (eventId && s2.eventId !== eventId) continue;
+    const e = t2.events.find((v2) => v2.id === s2.eventId);
+    if (!e) continue;
+    if (s2.kind === "league") for (const g of s2.groups) reports.push(...leagueReports(t2, e, s2, g, grades, w, height - top - 24, measure, results));
+    else reports.push(...bracketReports(t2, e, s2, grades, w, height - top - 24, measure, results));
+  }
+  const sheets2 = paginate(reports, o, top);
+  if (!sheets2.length) throw Error("\u51FA\u529B\u3067\u304D\u308B\u78BA\u5B9A\u6E08\u307F\u306E\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u305B\u3093");
+  const byId = new Map(reports.map((r) => [r.id, r])), previews = [];
+  const escape = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  for (const sheet of sheets2) {
+    let draw3 = function(m, left = 0, above = 0) {
+      const x = m.x + left, y = m.y + above;
+      if (m.kind === "text") {
+        page2.drawText(m.text, { x, y: height - y, font, size: m.size });
+        svg.push('<text x="' + x + '" y="' + y + '" font-size="' + m.size + '">' + escape(m.text) + "</text>");
+      } else {
+        const x2 = left + m.x2, y2 = above + m.y2;
+        page2.drawLine({ start: { x, y: height - y }, end: { x: x2, y: height - y2 }, thickness: m.red ? 1.5 : 0.6, color: m.red ? rgb(0.76, 0.07, 0.16) : rgb(0.15, 0.15, 0.15) });
+        svg.push('<line x1="' + x + '" y1="' + y + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (m.red ? "#c31329" : "#222") + '" stroke-width="' + (m.red ? 1.5 : 0.6) + '"/>');
+      }
+    };
+    var draw2 = draw3;
+    const page2 = pdf.addPage([width, height]), svg = [];
+    title3.forEach((text2, i) => draw3({ kind: "text", x: 24, y: 22 + i * 15, text: text2, size: 13 }));
+    draw3({ kind: "text", x: 24, y: height - 9, text: sheet.number + " / " + sheets2.length, size: 8 });
+    for (const item of sheet.items) for (const m of byId.get(item.id).marks) draw3(m, item.x, item.y);
+    previews.push('<svg role="img" aria-label="' + sheet.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + width + " " + height + '">' + svg.join("") + "</svg>");
+  }
+  return { previews, bytes: await pdf.save(), sheets: sheets2, reports, top };
+}
+
+// src/distribution-editor.ts
+var mmToPt = (mm) => mm * 72 / 25.4;
+var ptToMm = (pt) => pt * 25.4 / 72;
+var eps = 1e-6;
+var finite = (...ns) => ns.every(Number.isFinite);
+var copy = structuredClone;
+var assert = (ok, msg) => {
+  if (!ok) throw Error(msg);
+};
+var verticalScale = (a) => a.scaleY ?? a.scale;
+var fontScale = (a) => Math.min(a.scale, verticalScale(a));
+function validateLayout(layout, items) {
+  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
+  if (byId.size !== items.length) errors.push("duplicate source item");
+  if (!layout.pages.length) errors.push("no pages");
+  for (const [index, p] of layout.pages.entries()) {
+    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
+      errors.push("invalid page " + index);
+      continue;
+    }
+    const bottom = p.height - 24 - mmToPt(p.blankMm);
+    if (bottom <= p.top) errors.push("no printable space " + index);
+    for (const a of p.items) {
+      const source = byId.get(a.id);
+      if (!source) {
+        errors.push("unknown item " + a.id);
+        continue;
+      }
+      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
+      seen.add(a.id);
+      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
+        errors.push("invalid geometry " + a.id);
+        continue;
+      }
+      const w = source.width * a.scale, h = source.height * verticalScale(a);
+      if (a.x < 24 - eps || a.y < p.top - eps || a.x + w > p.width - 24 + eps || a.y + h > bottom + eps) errors.push("outside printable bounds " + a.id);
+      if (source.bodyPt * fontScale(a) < 8 - eps || source.numberPt * fontScale(a) < 7 - eps) errors.push("font too small " + a.id);
+      if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps)) errors.push("result area too small " + a.id);
+    }
+    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
+      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
+      if (!sa || !sb) continue;
+      if (a.x < b.x + sb.width * b.scale - eps && b.x < a.x + sa.width * a.scale - eps && a.y < b.y + sb.height * verticalScale(b) - eps && b.y < a.y + sa.height * verticalScale(a) - eps) errors.push("overlap " + a.id + " " + b.id);
+    }
+  }
+  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
+  return errors;
+}
+function createEditor(initial, items) {
+  const source = copy(items), original = copy(initial), past = [], future = [];
+  let current = copy(original);
+  const check2 = (next) => validateLayout(next, source);
+  const commit = (next) => {
+    const errors = check2(next);
+    if (errors.length) return { ok: false, errors };
+    past.push(copy(current));
+    if (past.length > 100) past.shift();
+    current = copy(next);
+    future.length = 0;
+    return { ok: true, errors: [] };
+  };
+  const apply3 = (fn) => {
+    const next = copy(current);
+    fn(next);
+    return commit(next);
+  };
+  const locate = (state, id) => {
+    for (const [index, p] of state.pages.entries()) {
+      const item = p.items.find((a) => a.id === id);
+      if (item) return { item, index, p };
+    }
+    throw Error("unknown item " + id);
+  };
+  return {
+    state: () => copy(current),
+    errors: () => check2(current),
+    // Apply position and size together so intermediate collisions do not block a valid final layout.
+    transform(id, page2, xMm, yMm, widthMm, heightMm) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p } = locate(next, id), s2 = source.find((x) => x.id === id);
+        p.items = p.items.filter((a) => a.id !== id);
+        const scale2 = mmToPt(widthMm) / s2.width, sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
+        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
+        const { scaleY: _2, ...rest } = item;
+        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps ? { scaleY: sy2 } : {} });
+      });
+    },
+    move(id, page2, xMm, yMm) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p } = locate(next, id);
+        p.items = p.items.filter((a) => a.id !== id);
+        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
+      });
+    },
+    resize(id, widthMm) {
+      return apply3((next) => {
+        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
+        item.scale = mmToPt(widthMm) / s2.width;
+        delete item.scaleY;
+      });
+    },
+    blank(page2, mm) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        next.pages[page2].blankMm = mm;
+      });
+    },
+    addPage(templateIndex = 0) {
+      return apply3((next) => {
+        assert(next.pages[templateIndex], "unknown page");
+        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
+      });
+    },
+    removePage(page2) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        assert(!next.pages[page2].items.length, "page is not empty");
+        next.pages.splice(page2, 1);
+      });
+    },
+    undo() {
+      if (!past.length) return false;
+      future.push(copy(current));
+      current = past.pop();
+      return true;
+    },
+    redo() {
+      if (!future.length) return false;
+      past.push(copy(current));
+      current = future.pop();
+      return true;
+    },
+    reset() {
+      return commit(original);
+    },
+    restore(layout) {
+      return commit(layout);
+    }
+  };
+}
+
+// src/distribution-editor-adapter.ts
+var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
+function drawEditorInput(reports, sheets2, top) {
+  const items = reports.map((r) => {
+    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
+    return {
+      id: r.id,
+      width: r.width,
+      height: r.height,
+      numberPt: min(sizes, r.fontSize),
+      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
+      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
+      marks: structuredClone(r.marks),
+      resultAreas: structuredClone(r.resultAreas)
+    };
+  });
+  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
+}
+function timetableEditorInput(plan2, previews) {
+  const items = [], pages = [];
+  for (const [i, p] of plan2.pages.entries()) {
+    const top = p.top - 18, id = "timetable-page-" + p.number;
+    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
+    const last2 = p.rows.at(-1);
+    if (!last2) throw Error("empty timetable page");
+    items.push({ id, width: p.width - 48, height: last2.y + last2.height - top, bodyPt: 8, numberPt: 8, marks: marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top })), day: p.day, section: p.section });
+    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
+  }
+  return { items, layout: { pages } };
+}
+function transformMarks(item, placement) {
+  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
+  return item.marks.map((m) => {
+    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
+    if (m.kind === "text") return { ...m, ...base, size: m.size * sf };
+    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
+    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
+  });
+}
+
+// src/distribution-editor-output.ts
+async function renderEditedDistribution(title3, layout, items, fontBytes) {
+  const errors = validateLayout(layout, items);
+  if (errors.length) throw Error(errors.join(" / "));
+  const pdf = await PDFDocument_default.create();
+  pdf.registerFontkit(fontkit_es_default);
+  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
+  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
+  const byId = new Map(items.map((i) => [i.id, i])), previews = [];
+  const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  for (const [index, p] of layout.pages.entries()) {
+    let draw3 = function(m) {
+      const { x, y } = m;
+      marks.push(m);
+      if (m.kind === "text") {
+        page2.drawText(m.text, { x, y: p.height - y, size: m.size, font, color: rgb(0.12, 0.12, 0.12) });
+        svg.push('<text x="' + x + '" y="' + y + '" font-size="' + m.size + '" fill="#222">' + esc2(m.text) + "</text>");
+      } else if (m.kind === "line") {
+        page2.drawLine({ start: { x, y: p.height - y }, end: { x: m.x2, y: p.height - m.y2 }, thickness: m.red ? 1.5 : 0.6, color: m.red ? rgb(0.76, 0.07, 0.16) : rgb(0.15, 0.15, 0.15) });
+        svg.push('<line x1="' + x + '" y1="' + y + '" x2="' + m.x2 + '" y2="' + m.y2 + '" stroke="' + (m.red ? "#c31329" : "#222") + '" stroke-width="' + (m.red ? 1.5 : 0.6) + '"/>');
+      } else {
+        page2.drawRectangle({ x, y: p.height - y - m.height, width: m.width, height: m.height, borderWidth: 0.5, borderColor: rgb(0.25, 0.25, 0.25), ...m.head ? { color: rgb(0.94, 0.94, 0.94) } : {} });
+        svg.push('<rect x="' + x + '" y="' + y + '" width="' + m.width + '" height="' + m.height + '" fill="' + (m.head ? "#eee" : "none") + '" stroke="#444" stroke-width=".5"/>');
+      }
+    };
+    var draw2 = draw3;
+    const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
+    const headings2 = lines(title3, 12, p.width - 48, measure);
+    if (17 + 14 * (headings2.length - 1) > p.top - 5) throw Error("\u5927\u4F1A\u540D\u304C\u7DE8\u96C6\u7528\u30BF\u30A4\u30C8\u30EB\u6B04\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
+    headings2.forEach((text2, i) => draw3({ kind: "text", text: text2, x: 24, y: 17 + i * 14, size: 12 }));
+    for (const a of p.items) for (const m of transformMarks(byId.get(a.id), a)) draw3(m);
+    draw3({ kind: "text", text: index + 1 + " / " + layout.pages.length, x: 24, y: p.height - 9, size: 8 });
+    previews.push({ svg: '<svg role="img" aria-label="' + (index + 1) + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
+  }
+  return { bytes: await pdf.save(), previews };
+}
+
+// src/distribution-layout-storage.ts
+var prefix2 = "bdmt-distribution-layout-v1:";
+var finite2 = (v2) => typeof v2 === "number" && Number.isFinite(v2);
+function record(v2) {
+  return !!v2 && typeof v2 === "object" && !Array.isArray(v2);
+}
+async function digest(s2) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s2))), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function layoutIdentity(context3, input4) {
+  if (!context3.tournamentId || !["draw", "time", "result"].includes(context3.kind)) throw Error("\u4FDD\u5B58\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
+  const key4 = prefix2 + await digest(JSON.stringify([context3.tournamentId, context3.kind, context3.scope]));
+  const fingerprint = await digest(JSON.stringify([context3.structure, input4.layout, input4.items.map(({ id, width, height, bodyPt, numberPt, resultHeight }) => ({ id, width, height, bodyPt, numberPt, resultHeight }))]));
+  return { key: key4, fingerprint };
+}
+function shape(value2, input4) {
+  if (!record(value2) || !Array.isArray(value2.pages) || value2.pages.length < 1 || value2.pages.length > Math.max(input4.layout.pages.length + 100, 100)) return false;
+  let count = 0;
+  for (const p of value2.pages) {
+    if (!record(p) || !finite2(p.width) || !finite2(p.height) || !finite2(p.top) || !finite2(p.blankMm) || !Array.isArray(p.items)) return false;
+    if (!input4.layout.pages.some((a) => a.width === p.width && a.height === p.height && a.top === p.top)) return false;
+    count += p.items.length;
+    if (count > input4.items.length) return false;
+    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY)) return false;
+  }
+  return count === input4.items.length;
+}
+function createLayoutStorage(storage, identity, input4) {
+  const check2 = (layout) => shape(layout, input4) && validateLayout(layout, input4.items).length === 0;
+  return {
+    read() {
+      const raw = storage.getItem(identity.key);
+      if (raw === null) return { status: "missing" };
+      if (raw.length > 2e6) return { status: "invalid" };
+      let value2;
+      try {
+        value2 = JSON.parse(raw);
+      } catch {
+        return { status: "invalid" };
+      }
+      if (!record(value2) || value2.schema !== 1 || typeof value2.fingerprint !== "string" || typeof value2.at !== "string") return { status: "invalid" };
+      if (value2.fingerprint !== identity.fingerprint) return { status: "stale" };
+      if (!check2(value2.layout) || !Number.isFinite(Date.parse(value2.at))) return { status: "invalid" };
+      return { status: "ok", layout: structuredClone(value2.layout), at: value2.at };
+    },
+    save(layout, overwrite = false) {
+      if (!check2(layout)) throw Error("\u4FDD\u5B58\u3067\u304D\u306A\u3044\u914D\u7F6E\u3067\u3059");
+      if (!overwrite && storage.getItem(identity.key) !== null) throw Error("\u65E2\u5B58\u306E\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059\u3002\u4E0A\u66F8\u304D\u78BA\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
+      const value2 = { schema: 1, fingerprint: identity.fingerprint, at: (/* @__PURE__ */ new Date()).toISOString(), layout: structuredClone(layout) };
+      const raw = JSON.stringify(value2);
+      if (raw.length > 2e6) throw Error("\u4FDD\u5B58\u914D\u7F6E\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      storage.setItem(identity.key, raw);
+    },
+    remove() {
+      storage.removeItem(identity.key);
+    }
+  };
+}
+function distributionLayoutContext(t2, kind, scope, eventId) {
+  const stages = t2.stages.filter((s2) => !eventId || s2.eventId === eventId);
+  const ids = new Set(stages.map((s2) => s2.id));
+  const structure = JSON.stringify([
+    t2.name,
+    stages.map((s2) => [s2.id, s2.kind, s2.source, s2.name, s2.groups.map((g) => [g.id, g.name, g.entries, g.slots])]),
+    t2.events.filter((e) => !eventId || e.id === eventId).map((e) => [e.id, e.name, e.type, e.entries.map((a) => [a.id, a.name, a.club, a.players, a.grade])]),
+    t2.matches.filter((m) => ids.has(m.stageId)).map((m) => [m.id, m.stageId, m.groupId, m.left, m.right, m.deps, m.feeds, m.displayNumber, m.number, ...kind === "time" ? [m.court, m.time, m.scheduledDate, m.scheduleOrdinal, m.queueOrder] : []])
+  ]);
+  return { tournamentId: t2.id, kind, scope: JSON.stringify(scope), structure };
+}
+
+// src/distribution-editor-ui.ts
+function openDistributionEditor(title3, input4, font, save, context3) {
+  const editor = createEditor(input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
+  const panel = document.createElement("dialog");
+  panel.className = "player-picker distribution-editor";
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u79FB\u52D5\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><p id="de-layout-status" role="status"></p><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  const field = (id) => panel.querySelector("#" + id);
+  const select4 = (id) => field(id), number = (id) => {
+    const raw = field(id).value;
+    if (!raw.trim() || !Number.isFinite(Number(raw))) throw Error("\u6570\u5024\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    return Number(raw);
+  };
+  const setNumber = (id, value2) => {
+    field(id).value = String(Number(value2.toFixed(8)));
+  };
+  const addOption = (s2, value2, label3) => {
+    const option = document.createElement("option");
+    option.value = value2;
+    option.textContent = label3;
+    s2.append(option);
+  };
+  let busy2 = false, closed = false, bytes;
+  let drag;
+  let layoutStore;
+  const layoutStatus = field("de-layout-status");
+  const ratio = field("de-ratio");
+  const status2 = field("de-status"), preview = field("de-preview"), saveButton = field("de-save");
+  const explain = (s2) => s2.replace("outside printable bounds", "\u5370\u5237\u7BC4\u56F2\u5916\uFF1A").replace("overlap", "\u5E33\u7968\u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\uFF1A").replace("font too small", "\u6587\u5B57\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("result area too small", "\u5F97\u70B9\u8A18\u5165\u6B04\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("page is not empty", "\u5E33\u7968\u306E\u3042\u308B\u30DA\u30FC\u30B8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093").replace("invalid geometry", "\u4F4D\u7F6E\u30FB\u5BF8\u6CD5\u304C\u4E0D\u6B63\u3067\u3059\uFF1A").replace("invalid page", "\u30DA\u30FC\u30B8\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF1A");
+  function lock(value2) {
+    busy2 = value2;
+    panel.querySelectorAll("input,select,button").forEach((e) => {
+      if (e.id !== "de-close") e.disabled = value2;
+    });
+    saveButton.disabled = value2 || !bytes;
+    for (const id of ["de-store", "de-load", "de-delete"]) field(id).disabled = value2 || !layoutStore;
+  }
+  function selectItem() {
+    const state = editor.state(), id = select4("de-item").value;
+    for (const [i, p] of state.pages.entries()) {
+      const a = p.items.find((v2) => v2.id === id);
+      if (!a) continue;
+      select4("de-page").value = String(i);
+      setNumber("de-x", ptToMm(a.x));
+      setNumber("de-y", ptToMm(a.y));
+      setNumber("de-width", ptToMm(byId.get(id).width * a.scale));
+      setNumber("de-height", ptToMm(byId.get(id).height * verticalScale(a)));
+      if (Math.abs(a.scale - verticalScale(a)) > 1e-6) ratio.checked = false;
+      break;
+    }
+  }
+  function refreshFields() {
+    const state = editor.state(), selected2 = select4("de-item").value, blankPage = Number(select4("de-blank-page").value) || 0;
+    select4("de-item").replaceChildren();
+    for (const [i, item] of input4.items.entries()) {
+      const heading = item.marks.filter((m) => m.kind === "text").find((m) => m.text)?.text ?? item.id;
+      addOption(select4("de-item"), item.id, i + 1 + "\uFF1A" + heading);
+    }
+    if (byId.has(selected2)) select4("de-item").value = selected2;
+    for (const id of ["de-page", "de-blank-page"]) {
+      const s2 = select4(id);
+      s2.replaceChildren();
+      state.pages.forEach((p, i) => addOption(s2, String(i), i + 1 + "\u30DA\u30FC\u30B8\uFF08" + p.items.length + "\u5E33\u7968\uFF09"));
+    }
+    select4("de-blank-page").value = String(Math.min(blankPage, state.pages.length - 1));
+    setNumber("de-blank", state.pages[Number(select4("de-blank-page").value)].blankMm);
+    selectItem();
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  function localPoint(svg, e) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const point = svg.createSVGPoint();
+    point.x = e.clientX;
+    point.y = e.clientY;
+    return point.matrixTransform(matrix.inverse());
+  }
+  function dragSize(d, dx, dy) {
+    const w = d.resize === "x" || d.resize === "both" ? Math.max(1, d.width + dx) : d.width;
+    const h = d.resize === "y" || d.resize === "both" && !ratio.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
+    return { w, h };
+  }
+  function decorate() {
+    const state = editor.state();
+    preview.querySelectorAll("svg").forEach((svg, page2) => {
+      svg.querySelectorAll("[data-editor-overlay]").forEach((e) => e.remove());
+      const p = state.pages[page2];
+      if (!p) return;
+      const overlay = document.createElementNS(ns, "g");
+      overlay.setAttribute("data-editor-overlay", "");
+      const box = (x, y, w, h, fill3, stroke2) => {
+        const r = document.createElementNS(ns, "rect");
+        for (const [k, v2] of Object.entries({ x, y, width: w, height: h, fill: fill3, stroke: stroke2, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" })) r.setAttribute(k, String(v2));
+        return r;
+      };
+      if (p.blankMm > 0) {
+        const b = box(24, p.height - 24 - mmToPt(p.blankMm), p.width - 48, mmToPt(p.blankMm), "#dbeafe55", "#7294b8");
+        b.setAttribute("stroke-dasharray", "4 3");
+        b.setAttribute("pointer-events", "none");
+        overlay.append(b);
+      }
+      for (const a of p.items) {
+        const source = byId.get(a.id), w = source.width * a.scale, h = source.height * verticalScale(a), selected2 = select4("de-item").value === a.id;
+        const frame = box(a.x, a.y, w, h, "transparent", selected2 ? "#1565c0" : "#78909c");
+        frame.setAttribute("data-editor-item", a.id);
+        frame.style.touchAction = "none";
+        frame.style.cursor = "move";
+        overlay.append(frame);
+        const begin = (e, resize) => {
+          if (busy2 || closed || drag || !e.isPrimary || e.button !== 0) return;
+          const point = localPoint(svg, e);
+          if (!point) return;
+          e.preventDefault();
+          e.stopPropagation();
+          select4("de-item").value = a.id;
+          selectItem();
+          const ghost = box(a.x, a.y, w, h, "#90caf955", "#1565c0");
+          ghost.setAttribute("pointer-events", "none");
+          overlay.append(ghost);
+          drag = { id: a.id, page: page2, svg, pointer: e.pointerId, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost };
+          svg.setPointerCapture(e.pointerId);
+        };
+        frame.addEventListener("pointerdown", (e) => begin(e, "move"));
+        const handle = box(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
+        handle.setAttribute("data-editor-resize", a.id);
+        handle.style.touchAction = "none";
+        handle.style.cursor = "nwse-resize";
+        overlay.append(handle);
+        handle.addEventListener("pointerdown", (e) => begin(e, "both"));
+        for (const axis of ["x", "y"]) {
+          const hw = Math.min(14, w / 3), hh = Math.min(14, h / 3);
+          const grip = box(axis === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
+          grip.setAttribute("data-editor-resize-" + axis, a.id);
+          grip.style.touchAction = "none";
+          grip.style.cursor = axis === "x" ? "ew-resize" : "ns-resize";
+          overlay.append(grip);
+          grip.addEventListener("pointerdown", (e) => {
+            if (!busy2) ratio.checked = false;
+            begin(e, axis);
+          });
+        }
+      }
+      svg.append(overlay);
+      svg.onpointermove = (e) => {
+        const d = drag;
+        if (!d || d.svg !== svg || d.pointer !== e.pointerId) return;
+        const point = localPoint(svg, e);
+        if (!point) return;
+        const dx = point.x - d.startX, dy = point.y - d.startY;
+        if (d.resize !== "move") {
+          const size = dragSize(d, dx, dy);
+          d.rect.setAttribute("width", String(size.w));
+          d.rect.setAttribute("height", String(size.h));
+        } else {
+          d.rect.setAttribute("x", String(d.x + dx));
+          d.rect.setAttribute("y", String(d.y + dy));
+        }
+      };
+      svg.onpointerup = (e) => {
+        const d = drag;
+        if (!d || d.svg !== svg || d.pointer !== e.pointerId) return;
+        const point = localPoint(svg, e);
+        drag = void 0;
+        d.rect.remove();
+        if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+        if (!point) {
+          decorate();
+          return;
+        }
+        const dx = point.x - d.startX, dy = point.y - d.startY;
+        if (Math.abs(dx) + Math.abs(dy) < 0.5) {
+          decorate();
+          return;
+        }
+        const size = dragSize(d, dx, dy), move = d.resize === "move";
+        change(() => editor.transform(d.id, d.page, ptToMm(d.x + (move ? dx : 0)), ptToMm(d.y + (move ? dy : 0)), ptToMm(size.w), ptToMm(size.h)));
+        if (!busy2) decorate();
+      };
+      const cancel2 = (e) => {
+        if (drag?.svg === svg && drag.pointer === e.pointerId) {
+          drag.rect.remove();
+          drag = void 0;
+          decorate();
+        }
+      };
+      svg.onpointercancel = cancel2;
+      svg.onlostpointercapture = cancel2;
+    });
+  }
+  async function redraw() {
+    bytes = void 0;
+    lock(true);
+    status2.textContent = "\u30D7\u30EC\u30D3\u30E5\u30FC\u4F5C\u6210\u4E2D\u2026";
+    try {
+      const out = await renderEditedDistribution(title3, editor.state(), input4.items, font);
+      if (closed) return;
+      preview.innerHTML = out.previews.map((p) => p.svg).join("");
+      bytes = out.bytes;
+      decorate();
+      status2.textContent = out.previews.length + "\u30DA\u30FC\u30B8\u30FB\u914D\u7F6E\u691C\u67FB\u5408\u683C";
+    } catch (e) {
+      if (!closed) {
+        preview.replaceChildren();
+        status2.textContent = explain(String(e));
+      }
+    } finally {
+      if (!closed) lock(false);
+    }
+  }
+  function change(fn) {
+    if (busy2 || closed) return;
+    try {
+      const r = fn();
+      if (!r.ok) {
+        status2.textContent = r.errors.map(explain).join(" / ");
+        return;
+      }
+      refreshFields();
+      void redraw();
+    } catch (e) {
+      status2.textContent = explain(String(e));
+    }
+  }
+  const on2 = (id, fn) => {
+    field(id).onclick = fn;
+  };
+  select4("de-item").onchange = () => {
+    selectItem();
+    decorate();
+  };
+  select4("de-blank-page").onchange = () => setNumber("de-blank", editor.state().pages[Number(select4("de-blank-page").value)].blankMm);
+  on2("de-apply", () => change(() => editor.transform(select4("de-item").value, Number(select4("de-page").value), number("de-x"), number("de-y"), number("de-width"), ratio.checked ? void 0 : number("de-height"))));
+  field("de-width").oninput = () => {
+    if (ratio.checked) {
+      const item = byId.get(select4("de-item").value);
+      if (item) try {
+        setNumber("de-height", number("de-width") * item.height / item.width);
+      } catch {
+      }
+    }
+  };
+  field("de-height").oninput = () => {
+    if (ratio.checked) {
+      const item = byId.get(select4("de-item").value);
+      if (item) try {
+        setNumber("de-width", number("de-height") * item.width / item.height);
+      } catch {
+      }
+    }
+  };
+  on2("de-set-blank", () => change(() => editor.blank(Number(select4("de-blank-page").value), number("de-blank"))));
+  on2("de-add", () => change(() => editor.addPage(Number(select4("de-blank-page").value))));
+  on2("de-remove", () => change(() => editor.removePage(Number(select4("de-blank-page").value))));
+  on2("de-reset", () => change(() => editor.reset()));
+  on2("de-undo", () => {
+    if (!busy2 && editor.undo()) {
+      refreshFields();
+      void redraw();
+    }
+  });
+  on2("de-redo", () => {
+    if (!busy2 && editor.redo()) {
+      refreshFields();
+      void redraw();
+    }
+  });
+  const storeAction = (fn) => {
+    if (!busy2 && layoutStore) try {
+      fn();
+    } catch (e) {
+      layoutStatus.textContent = String(e);
+    }
+  };
+  on2("de-store", () => storeAction(() => {
+    const current = layoutStore.read();
+    if (current.status !== "missing" && !confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u4E0A\u66F8\u304D\u3057\u307E\u3059\u304B\uFF1F")) return;
+    layoutStore.save(editor.state(), current.status !== "missing");
+    layoutStatus.textContent = "\u914D\u7F6E\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F\uFF08\u3053\u306E\u7AEF\u672B\u30FB\u30D6\u30E9\u30A6\u30B6\u306E\u307F\uFF09";
+  }));
+  on2("de-load", () => storeAction(() => {
+    const saved = layoutStore.read();
+    if (saved.status !== "ok") {
+      layoutStatus.textContent = saved.status === "missing" ? "\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u305B\u3093" : saved.status === "stale" ? "\u7D44\u5408\u305B\u30FB\u5E33\u7968\u6761\u4EF6\u304C\u5909\u308F\u3063\u305F\u305F\u3081\u8AAD\u8FBC\u3067\u304D\u307E\u305B\u3093" : "\u4FDD\u5B58\u914D\u7F6E\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059";
+      return;
+    }
+    if (!confirm("\u73FE\u5728\u306E\u7DE8\u96C6\u914D\u7F6E\u3092\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u306B\u7F6E\u304D\u63DB\u3048\u307E\u3059\u304B\uFF1F")) return;
+    change(() => editor.restore(saved.layout));
+    layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F";
+  }));
+  on2("de-delete", () => storeAction(() => {
+    if (!confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
+    layoutStore.remove();
+    layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3057\u305F";
+  }));
+  on2("de-close", () => panel.close());
+  on2("de-save", () => {
+    if (!busy2 && bytes && !editor.errors().length) {
+      const out = bytes;
+      panel.close();
+      save(out);
+    }
+  });
+  panel.addEventListener("close", () => {
+    closed = true;
+    panel.remove();
+  }, { once: true });
+  document.body.append(panel);
+  panel.showModal();
+  refreshFields();
+  void redraw();
+  if (context3) void layoutIdentity(context3, input4).then((identity) => {
+    if (closed) return;
+    layoutStore = createLayoutStorage(localStorage, identity, input4);
+    layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u306F\u3053\u306E\u7AEF\u672B\u306E\u30D6\u30E9\u30A6\u30B6\u5185\u306E\u307F\u3067\u3059\u3002";
+    if (!busy2) lock(false);
+  }).catch((e) => {
+    if (!closed) layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(e);
+  });
+  else field("de-layout-actions").hidden = true;
+}
+
+// src/distribution-timetable.ts
+function parseCourtLabels(raw, max3) {
+  const out = {};
+  for (const line of raw.split(/\r?\n/).map((v2) => v2.trim()).filter(Boolean)) {
+    const m = line.match(/^(\d+)(?:\s*[-–－]\s*(\d+))?\s*[=＝]\s*(.+)$/u);
+    if (!m) throw Error("\u30B3\u30FC\u30C8\u6B04\u306F\u300C1-4=\u7A2E\u76EE\u540D\u300D\u306E\u5F62\u5F0F\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    const a = Number(m[1]), b = Number(m[2] ?? m[1]), v2 = m[3].trim();
+    if (a < 1 || b < a || b > max3 || !v2 || v2.length > 100) throw Error("\u30B3\u30FC\u30C8\u756A\u53F7\u307E\u305F\u306F\u898B\u51FA\u3057\u306E\u9577\u3055\u304C\u4E0D\u6B63\u3067\u3059");
+    for (let n2 = a; n2 <= b; n2++) {
+      if (out[n2] !== void 0) throw Error(n2 + "\u30B3\u30FC\u30C8\u306E\u8A18\u8F09\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+      out[n2] = v2;
+    }
+  }
+  return out;
+}
+function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", eventId = "", showTime = true, courtGroups = {}, refereeHelpers = {} } = {}, measure) {
+  if (!["portrait", "landscape"].includes(orientation) || !Number.isFinite(blankMm) || blankMm < 0 || blankMm > 100) throw Error("invalid page settings");
+  const p = paper(orientation), margin = 24, top = 58, head2 = 24, gap = 4, blank = blankMm * 72 / 25.4, bottom = p.height - margin - blank;
+  const width = p.width - 2 * margin, axis = showTime ? 42 : 30, minimum = 34, font = 8;
+  if (bottom - top - head2 < font + 8) throw Error("insufficient printable space");
+  const dates = /* @__PURE__ */ new Map(), pages = [];
+  const fixtures = scheduleOrder(t2).filter((m) => (!date || plannedDate(t2, m) === date) && (!eventId || m.eventId === eventId));
+  for (const m of fixtures) {
+    const day = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+    if (!dates.has(day)) dates.set(day, { assigned: [], unassigned: [] });
+    dates.get(day)[m.court ? "assigned" : "unassigned"].push(m);
+  }
+  function newPage(day, section2, courts, extraHeaders) {
+    const page2 = { number: pages.length + 1, day, section: section2, courts, orientation, ...p, top, bottom, extraHeaders, blank: { x: margin, y: bottom, width, height: blank }, rows: [] };
+    pages.push(page2);
+    return page2;
+  }
+  const wrap2 = (v2, span) => lines(v2, font, span, measure);
+  const project = (m, day, section2) => ({ id: m.id, label: String(matchNumber(m, t2)), date: day, court: m.court, time: m.court ? m.time : null, section: section2 });
+  function addRows(day, section2, courts, rows, cellWidth, extraHeaders = []) {
+    if (!rows.length) return;
+    const startY = top + head2 + extraHeaders.reduce((s2, r) => s2 + r.height, 0);
+    let page2 = newPage(day, section2, courts, extraHeaders), y = startY;
+    for (const row of rows) {
+      const cells = row.cells.map((m, j) => m ? { ...project(m, day, section2), x: margin + (section2 === "assigned" ? axis : 0) + j * cellWidth, width: cellWidth, lines: wrap2(String(matchNumber(m, t2)), cellWidth - 2 * gap), font } : null);
+      const height = row.height ?? Math.max(22, ...cells.filter((c) => c !== null).map((c) => c.lines.length * (font + 2) + 2 * gap));
+      if (height > bottom - startY) throw Error("row exceeds printable page");
+      if (y + height > bottom) {
+        page2 = newPage(day, section2, courts, extraHeaders);
+        y = startY;
+      }
+      page2.rows.push({ y, height, rowKey: row.rowKey, time: row.time, timeLabel: row.time == null ? "" : showTime ? clockText(row.time) : "", cells: cells.map((c) => c ? { ...c, y, height } : null) });
+      y += height;
+    }
+  }
+  for (const [day, { assigned, unassigned }] of dates) {
+    const n2 = calendarCourts(t2, day), max3 = Math.max(1, Math.floor((width - axis) / minimum));
+    if (assigned.some((m) => m.court < 1 || m.court > n2)) throw Error("court outside day configuration");
+    const byTime = /* @__PURE__ */ new Map(), rows = [];
+    for (const m of assigned) {
+      const group = byTime.get(m.time) ?? [];
+      let row = group.find((r) => !r.cells[m.court - 1]);
+      if (!row) {
+        row = { time: m.time, cells: Array(n2).fill(null) };
+        group.push(row);
+        rows.push(row);
+        byTime.set(m.time, group);
+      }
+      row.cells[m.court - 1] = m;
+    }
+    const panels = Array.from({ length: Math.ceil(n2 / max3) }, (_2, k) => {
+      const start = k * max3, count = Math.min(max3, n2 - start);
+      return { start, courts: Array.from({ length: count }, (_3, j) => start + j + 1), cellWidth: (width - axis) / count };
+    });
+    const aligned = rows.map((r, rowKey) => ({ ...r, rowKey, height: Math.max(22, ...panels.flatMap((p2) => r.cells.slice(p2.start, p2.start + p2.courts.length).filter((m) => m !== null).map((m) => wrap2(String(matchNumber(m, t2)), p2.cellWidth - 2 * gap).length * (font + 2) + 2 * gap))) }));
+    const bands = [{ label: "\u7A2E\u76EE\u533A\u5206", values: courtGroups, merge: true }, { label: "\u5BE9\u5224\u88DC\u52A9", values: refereeHelpers, merge: false }].filter((b) => Array.from({ length: n2 }, (_2, i) => b.values[i + 1]).some(Boolean));
+    let bandY = top + head2;
+    const panelHeaders = panels.map(() => []);
+    for (const band of bands) {
+      const cellsByPanel = panels.map((panel) => {
+        const cells = [{ x: margin, width: axis, lines: wrap2(band.label, axis - 4), size: font }];
+        for (let j = 0; j < panel.courts.length; ) {
+          const value2 = band.values[panel.courts[j]] ?? "";
+          let k = j + 1;
+          if (band.merge && value2) while (k < panel.courts.length && (band.values[panel.courts[k]] ?? "") === value2) k++;
+          const span = (k - j) * panel.cellWidth;
+          cells.push({ x: margin + axis + j * panel.cellWidth, width: span, lines: wrap2(value2, span - 2 * gap), size: font });
+          j = k;
+        }
+        return cells;
+      });
+      const height = Math.max(20, ...cellsByPanel.flatMap((cells) => cells.map((c) => c.lines.length * (font + 2) + 6)));
+      for (const [i, cells] of cellsByPanel.entries()) panelHeaders[i].push({ y: bandY, height, cells });
+      bandY += height;
+    }
+    for (const [i, panel] of panels.entries()) if (aligned.length) {
+      addRows(day, "assigned", panel.courts, aligned.map((r) => ({ ...r, cells: r.cells.slice(panel.start, panel.start + panel.courts.length) })), panel.cellWidth, panelHeaders[i]);
+    }
+    if (unassigned.length) {
+      const count = Math.min(6, Math.max(1, Math.floor(width / 90))), rows2 = [];
+      for (let i = 0; i < unassigned.length; i += count) rows2.push({ time: null, cells: unassigned.slice(i, i + count) });
+      addRows(day, "unassigned", [], rows2, width / count);
+    }
+  }
+  return { pages, mode: t2.scheduleMode ?? "flow", approximateTime: t2.scheduleMode !== "fixed", fixtures: pages.flatMap((p2) => p2.rows.flatMap((r) => r.cells.filter((c) => c !== null))) };
+}
+
+// src/distribution-timetable-output.ts
+async function distributionTimetable(t2, options2, fontBytes) {
+  const pdf = await PDFDocument_default.create();
+  pdf.registerFontkit(fontkit_es_default);
+  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
+  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
+  const plan2 = timetablePlan(t2, options2, measure), previews = [];
+  if (!plan2.pages.length) throw Error("\u5BFE\u8C61\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  for (const p of plan2.pages) {
+    const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
+    const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const text2 = (s2, x, y, size, centerWidth = 0) => {
+      if (centerWidth) x += (centerWidth - measure(s2, size)) / 2;
+      if (!s2) return;
+      if (x < 23.99 || x + measure(s2, size) > p.width - 23.99 || y - size < 0 || y > p.height) throw Error("text outside page: " + s2);
+      page2.drawText(s2, { x, y: p.height - y, size, font, color: rgb(0.12, 0.12, 0.12) });
+      svg.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="#222">' + esc2(s2) + "</text>");
+      marks.push({ kind: "text", text: s2, x, y, size });
+    };
+    const rect = (x, y, width2, height, head2 = false) => {
+      page2.drawRectangle({ x, y: p.height - y - height, width: width2, height, borderWidth: 0.5, borderColor: rgb(0.25, 0.25, 0.25), ...head2 ? { color: rgb(0.94, 0.94, 0.94) } : {} });
+      svg.push('<rect x="' + x + '" y="' + y + '" width="' + width2 + '" height="' + height + '" fill="' + (head2 ? "#eee" : "none") + '" stroke="#444" stroke-width=".5"/>');
+      marks.push({ kind: "rect", x, y, width: width2, height, head: head2 });
+    };
+    const width = p.width - 48, axis = options2.showTime === false ? 30 : 42, assigned = p.section === "assigned";
+    const title3 = t2.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
+    const titleLines = lines(title3, 12, width, measure);
+    if (titleLines.length > 2) throw Error("\u5927\u4F1A\u540D\u304C\u9577\u3059\u304E\u307E\u3059");
+    titleLines.forEach((v2, i) => text2(v2, 24, 17 + i * 14, 12));
+    text2(p.day + "\u3000" + (assigned ? plan2.approximateTime ? "\u6D41\u3057\u8FBC\u307F\uFF08\u6642\u523B\u306F\u76EE\u5B89\uFF09" : "\u56FA\u5B9A\u6642\u523B" : "\u30B3\u30FC\u30C8\u672A\u5272\u5F53"), 24, 49, 9);
+    const cols = assigned ? p.courts.length : Math.max(...p.rows.map((r) => r.cells.length));
+    const cellWidth = assigned ? (width - axis) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
+    if (assigned) {
+      rect(24, p.top, axis, 24, true);
+      text2(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis);
+    }
+    const count = assigned ? cols : Math.round(width / cellWidth);
+    for (let c = 0; c < count; c++) {
+      const x = 24 + (assigned ? axis : 0) + c * cellWidth;
+      rect(x, p.top, cellWidth, 24, true);
+      if (assigned) text2(String(p.courts[c]) + "\u30B3\u30FC\u30C8", x, p.top + 16, 8, cellWidth);
+      else if (c === 0) text2("\u8A66\u5408\u756A\u53F7", x, p.top + 16, 8, cellWidth);
+    }
+    for (const band of p.extraHeaders) for (const cell of band.cells) {
+      rect(cell.x, band.y, cell.width, band.height, true);
+      cell.lines.forEach((v2, i) => text2(v2, cell.x, band.y + (band.height - cell.lines.length * (cell.size + 2)) / 2 + cell.size + i * (cell.size + 2), cell.size, cell.width));
+    }
+    for (const row of p.rows) {
+      if (assigned) {
+        rect(24, row.y, axis, row.height);
+        text2(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis);
+      }
+      for (let c = 0; c < count; c++) {
+        const x = 24 + (assigned ? axis : 0) + c * cellWidth, m = row.cells[c];
+        rect(x, row.y, cellWidth, row.height);
+        if (m) m.lines.forEach((v2, i) => text2(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth));
+      }
+    }
+    text2(p.number + " / " + plan2.pages.length, 24, p.height - 9, 8);
+    previews.push({ svg: '<svg role="img" aria-label="' + p.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
+  }
+  return { plan: plan2, previews, bytes: await pdf.save() };
+}
+
+// src/manual-dialog.ts
+function openManual() {
+  if (document.querySelector(".manual-dialog[open]")) return;
+  const previous = document.activeElement;
+  const panel = document.createElement("dialog");
+  panel.className = "manual-dialog";
+  panel.setAttribute("aria-label", "\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB");
+  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.9.0</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
+  panel.querySelector("button").addEventListener("click", () => panel.close());
+  panel.addEventListener("close", () => {
+    panel.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+  }, { once: true });
+  document.body.append(panel);
+  panel.showModal();
+}
+function showHelpableDialog(dialog2) {
+  if (!dialog2.querySelector("[data-dialog-help]")) {
+    const help = document.createElement("button");
+    help.type = "button";
+    help.className = "dialog-help";
+    help.dataset.dialogHelp = "";
+    help.textContent = "\u4F7F\u3044\u65B9";
+    help.addEventListener("click", openManual);
+    dialog2.append(help);
+  }
+  dialog2.showModal();
+}
+function askWithHelp(message, initial) {
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "decision-dialog";
+  const title3 = document.createElement("h2");
+  title3.textContent = initial === void 0 ? "\u78BA\u8A8D" : "\u5165\u529B";
+  const messageId = "decision-message";
+  const description = document.createElement("p");
+  description.id = messageId;
+  description.className = "decision-message";
+  description.textContent = message;
+  dialog2.setAttribute("aria-label", title3.textContent);
+  dialog2.setAttribute("aria-describedby", messageId);
+  const form = document.createElement("form");
+  form.method = "dialog";
+  form.append(title3, description);
+  const input4 = initial === void 0 ? null : document.createElement("input");
+  if (input4) {
+    input4.type = "text";
+    input4.value = initial;
+    input4.autofocus = true;
+    input4.setAttribute("aria-labelledby", messageId);
+    form.append(input4);
+  }
+  const row = document.createElement("div");
+  row.className = "actions";
+  const cancel2 = document.createElement("button");
+  cancel2.type = "button";
+  cancel2.textContent = "\u30AD\u30E3\u30F3\u30BB\u30EB";
+  cancel2.dataset.decisionCancel = "";
+  if (!input4) cancel2.autofocus = true;
+  const approve = document.createElement("button");
+  approve.type = "submit";
+  approve.textContent = "OK";
+  approve.value = "approve";
+  approve.dataset.decisionApprove = "";
+  row.append(cancel2, approve);
+  form.append(row);
+  dialog2.append(form);
+  cancel2.addEventListener("click", () => dialog2.close());
+  return new Promise((resolve) => {
+    dialog2.addEventListener("close", () => {
+      const value2 = dialog2.returnValue === "approve" ? input4?.value ?? "" : null;
+      dialog2.remove();
+      resolve(value2);
+    }, { once: true });
+    document.body.append(dialog2);
+    showHelpableDialog(dialog2);
+  });
+}
+async function confirmWithHelp(message) {
+  return await askWithHelp(message) !== null;
+}
+function promptWithHelp(message, initial = "") {
+  return askWithHelp(message, initial);
+}
+
+// src/display.ts
+var matchStateName = {
+  waiting: "\u5F85\u6A5F",
+  called: "\u547C\u51FA\u6E08",
+  playing: "\u8A66\u5408\u4E2D",
+  completed: "\u7D42\u4E86",
+  bye: "\u521D\u6226\u514D\u9664"
+};
+function playerDirectory(t2) {
+  const people = /* @__PURE__ */ new Map();
+  for (const p of t2.roster ?? []) if (p.id !== p.name || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(p.id)) people.set(p.id, p);
+  for (const e of t2.events) for (const entry of e.entries) {
+    if (e.type === "team") continue;
+    const names = entry.name.split(/[／/]/).map((name6) => name6.trim());
+    entry.players.forEach((id, i) => {
+      if (!people.has(id) && (entry.players.length === 1 || names.length === entry.players.length))
+        people.set(id, { id, name: names[i], club: entry.club });
+    });
+  }
+  return people;
+}
+function playerText(directory, id, teamPlayers = []) {
+  const player = directory.get(id);
+  if (player) return player.name;
+  if (id.startsWith("TEAM-PENDING-")) return "\u9078\u624B\u672A\u767B\u9332";
+  if (/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(id))
+    return teamPlayers.includes(id) ? "\u6C0F\u540D\u672A\u767B\u9332\uFF08\u767B\u9332\u9806 " + (teamPlayers.indexOf(id) + 1) + "\uFF09" : "\u6C0F\u540D\u672A\u767B\u9332";
+  return id || "\u672A\u9078\u629E";
+}
+function playerMatchRows(t2) {
+  const directory = playerDirectory(t2), rows = /* @__PURE__ */ new Map();
+  const events2 = new Map(t2.events.map((e) => [e.id, e])), entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
+  for (const m of t2.matches) {
+    if (m.status === "bye") continue;
+    for (const side of ["left", "right"]) {
+      const entry = entries.get(m[side]), event = events2.get(m.eventId);
+      if (!entry || !event) continue;
+      const team = event.type === "team";
+      const ids = team ? [...new Set(m.rubbers?.flatMap((r) => r[side]) ?? [])] : entry.players;
+      for (const id of ids) {
+        const p = directory.get(id);
+        const row = rows.get(id) ?? { name: playerText(directory, id, entry.players), club: p?.club || entry.club || (team ? entry.name : ""), numbers: /* @__PURE__ */ new Set() };
+        row.numbers.add(String(matchNumber(m, t2)) + (team ? "\uFF08\u78BA\u5B9A\u30AA\u30FC\u30C0\u30FC\uFF09" : ""));
+        rows.set(id, row);
+      }
+    }
+  }
+  return [...rows.values()].map((row) => [row.name, row.club, [...row.numbers].join(" / ")]);
+}
+function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
+  return (m.rubbers ?? []).map((r, i) => [
+    i + 1 + "\u672C\u76EE " + (r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"),
+    r.left.map((id) => playerText(directory, id, entryOf(t2, m.left)?.players)).join(" \uFF0F "),
+    r.right.map((id) => playerText(directory, id, entryOf(t2, m.right)?.players)).join(" \uFF0F "),
+    r.games.map((g) => g.join("-")).join("/"),
+    r.winner ? entryOf(t2, r.winner === "left" ? m.left : m.right)?.name || (r.winner === "left" ? "\u5DE6\u5074" : "\u53F3\u5074") : "\u672A\u78BA\u5B9A"
+  ]);
 }
 
 // src/reports.ts
@@ -89697,10 +89981,10 @@ var SYLK = /* @__PURE__ */ (function() {
     for (; ri !== records.length; ++ri) {
       Mval = 0;
       var rstr = records[ri].trim().replace(/\x1B([\x20-\x2F])([\x30-\x3F])/g, decode_sylk_char).replace(sylk_char_regex, sylk_char_fn);
-      var record = rstr.replace(/;;/g, "\0").split(";").map(function(x) {
+      var record2 = rstr.replace(/;;/g, "\0").split(";").map(function(x) {
         return x.replace(/\u0000/g, ";");
       });
-      var RT = record[0], val3;
+      var RT = record2[0], val3;
       if (rstr.length > 0) switch (RT) {
         case "ID":
           break;
@@ -89712,10 +89996,10 @@ var SYLK = /* @__PURE__ */ (function() {
           break;
         /* dimensions */
         case "O":
-          for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
+          for (rj = 1; rj < record2.length; ++rj) switch (record2[rj].charAt(0)) {
             case "V":
               {
-                var d1904 = parseInt(record[rj].slice(1), 10);
+                var d1904 = parseInt(record2[rj].slice(1), 10);
                 if (d1904 >= 1 && d1904 <= 4) wb.Workbook.WBProps.date1904 = true;
               }
               break;
@@ -89725,7 +90009,7 @@ var SYLK = /* @__PURE__ */ (function() {
           break;
         /* window */
         case "P":
-          switch (record[1].charAt(0)) {
+          switch (record2[1].charAt(0)) {
             case "P":
               formats2.push(rstr.slice(3).replace(/;;/g, ";"));
               break;
@@ -89734,12 +90018,12 @@ var SYLK = /* @__PURE__ */ (function() {
         case "NN":
           {
             var nn = { Sheet: 0 };
-            for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
+            for (rj = 1; rj < record2.length; ++rj) switch (record2[rj].charAt(0)) {
               case "N":
-                nn.Name = record[rj].slice(1);
+                nn.Name = record2[rj].slice(1);
                 break;
               case "E":
-                nn.Ref = (opts2 && opts2.sheet || "Sheet1") + "!" + rc_to_a1(record[rj].slice(1));
+                nn.Ref = (opts2 && opts2.sheet || "Sheet1") + "!" + rc_to_a1(record2[rj].slice(1));
                 break;
             }
             wb.Workbook.Names.push(nn);
@@ -89750,22 +90034,22 @@ var SYLK = /* @__PURE__ */ (function() {
         case "C":
           var C_seen_K = false, C_seen_X = false, C_seen_S = false, C_seen_E = false, _R = -1, _C = -1, formula = "", cell_t = "z";
           var cmnt = "";
-          for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
+          for (rj = 1; rj < record2.length; ++rj) switch (record2[rj].charAt(0)) {
             case "A":
-              cmnt = record[rj].slice(1);
+              cmnt = record2[rj].slice(1);
               break;
             // TODO: comment
             case "X":
-              C = parseInt(record[rj].slice(1), 10) - 1;
+              C = parseInt(record2[rj].slice(1), 10) - 1;
               C_seen_X = true;
               break;
             case "Y":
-              R = parseInt(record[rj].slice(1), 10) - 1;
+              R = parseInt(record2[rj].slice(1), 10) - 1;
               if (!C_seen_X) C = 0;
               for (j = arr.length; j <= R; ++j) arr[j] = [];
               break;
             case "K":
-              val3 = record[rj].slice(1);
+              val3 = record2[rj].slice(1);
               if (val3.charAt(0) === '"') {
                 val3 = val3.slice(1, val3.length - 1);
                 cell_t = "s";
@@ -89788,7 +90072,7 @@ var SYLK = /* @__PURE__ */ (function() {
               break;
             case "E":
               C_seen_E = true;
-              formula = rc_to_a1(record[rj].slice(1), { r: R, c: C });
+              formula = rc_to_a1(record2[rj].slice(1), { r: R, c: C });
               break;
             case "S":
               C_seen_S = true;
@@ -89797,10 +90081,10 @@ var SYLK = /* @__PURE__ */ (function() {
               break;
             // unknown
             case "R":
-              _R = parseInt(record[rj].slice(1), 10) - 1;
+              _R = parseInt(record2[rj].slice(1), 10) - 1;
               break;
             case "C":
-              _C = parseInt(record[rj].slice(1), 10) - 1;
+              _C = parseInt(record2[rj].slice(1), 10) - 1;
               break;
             // case 'P': // ??
             // case 'D': // ??
@@ -89834,17 +90118,17 @@ var SYLK = /* @__PURE__ */ (function() {
           break;
         case "F":
           var F_seen = 0;
-          for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
+          for (rj = 1; rj < record2.length; ++rj) switch (record2[rj].charAt(0)) {
             case "X":
-              C = parseInt(record[rj].slice(1), 10) - 1;
+              C = parseInt(record2[rj].slice(1), 10) - 1;
               ++F_seen;
               break;
             case "Y":
-              R = parseInt(record[rj].slice(1), 10) - 1;
+              R = parseInt(record2[rj].slice(1), 10) - 1;
               for (j = arr.length; j <= R; ++j) arr[j] = [];
               break;
             case "M":
-              Mval = parseInt(record[rj].slice(1), 10) / 20;
+              Mval = parseInt(record2[rj].slice(1), 10) / 20;
               break;
             case "F":
               break;
@@ -89853,7 +90137,7 @@ var SYLK = /* @__PURE__ */ (function() {
               break;
             /* hide grid */
             case "P":
-              next_cell_format = formats2[parseInt(record[rj].slice(1), 10)];
+              next_cell_format = formats2[parseInt(record2[rj].slice(1), 10)];
               break;
             case "S":
               break;
@@ -89865,18 +90149,18 @@ var SYLK = /* @__PURE__ */ (function() {
               break;
             /* font */
             case "W":
-              cw = record[rj].slice(1).split(" ");
+              cw = record2[rj].slice(1).split(" ");
               for (j = parseInt(cw[0], 10); j <= parseInt(cw[1], 10); ++j) {
                 Mval = parseInt(cw[2], 10);
                 colinfo[j - 1] = Mval === 0 ? { hidden: true } : { wch: Mval };
               }
               break;
             case "C":
-              C = parseInt(record[rj].slice(1), 10) - 1;
+              C = parseInt(record2[rj].slice(1), 10) - 1;
               if (!colinfo[C]) colinfo[C] = {};
               break;
             case "R":
-              R = parseInt(record[rj].slice(1), 10) - 1;
+              R = parseInt(record2[rj].slice(1), 10) - 1;
               if (!rowinfo[R]) rowinfo[R] = {};
               if (Mval > 0) {
                 rowinfo[R].hpt = Mval;
@@ -90164,34 +90448,34 @@ var ETH = /* @__PURE__ */ (function() {
   function eth_to_aoa(str, opts2) {
     var records = str.split("\n"), R = -1, C = -1, ri = 0, arr = [];
     for (; ri !== records.length; ++ri) {
-      var record = records[ri].trim().split(":");
-      if (record[0] !== "cell") continue;
-      var addr = decode_cell(record[1]);
+      var record2 = records[ri].trim().split(":");
+      if (record2[0] !== "cell") continue;
+      var addr = decode_cell(record2[1]);
       if (arr.length <= addr.r) {
         for (R = arr.length; R <= addr.r; ++R) if (!arr[R]) arr[R] = [];
       }
       R = addr.r;
       C = addr.c;
-      switch (record[2]) {
+      switch (record2[2]) {
         case "t":
-          arr[R][C] = decode3(record[3]);
+          arr[R][C] = decode3(record2[3]);
           break;
         case "v":
-          arr[R][C] = +record[3];
+          arr[R][C] = +record2[3];
           break;
         case "vtf":
-          var _f = record[record.length - 1];
+          var _f = record2[record2.length - 1];
         /* falls through */
         case "vtc":
-          switch (record[3]) {
+          switch (record2[3]) {
             case "nl":
-              arr[R][C] = +record[4] ? true : false;
+              arr[R][C] = +record2[4] ? true : false;
               break;
             default:
-              arr[R][C] = record[record.length - 1].charAt(0) == "#" ? { t: "e", v: RBErr[record[record.length - 1]] } : +record[4];
+              arr[R][C] = record2[record2.length - 1].charAt(0) == "#" ? { t: "e", v: RBErr[record2[record2.length - 1]] } : +record2[4];
               break;
           }
-          if (record[2] == "vtf") arr[R][C] = [arr[R][C], _f];
+          if (record2[2] == "vtf") arr[R][C] = [arr[R][C], _f];
       }
     }
     if (opts2 && opts2.sheetRows) arr = arr.slice(0, opts2.sheetRows);
@@ -109397,7 +109681,7 @@ var Store = class _Store {
     t2.revision = expected + 1;
     t2.updated = (/* @__PURE__ */ new Date()).toISOString();
     t2.history.push({ at: t2.updated, op, action, revision: t2.revision });
-    const json = JSON.stringify(t2), digest = await hash(json), env2 = { id: t2.id, revision: t2.revision, json, hash: digest };
+    const json = JSON.stringify(t2), digest2 = await hash(json), env2 = { id: t2.id, revision: t2.revision, json, hash: digest2 };
     let tx;
     try {
       tx = this.db.transaction(["tournaments", "snapshots", "operations", "trash"], "readwrite", { durability: "strict" });
@@ -109438,7 +109722,7 @@ var Store = class _Store {
           }
           if (old) snaps.put({ ...old, id: t2.id + ":" + old.revision, tournamentId: t2.id, savedAt: Date.now() });
           ts.put(env2);
-          ops.put({ id: t2.id + ":" + op, hash: digest, requestHash, revision: t2.revision });
+          ops.put({ id: t2.id + ":" + op, hash: digest2, requestHash, revision: t2.revision });
           const all = snaps.getAll();
           all.onsuccess = guard(() => {
             const items = all.result.filter((x) => x.tournamentId === t2.id).sort((a, b) => b.revision - a.revision);
@@ -109465,15 +109749,15 @@ var Store = class _Store {
   async comparePutMany(store, changes2) {
     const tx = this.db.transaction(store, "readwrite"), end = done2(tx), target = tx.objectStore(store);
     let conflict = false;
-    for (const { record, expected } of changes2) {
-      const old = target.get(record.id);
+    for (const { record: record2, expected } of changes2) {
+      const old = target.get(record2.id);
       old.onsuccess = () => {
         if (JSON.stringify(old.result) !== JSON.stringify(expected)) {
           conflict = true;
           tx.abort();
           return;
         }
-        target.put(record);
+        target.put(record2);
       };
     }
     try {
@@ -109817,7 +110101,7 @@ async function communityDecode(bytes, password = "") {
 async function commitCommunity(db2, before, changes2) {
   validateRows(changes2);
   const known = new Map(before.map((r) => [r.id, r]));
-  await db2.comparePutMany("masters", changes2.map((record) => ({ record, expected: known.get(record.id) })));
+  await db2.comparePutMany("masters", changes2.map((record2) => ({ record: record2, expected: known.get(record2.id) })));
 }
 function practiceEntrants(rows, selected2) {
   const people = new Map(peopleOf(rows).map((p) => [p.id, p])), clubs = new Map(clubsOf(rows).map((x) => [x.id, x]));
@@ -111703,8 +111987,8 @@ async function confirmBackup(db2, t2) {
 }
 async function backupStatus(db2, t2) {
   const [records, current] = await Promise.all([db2.rows("templates"), db2.raw(t2.id)]);
-  const record = records.find((r) => r.id === "backup:" + t2.id);
-  return record && current && record.revision === t2.revision && current.revision === t2.revision && record.hash === current.hash ? "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u4FDD\u5B58\u3092\u5229\u7528\u8005\u304C\u78BA\u8A8D\u6E08\u307F" : "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306F\u672A\u78BA\u8A8D\u3067\u3059";
+  const record2 = records.find((r) => r.id === "backup:" + t2.id);
+  return record2 && current && record2.revision === t2.revision && current.revision === t2.revision && record2.hash === current.hash ? "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u4FDD\u5B58\u3092\u5229\u7528\u8005\u304C\u78BA\u8A8D\u6E08\u307F" : "\u3053\u306E\u66F4\u65B0\u306E\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306F\u672A\u78BA\u8A8D\u3067\u3059";
 }
 
 // src/masters.ts
@@ -111719,8 +112003,8 @@ async function addMasterPlayer(db2, player, clubName) {
   const name6 = clubName.trim();
   const existing = (await db2.rows("masters")).find((row) => row.kind === "club" && row.name === name6);
   const club = name6 && !existing ? { id: uid(), name: name6, kind: "club", status: "\u6709\u52B9" } : void 0;
-  const record = playerRecord({ ...player, id: uid(), clubId: existing?.id ?? club?.id ?? "", status: "\u6709\u52B9" });
-  await db2.insertMany("masters", club ? [club, record] : [record]);
+  const record2 = playerRecord({ ...player, id: uid(), clubId: existing?.id ?? club?.id ?? "", status: "\u6709\u52B9" });
+  await db2.insertMany("masters", club ? [club, record2] : [record2]);
 }
 async function saveClub(db2, c) {
   ensure(c.name.trim() && c.id, "\u56E3\u4F53\u540D\u304C\u5FC5\u8981\u3067\u3059");
@@ -111751,7 +112035,7 @@ function annualStats(tours, year) {
   for (const t2 of unique.values()) {
     const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
     const directory = playerDirectory(t2);
-    const record = (id, name6, win, games2, left) => {
+    const record2 = (id, name6, win, games2, left) => {
       const r = get2(id, name6);
       r.played++;
       if (win) r.wins++;
@@ -111763,18 +112047,18 @@ function annualStats(tours, year) {
     };
     for (const m of t2.matches.filter((m2) => m2.status === "completed")) {
       if (m.rubbers) {
-        for (const r of m.rubbers.filter((r2) => r2.winner)) for (const side of ["left", "right"]) for (const id of r[side]) record(id, playerText(directory, id), r.winner === side, r.games, side === "left");
+        for (const r of m.rubbers.filter((r2) => r2.winner)) for (const side of ["left", "right"]) for (const id of r[side]) record2(id, playerText(directory, id), r.winner === side, r.games, side === "left");
         continue;
       }
       if (t2.events.find((e) => e.id === m.eventId)?.type === "team") continue;
       for (const side of ["left", "right"]) {
         const p = entries.get(m[side]);
-        if (p) for (const id of p.players) record(id, p.name, m.winner === m[side], m.games, side === "left");
+        if (p) for (const id of p.players) record2(id, p.name, m.winner === m[side], m.games, side === "left");
       }
     }
     for (const p of t2.practice || []) for (const m of p.matches.filter((m2) => m2.winner)) for (const side of ["left", "right"]) for (const id of m[side]) {
       const member = p.members.find((m2) => m2.id === id);
-      record(member?.masterId || id, member?.name || id, m.winner === side, m.games, side === "left");
+      record2(member?.masterId || id, member?.name || id, m.winner === side, m.games, side === "left");
     }
   }
   return [...rows.values()].sort((a, b) => (b.played ? b.wins / b.played : 0) - (a.played ? a.wins / a.played : 0));
@@ -111804,9 +112088,9 @@ async function packShared(t2) {
 async function unpack(bytes) {
   ensure(bytes.byteLength <= 30 * 1024 * 1024, "\u30D1\u30C3\u30B1\u30FC\u30B8\u306F30MB\u4EE5\u5185\u3067\u3059");
   const buffer2 = new Uint8Array(bytes);
-  const prefix2 = new TextDecoder().decode(buffer2.subarray(0, 9));
+  const prefix3 = new TextDecoder().decode(buffer2.subarray(0, 9));
   let meta, json;
-  if (prefix2 === sharedHeader) {
+  if (prefix3 === sharedHeader) {
     const end = buffer2.indexOf(10, sharedHeader.length);
     ensure(end >= sharedHeader.length && end < 4096, "\u5171\u6709\u30D5\u30A1\u30A4\u30EB\u306E\u30D8\u30C3\u30C0\u30FC\u304C\u4E0D\u6B63\u3067\u3059\u3002\u9001\u4FE1\u5143\u304B\u3089\u30D5\u30A1\u30A4\u30EB\u3092\u518D\u53D6\u5F97\u3057\u3066\u304F\u3060\u3055\u3044");
     try {
@@ -111816,7 +112100,7 @@ async function unpack(bytes) {
       throw Error("\u5171\u6709\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093\u3002\u9001\u4FE1\u5143\u304B\u3089\u30D5\u30A1\u30A4\u30EB\u3092\u518D\u53D6\u5F97\u3057\u3066\u304F\u3060\u3055\u3044");
     }
   } else {
-    ensure(!prefix2.startsWith("BDMTE001"), "\u6697\u53F7\u5316\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3067\u3059\u3002\u300C\u6697\u53F7\u5316\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u5FA9\u5143\u300D\u3067\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!prefix3.startsWith("BDMTE001"), "\u6697\u53F7\u5316\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3067\u3059\u3002\u300C\u6697\u53F7\u5316\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u5FA9\u5143\u300D\u3067\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
     ensure(buffer2[0] === 80 && buffer2[1] === 75, "\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059\u3002\u89E3\u51CD\u3057\u305F manifest.json \u3084 tournament.json \u3067\u306F\u306A\u304F\u3001\u53D7\u4FE1\u3057\u305F .bdmt \u307E\u305F\u306F .zip \u3092\u305D\u306E\u307E\u307E\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
     try {
       inspectZip(bytes, 26 * 1024 * 1024, 2);
@@ -112722,9 +113006,9 @@ function renderScore(m, rubber = -1) {
     choices.push({ score: hi + "," + low, side: "left" }, { score: low + "," + hi, side: "right" });
   }
   const opts2 = (values2, sel) => '<option value="">\u5F97\u70B9\u3092\u9078\u629E</option>' + values2.map((v2) => `<option value="${v2.score}" ${v2.score === sel ? "selected" : ""}>${v2.score.replace(",", " \u2212 ")}</option>`).join("");
-  const prefix2 = rubber >= 0 ? "rubber" + rubber + "game" : "game";
+  const prefix3 = rubber >= 0 ? "rubber" + rubber + "game" : "game";
   const panels = Array.from({ length: 2 * r.wins - 1 }, (_2, i) => {
-    const id = prefix2 + i, selected2 = games2[i]?.join(",") ?? "";
+    const id = prefix3 + i, selected2 = games2[i]?.join(",") ?? "";
     return `<fieldset class="game-picker"><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0</legend><div class="game-columns">${["left", "right"].map((side) => `<label>${side === "left" ? "\u5DE6\u5074" : "\u53F3\u5074"}\u306E\u52DD\u3061<select data-game-pair="${id}" aria-label="\u7B2C${i + 1}\u30B2\u30FC\u30E0 ${side === "left" ? "\u5DE6\u5074" : "\u53F3\u5074"}\u306E\u52DD\u3061\u5F97\u70B9">${opts2(choices.filter((v2) => v2.side === side), selected2)}</select></label>`).join("")}</div><select hidden tabindex="-1" aria-hidden="true" id="${id}">${opts2(choices, selected2)}</select></fieldset>`;
   }).join("");
   const people = playerDirectory(t);
@@ -112961,6 +113245,7 @@ async function render() {
     }
   }
   if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u8868", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionDraw"));
+  if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionResultEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionResultPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionResultGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionResultDraw"));
   if (page === "results") html += section("\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionTimeEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u5BFE\u8C61\u65E5", "distributionTimeDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? []).map((d) => ({ id: d.date, name: d.date }))]) + select3("\u7528\u7D19", "distributionTimePaper", [{ id: "landscape", name: "A4\u6A2A" }, { id: "portrait", name: "A4\u7E26" }], "landscape") + select3("\u6642\u523B\u8868\u793A", "distributionTimeClock", [{ id: "on", name: "\u6642\u523B\u3092\u8868\u793A\uFF08\u6D41\u3057\u8FBC\u307F\u306F\u76EE\u5B89\uFF09" }, { id: "off", name: "\u9806\u756A\u306E\u307F" }]) + input3("\u4E0B\u90E8\u306B\u78BA\u4FDD\u3059\u308B\u7A7A\u767D\uFF08mm\u30FB0\u301C100\uFF09", "distributionTimeBlank", 0, "number") + '<label for="distributionTimeGroups">\u7A2E\u76EE\u533A\u5206\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeGroups" rows="3" placeholder="1-4=\u7537\u5B501\u90E8&#10;5-8=\u5973\u5B501\u90E8"></textarea><label for="distributionTimeHelpers">\u5BE9\u5224\u88DC\u52A9\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeHelpers" rows="3" placeholder="1=\u5317\u30AF\u30E9\u30D6&#10;2-4=\u5357\u30AF\u30E9\u30D6"></textarea><p class="muted">\u898B\u51FA\u3057\u306F\u5165\u529B\u3057\u305F\u5168\u5BFE\u8C61\u65E5\u306B\u5171\u901A\u3067\u8868\u793A\u3059\u308B\u5370\u5237\u7528\u306E\u6CE8\u8A18\u3067\u3059\u3002\u5B9F\u969B\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u30FB\u5BE9\u5224\u62C5\u5F53\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\u306F\u5225\u306E\u8868\u306B\u8868\u793A\u3057\u307E\u3059\u3002</p>' + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionTimeDraw"));
   if (page === "results") {
     const prefs = t.schedulePdf;
@@ -113110,12 +113395,12 @@ async function persistRetry() {
   await render();
   notice(`\u4FDD\u5B58\u5B8C\u4E86 \xB7 \u66F4\u65B0 ${t.revision}\uFF08\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3082\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\uFF09`);
 }
-function games(prefix2 = "game") {
+function games(prefix3 = "game") {
   const e = eventOf(t, t.matches.find((m) => m.id === mid).eventId);
   const list = [];
   let blank = false;
   for (let i = 0; i < 2 * e.rule.wins - 1; i++) {
-    const s2 = val2(prefix2 + i);
+    const s2 = val2(prefix3 + i);
     if (!s2) {
       blank = true;
       continue;
@@ -114276,11 +114561,12 @@ async function act(action, b) {
         offerPdf(data2.bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB.pdf");
       };
       buttons[1].onclick = () => panel.close();
+      const layoutContext = distributionLayoutContext(t, "time", [val2("distributionTimeEvent"), val2("distributionTimeDate"), val2("distributionTimePaper"), val2("distributionTimeClock"), val2("distributionTimeBlank"), val2("distributionTimeGroups"), val2("distributionTimeHelpers")], val2("distributionTimeEvent"));
       const editorTitle = t.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
       buttons[2].onclick = () => {
         const input4 = timetableEditorInput(data2.plan, data2.previews);
         panel.close();
-        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"));
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext);
       };
       panel.addEventListener("close", () => panel.remove(), { once: true });
       document.body.append(panel);
@@ -114299,11 +114585,36 @@ async function act(action, b) {
         offerPdf(data2.bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u8868.pdf");
       };
       buttons[1].onclick = () => panel.close();
+      const layoutContext = distributionLayoutContext(t, "draw", [val2("distributionEvent"), val2("distributionPaper"), val2("distributionGrades")], val2("distributionEvent"));
       const editorTitle = t.name;
       buttons[2].onclick = () => {
         const input4 = drawEditorInput(data2.reports, data2.sheets, data2.top);
         panel.close();
-        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u8868-\u7DE8\u96C6\u6E08\u307F.pdf"));
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u8868-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext);
+      };
+      panel.addEventListener("close", () => panel.remove(), { once: true });
+      document.body.append(panel);
+      panel.showModal();
+      break;
+    }
+    case "distributionResultDraw": {
+      const font = await loadPdfFont();
+      const data2 = await distribution(t, val2("distributionResultEvent"), val2("distributionResultPaper") === "landscape" ? "landscape" : "portrait", val2("distributionResultGrades") === "on", font, true);
+      const panel = document.createElement("dialog");
+      panel.className = "player-picker";
+      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C</h2><p>" + data2.sheets.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button><div class="picker-options">' + data2.previews.join("") + "</div>";
+      const buttons = panel.querySelectorAll("button");
+      buttons[0].onclick = () => {
+        panel.close();
+        offerPdf(data2.bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C.pdf");
+      };
+      buttons[1].onclick = () => panel.close();
+      const layoutContext = distributionLayoutContext(t, "result", [val2("distributionResultEvent"), val2("distributionResultPaper"), val2("distributionResultGrades")], val2("distributionResultEvent"));
+      const editorTitle = t.name + "\u3000\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C";
+      buttons[2].onclick = () => {
+        const input4 = drawEditorInput(data2.reports, data2.sheets, data2.top);
+        panel.close();
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext);
       };
       panel.addEventListener("close", () => panel.remove(), { once: true });
       document.body.append(panel);
