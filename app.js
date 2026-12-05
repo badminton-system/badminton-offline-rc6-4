@@ -81145,6 +81145,61 @@ function createEditor(initial, items) {
         if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
       });
     },
+    arrange(ids, action, dx = 0, dy = 0, destination) {
+      return apply3((next) => {
+        const unique = [...new Set(ids)];
+        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const boxes = unique.map((id) => {
+          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
+          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
+        });
+        const page2 = boxes[0].index;
+        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
+        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
+        const horizontal = ["left", "right", "center", "space-x"].includes(action);
+        const pos = horizontal ? "x" : "y", dimension = horizontal ? "w" : "h";
+        if (action === "move") {
+          const target = next.pages[destination ?? page2];
+          assert(target, "unknown page");
+          for (const b of boxes) {
+            b.item.x += dx;
+            b.item.y += dy;
+          }
+          const start = next.pages[page2];
+          if (target !== start) {
+            start.items = start.items.filter((i) => !unique.includes(i.id));
+            target.items.push(...boxes.map((b) => b.item));
+          }
+        } else if (action === "space-x" || action === "space-y") {
+          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+          const start = horizontal ? left : top, end = horizontal ? right : bottom;
+          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
+          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
+          let cursor = start;
+          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
+            b.item[pos] = cursor;
+            cursor += b[dimension] + gap;
+          }
+        } else {
+          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
+          const start = horizontal ? left : top, end = horizontal ? right : bottom;
+          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
+        }
+      });
+    },
+    movePage(from, to) {
+      return apply3((next) => {
+        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
+        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
+      });
+    },
+    insertPage(template, at) {
+      return apply3((next) => {
+        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
+        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
+      });
+    },
     resize(id, widthMm) {
       return apply3((next) => {
         const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
@@ -81191,6 +81246,61 @@ function createEditor(initial, items) {
     }
   };
 }
+function placeItems(page2, remaining, byId, existing = []) {
+  const placed = [...existing];
+  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
+  for (const item of remaining) {
+    const source = byId.get(item.id);
+    const w = source.width * item.scale, h = source.height * verticalScale(item);
+    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
+    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
+    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
+    const last2 = placed.at(-1);
+    let position;
+    for (const y of ys) {
+      if (y + h > bottom + eps) break;
+      if (existing.length && last2 && y < last2.y - eps) continue;
+      for (const x of xs) {
+        if (x + w > page2.width - 24 + eps) break;
+        if (existing.length && last2 && Math.abs(y - last2.y) < eps && x < last2.x - eps) continue;
+        if (boxes.every((b) => x + w + gap <= b.x + eps || b.right + gap <= x + eps || y + h + gap <= b.y + eps || b.bottom + gap <= y + eps)) {
+          position = { x, y };
+          break;
+        }
+      }
+      if (position) break;
+    }
+    if (!position) return void 0;
+    placed.push({ ...item, ...position });
+  }
+  return placed;
+}
+function compactEditorLayout(layout, sources) {
+  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
+  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
+  return validateLayout(result2, sources).length ? layout : result2;
+}
+function aggregateEditorLayout(layout, sources) {
+  if (validateLayout(layout, sources).length) return layout;
+  const result2 = copy(layout);
+  const byId = new Map(sources.map((s2) => [s2.id, s2]));
+  const series = (page2) => {
+    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
+    return first && page2.items.every(({ id }) => {
+      const source = byId.get(id);
+      return !source.dedicated && source.series === first;
+    }) ? first : void 0;
+  };
+  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
+  const pages = [];
+  for (const page2 of result2.pages) {
+    const target = pages.at(-1), key4 = series(page2);
+    const merged = target && key4 && key4 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
+    if (target && merged) target.items = merged;
+    else pages.push(page2);
+  }
+  return validateLayout({ pages }, sources).length ? layout : { pages };
+}
 
 // src/distribution-editor-adapter.ts
 var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
@@ -81199,6 +81309,8 @@ function drawEditorInput(reports, sheets2, top) {
     const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
     return {
       id: r.id,
+      series: JSON.stringify([r.eventId, r.stageId]),
+      dedicated: r.dedicated,
       width: r.width,
       height: r.height,
       numberPt: min(sizes, r.fontSize),
@@ -81321,6 +81433,21 @@ function shape(value2, input4) {
 function createLayoutStorage(storage, identity, input4) {
   const check2 = (layout) => shape(layout, input4) && validateLayout(layout, input4.items).length === 0;
   return {
+    exportFile(layout) {
+      if (!check2(layout)) throw Error("\u51FA\u529B\u3067\u304D\u306A\u3044\u914D\u7F6E\u3067\u3059");
+      return JSON.stringify({ schema: 1, fingerprint: identity.fingerprint, at: (/* @__PURE__ */ new Date()).toISOString(), layout });
+    },
+    importFile(raw) {
+      if (raw.length > 2e6) throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      let value2;
+      try {
+        value2 = JSON.parse(raw);
+      } catch {
+        throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306EJSON\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
+      }
+      if (!record(value2) || value2.schema !== 1 || value2.fingerprint !== identity.fingerprint || !check2(value2.layout)) throw Error("\u73FE\u5728\u306E\u5E33\u7968\u3068\u4E92\u63DB\u6027\u306E\u306A\u3044\u914D\u7F6E\u3067\u3059");
+      return structuredClone(value2.layout);
+    },
     read() {
       const raw = storage.getItem(identity.key);
       if (raw === null) return { status: "missing" };
@@ -81366,7 +81493,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   const editor = createEditor(initialLayout ?? input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
   const panel = document.createElement("dialog");
   panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><p id="de-layout-status" role="status"></p><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
   const field = (id) => panel.querySelector("#" + id);
   const select4 = (id) => field(id), number = (id) => {
     const raw = field(id).value;
@@ -81383,6 +81510,8 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     s2.append(option);
   };
   let busy2 = false, closed = false, bytes;
+  let namedKey = "";
+  let namedIdentity;
   let drag;
   let scrollFrame = 0;
   let layoutStore;
@@ -81400,7 +81529,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       if (e.id !== "de-close") e.disabled = value2;
     });
     saveButton.disabled = value2 || !bytes;
-    for (const id of ["de-store", "de-load", "de-delete"]) field(id).disabled = value2 || !layoutStore;
+    for (const id of ["de-store", "de-load", "de-delete", "de-export", "de-import", "de-named", "de-name-new", "de-name-rename"]) field(id).disabled = value2 || !layoutStore;
   }
   function selectItem() {
     const state = editor.state(), id = select4("de-item").value;
@@ -81449,6 +81578,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       const b = s2.getBoundingClientRect();
       return d.clientX >= Math.max(b.left, clip2.left) && d.clientX <= Math.min(b.right, clip2.right) && d.clientY >= Math.max(b.top, clip2.top, 0) && d.clientY <= Math.min(b.bottom, clip2.bottom, window.innerHeight);
     });
+    preview.querySelectorAll("[data-editor-guide]").forEach((line) => line.remove());
     d.valid = false;
     if (target < 0) {
       d.rect.setAttribute("visibility", "hidden");
@@ -81459,13 +81589,53 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     const point = svg.createSVGPoint();
     point.x = d.clientX;
     point.y = d.clientY;
-    const local = point.matrixTransform(matrix.inverse()), pos = clampPlacement(state.pages[target], local.x - (d.startX - d.x), local.y - (d.startY - d.y), d.width, d.height);
+    const local = point.matrixTransform(matrix.inverse()), p = state.pages[target];
+    let x = local.x - (d.startX - d.x), y = local.y - (d.startY - d.y);
+    const bottom = p.height - 24 - mmToPt(p.blankMm), gx = [24, p.width - 24, p.width / 2], gy = [p.top, bottom, (p.top + bottom) / 2];
+    for (const a of p.items) {
+      if (a.id === d.id) continue;
+      const item = byId.get(a.id);
+      gx.push(a.x, a.x + item.width * a.scale);
+      gy.push(a.y, a.y + item.height * verticalScale(a));
+    }
+    function snap(value2, size, anchors, tolerance) {
+      let near = tolerance, delta = 0, guide2;
+      for (const anchor of anchors) for (const offset2 of [0, size / 2, size]) {
+        const shift = anchor - value2 - offset2;
+        if (Math.abs(shift) < near) {
+          near = Math.abs(shift);
+          delta = shift;
+          guide2 = anchor;
+        }
+      }
+      return { value: value2 + delta, guide: guide2 };
+    }
+    let guideX, guideY;
+    if (field("de-snap").checked) {
+      const horizontal = snap(x, d.width, gx, 6 / Math.hypot(matrix.a, matrix.b)), vertical = snap(y, d.height, gy, 6 / Math.hypot(matrix.c, matrix.d));
+      x = horizontal.value;
+      y = vertical.value;
+      guideX = horizontal.guide;
+      guideY = vertical.guide;
+    }
+    const pos = clampPlacement(p, x, y, d.width, d.height);
     if (!pos) {
       d.rect.setAttribute("visibility", "hidden");
       return;
     }
     const overlay = svg.querySelector("[data-editor-overlay]");
     if (!overlay) return;
+    function guide(x1, y1, x2, y2) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      for (const [key4, value2] of Object.entries({ x1, y1, x2, y2 })) line.setAttribute(key4, String(value2));
+      line.setAttribute("stroke", "#1565c0");
+      line.setAttribute("stroke-dasharray", "4 3");
+      line.setAttribute("pointer-events", "none");
+      line.setAttribute("data-editor-guide", "");
+      overlay.append(line);
+    }
+    if (guideX !== void 0 && Math.abs(pos.x - x) < 1e-6) guide(guideX, p.top, guideX, bottom);
+    if (guideY !== void 0 && Math.abs(pos.y - y) < 1e-6) guide(24, guideY, p.width - 24, guideY);
     overlay.append(d.rect);
     d.rect.setAttribute("visibility", "visible");
     d.rect.setAttribute("x", String(pos.x));
@@ -81498,7 +81668,44 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     const h = d.resize === "y" || d.resize === "both" && !ratio.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
     return { w, h };
   }
+  const groups = () => Array.from(select4("de-group").selectedOptions, (o) => o.value);
+  const zoom = field("de-zoom");
+  const groupSelect = select4("de-group");
+  for (const [i, item] of input4.items.entries()) groupSelect.add(new Option("\u5E33\u7968 " + (i + 1), item.id));
+  function paintZoom() {
+    for (const svg of preview.querySelectorAll("svg")) svg.style.width = zoom.value + "%";
+    preview.style.overflowX = "auto";
+  }
+  let pinch;
+  function pinchDistance(event) {
+    const [a, b] = Array.from(event.touches);
+    return a && b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0;
+  }
+  preview.addEventListener("touchstart", (event) => {
+    const distance = pinchDistance(event);
+    if (!distance || busy2) return;
+    if (drag) {
+      drag.rect.remove();
+      drag = void 0;
+      stopScroll();
+      decorate();
+    }
+    pinch = { distance, zoom: Number(zoom.value) };
+    event.preventDefault();
+  }, { capture: true, passive: false });
+  preview.addEventListener("touchmove", (event) => {
+    if (!pinch) return;
+    const distance = pinchDistance(event);
+    if (!distance) return;
+    event.preventDefault();
+    zoom.value = String(Math.min(300, Math.max(100, Math.round(pinch.zoom * distance / pinch.distance / 10) * 10)));
+    paintZoom();
+  }, { capture: true, passive: false });
+  for (const type of ["touchend", "touchcancel"]) preview.addEventListener(type, () => {
+    pinch = void 0;
+  }, true);
   function decorate() {
+    paintZoom();
     const state = editor.state();
     preview.querySelectorAll("svg").forEach((svg, page2) => {
       svg.querySelectorAll("[data-editor-overlay]").forEach((e) => e.remove());
@@ -81519,7 +81726,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       }
       for (const a of p.items) {
         const source = byId.get(a.id), w = source.width * a.scale, h = source.height * verticalScale(a), selected2 = select4("de-item").value === a.id;
-        const frame = box(a.x, a.y, w, h, "transparent", selected2 ? "#1565c0" : "#78909c");
+        const frame = box(a.x, a.y, w, h, "transparent", groups().includes(a.id) ? "#b45309" : selected2 ? "#1565c0" : "#78909c");
         frame.setAttribute("data-editor-item", a.id);
         frame.style.touchAction = "none";
         frame.style.cursor = "move";
@@ -81546,7 +81753,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
             begin(e, resize);
           });
           element.addEventListener("touchstart", (e) => {
-            if (busy2 || closed || drag || e.touches.length !== 1) return;
+            if (busy2 || closed || drag || pinch || e.touches.length !== 1) return;
             const t2 = e.changedTouches[0];
             if (!t2) return;
             e.preventDefault();
@@ -81730,6 +81937,28 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   on2("de-set-blank", () => change(() => editor.blank(Number(select4("de-blank-page").value), number("de-blank"))));
   on2("de-add", () => change(() => editor.addPage(Number(select4("de-blank-page").value))));
   on2("de-remove", () => change(() => editor.removePage(Number(select4("de-blank-page").value))));
+  groupSelect.onchange = () => decorate();
+  zoom.oninput = paintZoom;
+  on2("de-fit", () => {
+    zoom.value = "100";
+    paintZoom();
+  });
+  const pageIndex = () => Number(select4("de-blank-page").value);
+  on2("de-before", () => change(() => editor.insertPage(pageIndex(), pageIndex())));
+  on2("de-up", () => change(() => editor.movePage(pageIndex(), pageIndex() - 1)));
+  on2("de-down", () => change(() => editor.movePage(pageIndex(), pageIndex() + 1)));
+  on2("de-arrange", () => change(() => {
+    const ids = groups(), action = select4("de-align").value;
+    if (action !== "move") return editor.arrange(ids, action);
+    const items = editor.state().pages.flatMap((p) => p.items).filter((a) => ids.includes(a.id));
+    return editor.arrange(ids, action, mmToPt(number("de-x")) - Math.min(...items.map((a) => a.x)), mmToPt(number("de-y")) - Math.min(...items.map((a) => a.y)), Number(select4("de-page").value));
+  }));
+  on2("de-auto-apply", () => change(() => {
+    const original = initialLayout ?? input4.layout;
+    const mode = select4("de-auto-mode").value;
+    if (mode === "aggregate") return editor.restore(aggregateEditorLayout(editor.state(), input4.items));
+    return editor.restore(mode === "compact" ? compactEditorLayout(original, input4.items) : original);
+  }));
   on2("de-reset", () => change(() => editor.reset()));
   on2("de-undo", () => {
     if (!busy2 && editor.undo()) {
@@ -81769,8 +81998,77 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   on2("de-delete", () => storeAction(() => {
     if (!confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
     layoutStore.remove();
+    selectSlot("");
     layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3057\u305F";
   }));
+  const named = select4("de-named");
+  const namedPrefix = () => namedIdentity.key + ":named:";
+  function listNames() {
+    named.replaceChildren(new Option("\u5F93\u6765\u306E\u4FDD\u5B58\u67A0", ""));
+    const prefix3 = namedPrefix();
+    const keys4 = Array.from({ length: localStorage.length }, (_2, i) => localStorage.key(i)).filter((k) => !!k && k.startsWith(prefix3)).sort();
+    for (const key4 of keys4) {
+      const saved = createLayoutStorage(localStorage, { ...namedIdentity, key: key4 }, input4).read();
+      const name6 = key4.slice(prefix3.length);
+      named.add(new Option(name6 + (saved.status === "ok" ? " \uFF0F " + new Date(saved.at).toLocaleString("ja-JP") : " \uFF0F " + (saved.status === "stale" ? "\u5BFE\u8C61\u5909\u66F4" : "\u8AAD\u8FBC\u4E0D\u53EF")), name6));
+    }
+    named.value = namedKey;
+  }
+  function selectSlot(name6) {
+    namedKey = name6;
+    const identity = namedIdentity;
+    layoutStore = createLayoutStorage(localStorage, name6 ? { ...identity, key: namedPrefix() + name6 } : identity, input4);
+    listNames();
+  }
+  function requestName(initial = "") {
+    const result2 = prompt("\u914D\u7F6E\u306E\u540D\u524D\uFF0840\u6587\u5B57\u4EE5\u5185\uFF09", initial)?.trim();
+    if (!result2) return;
+    if (result2.length > 40 || /[\\r\\n]/.test(result2)) throw Error("\u914D\u7F6E\u306E\u540D\u524D\u304C\u4E0D\u6B63\u3067\u3059");
+    if (localStorage.getItem(namedPrefix() + result2) !== null) throw Error("\u540C\u3058\u540D\u524D\u306E\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059");
+    return result2;
+  }
+  named.onchange = () => storeAction(() => selectSlot(named.value));
+  on2("de-name-new", () => storeAction(() => {
+    const name6 = requestName();
+    if (!name6) return;
+    createLayoutStorage(localStorage, { ...namedIdentity, key: namedPrefix() + name6 }, input4).save(editor.state());
+    selectSlot(name6);
+    layoutStatus.textContent = "\u540D\u524D\u4ED8\u304D\u914D\u7F6E\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F";
+  }));
+  on2("de-name-rename", () => storeAction(() => {
+    if (!namedKey) throw Error("\u540D\u524D\u4ED8\u304D\u914D\u7F6E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    const name6 = requestName(namedKey);
+    if (!name6) return;
+    const old = namedPrefix() + namedKey, raw = localStorage.getItem(old);
+    if (raw === null) throw Error("\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u305B\u3093");
+    localStorage.setItem(namedPrefix() + name6, raw);
+    localStorage.removeItem(old);
+    selectSlot(name6);
+  }));
+  on2("de-export", () => storeAction(() => {
+    const url = URL.createObjectURL(new Blob([layoutStore.exportFile(editor.state())], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "badminton-layout.json";
+    panel.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }));
+  const importField = field("de-import");
+  importField.onchange = async () => {
+    const file = importField.files?.[0];
+    importField.value = "";
+    if (!file || busy2 || closed || !layoutStore) return;
+    try {
+      if (file.size > 2e6) throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      const next = layoutStore.importFile(await file.text());
+      change(() => editor.restore(next));
+      layoutStatus.textContent = "\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F";
+    } catch (e) {
+      if (!closed) layoutStatus.textContent = String(e);
+    }
+  };
   on2("de-close", () => panel.close());
   on2("de-save", () => {
     if (!busy2 && bytes && !editor.errors().length) {
@@ -81790,7 +82088,8 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   void redraw();
   if (context3) void layoutIdentity(context3, input4).then((identity) => {
     if (closed) return;
-    layoutStore = createLayoutStorage(localStorage, identity, input4);
+    namedIdentity = identity;
+    selectSlot("");
     layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u306F\u3053\u306E\u7AEF\u672B\u306E\u30D6\u30E9\u30A6\u30B6\u5185\u306E\u307F\u3067\u3059\u3002";
     if (!busy2) lock(false);
   }).catch((e) => {
