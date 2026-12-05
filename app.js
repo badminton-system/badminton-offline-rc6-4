@@ -30,4229 +30,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/pako/lib/utils/common.js
-var require_common = __commonJS({
-  "node_modules/pako/lib/utils/common.js"(exports) {
-    "use strict";
-    var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
-    function _has(obj, key4) {
-      return Object.prototype.hasOwnProperty.call(obj, key4);
-    }
-    exports.assign = function(obj) {
-      var sources = Array.prototype.slice.call(arguments, 1);
-      while (sources.length) {
-        var source = sources.shift();
-        if (!source) {
-          continue;
-        }
-        if (typeof source !== "object") {
-          throw new TypeError(source + "must be non-object");
-        }
-        for (var p in source) {
-          if (_has(source, p)) {
-            obj[p] = source[p];
-          }
-        }
-      }
-      return obj;
-    };
-    exports.shrinkBuf = function(buf, size) {
-      if (buf.length === size) {
-        return buf;
-      }
-      if (buf.subarray) {
-        return buf.subarray(0, size);
-      }
-      buf.length = size;
-      return buf;
-    };
-    var fnTyped = {
-      arraySet: function(dest, src2, src_offs, len2, dest_offs) {
-        if (src2.subarray && dest.subarray) {
-          dest.set(src2.subarray(src_offs, src_offs + len2), dest_offs);
-          return;
-        }
-        for (var i = 0; i < len2; i++) {
-          dest[dest_offs + i] = src2[src_offs + i];
-        }
-      },
-      // Join array of chunks to single array.
-      flattenChunks: function(chunks) {
-        var i, l, len2, pos, chunk, result2;
-        len2 = 0;
-        for (i = 0, l = chunks.length; i < l; i++) {
-          len2 += chunks[i].length;
-        }
-        result2 = new Uint8Array(len2);
-        pos = 0;
-        for (i = 0, l = chunks.length; i < l; i++) {
-          chunk = chunks[i];
-          result2.set(chunk, pos);
-          pos += chunk.length;
-        }
-        return result2;
-      }
-    };
-    var fnUntyped = {
-      arraySet: function(dest, src2, src_offs, len2, dest_offs) {
-        for (var i = 0; i < len2; i++) {
-          dest[dest_offs + i] = src2[src_offs + i];
-        }
-      },
-      // Join array of chunks to single array.
-      flattenChunks: function(chunks) {
-        return [].concat.apply([], chunks);
-      }
-    };
-    exports.setTyped = function(on2) {
-      if (on2) {
-        exports.Buf8 = Uint8Array;
-        exports.Buf16 = Uint16Array;
-        exports.Buf32 = Int32Array;
-        exports.assign(exports, fnTyped);
-      } else {
-        exports.Buf8 = Array;
-        exports.Buf16 = Array;
-        exports.Buf32 = Array;
-        exports.assign(exports, fnUntyped);
-      }
-    };
-    exports.setTyped(TYPED_OK);
-  }
-});
-
-// node_modules/pako/lib/zlib/trees.js
-var require_trees = __commonJS({
-  "node_modules/pako/lib/zlib/trees.js"(exports) {
-    "use strict";
-    var utils3 = require_common();
-    var Z_FIXED = 4;
-    var Z_BINARY = 0;
-    var Z_TEXT = 1;
-    var Z_UNKNOWN = 2;
-    function zero(buf) {
-      var len2 = buf.length;
-      while (--len2 >= 0) {
-        buf[len2] = 0;
-      }
-    }
-    var STORED_BLOCK = 0;
-    var STATIC_TREES = 1;
-    var DYN_TREES = 2;
-    var MIN_MATCH = 3;
-    var MAX_MATCH = 258;
-    var LENGTH_CODES = 29;
-    var LITERALS = 256;
-    var L_CODES = LITERALS + 1 + LENGTH_CODES;
-    var D_CODES = 30;
-    var BL_CODES = 19;
-    var HEAP_SIZE = 2 * L_CODES + 1;
-    var MAX_BITS = 15;
-    var Buf_size = 16;
-    var MAX_BL_BITS = 7;
-    var END_BLOCK = 256;
-    var REP_3_6 = 16;
-    var REPZ_3_10 = 17;
-    var REPZ_11_138 = 18;
-    var extra_lbits = (
-      /* extra bits for each length code */
-      [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
-    );
-    var extra_dbits = (
-      /* extra bits for each distance code */
-      [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
-    );
-    var extra_blbits = (
-      /* extra bits for each bit length code */
-      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7]
-    );
-    var bl_order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
-    var DIST_CODE_LEN = 512;
-    var static_ltree = new Array((L_CODES + 2) * 2);
-    zero(static_ltree);
-    var static_dtree = new Array(D_CODES * 2);
-    zero(static_dtree);
-    var _dist_code = new Array(DIST_CODE_LEN);
-    zero(_dist_code);
-    var _length_code = new Array(MAX_MATCH - MIN_MATCH + 1);
-    zero(_length_code);
-    var base_length = new Array(LENGTH_CODES);
-    zero(base_length);
-    var base_dist = new Array(D_CODES);
-    zero(base_dist);
-    function StaticTreeDesc(static_tree, extra_bits, extra_base, elems, max_length) {
-      this.static_tree = static_tree;
-      this.extra_bits = extra_bits;
-      this.extra_base = extra_base;
-      this.elems = elems;
-      this.max_length = max_length;
-      this.has_stree = static_tree && static_tree.length;
-    }
-    var static_l_desc;
-    var static_d_desc;
-    var static_bl_desc;
-    function TreeDesc(dyn_tree, stat_desc) {
-      this.dyn_tree = dyn_tree;
-      this.max_code = 0;
-      this.stat_desc = stat_desc;
-    }
-    function d_code(dist) {
-      return dist < 256 ? _dist_code[dist] : _dist_code[256 + (dist >>> 7)];
-    }
-    function put_short(s2, w) {
-      s2.pending_buf[s2.pending++] = w & 255;
-      s2.pending_buf[s2.pending++] = w >>> 8 & 255;
-    }
-    function send_bits(s2, value2, length) {
-      if (s2.bi_valid > Buf_size - length) {
-        s2.bi_buf |= value2 << s2.bi_valid & 65535;
-        put_short(s2, s2.bi_buf);
-        s2.bi_buf = value2 >> Buf_size - s2.bi_valid;
-        s2.bi_valid += length - Buf_size;
-      } else {
-        s2.bi_buf |= value2 << s2.bi_valid & 65535;
-        s2.bi_valid += length;
-      }
-    }
-    function send_code(s2, c, tree) {
-      send_bits(
-        s2,
-        tree[c * 2],
-        tree[c * 2 + 1]
-        /*.Len*/
-      );
-    }
-    function bi_reverse(code3, len2) {
-      var res = 0;
-      do {
-        res |= code3 & 1;
-        code3 >>>= 1;
-        res <<= 1;
-      } while (--len2 > 0);
-      return res >>> 1;
-    }
-    function bi_flush(s2) {
-      if (s2.bi_valid === 16) {
-        put_short(s2, s2.bi_buf);
-        s2.bi_buf = 0;
-        s2.bi_valid = 0;
-      } else if (s2.bi_valid >= 8) {
-        s2.pending_buf[s2.pending++] = s2.bi_buf & 255;
-        s2.bi_buf >>= 8;
-        s2.bi_valid -= 8;
-      }
-    }
-    function gen_bitlen(s2, desc) {
-      var tree = desc.dyn_tree;
-      var max_code = desc.max_code;
-      var stree = desc.stat_desc.static_tree;
-      var has_stree = desc.stat_desc.has_stree;
-      var extra = desc.stat_desc.extra_bits;
-      var base = desc.stat_desc.extra_base;
-      var max_length = desc.stat_desc.max_length;
-      var h;
-      var n2, m;
-      var bits4;
-      var xbits;
-      var f;
-      var overflow = 0;
-      for (bits4 = 0; bits4 <= MAX_BITS; bits4++) {
-        s2.bl_count[bits4] = 0;
-      }
-      tree[s2.heap[s2.heap_max] * 2 + 1] = 0;
-      for (h = s2.heap_max + 1; h < HEAP_SIZE; h++) {
-        n2 = s2.heap[h];
-        bits4 = tree[tree[n2 * 2 + 1] * 2 + 1] + 1;
-        if (bits4 > max_length) {
-          bits4 = max_length;
-          overflow++;
-        }
-        tree[n2 * 2 + 1] = bits4;
-        if (n2 > max_code) {
-          continue;
-        }
-        s2.bl_count[bits4]++;
-        xbits = 0;
-        if (n2 >= base) {
-          xbits = extra[n2 - base];
-        }
-        f = tree[n2 * 2];
-        s2.opt_len += f * (bits4 + xbits);
-        if (has_stree) {
-          s2.static_len += f * (stree[n2 * 2 + 1] + xbits);
-        }
-      }
-      if (overflow === 0) {
-        return;
-      }
-      do {
-        bits4 = max_length - 1;
-        while (s2.bl_count[bits4] === 0) {
-          bits4--;
-        }
-        s2.bl_count[bits4]--;
-        s2.bl_count[bits4 + 1] += 2;
-        s2.bl_count[max_length]--;
-        overflow -= 2;
-      } while (overflow > 0);
-      for (bits4 = max_length; bits4 !== 0; bits4--) {
-        n2 = s2.bl_count[bits4];
-        while (n2 !== 0) {
-          m = s2.heap[--h];
-          if (m > max_code) {
-            continue;
-          }
-          if (tree[m * 2 + 1] !== bits4) {
-            s2.opt_len += (bits4 - tree[m * 2 + 1]) * tree[m * 2];
-            tree[m * 2 + 1] = bits4;
-          }
-          n2--;
-        }
-      }
-    }
-    function gen_codes(tree, max_code, bl_count) {
-      var next_code = new Array(MAX_BITS + 1);
-      var code3 = 0;
-      var bits4;
-      var n2;
-      for (bits4 = 1; bits4 <= MAX_BITS; bits4++) {
-        next_code[bits4] = code3 = code3 + bl_count[bits4 - 1] << 1;
-      }
-      for (n2 = 0; n2 <= max_code; n2++) {
-        var len2 = tree[n2 * 2 + 1];
-        if (len2 === 0) {
-          continue;
-        }
-        tree[n2 * 2] = bi_reverse(next_code[len2]++, len2);
-      }
-    }
-    function tr_static_init() {
-      var n2;
-      var bits4;
-      var length;
-      var code3;
-      var dist;
-      var bl_count = new Array(MAX_BITS + 1);
-      length = 0;
-      for (code3 = 0; code3 < LENGTH_CODES - 1; code3++) {
-        base_length[code3] = length;
-        for (n2 = 0; n2 < 1 << extra_lbits[code3]; n2++) {
-          _length_code[length++] = code3;
-        }
-      }
-      _length_code[length - 1] = code3;
-      dist = 0;
-      for (code3 = 0; code3 < 16; code3++) {
-        base_dist[code3] = dist;
-        for (n2 = 0; n2 < 1 << extra_dbits[code3]; n2++) {
-          _dist_code[dist++] = code3;
-        }
-      }
-      dist >>= 7;
-      for (; code3 < D_CODES; code3++) {
-        base_dist[code3] = dist << 7;
-        for (n2 = 0; n2 < 1 << extra_dbits[code3] - 7; n2++) {
-          _dist_code[256 + dist++] = code3;
-        }
-      }
-      for (bits4 = 0; bits4 <= MAX_BITS; bits4++) {
-        bl_count[bits4] = 0;
-      }
-      n2 = 0;
-      while (n2 <= 143) {
-        static_ltree[n2 * 2 + 1] = 8;
-        n2++;
-        bl_count[8]++;
-      }
-      while (n2 <= 255) {
-        static_ltree[n2 * 2 + 1] = 9;
-        n2++;
-        bl_count[9]++;
-      }
-      while (n2 <= 279) {
-        static_ltree[n2 * 2 + 1] = 7;
-        n2++;
-        bl_count[7]++;
-      }
-      while (n2 <= 287) {
-        static_ltree[n2 * 2 + 1] = 8;
-        n2++;
-        bl_count[8]++;
-      }
-      gen_codes(static_ltree, L_CODES + 1, bl_count);
-      for (n2 = 0; n2 < D_CODES; n2++) {
-        static_dtree[n2 * 2 + 1] = 5;
-        static_dtree[n2 * 2] = bi_reverse(n2, 5);
-      }
-      static_l_desc = new StaticTreeDesc(static_ltree, extra_lbits, LITERALS + 1, L_CODES, MAX_BITS);
-      static_d_desc = new StaticTreeDesc(static_dtree, extra_dbits, 0, D_CODES, MAX_BITS);
-      static_bl_desc = new StaticTreeDesc(new Array(0), extra_blbits, 0, BL_CODES, MAX_BL_BITS);
-    }
-    function init_block(s2) {
-      var n2;
-      for (n2 = 0; n2 < L_CODES; n2++) {
-        s2.dyn_ltree[n2 * 2] = 0;
-      }
-      for (n2 = 0; n2 < D_CODES; n2++) {
-        s2.dyn_dtree[n2 * 2] = 0;
-      }
-      for (n2 = 0; n2 < BL_CODES; n2++) {
-        s2.bl_tree[n2 * 2] = 0;
-      }
-      s2.dyn_ltree[END_BLOCK * 2] = 1;
-      s2.opt_len = s2.static_len = 0;
-      s2.last_lit = s2.matches = 0;
-    }
-    function bi_windup(s2) {
-      if (s2.bi_valid > 8) {
-        put_short(s2, s2.bi_buf);
-      } else if (s2.bi_valid > 0) {
-        s2.pending_buf[s2.pending++] = s2.bi_buf;
-      }
-      s2.bi_buf = 0;
-      s2.bi_valid = 0;
-    }
-    function copy_block(s2, buf, len2, header) {
-      bi_windup(s2);
-      if (header) {
-        put_short(s2, len2);
-        put_short(s2, ~len2);
-      }
-      utils3.arraySet(s2.pending_buf, s2.window, buf, len2, s2.pending);
-      s2.pending += len2;
-    }
-    function smaller(tree, n2, m, depth) {
-      var _n2 = n2 * 2;
-      var _m2 = m * 2;
-      return tree[_n2] < tree[_m2] || tree[_n2] === tree[_m2] && depth[n2] <= depth[m];
-    }
-    function pqdownheap(s2, tree, k) {
-      var v2 = s2.heap[k];
-      var j = k << 1;
-      while (j <= s2.heap_len) {
-        if (j < s2.heap_len && smaller(tree, s2.heap[j + 1], s2.heap[j], s2.depth)) {
-          j++;
-        }
-        if (smaller(tree, v2, s2.heap[j], s2.depth)) {
-          break;
-        }
-        s2.heap[k] = s2.heap[j];
-        k = j;
-        j <<= 1;
-      }
-      s2.heap[k] = v2;
-    }
-    function compress_block(s2, ltree, dtree) {
-      var dist;
-      var lc;
-      var lx = 0;
-      var code3;
-      var extra;
-      if (s2.last_lit !== 0) {
-        do {
-          dist = s2.pending_buf[s2.d_buf + lx * 2] << 8 | s2.pending_buf[s2.d_buf + lx * 2 + 1];
-          lc = s2.pending_buf[s2.l_buf + lx];
-          lx++;
-          if (dist === 0) {
-            send_code(s2, lc, ltree);
-          } else {
-            code3 = _length_code[lc];
-            send_code(s2, code3 + LITERALS + 1, ltree);
-            extra = extra_lbits[code3];
-            if (extra !== 0) {
-              lc -= base_length[code3];
-              send_bits(s2, lc, extra);
-            }
-            dist--;
-            code3 = d_code(dist);
-            send_code(s2, code3, dtree);
-            extra = extra_dbits[code3];
-            if (extra !== 0) {
-              dist -= base_dist[code3];
-              send_bits(s2, dist, extra);
-            }
-          }
-        } while (lx < s2.last_lit);
-      }
-      send_code(s2, END_BLOCK, ltree);
-    }
-    function build_tree(s2, desc) {
-      var tree = desc.dyn_tree;
-      var stree = desc.stat_desc.static_tree;
-      var has_stree = desc.stat_desc.has_stree;
-      var elems = desc.stat_desc.elems;
-      var n2, m;
-      var max_code = -1;
-      var node;
-      s2.heap_len = 0;
-      s2.heap_max = HEAP_SIZE;
-      for (n2 = 0; n2 < elems; n2++) {
-        if (tree[n2 * 2] !== 0) {
-          s2.heap[++s2.heap_len] = max_code = n2;
-          s2.depth[n2] = 0;
-        } else {
-          tree[n2 * 2 + 1] = 0;
-        }
-      }
-      while (s2.heap_len < 2) {
-        node = s2.heap[++s2.heap_len] = max_code < 2 ? ++max_code : 0;
-        tree[node * 2] = 1;
-        s2.depth[node] = 0;
-        s2.opt_len--;
-        if (has_stree) {
-          s2.static_len -= stree[node * 2 + 1];
-        }
-      }
-      desc.max_code = max_code;
-      for (n2 = s2.heap_len >> 1; n2 >= 1; n2--) {
-        pqdownheap(s2, tree, n2);
-      }
-      node = elems;
-      do {
-        n2 = s2.heap[
-          1
-          /*SMALLEST*/
-        ];
-        s2.heap[
-          1
-          /*SMALLEST*/
-        ] = s2.heap[s2.heap_len--];
-        pqdownheap(
-          s2,
-          tree,
-          1
-          /*SMALLEST*/
-        );
-        m = s2.heap[
-          1
-          /*SMALLEST*/
-        ];
-        s2.heap[--s2.heap_max] = n2;
-        s2.heap[--s2.heap_max] = m;
-        tree[node * 2] = tree[n2 * 2] + tree[m * 2];
-        s2.depth[node] = (s2.depth[n2] >= s2.depth[m] ? s2.depth[n2] : s2.depth[m]) + 1;
-        tree[n2 * 2 + 1] = tree[m * 2 + 1] = node;
-        s2.heap[
-          1
-          /*SMALLEST*/
-        ] = node++;
-        pqdownheap(
-          s2,
-          tree,
-          1
-          /*SMALLEST*/
-        );
-      } while (s2.heap_len >= 2);
-      s2.heap[--s2.heap_max] = s2.heap[
-        1
-        /*SMALLEST*/
-      ];
-      gen_bitlen(s2, desc);
-      gen_codes(tree, max_code, s2.bl_count);
-    }
-    function scan_tree(s2, tree, max_code) {
-      var n2;
-      var prevlen = -1;
-      var curlen;
-      var nextlen = tree[0 * 2 + 1];
-      var count = 0;
-      var max_count = 7;
-      var min_count = 4;
-      if (nextlen === 0) {
-        max_count = 138;
-        min_count = 3;
-      }
-      tree[(max_code + 1) * 2 + 1] = 65535;
-      for (n2 = 0; n2 <= max_code; n2++) {
-        curlen = nextlen;
-        nextlen = tree[(n2 + 1) * 2 + 1];
-        if (++count < max_count && curlen === nextlen) {
-          continue;
-        } else if (count < min_count) {
-          s2.bl_tree[curlen * 2] += count;
-        } else if (curlen !== 0) {
-          if (curlen !== prevlen) {
-            s2.bl_tree[curlen * 2]++;
-          }
-          s2.bl_tree[REP_3_6 * 2]++;
-        } else if (count <= 10) {
-          s2.bl_tree[REPZ_3_10 * 2]++;
-        } else {
-          s2.bl_tree[REPZ_11_138 * 2]++;
-        }
-        count = 0;
-        prevlen = curlen;
-        if (nextlen === 0) {
-          max_count = 138;
-          min_count = 3;
-        } else if (curlen === nextlen) {
-          max_count = 6;
-          min_count = 3;
-        } else {
-          max_count = 7;
-          min_count = 4;
-        }
-      }
-    }
-    function send_tree(s2, tree, max_code) {
-      var n2;
-      var prevlen = -1;
-      var curlen;
-      var nextlen = tree[0 * 2 + 1];
-      var count = 0;
-      var max_count = 7;
-      var min_count = 4;
-      if (nextlen === 0) {
-        max_count = 138;
-        min_count = 3;
-      }
-      for (n2 = 0; n2 <= max_code; n2++) {
-        curlen = nextlen;
-        nextlen = tree[(n2 + 1) * 2 + 1];
-        if (++count < max_count && curlen === nextlen) {
-          continue;
-        } else if (count < min_count) {
-          do {
-            send_code(s2, curlen, s2.bl_tree);
-          } while (--count !== 0);
-        } else if (curlen !== 0) {
-          if (curlen !== prevlen) {
-            send_code(s2, curlen, s2.bl_tree);
-            count--;
-          }
-          send_code(s2, REP_3_6, s2.bl_tree);
-          send_bits(s2, count - 3, 2);
-        } else if (count <= 10) {
-          send_code(s2, REPZ_3_10, s2.bl_tree);
-          send_bits(s2, count - 3, 3);
-        } else {
-          send_code(s2, REPZ_11_138, s2.bl_tree);
-          send_bits(s2, count - 11, 7);
-        }
-        count = 0;
-        prevlen = curlen;
-        if (nextlen === 0) {
-          max_count = 138;
-          min_count = 3;
-        } else if (curlen === nextlen) {
-          max_count = 6;
-          min_count = 3;
-        } else {
-          max_count = 7;
-          min_count = 4;
-        }
-      }
-    }
-    function build_bl_tree(s2) {
-      var max_blindex;
-      scan_tree(s2, s2.dyn_ltree, s2.l_desc.max_code);
-      scan_tree(s2, s2.dyn_dtree, s2.d_desc.max_code);
-      build_tree(s2, s2.bl_desc);
-      for (max_blindex = BL_CODES - 1; max_blindex >= 3; max_blindex--) {
-        if (s2.bl_tree[bl_order[max_blindex] * 2 + 1] !== 0) {
-          break;
-        }
-      }
-      s2.opt_len += 3 * (max_blindex + 1) + 5 + 5 + 4;
-      return max_blindex;
-    }
-    function send_all_trees(s2, lcodes, dcodes, blcodes) {
-      var rank;
-      send_bits(s2, lcodes - 257, 5);
-      send_bits(s2, dcodes - 1, 5);
-      send_bits(s2, blcodes - 4, 4);
-      for (rank = 0; rank < blcodes; rank++) {
-        send_bits(s2, s2.bl_tree[bl_order[rank] * 2 + 1], 3);
-      }
-      send_tree(s2, s2.dyn_ltree, lcodes - 1);
-      send_tree(s2, s2.dyn_dtree, dcodes - 1);
-    }
-    function detect_data_type(s2) {
-      var black_mask = 4093624447;
-      var n2;
-      for (n2 = 0; n2 <= 31; n2++, black_mask >>>= 1) {
-        if (black_mask & 1 && s2.dyn_ltree[n2 * 2] !== 0) {
-          return Z_BINARY;
-        }
-      }
-      if (s2.dyn_ltree[9 * 2] !== 0 || s2.dyn_ltree[10 * 2] !== 0 || s2.dyn_ltree[13 * 2] !== 0) {
-        return Z_TEXT;
-      }
-      for (n2 = 32; n2 < LITERALS; n2++) {
-        if (s2.dyn_ltree[n2 * 2] !== 0) {
-          return Z_TEXT;
-        }
-      }
-      return Z_BINARY;
-    }
-    var static_init_done = false;
-    function _tr_init(s2) {
-      if (!static_init_done) {
-        tr_static_init();
-        static_init_done = true;
-      }
-      s2.l_desc = new TreeDesc(s2.dyn_ltree, static_l_desc);
-      s2.d_desc = new TreeDesc(s2.dyn_dtree, static_d_desc);
-      s2.bl_desc = new TreeDesc(s2.bl_tree, static_bl_desc);
-      s2.bi_buf = 0;
-      s2.bi_valid = 0;
-      init_block(s2);
-    }
-    function _tr_stored_block(s2, buf, stored_len, last2) {
-      send_bits(s2, (STORED_BLOCK << 1) + (last2 ? 1 : 0), 3);
-      copy_block(s2, buf, stored_len, true);
-    }
-    function _tr_align(s2) {
-      send_bits(s2, STATIC_TREES << 1, 3);
-      send_code(s2, END_BLOCK, static_ltree);
-      bi_flush(s2);
-    }
-    function _tr_flush_block(s2, buf, stored_len, last2) {
-      var opt_lenb, static_lenb;
-      var max_blindex = 0;
-      if (s2.level > 0) {
-        if (s2.strm.data_type === Z_UNKNOWN) {
-          s2.strm.data_type = detect_data_type(s2);
-        }
-        build_tree(s2, s2.l_desc);
-        build_tree(s2, s2.d_desc);
-        max_blindex = build_bl_tree(s2);
-        opt_lenb = s2.opt_len + 3 + 7 >>> 3;
-        static_lenb = s2.static_len + 3 + 7 >>> 3;
-        if (static_lenb <= opt_lenb) {
-          opt_lenb = static_lenb;
-        }
-      } else {
-        opt_lenb = static_lenb = stored_len + 5;
-      }
-      if (stored_len + 4 <= opt_lenb && buf !== -1) {
-        _tr_stored_block(s2, buf, stored_len, last2);
-      } else if (s2.strategy === Z_FIXED || static_lenb === opt_lenb) {
-        send_bits(s2, (STATIC_TREES << 1) + (last2 ? 1 : 0), 3);
-        compress_block(s2, static_ltree, static_dtree);
-      } else {
-        send_bits(s2, (DYN_TREES << 1) + (last2 ? 1 : 0), 3);
-        send_all_trees(s2, s2.l_desc.max_code + 1, s2.d_desc.max_code + 1, max_blindex + 1);
-        compress_block(s2, s2.dyn_ltree, s2.dyn_dtree);
-      }
-      init_block(s2);
-      if (last2) {
-        bi_windup(s2);
-      }
-    }
-    function _tr_tally(s2, dist, lc) {
-      s2.pending_buf[s2.d_buf + s2.last_lit * 2] = dist >>> 8 & 255;
-      s2.pending_buf[s2.d_buf + s2.last_lit * 2 + 1] = dist & 255;
-      s2.pending_buf[s2.l_buf + s2.last_lit] = lc & 255;
-      s2.last_lit++;
-      if (dist === 0) {
-        s2.dyn_ltree[lc * 2]++;
-      } else {
-        s2.matches++;
-        dist--;
-        s2.dyn_ltree[(_length_code[lc] + LITERALS + 1) * 2]++;
-        s2.dyn_dtree[d_code(dist) * 2]++;
-      }
-      return s2.last_lit === s2.lit_bufsize - 1;
-    }
-    exports._tr_init = _tr_init;
-    exports._tr_stored_block = _tr_stored_block;
-    exports._tr_flush_block = _tr_flush_block;
-    exports._tr_tally = _tr_tally;
-    exports._tr_align = _tr_align;
-  }
-});
-
-// node_modules/pako/lib/zlib/adler32.js
-var require_adler32 = __commonJS({
-  "node_modules/pako/lib/zlib/adler32.js"(exports, module) {
-    "use strict";
-    function adler32(adler, buf, len2, pos) {
-      var s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n2 = 0;
-      while (len2 !== 0) {
-        n2 = len2 > 2e3 ? 2e3 : len2;
-        len2 -= n2;
-        do {
-          s1 = s1 + buf[pos++] | 0;
-          s2 = s2 + s1 | 0;
-        } while (--n2);
-        s1 %= 65521;
-        s2 %= 65521;
-      }
-      return s1 | s2 << 16 | 0;
-    }
-    module.exports = adler32;
-  }
-});
-
-// node_modules/pako/lib/zlib/crc32.js
-var require_crc32 = __commonJS({
-  "node_modules/pako/lib/zlib/crc32.js"(exports, module) {
-    "use strict";
-    function makeTable() {
-      var c, table10 = [];
-      for (var n2 = 0; n2 < 256; n2++) {
-        c = n2;
-        for (var k = 0; k < 8; k++) {
-          c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
-        }
-        table10[n2] = c;
-      }
-      return table10;
-    }
-    var crcTable = makeTable();
-    function crc32(crc, buf, len2, pos) {
-      var t2 = crcTable, end = pos + len2;
-      crc ^= -1;
-      for (var i = pos; i < end; i++) {
-        crc = crc >>> 8 ^ t2[(crc ^ buf[i]) & 255];
-      }
-      return crc ^ -1;
-    }
-    module.exports = crc32;
-  }
-});
-
-// node_modules/pako/lib/zlib/messages.js
-var require_messages = __commonJS({
-  "node_modules/pako/lib/zlib/messages.js"(exports, module) {
-    "use strict";
-    module.exports = {
-      2: "need dictionary",
-      /* Z_NEED_DICT       2  */
-      1: "stream end",
-      /* Z_STREAM_END      1  */
-      0: "",
-      /* Z_OK              0  */
-      "-1": "file error",
-      /* Z_ERRNO         (-1) */
-      "-2": "stream error",
-      /* Z_STREAM_ERROR  (-2) */
-      "-3": "data error",
-      /* Z_DATA_ERROR    (-3) */
-      "-4": "insufficient memory",
-      /* Z_MEM_ERROR     (-4) */
-      "-5": "buffer error",
-      /* Z_BUF_ERROR     (-5) */
-      "-6": "incompatible version"
-      /* Z_VERSION_ERROR (-6) */
-    };
-  }
-});
-
-// node_modules/pako/lib/zlib/deflate.js
-var require_deflate = __commonJS({
-  "node_modules/pako/lib/zlib/deflate.js"(exports) {
-    "use strict";
-    var utils3 = require_common();
-    var trees = require_trees();
-    var adler32 = require_adler32();
-    var crc32 = require_crc32();
-    var msg = require_messages();
-    var Z_NO_FLUSH = 0;
-    var Z_PARTIAL_FLUSH = 1;
-    var Z_FULL_FLUSH = 3;
-    var Z_FINISH = 4;
-    var Z_BLOCK = 5;
-    var Z_OK = 0;
-    var Z_STREAM_END = 1;
-    var Z_STREAM_ERROR = -2;
-    var Z_DATA_ERROR = -3;
-    var Z_BUF_ERROR = -5;
-    var Z_DEFAULT_COMPRESSION = -1;
-    var Z_FILTERED = 1;
-    var Z_HUFFMAN_ONLY = 2;
-    var Z_RLE = 3;
-    var Z_FIXED = 4;
-    var Z_DEFAULT_STRATEGY = 0;
-    var Z_UNKNOWN = 2;
-    var Z_DEFLATED = 8;
-    var MAX_MEM_LEVEL = 9;
-    var MAX_WBITS = 15;
-    var DEF_MEM_LEVEL = 8;
-    var LENGTH_CODES = 29;
-    var LITERALS = 256;
-    var L_CODES = LITERALS + 1 + LENGTH_CODES;
-    var D_CODES = 30;
-    var BL_CODES = 19;
-    var HEAP_SIZE = 2 * L_CODES + 1;
-    var MAX_BITS = 15;
-    var MIN_MATCH = 3;
-    var MAX_MATCH = 258;
-    var MIN_LOOKAHEAD = MAX_MATCH + MIN_MATCH + 1;
-    var PRESET_DICT = 32;
-    var INIT_STATE = 42;
-    var EXTRA_STATE = 69;
-    var NAME_STATE = 73;
-    var COMMENT_STATE = 91;
-    var HCRC_STATE = 103;
-    var BUSY_STATE = 113;
-    var FINISH_STATE = 666;
-    var BS_NEED_MORE = 1;
-    var BS_BLOCK_DONE = 2;
-    var BS_FINISH_STARTED = 3;
-    var BS_FINISH_DONE = 4;
-    var OS_CODE = 3;
-    function err2(strm, errorCode) {
-      strm.msg = msg[errorCode];
-      return errorCode;
-    }
-    function rank(f) {
-      return (f << 1) - (f > 4 ? 9 : 0);
-    }
-    function zero(buf) {
-      var len2 = buf.length;
-      while (--len2 >= 0) {
-        buf[len2] = 0;
-      }
-    }
-    function flush_pending(strm) {
-      var s2 = strm.state;
-      var len2 = s2.pending;
-      if (len2 > strm.avail_out) {
-        len2 = strm.avail_out;
-      }
-      if (len2 === 0) {
-        return;
-      }
-      utils3.arraySet(strm.output, s2.pending_buf, s2.pending_out, len2, strm.next_out);
-      strm.next_out += len2;
-      s2.pending_out += len2;
-      strm.total_out += len2;
-      strm.avail_out -= len2;
-      s2.pending -= len2;
-      if (s2.pending === 0) {
-        s2.pending_out = 0;
-      }
-    }
-    function flush_block_only(s2, last2) {
-      trees._tr_flush_block(s2, s2.block_start >= 0 ? s2.block_start : -1, s2.strstart - s2.block_start, last2);
-      s2.block_start = s2.strstart;
-      flush_pending(s2.strm);
-    }
-    function put_byte(s2, b) {
-      s2.pending_buf[s2.pending++] = b;
-    }
-    function putShortMSB(s2, b) {
-      s2.pending_buf[s2.pending++] = b >>> 8 & 255;
-      s2.pending_buf[s2.pending++] = b & 255;
-    }
-    function read_buf(strm, buf, start, size) {
-      var len2 = strm.avail_in;
-      if (len2 > size) {
-        len2 = size;
-      }
-      if (len2 === 0) {
-        return 0;
-      }
-      strm.avail_in -= len2;
-      utils3.arraySet(buf, strm.input, strm.next_in, len2, start);
-      if (strm.state.wrap === 1) {
-        strm.adler = adler32(strm.adler, buf, len2, start);
-      } else if (strm.state.wrap === 2) {
-        strm.adler = crc32(strm.adler, buf, len2, start);
-      }
-      strm.next_in += len2;
-      strm.total_in += len2;
-      return len2;
-    }
-    function longest_match(s2, cur_match) {
-      var chain_length = s2.max_chain_length;
-      var scan = s2.strstart;
-      var match;
-      var len2;
-      var best_len = s2.prev_length;
-      var nice_match = s2.nice_match;
-      var limit = s2.strstart > s2.w_size - MIN_LOOKAHEAD ? s2.strstart - (s2.w_size - MIN_LOOKAHEAD) : 0;
-      var _win = s2.window;
-      var wmask = s2.w_mask;
-      var prev = s2.prev;
-      var strend = s2.strstart + MAX_MATCH;
-      var scan_end1 = _win[scan + best_len - 1];
-      var scan_end = _win[scan + best_len];
-      if (s2.prev_length >= s2.good_match) {
-        chain_length >>= 2;
-      }
-      if (nice_match > s2.lookahead) {
-        nice_match = s2.lookahead;
-      }
-      do {
-        match = cur_match;
-        if (_win[match + best_len] !== scan_end || _win[match + best_len - 1] !== scan_end1 || _win[match] !== _win[scan] || _win[++match] !== _win[scan + 1]) {
-          continue;
-        }
-        scan += 2;
-        match++;
-        do {
-        } while (_win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && scan < strend);
-        len2 = MAX_MATCH - (strend - scan);
-        scan = strend - MAX_MATCH;
-        if (len2 > best_len) {
-          s2.match_start = cur_match;
-          best_len = len2;
-          if (len2 >= nice_match) {
-            break;
-          }
-          scan_end1 = _win[scan + best_len - 1];
-          scan_end = _win[scan + best_len];
-        }
-      } while ((cur_match = prev[cur_match & wmask]) > limit && --chain_length !== 0);
-      if (best_len <= s2.lookahead) {
-        return best_len;
-      }
-      return s2.lookahead;
-    }
-    function fill_window(s2) {
-      var _w_size = s2.w_size;
-      var p, n2, m, more, str;
-      do {
-        more = s2.window_size - s2.lookahead - s2.strstart;
-        if (s2.strstart >= _w_size + (_w_size - MIN_LOOKAHEAD)) {
-          utils3.arraySet(s2.window, s2.window, _w_size, _w_size, 0);
-          s2.match_start -= _w_size;
-          s2.strstart -= _w_size;
-          s2.block_start -= _w_size;
-          n2 = s2.hash_size;
-          p = n2;
-          do {
-            m = s2.head[--p];
-            s2.head[p] = m >= _w_size ? m - _w_size : 0;
-          } while (--n2);
-          n2 = _w_size;
-          p = n2;
-          do {
-            m = s2.prev[--p];
-            s2.prev[p] = m >= _w_size ? m - _w_size : 0;
-          } while (--n2);
-          more += _w_size;
-        }
-        if (s2.strm.avail_in === 0) {
-          break;
-        }
-        n2 = read_buf(s2.strm, s2.window, s2.strstart + s2.lookahead, more);
-        s2.lookahead += n2;
-        if (s2.lookahead + s2.insert >= MIN_MATCH) {
-          str = s2.strstart - s2.insert;
-          s2.ins_h = s2.window[str];
-          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[str + 1]) & s2.hash_mask;
-          while (s2.insert) {
-            s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[str + MIN_MATCH - 1]) & s2.hash_mask;
-            s2.prev[str & s2.w_mask] = s2.head[s2.ins_h];
-            s2.head[s2.ins_h] = str;
-            str++;
-            s2.insert--;
-            if (s2.lookahead + s2.insert < MIN_MATCH) {
-              break;
-            }
-          }
-        }
-      } while (s2.lookahead < MIN_LOOKAHEAD && s2.strm.avail_in !== 0);
-    }
-    function deflate_stored(s2, flush) {
-      var max_block_size = 65535;
-      if (max_block_size > s2.pending_buf_size - 5) {
-        max_block_size = s2.pending_buf_size - 5;
-      }
-      for (; ; ) {
-        if (s2.lookahead <= 1) {
-          fill_window(s2);
-          if (s2.lookahead === 0 && flush === Z_NO_FLUSH) {
-            return BS_NEED_MORE;
-          }
-          if (s2.lookahead === 0) {
-            break;
-          }
-        }
-        s2.strstart += s2.lookahead;
-        s2.lookahead = 0;
-        var max_start = s2.block_start + max_block_size;
-        if (s2.strstart === 0 || s2.strstart >= max_start) {
-          s2.lookahead = s2.strstart - max_start;
-          s2.strstart = max_start;
-          flush_block_only(s2, false);
-          if (s2.strm.avail_out === 0) {
-            return BS_NEED_MORE;
-          }
-        }
-        if (s2.strstart - s2.block_start >= s2.w_size - MIN_LOOKAHEAD) {
-          flush_block_only(s2, false);
-          if (s2.strm.avail_out === 0) {
-            return BS_NEED_MORE;
-          }
-        }
-      }
-      s2.insert = 0;
-      if (flush === Z_FINISH) {
-        flush_block_only(s2, true);
-        if (s2.strm.avail_out === 0) {
-          return BS_FINISH_STARTED;
-        }
-        return BS_FINISH_DONE;
-      }
-      if (s2.strstart > s2.block_start) {
-        flush_block_only(s2, false);
-        if (s2.strm.avail_out === 0) {
-          return BS_NEED_MORE;
-        }
-      }
-      return BS_NEED_MORE;
-    }
-    function deflate_fast(s2, flush) {
-      var hash_head;
-      var bflush;
-      for (; ; ) {
-        if (s2.lookahead < MIN_LOOKAHEAD) {
-          fill_window(s2);
-          if (s2.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH) {
-            return BS_NEED_MORE;
-          }
-          if (s2.lookahead === 0) {
-            break;
-          }
-        }
-        hash_head = 0;
-        if (s2.lookahead >= MIN_MATCH) {
-          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
-          hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
-          s2.head[s2.ins_h] = s2.strstart;
-        }
-        if (hash_head !== 0 && s2.strstart - hash_head <= s2.w_size - MIN_LOOKAHEAD) {
-          s2.match_length = longest_match(s2, hash_head);
-        }
-        if (s2.match_length >= MIN_MATCH) {
-          bflush = trees._tr_tally(s2, s2.strstart - s2.match_start, s2.match_length - MIN_MATCH);
-          s2.lookahead -= s2.match_length;
-          if (s2.match_length <= s2.max_lazy_match && s2.lookahead >= MIN_MATCH) {
-            s2.match_length--;
-            do {
-              s2.strstart++;
-              s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
-              hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
-              s2.head[s2.ins_h] = s2.strstart;
-            } while (--s2.match_length !== 0);
-            s2.strstart++;
-          } else {
-            s2.strstart += s2.match_length;
-            s2.match_length = 0;
-            s2.ins_h = s2.window[s2.strstart];
-            s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + 1]) & s2.hash_mask;
-          }
-        } else {
-          bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart]);
-          s2.lookahead--;
-          s2.strstart++;
-        }
-        if (bflush) {
-          flush_block_only(s2, false);
-          if (s2.strm.avail_out === 0) {
-            return BS_NEED_MORE;
-          }
-        }
-      }
-      s2.insert = s2.strstart < MIN_MATCH - 1 ? s2.strstart : MIN_MATCH - 1;
-      if (flush === Z_FINISH) {
-        flush_block_only(s2, true);
-        if (s2.strm.avail_out === 0) {
-          return BS_FINISH_STARTED;
-        }
-        return BS_FINISH_DONE;
-      }
-      if (s2.last_lit) {
-        flush_block_only(s2, false);
-        if (s2.strm.avail_out === 0) {
-          return BS_NEED_MORE;
-        }
-      }
-      return BS_BLOCK_DONE;
-    }
-    function deflate_slow(s2, flush) {
-      var hash_head;
-      var bflush;
-      var max_insert;
-      for (; ; ) {
-        if (s2.lookahead < MIN_LOOKAHEAD) {
-          fill_window(s2);
-          if (s2.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH) {
-            return BS_NEED_MORE;
-          }
-          if (s2.lookahead === 0) {
-            break;
-          }
-        }
-        hash_head = 0;
-        if (s2.lookahead >= MIN_MATCH) {
-          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
-          hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
-          s2.head[s2.ins_h] = s2.strstart;
-        }
-        s2.prev_length = s2.match_length;
-        s2.prev_match = s2.match_start;
-        s2.match_length = MIN_MATCH - 1;
-        if (hash_head !== 0 && s2.prev_length < s2.max_lazy_match && s2.strstart - hash_head <= s2.w_size - MIN_LOOKAHEAD) {
-          s2.match_length = longest_match(s2, hash_head);
-          if (s2.match_length <= 5 && (s2.strategy === Z_FILTERED || s2.match_length === MIN_MATCH && s2.strstart - s2.match_start > 4096)) {
-            s2.match_length = MIN_MATCH - 1;
-          }
-        }
-        if (s2.prev_length >= MIN_MATCH && s2.match_length <= s2.prev_length) {
-          max_insert = s2.strstart + s2.lookahead - MIN_MATCH;
-          bflush = trees._tr_tally(s2, s2.strstart - 1 - s2.prev_match, s2.prev_length - MIN_MATCH);
-          s2.lookahead -= s2.prev_length - 1;
-          s2.prev_length -= 2;
-          do {
-            if (++s2.strstart <= max_insert) {
-              s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
-              hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
-              s2.head[s2.ins_h] = s2.strstart;
-            }
-          } while (--s2.prev_length !== 0);
-          s2.match_available = 0;
-          s2.match_length = MIN_MATCH - 1;
-          s2.strstart++;
-          if (bflush) {
-            flush_block_only(s2, false);
-            if (s2.strm.avail_out === 0) {
-              return BS_NEED_MORE;
-            }
-          }
-        } else if (s2.match_available) {
-          bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart - 1]);
-          if (bflush) {
-            flush_block_only(s2, false);
-          }
-          s2.strstart++;
-          s2.lookahead--;
-          if (s2.strm.avail_out === 0) {
-            return BS_NEED_MORE;
-          }
-        } else {
-          s2.match_available = 1;
-          s2.strstart++;
-          s2.lookahead--;
-        }
-      }
-      if (s2.match_available) {
-        bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart - 1]);
-        s2.match_available = 0;
-      }
-      s2.insert = s2.strstart < MIN_MATCH - 1 ? s2.strstart : MIN_MATCH - 1;
-      if (flush === Z_FINISH) {
-        flush_block_only(s2, true);
-        if (s2.strm.avail_out === 0) {
-          return BS_FINISH_STARTED;
-        }
-        return BS_FINISH_DONE;
-      }
-      if (s2.last_lit) {
-        flush_block_only(s2, false);
-        if (s2.strm.avail_out === 0) {
-          return BS_NEED_MORE;
-        }
-      }
-      return BS_BLOCK_DONE;
-    }
-    function deflate_rle(s2, flush) {
-      var bflush;
-      var prev;
-      var scan, strend;
-      var _win = s2.window;
-      for (; ; ) {
-        if (s2.lookahead <= MAX_MATCH) {
-          fill_window(s2);
-          if (s2.lookahead <= MAX_MATCH && flush === Z_NO_FLUSH) {
-            return BS_NEED_MORE;
-          }
-          if (s2.lookahead === 0) {
-            break;
-          }
-        }
-        s2.match_length = 0;
-        if (s2.lookahead >= MIN_MATCH && s2.strstart > 0) {
-          scan = s2.strstart - 1;
-          prev = _win[scan];
-          if (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan]) {
-            strend = s2.strstart + MAX_MATCH;
-            do {
-            } while (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && scan < strend);
-            s2.match_length = MAX_MATCH - (strend - scan);
-            if (s2.match_length > s2.lookahead) {
-              s2.match_length = s2.lookahead;
-            }
-          }
-        }
-        if (s2.match_length >= MIN_MATCH) {
-          bflush = trees._tr_tally(s2, 1, s2.match_length - MIN_MATCH);
-          s2.lookahead -= s2.match_length;
-          s2.strstart += s2.match_length;
-          s2.match_length = 0;
-        } else {
-          bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart]);
-          s2.lookahead--;
-          s2.strstart++;
-        }
-        if (bflush) {
-          flush_block_only(s2, false);
-          if (s2.strm.avail_out === 0) {
-            return BS_NEED_MORE;
-          }
-        }
-      }
-      s2.insert = 0;
-      if (flush === Z_FINISH) {
-        flush_block_only(s2, true);
-        if (s2.strm.avail_out === 0) {
-          return BS_FINISH_STARTED;
-        }
-        return BS_FINISH_DONE;
-      }
-      if (s2.last_lit) {
-        flush_block_only(s2, false);
-        if (s2.strm.avail_out === 0) {
-          return BS_NEED_MORE;
-        }
-      }
-      return BS_BLOCK_DONE;
-    }
-    function deflate_huff(s2, flush) {
-      var bflush;
-      for (; ; ) {
-        if (s2.lookahead === 0) {
-          fill_window(s2);
-          if (s2.lookahead === 0) {
-            if (flush === Z_NO_FLUSH) {
-              return BS_NEED_MORE;
-            }
-            break;
-          }
-        }
-        s2.match_length = 0;
-        bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart]);
-        s2.lookahead--;
-        s2.strstart++;
-        if (bflush) {
-          flush_block_only(s2, false);
-          if (s2.strm.avail_out === 0) {
-            return BS_NEED_MORE;
-          }
-        }
-      }
-      s2.insert = 0;
-      if (flush === Z_FINISH) {
-        flush_block_only(s2, true);
-        if (s2.strm.avail_out === 0) {
-          return BS_FINISH_STARTED;
-        }
-        return BS_FINISH_DONE;
-      }
-      if (s2.last_lit) {
-        flush_block_only(s2, false);
-        if (s2.strm.avail_out === 0) {
-          return BS_NEED_MORE;
-        }
-      }
-      return BS_BLOCK_DONE;
-    }
-    function Config(good_length, max_lazy, nice_length, max_chain, func) {
-      this.good_length = good_length;
-      this.max_lazy = max_lazy;
-      this.nice_length = nice_length;
-      this.max_chain = max_chain;
-      this.func = func;
-    }
-    var configuration_table;
-    configuration_table = [
-      /*      good lazy nice chain */
-      new Config(0, 0, 0, 0, deflate_stored),
-      /* 0 store only */
-      new Config(4, 4, 8, 4, deflate_fast),
-      /* 1 max speed, no lazy matches */
-      new Config(4, 5, 16, 8, deflate_fast),
-      /* 2 */
-      new Config(4, 6, 32, 32, deflate_fast),
-      /* 3 */
-      new Config(4, 4, 16, 16, deflate_slow),
-      /* 4 lazy matches */
-      new Config(8, 16, 32, 32, deflate_slow),
-      /* 5 */
-      new Config(8, 16, 128, 128, deflate_slow),
-      /* 6 */
-      new Config(8, 32, 128, 256, deflate_slow),
-      /* 7 */
-      new Config(32, 128, 258, 1024, deflate_slow),
-      /* 8 */
-      new Config(32, 258, 258, 4096, deflate_slow)
-      /* 9 max compression */
-    ];
-    function lm_init(s2) {
-      s2.window_size = 2 * s2.w_size;
-      zero(s2.head);
-      s2.max_lazy_match = configuration_table[s2.level].max_lazy;
-      s2.good_match = configuration_table[s2.level].good_length;
-      s2.nice_match = configuration_table[s2.level].nice_length;
-      s2.max_chain_length = configuration_table[s2.level].max_chain;
-      s2.strstart = 0;
-      s2.block_start = 0;
-      s2.lookahead = 0;
-      s2.insert = 0;
-      s2.match_length = s2.prev_length = MIN_MATCH - 1;
-      s2.match_available = 0;
-      s2.ins_h = 0;
-    }
-    function DeflateState() {
-      this.strm = null;
-      this.status = 0;
-      this.pending_buf = null;
-      this.pending_buf_size = 0;
-      this.pending_out = 0;
-      this.pending = 0;
-      this.wrap = 0;
-      this.gzhead = null;
-      this.gzindex = 0;
-      this.method = Z_DEFLATED;
-      this.last_flush = -1;
-      this.w_size = 0;
-      this.w_bits = 0;
-      this.w_mask = 0;
-      this.window = null;
-      this.window_size = 0;
-      this.prev = null;
-      this.head = null;
-      this.ins_h = 0;
-      this.hash_size = 0;
-      this.hash_bits = 0;
-      this.hash_mask = 0;
-      this.hash_shift = 0;
-      this.block_start = 0;
-      this.match_length = 0;
-      this.prev_match = 0;
-      this.match_available = 0;
-      this.strstart = 0;
-      this.match_start = 0;
-      this.lookahead = 0;
-      this.prev_length = 0;
-      this.max_chain_length = 0;
-      this.max_lazy_match = 0;
-      this.level = 0;
-      this.strategy = 0;
-      this.good_match = 0;
-      this.nice_match = 0;
-      this.dyn_ltree = new utils3.Buf16(HEAP_SIZE * 2);
-      this.dyn_dtree = new utils3.Buf16((2 * D_CODES + 1) * 2);
-      this.bl_tree = new utils3.Buf16((2 * BL_CODES + 1) * 2);
-      zero(this.dyn_ltree);
-      zero(this.dyn_dtree);
-      zero(this.bl_tree);
-      this.l_desc = null;
-      this.d_desc = null;
-      this.bl_desc = null;
-      this.bl_count = new utils3.Buf16(MAX_BITS + 1);
-      this.heap = new utils3.Buf16(2 * L_CODES + 1);
-      zero(this.heap);
-      this.heap_len = 0;
-      this.heap_max = 0;
-      this.depth = new utils3.Buf16(2 * L_CODES + 1);
-      zero(this.depth);
-      this.l_buf = 0;
-      this.lit_bufsize = 0;
-      this.last_lit = 0;
-      this.d_buf = 0;
-      this.opt_len = 0;
-      this.static_len = 0;
-      this.matches = 0;
-      this.insert = 0;
-      this.bi_buf = 0;
-      this.bi_valid = 0;
-    }
-    function deflateResetKeep(strm) {
-      var s2;
-      if (!strm || !strm.state) {
-        return err2(strm, Z_STREAM_ERROR);
-      }
-      strm.total_in = strm.total_out = 0;
-      strm.data_type = Z_UNKNOWN;
-      s2 = strm.state;
-      s2.pending = 0;
-      s2.pending_out = 0;
-      if (s2.wrap < 0) {
-        s2.wrap = -s2.wrap;
-      }
-      s2.status = s2.wrap ? INIT_STATE : BUSY_STATE;
-      strm.adler = s2.wrap === 2 ? 0 : 1;
-      s2.last_flush = Z_NO_FLUSH;
-      trees._tr_init(s2);
-      return Z_OK;
-    }
-    function deflateReset(strm) {
-      var ret = deflateResetKeep(strm);
-      if (ret === Z_OK) {
-        lm_init(strm.state);
-      }
-      return ret;
-    }
-    function deflateSetHeader(strm, head2) {
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      if (strm.state.wrap !== 2) {
-        return Z_STREAM_ERROR;
-      }
-      strm.state.gzhead = head2;
-      return Z_OK;
-    }
-    function deflateInit2(strm, level, method, windowBits, memLevel, strategy) {
-      if (!strm) {
-        return Z_STREAM_ERROR;
-      }
-      var wrap2 = 1;
-      if (level === Z_DEFAULT_COMPRESSION) {
-        level = 6;
-      }
-      if (windowBits < 0) {
-        wrap2 = 0;
-        windowBits = -windowBits;
-      } else if (windowBits > 15) {
-        wrap2 = 2;
-        windowBits -= 16;
-      }
-      if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method !== Z_DEFLATED || windowBits < 8 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > Z_FIXED) {
-        return err2(strm, Z_STREAM_ERROR);
-      }
-      if (windowBits === 8) {
-        windowBits = 9;
-      }
-      var s2 = new DeflateState();
-      strm.state = s2;
-      s2.strm = strm;
-      s2.wrap = wrap2;
-      s2.gzhead = null;
-      s2.w_bits = windowBits;
-      s2.w_size = 1 << s2.w_bits;
-      s2.w_mask = s2.w_size - 1;
-      s2.hash_bits = memLevel + 7;
-      s2.hash_size = 1 << s2.hash_bits;
-      s2.hash_mask = s2.hash_size - 1;
-      s2.hash_shift = ~~((s2.hash_bits + MIN_MATCH - 1) / MIN_MATCH);
-      s2.window = new utils3.Buf8(s2.w_size * 2);
-      s2.head = new utils3.Buf16(s2.hash_size);
-      s2.prev = new utils3.Buf16(s2.w_size);
-      s2.lit_bufsize = 1 << memLevel + 6;
-      s2.pending_buf_size = s2.lit_bufsize * 4;
-      s2.pending_buf = new utils3.Buf8(s2.pending_buf_size);
-      s2.d_buf = 1 * s2.lit_bufsize;
-      s2.l_buf = (1 + 2) * s2.lit_bufsize;
-      s2.level = level;
-      s2.strategy = strategy;
-      s2.method = method;
-      return deflateReset(strm);
-    }
-    function deflateInit(strm, level) {
-      return deflateInit2(strm, level, Z_DEFLATED, MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY);
-    }
-    function deflate(strm, flush) {
-      var old_flush, s2;
-      var beg, val3;
-      if (!strm || !strm.state || flush > Z_BLOCK || flush < 0) {
-        return strm ? err2(strm, Z_STREAM_ERROR) : Z_STREAM_ERROR;
-      }
-      s2 = strm.state;
-      if (!strm.output || !strm.input && strm.avail_in !== 0 || s2.status === FINISH_STATE && flush !== Z_FINISH) {
-        return err2(strm, strm.avail_out === 0 ? Z_BUF_ERROR : Z_STREAM_ERROR);
-      }
-      s2.strm = strm;
-      old_flush = s2.last_flush;
-      s2.last_flush = flush;
-      if (s2.status === INIT_STATE) {
-        if (s2.wrap === 2) {
-          strm.adler = 0;
-          put_byte(s2, 31);
-          put_byte(s2, 139);
-          put_byte(s2, 8);
-          if (!s2.gzhead) {
-            put_byte(s2, 0);
-            put_byte(s2, 0);
-            put_byte(s2, 0);
-            put_byte(s2, 0);
-            put_byte(s2, 0);
-            put_byte(s2, s2.level === 9 ? 2 : s2.strategy >= Z_HUFFMAN_ONLY || s2.level < 2 ? 4 : 0);
-            put_byte(s2, OS_CODE);
-            s2.status = BUSY_STATE;
-          } else {
-            put_byte(
-              s2,
-              (s2.gzhead.text ? 1 : 0) + (s2.gzhead.hcrc ? 2 : 0) + (!s2.gzhead.extra ? 0 : 4) + (!s2.gzhead.name ? 0 : 8) + (!s2.gzhead.comment ? 0 : 16)
-            );
-            put_byte(s2, s2.gzhead.time & 255);
-            put_byte(s2, s2.gzhead.time >> 8 & 255);
-            put_byte(s2, s2.gzhead.time >> 16 & 255);
-            put_byte(s2, s2.gzhead.time >> 24 & 255);
-            put_byte(s2, s2.level === 9 ? 2 : s2.strategy >= Z_HUFFMAN_ONLY || s2.level < 2 ? 4 : 0);
-            put_byte(s2, s2.gzhead.os & 255);
-            if (s2.gzhead.extra && s2.gzhead.extra.length) {
-              put_byte(s2, s2.gzhead.extra.length & 255);
-              put_byte(s2, s2.gzhead.extra.length >> 8 & 255);
-            }
-            if (s2.gzhead.hcrc) {
-              strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending, 0);
-            }
-            s2.gzindex = 0;
-            s2.status = EXTRA_STATE;
-          }
-        } else {
-          var header = Z_DEFLATED + (s2.w_bits - 8 << 4) << 8;
-          var level_flags = -1;
-          if (s2.strategy >= Z_HUFFMAN_ONLY || s2.level < 2) {
-            level_flags = 0;
-          } else if (s2.level < 6) {
-            level_flags = 1;
-          } else if (s2.level === 6) {
-            level_flags = 2;
-          } else {
-            level_flags = 3;
-          }
-          header |= level_flags << 6;
-          if (s2.strstart !== 0) {
-            header |= PRESET_DICT;
-          }
-          header += 31 - header % 31;
-          s2.status = BUSY_STATE;
-          putShortMSB(s2, header);
-          if (s2.strstart !== 0) {
-            putShortMSB(s2, strm.adler >>> 16);
-            putShortMSB(s2, strm.adler & 65535);
-          }
-          strm.adler = 1;
-        }
-      }
-      if (s2.status === EXTRA_STATE) {
-        if (s2.gzhead.extra) {
-          beg = s2.pending;
-          while (s2.gzindex < (s2.gzhead.extra.length & 65535)) {
-            if (s2.pending === s2.pending_buf_size) {
-              if (s2.gzhead.hcrc && s2.pending > beg) {
-                strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
-              }
-              flush_pending(strm);
-              beg = s2.pending;
-              if (s2.pending === s2.pending_buf_size) {
-                break;
-              }
-            }
-            put_byte(s2, s2.gzhead.extra[s2.gzindex] & 255);
-            s2.gzindex++;
-          }
-          if (s2.gzhead.hcrc && s2.pending > beg) {
-            strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
-          }
-          if (s2.gzindex === s2.gzhead.extra.length) {
-            s2.gzindex = 0;
-            s2.status = NAME_STATE;
-          }
-        } else {
-          s2.status = NAME_STATE;
-        }
-      }
-      if (s2.status === NAME_STATE) {
-        if (s2.gzhead.name) {
-          beg = s2.pending;
-          do {
-            if (s2.pending === s2.pending_buf_size) {
-              if (s2.gzhead.hcrc && s2.pending > beg) {
-                strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
-              }
-              flush_pending(strm);
-              beg = s2.pending;
-              if (s2.pending === s2.pending_buf_size) {
-                val3 = 1;
-                break;
-              }
-            }
-            if (s2.gzindex < s2.gzhead.name.length) {
-              val3 = s2.gzhead.name.charCodeAt(s2.gzindex++) & 255;
-            } else {
-              val3 = 0;
-            }
-            put_byte(s2, val3);
-          } while (val3 !== 0);
-          if (s2.gzhead.hcrc && s2.pending > beg) {
-            strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
-          }
-          if (val3 === 0) {
-            s2.gzindex = 0;
-            s2.status = COMMENT_STATE;
-          }
-        } else {
-          s2.status = COMMENT_STATE;
-        }
-      }
-      if (s2.status === COMMENT_STATE) {
-        if (s2.gzhead.comment) {
-          beg = s2.pending;
-          do {
-            if (s2.pending === s2.pending_buf_size) {
-              if (s2.gzhead.hcrc && s2.pending > beg) {
-                strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
-              }
-              flush_pending(strm);
-              beg = s2.pending;
-              if (s2.pending === s2.pending_buf_size) {
-                val3 = 1;
-                break;
-              }
-            }
-            if (s2.gzindex < s2.gzhead.comment.length) {
-              val3 = s2.gzhead.comment.charCodeAt(s2.gzindex++) & 255;
-            } else {
-              val3 = 0;
-            }
-            put_byte(s2, val3);
-          } while (val3 !== 0);
-          if (s2.gzhead.hcrc && s2.pending > beg) {
-            strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
-          }
-          if (val3 === 0) {
-            s2.status = HCRC_STATE;
-          }
-        } else {
-          s2.status = HCRC_STATE;
-        }
-      }
-      if (s2.status === HCRC_STATE) {
-        if (s2.gzhead.hcrc) {
-          if (s2.pending + 2 > s2.pending_buf_size) {
-            flush_pending(strm);
-          }
-          if (s2.pending + 2 <= s2.pending_buf_size) {
-            put_byte(s2, strm.adler & 255);
-            put_byte(s2, strm.adler >> 8 & 255);
-            strm.adler = 0;
-            s2.status = BUSY_STATE;
-          }
-        } else {
-          s2.status = BUSY_STATE;
-        }
-      }
-      if (s2.pending !== 0) {
-        flush_pending(strm);
-        if (strm.avail_out === 0) {
-          s2.last_flush = -1;
-          return Z_OK;
-        }
-      } else if (strm.avail_in === 0 && rank(flush) <= rank(old_flush) && flush !== Z_FINISH) {
-        return err2(strm, Z_BUF_ERROR);
-      }
-      if (s2.status === FINISH_STATE && strm.avail_in !== 0) {
-        return err2(strm, Z_BUF_ERROR);
-      }
-      if (strm.avail_in !== 0 || s2.lookahead !== 0 || flush !== Z_NO_FLUSH && s2.status !== FINISH_STATE) {
-        var bstate = s2.strategy === Z_HUFFMAN_ONLY ? deflate_huff(s2, flush) : s2.strategy === Z_RLE ? deflate_rle(s2, flush) : configuration_table[s2.level].func(s2, flush);
-        if (bstate === BS_FINISH_STARTED || bstate === BS_FINISH_DONE) {
-          s2.status = FINISH_STATE;
-        }
-        if (bstate === BS_NEED_MORE || bstate === BS_FINISH_STARTED) {
-          if (strm.avail_out === 0) {
-            s2.last_flush = -1;
-          }
-          return Z_OK;
-        }
-        if (bstate === BS_BLOCK_DONE) {
-          if (flush === Z_PARTIAL_FLUSH) {
-            trees._tr_align(s2);
-          } else if (flush !== Z_BLOCK) {
-            trees._tr_stored_block(s2, 0, 0, false);
-            if (flush === Z_FULL_FLUSH) {
-              zero(s2.head);
-              if (s2.lookahead === 0) {
-                s2.strstart = 0;
-                s2.block_start = 0;
-                s2.insert = 0;
-              }
-            }
-          }
-          flush_pending(strm);
-          if (strm.avail_out === 0) {
-            s2.last_flush = -1;
-            return Z_OK;
-          }
-        }
-      }
-      if (flush !== Z_FINISH) {
-        return Z_OK;
-      }
-      if (s2.wrap <= 0) {
-        return Z_STREAM_END;
-      }
-      if (s2.wrap === 2) {
-        put_byte(s2, strm.adler & 255);
-        put_byte(s2, strm.adler >> 8 & 255);
-        put_byte(s2, strm.adler >> 16 & 255);
-        put_byte(s2, strm.adler >> 24 & 255);
-        put_byte(s2, strm.total_in & 255);
-        put_byte(s2, strm.total_in >> 8 & 255);
-        put_byte(s2, strm.total_in >> 16 & 255);
-        put_byte(s2, strm.total_in >> 24 & 255);
-      } else {
-        putShortMSB(s2, strm.adler >>> 16);
-        putShortMSB(s2, strm.adler & 65535);
-      }
-      flush_pending(strm);
-      if (s2.wrap > 0) {
-        s2.wrap = -s2.wrap;
-      }
-      return s2.pending !== 0 ? Z_OK : Z_STREAM_END;
-    }
-    function deflateEnd(strm) {
-      var status2;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      status2 = strm.state.status;
-      if (status2 !== INIT_STATE && status2 !== EXTRA_STATE && status2 !== NAME_STATE && status2 !== COMMENT_STATE && status2 !== HCRC_STATE && status2 !== BUSY_STATE && status2 !== FINISH_STATE) {
-        return err2(strm, Z_STREAM_ERROR);
-      }
-      strm.state = null;
-      return status2 === BUSY_STATE ? err2(strm, Z_DATA_ERROR) : Z_OK;
-    }
-    function deflateSetDictionary(strm, dictionary2) {
-      var dictLength = dictionary2.length;
-      var s2;
-      var str, n2;
-      var wrap2;
-      var avail;
-      var next;
-      var input4;
-      var tmpDict;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      s2 = strm.state;
-      wrap2 = s2.wrap;
-      if (wrap2 === 2 || wrap2 === 1 && s2.status !== INIT_STATE || s2.lookahead) {
-        return Z_STREAM_ERROR;
-      }
-      if (wrap2 === 1) {
-        strm.adler = adler32(strm.adler, dictionary2, dictLength, 0);
-      }
-      s2.wrap = 0;
-      if (dictLength >= s2.w_size) {
-        if (wrap2 === 0) {
-          zero(s2.head);
-          s2.strstart = 0;
-          s2.block_start = 0;
-          s2.insert = 0;
-        }
-        tmpDict = new utils3.Buf8(s2.w_size);
-        utils3.arraySet(tmpDict, dictionary2, dictLength - s2.w_size, s2.w_size, 0);
-        dictionary2 = tmpDict;
-        dictLength = s2.w_size;
-      }
-      avail = strm.avail_in;
-      next = strm.next_in;
-      input4 = strm.input;
-      strm.avail_in = dictLength;
-      strm.next_in = 0;
-      strm.input = dictionary2;
-      fill_window(s2);
-      while (s2.lookahead >= MIN_MATCH) {
-        str = s2.strstart;
-        n2 = s2.lookahead - (MIN_MATCH - 1);
-        do {
-          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[str + MIN_MATCH - 1]) & s2.hash_mask;
-          s2.prev[str & s2.w_mask] = s2.head[s2.ins_h];
-          s2.head[s2.ins_h] = str;
-          str++;
-        } while (--n2);
-        s2.strstart = str;
-        s2.lookahead = MIN_MATCH - 1;
-        fill_window(s2);
-      }
-      s2.strstart += s2.lookahead;
-      s2.block_start = s2.strstart;
-      s2.insert = s2.lookahead;
-      s2.lookahead = 0;
-      s2.match_length = s2.prev_length = MIN_MATCH - 1;
-      s2.match_available = 0;
-      strm.next_in = next;
-      strm.input = input4;
-      strm.avail_in = avail;
-      s2.wrap = wrap2;
-      return Z_OK;
-    }
-    exports.deflateInit = deflateInit;
-    exports.deflateInit2 = deflateInit2;
-    exports.deflateReset = deflateReset;
-    exports.deflateResetKeep = deflateResetKeep;
-    exports.deflateSetHeader = deflateSetHeader;
-    exports.deflate = deflate;
-    exports.deflateEnd = deflateEnd;
-    exports.deflateSetDictionary = deflateSetDictionary;
-    exports.deflateInfo = "pako deflate (from Nodeca project)";
-  }
-});
-
-// node_modules/pako/lib/utils/strings.js
-var require_strings = __commonJS({
-  "node_modules/pako/lib/utils/strings.js"(exports) {
-    "use strict";
-    var utils3 = require_common();
-    var STR_APPLY_OK = true;
-    var STR_APPLY_UIA_OK = true;
-    try {
-      String.fromCharCode.apply(null, [0]);
-    } catch (__) {
-      STR_APPLY_OK = false;
-    }
-    try {
-      String.fromCharCode.apply(null, new Uint8Array(1));
-    } catch (__) {
-      STR_APPLY_UIA_OK = false;
-    }
-    var _utf8len = new utils3.Buf8(256);
-    for (q = 0; q < 256; q++) {
-      _utf8len[q] = q >= 252 ? 6 : q >= 248 ? 5 : q >= 240 ? 4 : q >= 224 ? 3 : q >= 192 ? 2 : 1;
-    }
-    var q;
-    _utf8len[254] = _utf8len[254] = 1;
-    exports.string2buf = function(str) {
-      var buf, c, c2, m_pos, i, str_len = str.length, buf_len = 0;
-      for (m_pos = 0; m_pos < str_len; m_pos++) {
-        c = str.charCodeAt(m_pos);
-        if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
-          c2 = str.charCodeAt(m_pos + 1);
-          if ((c2 & 64512) === 56320) {
-            c = 65536 + (c - 55296 << 10) + (c2 - 56320);
-            m_pos++;
-          }
-        }
-        buf_len += c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
-      }
-      buf = new utils3.Buf8(buf_len);
-      for (i = 0, m_pos = 0; i < buf_len; m_pos++) {
-        c = str.charCodeAt(m_pos);
-        if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
-          c2 = str.charCodeAt(m_pos + 1);
-          if ((c2 & 64512) === 56320) {
-            c = 65536 + (c - 55296 << 10) + (c2 - 56320);
-            m_pos++;
-          }
-        }
-        if (c < 128) {
-          buf[i++] = c;
-        } else if (c < 2048) {
-          buf[i++] = 192 | c >>> 6;
-          buf[i++] = 128 | c & 63;
-        } else if (c < 65536) {
-          buf[i++] = 224 | c >>> 12;
-          buf[i++] = 128 | c >>> 6 & 63;
-          buf[i++] = 128 | c & 63;
-        } else {
-          buf[i++] = 240 | c >>> 18;
-          buf[i++] = 128 | c >>> 12 & 63;
-          buf[i++] = 128 | c >>> 6 & 63;
-          buf[i++] = 128 | c & 63;
-        }
-      }
-      return buf;
-    };
-    function buf2binstring(buf, len2) {
-      if (len2 < 65534) {
-        if (buf.subarray && STR_APPLY_UIA_OK || !buf.subarray && STR_APPLY_OK) {
-          return String.fromCharCode.apply(null, utils3.shrinkBuf(buf, len2));
-        }
-      }
-      var result2 = "";
-      for (var i = 0; i < len2; i++) {
-        result2 += String.fromCharCode(buf[i]);
-      }
-      return result2;
-    }
-    exports.buf2binstring = function(buf) {
-      return buf2binstring(buf, buf.length);
-    };
-    exports.binstring2buf = function(str) {
-      var buf = new utils3.Buf8(str.length);
-      for (var i = 0, len2 = buf.length; i < len2; i++) {
-        buf[i] = str.charCodeAt(i);
-      }
-      return buf;
-    };
-    exports.buf2string = function(buf, max3) {
-      var i, out, c, c_len;
-      var len2 = max3 || buf.length;
-      var utf16buf = new Array(len2 * 2);
-      for (out = 0, i = 0; i < len2; ) {
-        c = buf[i++];
-        if (c < 128) {
-          utf16buf[out++] = c;
-          continue;
-        }
-        c_len = _utf8len[c];
-        if (c_len > 4) {
-          utf16buf[out++] = 65533;
-          i += c_len - 1;
-          continue;
-        }
-        c &= c_len === 2 ? 31 : c_len === 3 ? 15 : 7;
-        while (c_len > 1 && i < len2) {
-          c = c << 6 | buf[i++] & 63;
-          c_len--;
-        }
-        if (c_len > 1) {
-          utf16buf[out++] = 65533;
-          continue;
-        }
-        if (c < 65536) {
-          utf16buf[out++] = c;
-        } else {
-          c -= 65536;
-          utf16buf[out++] = 55296 | c >> 10 & 1023;
-          utf16buf[out++] = 56320 | c & 1023;
-        }
-      }
-      return buf2binstring(utf16buf, out);
-    };
-    exports.utf8border = function(buf, max3) {
-      var pos;
-      max3 = max3 || buf.length;
-      if (max3 > buf.length) {
-        max3 = buf.length;
-      }
-      pos = max3 - 1;
-      while (pos >= 0 && (buf[pos] & 192) === 128) {
-        pos--;
-      }
-      if (pos < 0) {
-        return max3;
-      }
-      if (pos === 0) {
-        return max3;
-      }
-      return pos + _utf8len[buf[pos]] > max3 ? pos : max3;
-    };
-  }
-});
-
-// node_modules/pako/lib/zlib/zstream.js
-var require_zstream = __commonJS({
-  "node_modules/pako/lib/zlib/zstream.js"(exports, module) {
-    "use strict";
-    function ZStream() {
-      this.input = null;
-      this.next_in = 0;
-      this.avail_in = 0;
-      this.total_in = 0;
-      this.output = null;
-      this.next_out = 0;
-      this.avail_out = 0;
-      this.total_out = 0;
-      this.msg = "";
-      this.state = null;
-      this.data_type = 2;
-      this.adler = 0;
-    }
-    module.exports = ZStream;
-  }
-});
-
-// node_modules/pako/lib/deflate.js
-var require_deflate2 = __commonJS({
-  "node_modules/pako/lib/deflate.js"(exports) {
-    "use strict";
-    var zlib_deflate = require_deflate();
-    var utils3 = require_common();
-    var strings = require_strings();
-    var msg = require_messages();
-    var ZStream = require_zstream();
-    var toString = Object.prototype.toString;
-    var Z_NO_FLUSH = 0;
-    var Z_FINISH = 4;
-    var Z_OK = 0;
-    var Z_STREAM_END = 1;
-    var Z_SYNC_FLUSH = 2;
-    var Z_DEFAULT_COMPRESSION = -1;
-    var Z_DEFAULT_STRATEGY = 0;
-    var Z_DEFLATED = 8;
-    function Deflate(options2) {
-      if (!(this instanceof Deflate)) return new Deflate(options2);
-      this.options = utils3.assign({
-        level: Z_DEFAULT_COMPRESSION,
-        method: Z_DEFLATED,
-        chunkSize: 16384,
-        windowBits: 15,
-        memLevel: 8,
-        strategy: Z_DEFAULT_STRATEGY,
-        to: ""
-      }, options2 || {});
-      var opt = this.options;
-      if (opt.raw && opt.windowBits > 0) {
-        opt.windowBits = -opt.windowBits;
-      } else if (opt.gzip && opt.windowBits > 0 && opt.windowBits < 16) {
-        opt.windowBits += 16;
-      }
-      this.err = 0;
-      this.msg = "";
-      this.ended = false;
-      this.chunks = [];
-      this.strm = new ZStream();
-      this.strm.avail_out = 0;
-      var status2 = zlib_deflate.deflateInit2(
-        this.strm,
-        opt.level,
-        opt.method,
-        opt.windowBits,
-        opt.memLevel,
-        opt.strategy
-      );
-      if (status2 !== Z_OK) {
-        throw new Error(msg[status2]);
-      }
-      if (opt.header) {
-        zlib_deflate.deflateSetHeader(this.strm, opt.header);
-      }
-      if (opt.dictionary) {
-        var dict;
-        if (typeof opt.dictionary === "string") {
-          dict = strings.string2buf(opt.dictionary);
-        } else if (toString.call(opt.dictionary) === "[object ArrayBuffer]") {
-          dict = new Uint8Array(opt.dictionary);
-        } else {
-          dict = opt.dictionary;
-        }
-        status2 = zlib_deflate.deflateSetDictionary(this.strm, dict);
-        if (status2 !== Z_OK) {
-          throw new Error(msg[status2]);
-        }
-        this._dict_set = true;
-      }
-    }
-    Deflate.prototype.push = function(data2, mode) {
-      var strm = this.strm;
-      var chunkSize = this.options.chunkSize;
-      var status2, _mode;
-      if (this.ended) {
-        return false;
-      }
-      _mode = mode === ~~mode ? mode : mode === true ? Z_FINISH : Z_NO_FLUSH;
-      if (typeof data2 === "string") {
-        strm.input = strings.string2buf(data2);
-      } else if (toString.call(data2) === "[object ArrayBuffer]") {
-        strm.input = new Uint8Array(data2);
-      } else {
-        strm.input = data2;
-      }
-      strm.next_in = 0;
-      strm.avail_in = strm.input.length;
-      do {
-        if (strm.avail_out === 0) {
-          strm.output = new utils3.Buf8(chunkSize);
-          strm.next_out = 0;
-          strm.avail_out = chunkSize;
-        }
-        status2 = zlib_deflate.deflate(strm, _mode);
-        if (status2 !== Z_STREAM_END && status2 !== Z_OK) {
-          this.onEnd(status2);
-          this.ended = true;
-          return false;
-        }
-        if (strm.avail_out === 0 || strm.avail_in === 0 && (_mode === Z_FINISH || _mode === Z_SYNC_FLUSH)) {
-          if (this.options.to === "string") {
-            this.onData(strings.buf2binstring(utils3.shrinkBuf(strm.output, strm.next_out)));
-          } else {
-            this.onData(utils3.shrinkBuf(strm.output, strm.next_out));
-          }
-        }
-      } while ((strm.avail_in > 0 || strm.avail_out === 0) && status2 !== Z_STREAM_END);
-      if (_mode === Z_FINISH) {
-        status2 = zlib_deflate.deflateEnd(this.strm);
-        this.onEnd(status2);
-        this.ended = true;
-        return status2 === Z_OK;
-      }
-      if (_mode === Z_SYNC_FLUSH) {
-        this.onEnd(Z_OK);
-        strm.avail_out = 0;
-        return true;
-      }
-      return true;
-    };
-    Deflate.prototype.onData = function(chunk) {
-      this.chunks.push(chunk);
-    };
-    Deflate.prototype.onEnd = function(status2) {
-      if (status2 === Z_OK) {
-        if (this.options.to === "string") {
-          this.result = this.chunks.join("");
-        } else {
-          this.result = utils3.flattenChunks(this.chunks);
-        }
-      }
-      this.chunks = [];
-      this.err = status2;
-      this.msg = this.strm.msg;
-    };
-    function deflate(input4, options2) {
-      var deflator = new Deflate(options2);
-      deflator.push(input4, true);
-      if (deflator.err) {
-        throw deflator.msg || msg[deflator.err];
-      }
-      return deflator.result;
-    }
-    function deflateRaw(input4, options2) {
-      options2 = options2 || {};
-      options2.raw = true;
-      return deflate(input4, options2);
-    }
-    function gzip(input4, options2) {
-      options2 = options2 || {};
-      options2.gzip = true;
-      return deflate(input4, options2);
-    }
-    exports.Deflate = Deflate;
-    exports.deflate = deflate;
-    exports.deflateRaw = deflateRaw;
-    exports.gzip = gzip;
-  }
-});
-
-// node_modules/pako/lib/zlib/inffast.js
-var require_inffast = __commonJS({
-  "node_modules/pako/lib/zlib/inffast.js"(exports, module) {
-    "use strict";
-    var BAD = 30;
-    var TYPE = 12;
-    module.exports = function inflate_fast(strm, start) {
-      var state;
-      var _in;
-      var last2;
-      var _out;
-      var beg;
-      var end;
-      var dmax;
-      var wsize;
-      var whave;
-      var wnext;
-      var s_window;
-      var hold;
-      var bits4;
-      var lcode;
-      var dcode;
-      var lmask;
-      var dmask;
-      var here;
-      var op;
-      var len2;
-      var dist;
-      var from;
-      var from_source;
-      var input4, output;
-      state = strm.state;
-      _in = strm.next_in;
-      input4 = strm.input;
-      last2 = _in + (strm.avail_in - 5);
-      _out = strm.next_out;
-      output = strm.output;
-      beg = _out - (start - strm.avail_out);
-      end = _out + (strm.avail_out - 257);
-      dmax = state.dmax;
-      wsize = state.wsize;
-      whave = state.whave;
-      wnext = state.wnext;
-      s_window = state.window;
-      hold = state.hold;
-      bits4 = state.bits;
-      lcode = state.lencode;
-      dcode = state.distcode;
-      lmask = (1 << state.lenbits) - 1;
-      dmask = (1 << state.distbits) - 1;
-      top:
-        do {
-          if (bits4 < 15) {
-            hold += input4[_in++] << bits4;
-            bits4 += 8;
-            hold += input4[_in++] << bits4;
-            bits4 += 8;
-          }
-          here = lcode[hold & lmask];
-          dolen:
-            for (; ; ) {
-              op = here >>> 24;
-              hold >>>= op;
-              bits4 -= op;
-              op = here >>> 16 & 255;
-              if (op === 0) {
-                output[_out++] = here & 65535;
-              } else if (op & 16) {
-                len2 = here & 65535;
-                op &= 15;
-                if (op) {
-                  if (bits4 < op) {
-                    hold += input4[_in++] << bits4;
-                    bits4 += 8;
-                  }
-                  len2 += hold & (1 << op) - 1;
-                  hold >>>= op;
-                  bits4 -= op;
-                }
-                if (bits4 < 15) {
-                  hold += input4[_in++] << bits4;
-                  bits4 += 8;
-                  hold += input4[_in++] << bits4;
-                  bits4 += 8;
-                }
-                here = dcode[hold & dmask];
-                dodist:
-                  for (; ; ) {
-                    op = here >>> 24;
-                    hold >>>= op;
-                    bits4 -= op;
-                    op = here >>> 16 & 255;
-                    if (op & 16) {
-                      dist = here & 65535;
-                      op &= 15;
-                      if (bits4 < op) {
-                        hold += input4[_in++] << bits4;
-                        bits4 += 8;
-                        if (bits4 < op) {
-                          hold += input4[_in++] << bits4;
-                          bits4 += 8;
-                        }
-                      }
-                      dist += hold & (1 << op) - 1;
-                      if (dist > dmax) {
-                        strm.msg = "invalid distance too far back";
-                        state.mode = BAD;
-                        break top;
-                      }
-                      hold >>>= op;
-                      bits4 -= op;
-                      op = _out - beg;
-                      if (dist > op) {
-                        op = dist - op;
-                        if (op > whave) {
-                          if (state.sane) {
-                            strm.msg = "invalid distance too far back";
-                            state.mode = BAD;
-                            break top;
-                          }
-                        }
-                        from = 0;
-                        from_source = s_window;
-                        if (wnext === 0) {
-                          from += wsize - op;
-                          if (op < len2) {
-                            len2 -= op;
-                            do {
-                              output[_out++] = s_window[from++];
-                            } while (--op);
-                            from = _out - dist;
-                            from_source = output;
-                          }
-                        } else if (wnext < op) {
-                          from += wsize + wnext - op;
-                          op -= wnext;
-                          if (op < len2) {
-                            len2 -= op;
-                            do {
-                              output[_out++] = s_window[from++];
-                            } while (--op);
-                            from = 0;
-                            if (wnext < len2) {
-                              op = wnext;
-                              len2 -= op;
-                              do {
-                                output[_out++] = s_window[from++];
-                              } while (--op);
-                              from = _out - dist;
-                              from_source = output;
-                            }
-                          }
-                        } else {
-                          from += wnext - op;
-                          if (op < len2) {
-                            len2 -= op;
-                            do {
-                              output[_out++] = s_window[from++];
-                            } while (--op);
-                            from = _out - dist;
-                            from_source = output;
-                          }
-                        }
-                        while (len2 > 2) {
-                          output[_out++] = from_source[from++];
-                          output[_out++] = from_source[from++];
-                          output[_out++] = from_source[from++];
-                          len2 -= 3;
-                        }
-                        if (len2) {
-                          output[_out++] = from_source[from++];
-                          if (len2 > 1) {
-                            output[_out++] = from_source[from++];
-                          }
-                        }
-                      } else {
-                        from = _out - dist;
-                        do {
-                          output[_out++] = output[from++];
-                          output[_out++] = output[from++];
-                          output[_out++] = output[from++];
-                          len2 -= 3;
-                        } while (len2 > 2);
-                        if (len2) {
-                          output[_out++] = output[from++];
-                          if (len2 > 1) {
-                            output[_out++] = output[from++];
-                          }
-                        }
-                      }
-                    } else if ((op & 64) === 0) {
-                      here = dcode[(here & 65535) + (hold & (1 << op) - 1)];
-                      continue dodist;
-                    } else {
-                      strm.msg = "invalid distance code";
-                      state.mode = BAD;
-                      break top;
-                    }
-                    break;
-                  }
-              } else if ((op & 64) === 0) {
-                here = lcode[(here & 65535) + (hold & (1 << op) - 1)];
-                continue dolen;
-              } else if (op & 32) {
-                state.mode = TYPE;
-                break top;
-              } else {
-                strm.msg = "invalid literal/length code";
-                state.mode = BAD;
-                break top;
-              }
-              break;
-            }
-        } while (_in < last2 && _out < end);
-      len2 = bits4 >> 3;
-      _in -= len2;
-      bits4 -= len2 << 3;
-      hold &= (1 << bits4) - 1;
-      strm.next_in = _in;
-      strm.next_out = _out;
-      strm.avail_in = _in < last2 ? 5 + (last2 - _in) : 5 - (_in - last2);
-      strm.avail_out = _out < end ? 257 + (end - _out) : 257 - (_out - end);
-      state.hold = hold;
-      state.bits = bits4;
-      return;
-    };
-  }
-});
-
-// node_modules/pako/lib/zlib/inftrees.js
-var require_inftrees = __commonJS({
-  "node_modules/pako/lib/zlib/inftrees.js"(exports, module) {
-    "use strict";
-    var utils3 = require_common();
-    var MAXBITS = 15;
-    var ENOUGH_LENS = 852;
-    var ENOUGH_DISTS = 592;
-    var CODES = 0;
-    var LENS = 1;
-    var DISTS = 2;
-    var lbase = [
-      /* Length codes 257..285 base */
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      13,
-      15,
-      17,
-      19,
-      23,
-      27,
-      31,
-      35,
-      43,
-      51,
-      59,
-      67,
-      83,
-      99,
-      115,
-      131,
-      163,
-      195,
-      227,
-      258,
-      0,
-      0
-    ];
-    var lext = [
-      /* Length codes 257..285 extra */
-      16,
-      16,
-      16,
-      16,
-      16,
-      16,
-      16,
-      16,
-      17,
-      17,
-      17,
-      17,
-      18,
-      18,
-      18,
-      18,
-      19,
-      19,
-      19,
-      19,
-      20,
-      20,
-      20,
-      20,
-      21,
-      21,
-      21,
-      21,
-      16,
-      72,
-      78
-    ];
-    var dbase = [
-      /* Distance codes 0..29 base */
-      1,
-      2,
-      3,
-      4,
-      5,
-      7,
-      9,
-      13,
-      17,
-      25,
-      33,
-      49,
-      65,
-      97,
-      129,
-      193,
-      257,
-      385,
-      513,
-      769,
-      1025,
-      1537,
-      2049,
-      3073,
-      4097,
-      6145,
-      8193,
-      12289,
-      16385,
-      24577,
-      0,
-      0
-    ];
-    var dext = [
-      /* Distance codes 0..29 extra */
-      16,
-      16,
-      16,
-      16,
-      17,
-      17,
-      18,
-      18,
-      19,
-      19,
-      20,
-      20,
-      21,
-      21,
-      22,
-      22,
-      23,
-      23,
-      24,
-      24,
-      25,
-      25,
-      26,
-      26,
-      27,
-      27,
-      28,
-      28,
-      29,
-      29,
-      64,
-      64
-    ];
-    module.exports = function inflate_table(type, lens, lens_index, codes, table10, table_index, work, opts2) {
-      var bits4 = opts2.bits;
-      var len2 = 0;
-      var sym = 0;
-      var min2 = 0, max3 = 0;
-      var root = 0;
-      var curr = 0;
-      var drop = 0;
-      var left = 0;
-      var used = 0;
-      var huff = 0;
-      var incr;
-      var fill3;
-      var low;
-      var mask;
-      var next;
-      var base = null;
-      var base_index = 0;
-      var end;
-      var count = new utils3.Buf16(MAXBITS + 1);
-      var offs2 = new utils3.Buf16(MAXBITS + 1);
-      var extra = null;
-      var extra_index = 0;
-      var here_bits, here_op, here_val;
-      for (len2 = 0; len2 <= MAXBITS; len2++) {
-        count[len2] = 0;
-      }
-      for (sym = 0; sym < codes; sym++) {
-        count[lens[lens_index + sym]]++;
-      }
-      root = bits4;
-      for (max3 = MAXBITS; max3 >= 1; max3--) {
-        if (count[max3] !== 0) {
-          break;
-        }
-      }
-      if (root > max3) {
-        root = max3;
-      }
-      if (max3 === 0) {
-        table10[table_index++] = 1 << 24 | 64 << 16 | 0;
-        table10[table_index++] = 1 << 24 | 64 << 16 | 0;
-        opts2.bits = 1;
-        return 0;
-      }
-      for (min2 = 1; min2 < max3; min2++) {
-        if (count[min2] !== 0) {
-          break;
-        }
-      }
-      if (root < min2) {
-        root = min2;
-      }
-      left = 1;
-      for (len2 = 1; len2 <= MAXBITS; len2++) {
-        left <<= 1;
-        left -= count[len2];
-        if (left < 0) {
-          return -1;
-        }
-      }
-      if (left > 0 && (type === CODES || max3 !== 1)) {
-        return -1;
-      }
-      offs2[1] = 0;
-      for (len2 = 1; len2 < MAXBITS; len2++) {
-        offs2[len2 + 1] = offs2[len2] + count[len2];
-      }
-      for (sym = 0; sym < codes; sym++) {
-        if (lens[lens_index + sym] !== 0) {
-          work[offs2[lens[lens_index + sym]]++] = sym;
-        }
-      }
-      if (type === CODES) {
-        base = extra = work;
-        end = 19;
-      } else if (type === LENS) {
-        base = lbase;
-        base_index -= 257;
-        extra = lext;
-        extra_index -= 257;
-        end = 256;
-      } else {
-        base = dbase;
-        extra = dext;
-        end = -1;
-      }
-      huff = 0;
-      sym = 0;
-      len2 = min2;
-      next = table_index;
-      curr = root;
-      drop = 0;
-      low = -1;
-      used = 1 << root;
-      mask = used - 1;
-      if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
-        return 1;
-      }
-      for (; ; ) {
-        here_bits = len2 - drop;
-        if (work[sym] < end) {
-          here_op = 0;
-          here_val = work[sym];
-        } else if (work[sym] > end) {
-          here_op = extra[extra_index + work[sym]];
-          here_val = base[base_index + work[sym]];
-        } else {
-          here_op = 32 + 64;
-          here_val = 0;
-        }
-        incr = 1 << len2 - drop;
-        fill3 = 1 << curr;
-        min2 = fill3;
-        do {
-          fill3 -= incr;
-          table10[next + (huff >> drop) + fill3] = here_bits << 24 | here_op << 16 | here_val | 0;
-        } while (fill3 !== 0);
-        incr = 1 << len2 - 1;
-        while (huff & incr) {
-          incr >>= 1;
-        }
-        if (incr !== 0) {
-          huff &= incr - 1;
-          huff += incr;
-        } else {
-          huff = 0;
-        }
-        sym++;
-        if (--count[len2] === 0) {
-          if (len2 === max3) {
-            break;
-          }
-          len2 = lens[lens_index + work[sym]];
-        }
-        if (len2 > root && (huff & mask) !== low) {
-          if (drop === 0) {
-            drop = root;
-          }
-          next += min2;
-          curr = len2 - drop;
-          left = 1 << curr;
-          while (curr + drop < max3) {
-            left -= count[curr + drop];
-            if (left <= 0) {
-              break;
-            }
-            curr++;
-            left <<= 1;
-          }
-          used += 1 << curr;
-          if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
-            return 1;
-          }
-          low = huff & mask;
-          table10[low] = root << 24 | curr << 16 | next - table_index | 0;
-        }
-      }
-      if (huff !== 0) {
-        table10[next + huff] = len2 - drop << 24 | 64 << 16 | 0;
-      }
-      opts2.bits = root;
-      return 0;
-    };
-  }
-});
-
-// node_modules/pako/lib/zlib/inflate.js
-var require_inflate = __commonJS({
-  "node_modules/pako/lib/zlib/inflate.js"(exports) {
-    "use strict";
-    var utils3 = require_common();
-    var adler32 = require_adler32();
-    var crc32 = require_crc32();
-    var inflate_fast = require_inffast();
-    var inflate_table = require_inftrees();
-    var CODES = 0;
-    var LENS = 1;
-    var DISTS = 2;
-    var Z_FINISH = 4;
-    var Z_BLOCK = 5;
-    var Z_TREES = 6;
-    var Z_OK = 0;
-    var Z_STREAM_END = 1;
-    var Z_NEED_DICT = 2;
-    var Z_STREAM_ERROR = -2;
-    var Z_DATA_ERROR = -3;
-    var Z_MEM_ERROR = -4;
-    var Z_BUF_ERROR = -5;
-    var Z_DEFLATED = 8;
-    var HEAD = 1;
-    var FLAGS = 2;
-    var TIME = 3;
-    var OS = 4;
-    var EXLEN = 5;
-    var EXTRA = 6;
-    var NAME = 7;
-    var COMMENT = 8;
-    var HCRC = 9;
-    var DICTID = 10;
-    var DICT = 11;
-    var TYPE = 12;
-    var TYPEDO = 13;
-    var STORED = 14;
-    var COPY_ = 15;
-    var COPY = 16;
-    var TABLE = 17;
-    var LENLENS = 18;
-    var CODELENS = 19;
-    var LEN_ = 20;
-    var LEN = 21;
-    var LENEXT = 22;
-    var DIST = 23;
-    var DISTEXT = 24;
-    var MATCH = 25;
-    var LIT = 26;
-    var CHECK = 27;
-    var LENGTH = 28;
-    var DONE = 29;
-    var BAD = 30;
-    var MEM = 31;
-    var SYNC = 32;
-    var ENOUGH_LENS = 852;
-    var ENOUGH_DISTS = 592;
-    var MAX_WBITS = 15;
-    var DEF_WBITS = MAX_WBITS;
-    function zswap32(q) {
-      return (q >>> 24 & 255) + (q >>> 8 & 65280) + ((q & 65280) << 8) + ((q & 255) << 24);
-    }
-    function InflateState() {
-      this.mode = 0;
-      this.last = false;
-      this.wrap = 0;
-      this.havedict = false;
-      this.flags = 0;
-      this.dmax = 0;
-      this.check = 0;
-      this.total = 0;
-      this.head = null;
-      this.wbits = 0;
-      this.wsize = 0;
-      this.whave = 0;
-      this.wnext = 0;
-      this.window = null;
-      this.hold = 0;
-      this.bits = 0;
-      this.length = 0;
-      this.offset = 0;
-      this.extra = 0;
-      this.lencode = null;
-      this.distcode = null;
-      this.lenbits = 0;
-      this.distbits = 0;
-      this.ncode = 0;
-      this.nlen = 0;
-      this.ndist = 0;
-      this.have = 0;
-      this.next = null;
-      this.lens = new utils3.Buf16(320);
-      this.work = new utils3.Buf16(288);
-      this.lendyn = null;
-      this.distdyn = null;
-      this.sane = 0;
-      this.back = 0;
-      this.was = 0;
-    }
-    function inflateResetKeep(strm) {
-      var state;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      state = strm.state;
-      strm.total_in = strm.total_out = state.total = 0;
-      strm.msg = "";
-      if (state.wrap) {
-        strm.adler = state.wrap & 1;
-      }
-      state.mode = HEAD;
-      state.last = 0;
-      state.havedict = 0;
-      state.dmax = 32768;
-      state.head = null;
-      state.hold = 0;
-      state.bits = 0;
-      state.lencode = state.lendyn = new utils3.Buf32(ENOUGH_LENS);
-      state.distcode = state.distdyn = new utils3.Buf32(ENOUGH_DISTS);
-      state.sane = 1;
-      state.back = -1;
-      return Z_OK;
-    }
-    function inflateReset(strm) {
-      var state;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      state = strm.state;
-      state.wsize = 0;
-      state.whave = 0;
-      state.wnext = 0;
-      return inflateResetKeep(strm);
-    }
-    function inflateReset2(strm, windowBits) {
-      var wrap2;
-      var state;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      state = strm.state;
-      if (windowBits < 0) {
-        wrap2 = 0;
-        windowBits = -windowBits;
-      } else {
-        wrap2 = (windowBits >> 4) + 1;
-        if (windowBits < 48) {
-          windowBits &= 15;
-        }
-      }
-      if (windowBits && (windowBits < 8 || windowBits > 15)) {
-        return Z_STREAM_ERROR;
-      }
-      if (state.window !== null && state.wbits !== windowBits) {
-        state.window = null;
-      }
-      state.wrap = wrap2;
-      state.wbits = windowBits;
-      return inflateReset(strm);
-    }
-    function inflateInit2(strm, windowBits) {
-      var ret;
-      var state;
-      if (!strm) {
-        return Z_STREAM_ERROR;
-      }
-      state = new InflateState();
-      strm.state = state;
-      state.window = null;
-      ret = inflateReset2(strm, windowBits);
-      if (ret !== Z_OK) {
-        strm.state = null;
-      }
-      return ret;
-    }
-    function inflateInit(strm) {
-      return inflateInit2(strm, DEF_WBITS);
-    }
-    var virgin = true;
-    var lenfix;
-    var distfix;
-    function fixedtables(state) {
-      if (virgin) {
-        var sym;
-        lenfix = new utils3.Buf32(512);
-        distfix = new utils3.Buf32(32);
-        sym = 0;
-        while (sym < 144) {
-          state.lens[sym++] = 8;
-        }
-        while (sym < 256) {
-          state.lens[sym++] = 9;
-        }
-        while (sym < 280) {
-          state.lens[sym++] = 7;
-        }
-        while (sym < 288) {
-          state.lens[sym++] = 8;
-        }
-        inflate_table(LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
-        sym = 0;
-        while (sym < 32) {
-          state.lens[sym++] = 5;
-        }
-        inflate_table(DISTS, state.lens, 0, 32, distfix, 0, state.work, { bits: 5 });
-        virgin = false;
-      }
-      state.lencode = lenfix;
-      state.lenbits = 9;
-      state.distcode = distfix;
-      state.distbits = 5;
-    }
-    function updatewindow(strm, src2, end, copy2) {
-      var dist;
-      var state = strm.state;
-      if (state.window === null) {
-        state.wsize = 1 << state.wbits;
-        state.wnext = 0;
-        state.whave = 0;
-        state.window = new utils3.Buf8(state.wsize);
-      }
-      if (copy2 >= state.wsize) {
-        utils3.arraySet(state.window, src2, end - state.wsize, state.wsize, 0);
-        state.wnext = 0;
-        state.whave = state.wsize;
-      } else {
-        dist = state.wsize - state.wnext;
-        if (dist > copy2) {
-          dist = copy2;
-        }
-        utils3.arraySet(state.window, src2, end - copy2, dist, state.wnext);
-        copy2 -= dist;
-        if (copy2) {
-          utils3.arraySet(state.window, src2, end - copy2, copy2, 0);
-          state.wnext = copy2;
-          state.whave = state.wsize;
-        } else {
-          state.wnext += dist;
-          if (state.wnext === state.wsize) {
-            state.wnext = 0;
-          }
-          if (state.whave < state.wsize) {
-            state.whave += dist;
-          }
-        }
-      }
-      return 0;
-    }
-    function inflate2(strm, flush) {
-      var state;
-      var input4, output;
-      var next;
-      var put;
-      var have, left;
-      var hold;
-      var bits4;
-      var _in, _out;
-      var copy2;
-      var from;
-      var from_source;
-      var here = 0;
-      var here_bits, here_op, here_val;
-      var last_bits, last_op, last_val;
-      var len2;
-      var ret;
-      var hbuf = new utils3.Buf8(4);
-      var opts2;
-      var n2;
-      var order = (
-        /* permutation of code lengths */
-        [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
-      );
-      if (!strm || !strm.state || !strm.output || !strm.input && strm.avail_in !== 0) {
-        return Z_STREAM_ERROR;
-      }
-      state = strm.state;
-      if (state.mode === TYPE) {
-        state.mode = TYPEDO;
-      }
-      put = strm.next_out;
-      output = strm.output;
-      left = strm.avail_out;
-      next = strm.next_in;
-      input4 = strm.input;
-      have = strm.avail_in;
-      hold = state.hold;
-      bits4 = state.bits;
-      _in = have;
-      _out = left;
-      ret = Z_OK;
-      inf_leave:
-        for (; ; ) {
-          switch (state.mode) {
-            case HEAD:
-              if (state.wrap === 0) {
-                state.mode = TYPEDO;
-                break;
-              }
-              while (bits4 < 16) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              if (state.wrap & 2 && hold === 35615) {
-                state.check = 0;
-                hbuf[0] = hold & 255;
-                hbuf[1] = hold >>> 8 & 255;
-                state.check = crc32(state.check, hbuf, 2, 0);
-                hold = 0;
-                bits4 = 0;
-                state.mode = FLAGS;
-                break;
-              }
-              state.flags = 0;
-              if (state.head) {
-                state.head.done = false;
-              }
-              if (!(state.wrap & 1) || /* check if zlib header allowed */
-              (((hold & 255) << 8) + (hold >> 8)) % 31) {
-                strm.msg = "incorrect header check";
-                state.mode = BAD;
-                break;
-              }
-              if ((hold & 15) !== Z_DEFLATED) {
-                strm.msg = "unknown compression method";
-                state.mode = BAD;
-                break;
-              }
-              hold >>>= 4;
-              bits4 -= 4;
-              len2 = (hold & 15) + 8;
-              if (state.wbits === 0) {
-                state.wbits = len2;
-              } else if (len2 > state.wbits) {
-                strm.msg = "invalid window size";
-                state.mode = BAD;
-                break;
-              }
-              state.dmax = 1 << len2;
-              strm.adler = state.check = 1;
-              state.mode = hold & 512 ? DICTID : TYPE;
-              hold = 0;
-              bits4 = 0;
-              break;
-            case FLAGS:
-              while (bits4 < 16) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              state.flags = hold;
-              if ((state.flags & 255) !== Z_DEFLATED) {
-                strm.msg = "unknown compression method";
-                state.mode = BAD;
-                break;
-              }
-              if (state.flags & 57344) {
-                strm.msg = "unknown header flags set";
-                state.mode = BAD;
-                break;
-              }
-              if (state.head) {
-                state.head.text = hold >> 8 & 1;
-              }
-              if (state.flags & 512) {
-                hbuf[0] = hold & 255;
-                hbuf[1] = hold >>> 8 & 255;
-                state.check = crc32(state.check, hbuf, 2, 0);
-              }
-              hold = 0;
-              bits4 = 0;
-              state.mode = TIME;
-            /* falls through */
-            case TIME:
-              while (bits4 < 32) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              if (state.head) {
-                state.head.time = hold;
-              }
-              if (state.flags & 512) {
-                hbuf[0] = hold & 255;
-                hbuf[1] = hold >>> 8 & 255;
-                hbuf[2] = hold >>> 16 & 255;
-                hbuf[3] = hold >>> 24 & 255;
-                state.check = crc32(state.check, hbuf, 4, 0);
-              }
-              hold = 0;
-              bits4 = 0;
-              state.mode = OS;
-            /* falls through */
-            case OS:
-              while (bits4 < 16) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              if (state.head) {
-                state.head.xflags = hold & 255;
-                state.head.os = hold >> 8;
-              }
-              if (state.flags & 512) {
-                hbuf[0] = hold & 255;
-                hbuf[1] = hold >>> 8 & 255;
-                state.check = crc32(state.check, hbuf, 2, 0);
-              }
-              hold = 0;
-              bits4 = 0;
-              state.mode = EXLEN;
-            /* falls through */
-            case EXLEN:
-              if (state.flags & 1024) {
-                while (bits4 < 16) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                state.length = hold;
-                if (state.head) {
-                  state.head.extra_len = hold;
-                }
-                if (state.flags & 512) {
-                  hbuf[0] = hold & 255;
-                  hbuf[1] = hold >>> 8 & 255;
-                  state.check = crc32(state.check, hbuf, 2, 0);
-                }
-                hold = 0;
-                bits4 = 0;
-              } else if (state.head) {
-                state.head.extra = null;
-              }
-              state.mode = EXTRA;
-            /* falls through */
-            case EXTRA:
-              if (state.flags & 1024) {
-                copy2 = state.length;
-                if (copy2 > have) {
-                  copy2 = have;
-                }
-                if (copy2) {
-                  if (state.head) {
-                    len2 = state.head.extra_len - state.length;
-                    if (!state.head.extra) {
-                      state.head.extra = new Array(state.head.extra_len);
-                    }
-                    utils3.arraySet(
-                      state.head.extra,
-                      input4,
-                      next,
-                      // extra field is limited to 65536 bytes
-                      // - no need for additional size check
-                      copy2,
-                      /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
-                      len2
-                    );
-                  }
-                  if (state.flags & 512) {
-                    state.check = crc32(state.check, input4, copy2, next);
-                  }
-                  have -= copy2;
-                  next += copy2;
-                  state.length -= copy2;
-                }
-                if (state.length) {
-                  break inf_leave;
-                }
-              }
-              state.length = 0;
-              state.mode = NAME;
-            /* falls through */
-            case NAME:
-              if (state.flags & 2048) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                copy2 = 0;
-                do {
-                  len2 = input4[next + copy2++];
-                  if (state.head && len2 && state.length < 65536) {
-                    state.head.name += String.fromCharCode(len2);
-                  }
-                } while (len2 && copy2 < have);
-                if (state.flags & 512) {
-                  state.check = crc32(state.check, input4, copy2, next);
-                }
-                have -= copy2;
-                next += copy2;
-                if (len2) {
-                  break inf_leave;
-                }
-              } else if (state.head) {
-                state.head.name = null;
-              }
-              state.length = 0;
-              state.mode = COMMENT;
-            /* falls through */
-            case COMMENT:
-              if (state.flags & 4096) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                copy2 = 0;
-                do {
-                  len2 = input4[next + copy2++];
-                  if (state.head && len2 && state.length < 65536) {
-                    state.head.comment += String.fromCharCode(len2);
-                  }
-                } while (len2 && copy2 < have);
-                if (state.flags & 512) {
-                  state.check = crc32(state.check, input4, copy2, next);
-                }
-                have -= copy2;
-                next += copy2;
-                if (len2) {
-                  break inf_leave;
-                }
-              } else if (state.head) {
-                state.head.comment = null;
-              }
-              state.mode = HCRC;
-            /* falls through */
-            case HCRC:
-              if (state.flags & 512) {
-                while (bits4 < 16) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                if (hold !== (state.check & 65535)) {
-                  strm.msg = "header crc mismatch";
-                  state.mode = BAD;
-                  break;
-                }
-                hold = 0;
-                bits4 = 0;
-              }
-              if (state.head) {
-                state.head.hcrc = state.flags >> 9 & 1;
-                state.head.done = true;
-              }
-              strm.adler = state.check = 0;
-              state.mode = TYPE;
-              break;
-            case DICTID:
-              while (bits4 < 32) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              strm.adler = state.check = zswap32(hold);
-              hold = 0;
-              bits4 = 0;
-              state.mode = DICT;
-            /* falls through */
-            case DICT:
-              if (state.havedict === 0) {
-                strm.next_out = put;
-                strm.avail_out = left;
-                strm.next_in = next;
-                strm.avail_in = have;
-                state.hold = hold;
-                state.bits = bits4;
-                return Z_NEED_DICT;
-              }
-              strm.adler = state.check = 1;
-              state.mode = TYPE;
-            /* falls through */
-            case TYPE:
-              if (flush === Z_BLOCK || flush === Z_TREES) {
-                break inf_leave;
-              }
-            /* falls through */
-            case TYPEDO:
-              if (state.last) {
-                hold >>>= bits4 & 7;
-                bits4 -= bits4 & 7;
-                state.mode = CHECK;
-                break;
-              }
-              while (bits4 < 3) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              state.last = hold & 1;
-              hold >>>= 1;
-              bits4 -= 1;
-              switch (hold & 3) {
-                case 0:
-                  state.mode = STORED;
-                  break;
-                case 1:
-                  fixedtables(state);
-                  state.mode = LEN_;
-                  if (flush === Z_TREES) {
-                    hold >>>= 2;
-                    bits4 -= 2;
-                    break inf_leave;
-                  }
-                  break;
-                case 2:
-                  state.mode = TABLE;
-                  break;
-                case 3:
-                  strm.msg = "invalid block type";
-                  state.mode = BAD;
-              }
-              hold >>>= 2;
-              bits4 -= 2;
-              break;
-            case STORED:
-              hold >>>= bits4 & 7;
-              bits4 -= bits4 & 7;
-              while (bits4 < 32) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              if ((hold & 65535) !== (hold >>> 16 ^ 65535)) {
-                strm.msg = "invalid stored block lengths";
-                state.mode = BAD;
-                break;
-              }
-              state.length = hold & 65535;
-              hold = 0;
-              bits4 = 0;
-              state.mode = COPY_;
-              if (flush === Z_TREES) {
-                break inf_leave;
-              }
-            /* falls through */
-            case COPY_:
-              state.mode = COPY;
-            /* falls through */
-            case COPY:
-              copy2 = state.length;
-              if (copy2) {
-                if (copy2 > have) {
-                  copy2 = have;
-                }
-                if (copy2 > left) {
-                  copy2 = left;
-                }
-                if (copy2 === 0) {
-                  break inf_leave;
-                }
-                utils3.arraySet(output, input4, next, copy2, put);
-                have -= copy2;
-                next += copy2;
-                left -= copy2;
-                put += copy2;
-                state.length -= copy2;
-                break;
-              }
-              state.mode = TYPE;
-              break;
-            case TABLE:
-              while (bits4 < 14) {
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              state.nlen = (hold & 31) + 257;
-              hold >>>= 5;
-              bits4 -= 5;
-              state.ndist = (hold & 31) + 1;
-              hold >>>= 5;
-              bits4 -= 5;
-              state.ncode = (hold & 15) + 4;
-              hold >>>= 4;
-              bits4 -= 4;
-              if (state.nlen > 286 || state.ndist > 30) {
-                strm.msg = "too many length or distance symbols";
-                state.mode = BAD;
-                break;
-              }
-              state.have = 0;
-              state.mode = LENLENS;
-            /* falls through */
-            case LENLENS:
-              while (state.have < state.ncode) {
-                while (bits4 < 3) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                state.lens[order[state.have++]] = hold & 7;
-                hold >>>= 3;
-                bits4 -= 3;
-              }
-              while (state.have < 19) {
-                state.lens[order[state.have++]] = 0;
-              }
-              state.lencode = state.lendyn;
-              state.lenbits = 7;
-              opts2 = { bits: state.lenbits };
-              ret = inflate_table(CODES, state.lens, 0, 19, state.lencode, 0, state.work, opts2);
-              state.lenbits = opts2.bits;
-              if (ret) {
-                strm.msg = "invalid code lengths set";
-                state.mode = BAD;
-                break;
-              }
-              state.have = 0;
-              state.mode = CODELENS;
-            /* falls through */
-            case CODELENS:
-              while (state.have < state.nlen + state.ndist) {
-                for (; ; ) {
-                  here = state.lencode[hold & (1 << state.lenbits) - 1];
-                  here_bits = here >>> 24;
-                  here_op = here >>> 16 & 255;
-                  here_val = here & 65535;
-                  if (here_bits <= bits4) {
-                    break;
-                  }
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                if (here_val < 16) {
-                  hold >>>= here_bits;
-                  bits4 -= here_bits;
-                  state.lens[state.have++] = here_val;
-                } else {
-                  if (here_val === 16) {
-                    n2 = here_bits + 2;
-                    while (bits4 < n2) {
-                      if (have === 0) {
-                        break inf_leave;
-                      }
-                      have--;
-                      hold += input4[next++] << bits4;
-                      bits4 += 8;
-                    }
-                    hold >>>= here_bits;
-                    bits4 -= here_bits;
-                    if (state.have === 0) {
-                      strm.msg = "invalid bit length repeat";
-                      state.mode = BAD;
-                      break;
-                    }
-                    len2 = state.lens[state.have - 1];
-                    copy2 = 3 + (hold & 3);
-                    hold >>>= 2;
-                    bits4 -= 2;
-                  } else if (here_val === 17) {
-                    n2 = here_bits + 3;
-                    while (bits4 < n2) {
-                      if (have === 0) {
-                        break inf_leave;
-                      }
-                      have--;
-                      hold += input4[next++] << bits4;
-                      bits4 += 8;
-                    }
-                    hold >>>= here_bits;
-                    bits4 -= here_bits;
-                    len2 = 0;
-                    copy2 = 3 + (hold & 7);
-                    hold >>>= 3;
-                    bits4 -= 3;
-                  } else {
-                    n2 = here_bits + 7;
-                    while (bits4 < n2) {
-                      if (have === 0) {
-                        break inf_leave;
-                      }
-                      have--;
-                      hold += input4[next++] << bits4;
-                      bits4 += 8;
-                    }
-                    hold >>>= here_bits;
-                    bits4 -= here_bits;
-                    len2 = 0;
-                    copy2 = 11 + (hold & 127);
-                    hold >>>= 7;
-                    bits4 -= 7;
-                  }
-                  if (state.have + copy2 > state.nlen + state.ndist) {
-                    strm.msg = "invalid bit length repeat";
-                    state.mode = BAD;
-                    break;
-                  }
-                  while (copy2--) {
-                    state.lens[state.have++] = len2;
-                  }
-                }
-              }
-              if (state.mode === BAD) {
-                break;
-              }
-              if (state.lens[256] === 0) {
-                strm.msg = "invalid code -- missing end-of-block";
-                state.mode = BAD;
-                break;
-              }
-              state.lenbits = 9;
-              opts2 = { bits: state.lenbits };
-              ret = inflate_table(LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts2);
-              state.lenbits = opts2.bits;
-              if (ret) {
-                strm.msg = "invalid literal/lengths set";
-                state.mode = BAD;
-                break;
-              }
-              state.distbits = 6;
-              state.distcode = state.distdyn;
-              opts2 = { bits: state.distbits };
-              ret = inflate_table(DISTS, state.lens, state.nlen, state.ndist, state.distcode, 0, state.work, opts2);
-              state.distbits = opts2.bits;
-              if (ret) {
-                strm.msg = "invalid distances set";
-                state.mode = BAD;
-                break;
-              }
-              state.mode = LEN_;
-              if (flush === Z_TREES) {
-                break inf_leave;
-              }
-            /* falls through */
-            case LEN_:
-              state.mode = LEN;
-            /* falls through */
-            case LEN:
-              if (have >= 6 && left >= 258) {
-                strm.next_out = put;
-                strm.avail_out = left;
-                strm.next_in = next;
-                strm.avail_in = have;
-                state.hold = hold;
-                state.bits = bits4;
-                inflate_fast(strm, _out);
-                put = strm.next_out;
-                output = strm.output;
-                left = strm.avail_out;
-                next = strm.next_in;
-                input4 = strm.input;
-                have = strm.avail_in;
-                hold = state.hold;
-                bits4 = state.bits;
-                if (state.mode === TYPE) {
-                  state.back = -1;
-                }
-                break;
-              }
-              state.back = 0;
-              for (; ; ) {
-                here = state.lencode[hold & (1 << state.lenbits) - 1];
-                here_bits = here >>> 24;
-                here_op = here >>> 16 & 255;
-                here_val = here & 65535;
-                if (here_bits <= bits4) {
-                  break;
-                }
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              if (here_op && (here_op & 240) === 0) {
-                last_bits = here_bits;
-                last_op = here_op;
-                last_val = here_val;
-                for (; ; ) {
-                  here = state.lencode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
-                  here_bits = here >>> 24;
-                  here_op = here >>> 16 & 255;
-                  here_val = here & 65535;
-                  if (last_bits + here_bits <= bits4) {
-                    break;
-                  }
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                hold >>>= last_bits;
-                bits4 -= last_bits;
-                state.back += last_bits;
-              }
-              hold >>>= here_bits;
-              bits4 -= here_bits;
-              state.back += here_bits;
-              state.length = here_val;
-              if (here_op === 0) {
-                state.mode = LIT;
-                break;
-              }
-              if (here_op & 32) {
-                state.back = -1;
-                state.mode = TYPE;
-                break;
-              }
-              if (here_op & 64) {
-                strm.msg = "invalid literal/length code";
-                state.mode = BAD;
-                break;
-              }
-              state.extra = here_op & 15;
-              state.mode = LENEXT;
-            /* falls through */
-            case LENEXT:
-              if (state.extra) {
-                n2 = state.extra;
-                while (bits4 < n2) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                state.length += hold & (1 << state.extra) - 1;
-                hold >>>= state.extra;
-                bits4 -= state.extra;
-                state.back += state.extra;
-              }
-              state.was = state.length;
-              state.mode = DIST;
-            /* falls through */
-            case DIST:
-              for (; ; ) {
-                here = state.distcode[hold & (1 << state.distbits) - 1];
-                here_bits = here >>> 24;
-                here_op = here >>> 16 & 255;
-                here_val = here & 65535;
-                if (here_bits <= bits4) {
-                  break;
-                }
-                if (have === 0) {
-                  break inf_leave;
-                }
-                have--;
-                hold += input4[next++] << bits4;
-                bits4 += 8;
-              }
-              if ((here_op & 240) === 0) {
-                last_bits = here_bits;
-                last_op = here_op;
-                last_val = here_val;
-                for (; ; ) {
-                  here = state.distcode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
-                  here_bits = here >>> 24;
-                  here_op = here >>> 16 & 255;
-                  here_val = here & 65535;
-                  if (last_bits + here_bits <= bits4) {
-                    break;
-                  }
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                hold >>>= last_bits;
-                bits4 -= last_bits;
-                state.back += last_bits;
-              }
-              hold >>>= here_bits;
-              bits4 -= here_bits;
-              state.back += here_bits;
-              if (here_op & 64) {
-                strm.msg = "invalid distance code";
-                state.mode = BAD;
-                break;
-              }
-              state.offset = here_val;
-              state.extra = here_op & 15;
-              state.mode = DISTEXT;
-            /* falls through */
-            case DISTEXT:
-              if (state.extra) {
-                n2 = state.extra;
-                while (bits4 < n2) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                state.offset += hold & (1 << state.extra) - 1;
-                hold >>>= state.extra;
-                bits4 -= state.extra;
-                state.back += state.extra;
-              }
-              if (state.offset > state.dmax) {
-                strm.msg = "invalid distance too far back";
-                state.mode = BAD;
-                break;
-              }
-              state.mode = MATCH;
-            /* falls through */
-            case MATCH:
-              if (left === 0) {
-                break inf_leave;
-              }
-              copy2 = _out - left;
-              if (state.offset > copy2) {
-                copy2 = state.offset - copy2;
-                if (copy2 > state.whave) {
-                  if (state.sane) {
-                    strm.msg = "invalid distance too far back";
-                    state.mode = BAD;
-                    break;
-                  }
-                }
-                if (copy2 > state.wnext) {
-                  copy2 -= state.wnext;
-                  from = state.wsize - copy2;
-                } else {
-                  from = state.wnext - copy2;
-                }
-                if (copy2 > state.length) {
-                  copy2 = state.length;
-                }
-                from_source = state.window;
-              } else {
-                from_source = output;
-                from = put - state.offset;
-                copy2 = state.length;
-              }
-              if (copy2 > left) {
-                copy2 = left;
-              }
-              left -= copy2;
-              state.length -= copy2;
-              do {
-                output[put++] = from_source[from++];
-              } while (--copy2);
-              if (state.length === 0) {
-                state.mode = LEN;
-              }
-              break;
-            case LIT:
-              if (left === 0) {
-                break inf_leave;
-              }
-              output[put++] = state.length;
-              left--;
-              state.mode = LEN;
-              break;
-            case CHECK:
-              if (state.wrap) {
-                while (bits4 < 32) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold |= input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                _out -= left;
-                strm.total_out += _out;
-                state.total += _out;
-                if (_out) {
-                  strm.adler = state.check = /*UPDATE(state.check, put - _out, _out);*/
-                  state.flags ? crc32(state.check, output, _out, put - _out) : adler32(state.check, output, _out, put - _out);
-                }
-                _out = left;
-                if ((state.flags ? hold : zswap32(hold)) !== state.check) {
-                  strm.msg = "incorrect data check";
-                  state.mode = BAD;
-                  break;
-                }
-                hold = 0;
-                bits4 = 0;
-              }
-              state.mode = LENGTH;
-            /* falls through */
-            case LENGTH:
-              if (state.wrap && state.flags) {
-                while (bits4 < 32) {
-                  if (have === 0) {
-                    break inf_leave;
-                  }
-                  have--;
-                  hold += input4[next++] << bits4;
-                  bits4 += 8;
-                }
-                if (hold !== (state.total & 4294967295)) {
-                  strm.msg = "incorrect length check";
-                  state.mode = BAD;
-                  break;
-                }
-                hold = 0;
-                bits4 = 0;
-              }
-              state.mode = DONE;
-            /* falls through */
-            case DONE:
-              ret = Z_STREAM_END;
-              break inf_leave;
-            case BAD:
-              ret = Z_DATA_ERROR;
-              break inf_leave;
-            case MEM:
-              return Z_MEM_ERROR;
-            case SYNC:
-            /* falls through */
-            default:
-              return Z_STREAM_ERROR;
-          }
-        }
-      strm.next_out = put;
-      strm.avail_out = left;
-      strm.next_in = next;
-      strm.avail_in = have;
-      state.hold = hold;
-      state.bits = bits4;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
-        if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
-          state.mode = MEM;
-          return Z_MEM_ERROR;
-        }
-      }
-      _in -= strm.avail_in;
-      _out -= strm.avail_out;
-      strm.total_in += _in;
-      strm.total_out += _out;
-      state.total += _out;
-      if (state.wrap && _out) {
-        strm.adler = state.check = /*UPDATE(state.check, strm.next_out - _out, _out);*/
-        state.flags ? crc32(state.check, output, _out, strm.next_out - _out) : adler32(state.check, output, _out, strm.next_out - _out);
-      }
-      strm.data_type = state.bits + (state.last ? 64 : 0) + (state.mode === TYPE ? 128 : 0) + (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
-      if ((_in === 0 && _out === 0 || flush === Z_FINISH) && ret === Z_OK) {
-        ret = Z_BUF_ERROR;
-      }
-      return ret;
-    }
-    function inflateEnd(strm) {
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      var state = strm.state;
-      if (state.window) {
-        state.window = null;
-      }
-      strm.state = null;
-      return Z_OK;
-    }
-    function inflateGetHeader(strm, head2) {
-      var state;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      state = strm.state;
-      if ((state.wrap & 2) === 0) {
-        return Z_STREAM_ERROR;
-      }
-      state.head = head2;
-      head2.done = false;
-      return Z_OK;
-    }
-    function inflateSetDictionary(strm, dictionary2) {
-      var dictLength = dictionary2.length;
-      var state;
-      var dictid;
-      var ret;
-      if (!strm || !strm.state) {
-        return Z_STREAM_ERROR;
-      }
-      state = strm.state;
-      if (state.wrap !== 0 && state.mode !== DICT) {
-        return Z_STREAM_ERROR;
-      }
-      if (state.mode === DICT) {
-        dictid = 1;
-        dictid = adler32(dictid, dictionary2, dictLength, 0);
-        if (dictid !== state.check) {
-          return Z_DATA_ERROR;
-        }
-      }
-      ret = updatewindow(strm, dictionary2, dictLength, dictLength);
-      if (ret) {
-        state.mode = MEM;
-        return Z_MEM_ERROR;
-      }
-      state.havedict = 1;
-      return Z_OK;
-    }
-    exports.inflateReset = inflateReset;
-    exports.inflateReset2 = inflateReset2;
-    exports.inflateResetKeep = inflateResetKeep;
-    exports.inflateInit = inflateInit;
-    exports.inflateInit2 = inflateInit2;
-    exports.inflate = inflate2;
-    exports.inflateEnd = inflateEnd;
-    exports.inflateGetHeader = inflateGetHeader;
-    exports.inflateSetDictionary = inflateSetDictionary;
-    exports.inflateInfo = "pako inflate (from Nodeca project)";
-  }
-});
-
-// node_modules/pako/lib/zlib/constants.js
-var require_constants = __commonJS({
-  "node_modules/pako/lib/zlib/constants.js"(exports, module) {
-    "use strict";
-    module.exports = {
-      /* Allowed flush values; see deflate() and inflate() below for details */
-      Z_NO_FLUSH: 0,
-      Z_PARTIAL_FLUSH: 1,
-      Z_SYNC_FLUSH: 2,
-      Z_FULL_FLUSH: 3,
-      Z_FINISH: 4,
-      Z_BLOCK: 5,
-      Z_TREES: 6,
-      /* Return codes for the compression/decompression functions. Negative values
-      * are errors, positive values are used for special but normal events.
-      */
-      Z_OK: 0,
-      Z_STREAM_END: 1,
-      Z_NEED_DICT: 2,
-      Z_ERRNO: -1,
-      Z_STREAM_ERROR: -2,
-      Z_DATA_ERROR: -3,
-      //Z_MEM_ERROR:     -4,
-      Z_BUF_ERROR: -5,
-      //Z_VERSION_ERROR: -6,
-      /* compression levels */
-      Z_NO_COMPRESSION: 0,
-      Z_BEST_SPEED: 1,
-      Z_BEST_COMPRESSION: 9,
-      Z_DEFAULT_COMPRESSION: -1,
-      Z_FILTERED: 1,
-      Z_HUFFMAN_ONLY: 2,
-      Z_RLE: 3,
-      Z_FIXED: 4,
-      Z_DEFAULT_STRATEGY: 0,
-      /* Possible values of the data_type field (though see inflate()) */
-      Z_BINARY: 0,
-      Z_TEXT: 1,
-      //Z_ASCII:                1, // = Z_TEXT (deprecated)
-      Z_UNKNOWN: 2,
-      /* The deflate compression method */
-      Z_DEFLATED: 8
-      //Z_NULL:                 null // Use -1 or null inline, depending on var type
-    };
-  }
-});
-
-// node_modules/pako/lib/zlib/gzheader.js
-var require_gzheader = __commonJS({
-  "node_modules/pako/lib/zlib/gzheader.js"(exports, module) {
-    "use strict";
-    function GZheader() {
-      this.text = 0;
-      this.time = 0;
-      this.xflags = 0;
-      this.os = 0;
-      this.extra = null;
-      this.extra_len = 0;
-      this.name = "";
-      this.comment = "";
-      this.hcrc = 0;
-      this.done = false;
-    }
-    module.exports = GZheader;
-  }
-});
-
-// node_modules/pako/lib/inflate.js
-var require_inflate2 = __commonJS({
-  "node_modules/pako/lib/inflate.js"(exports) {
-    "use strict";
-    var zlib_inflate = require_inflate();
-    var utils3 = require_common();
-    var strings = require_strings();
-    var c = require_constants();
-    var msg = require_messages();
-    var ZStream = require_zstream();
-    var GZheader = require_gzheader();
-    var toString = Object.prototype.toString;
-    function Inflate2(options2) {
-      if (!(this instanceof Inflate2)) return new Inflate2(options2);
-      this.options = utils3.assign({
-        chunkSize: 16384,
-        windowBits: 0,
-        to: ""
-      }, options2 || {});
-      var opt = this.options;
-      if (opt.raw && opt.windowBits >= 0 && opt.windowBits < 16) {
-        opt.windowBits = -opt.windowBits;
-        if (opt.windowBits === 0) {
-          opt.windowBits = -15;
-        }
-      }
-      if (opt.windowBits >= 0 && opt.windowBits < 16 && !(options2 && options2.windowBits)) {
-        opt.windowBits += 32;
-      }
-      if (opt.windowBits > 15 && opt.windowBits < 48) {
-        if ((opt.windowBits & 15) === 0) {
-          opt.windowBits |= 15;
-        }
-      }
-      this.err = 0;
-      this.msg = "";
-      this.ended = false;
-      this.chunks = [];
-      this.strm = new ZStream();
-      this.strm.avail_out = 0;
-      var status2 = zlib_inflate.inflateInit2(
-        this.strm,
-        opt.windowBits
-      );
-      if (status2 !== c.Z_OK) {
-        throw new Error(msg[status2]);
-      }
-      this.header = new GZheader();
-      zlib_inflate.inflateGetHeader(this.strm, this.header);
-      if (opt.dictionary) {
-        if (typeof opt.dictionary === "string") {
-          opt.dictionary = strings.string2buf(opt.dictionary);
-        } else if (toString.call(opt.dictionary) === "[object ArrayBuffer]") {
-          opt.dictionary = new Uint8Array(opt.dictionary);
-        }
-        if (opt.raw) {
-          status2 = zlib_inflate.inflateSetDictionary(this.strm, opt.dictionary);
-          if (status2 !== c.Z_OK) {
-            throw new Error(msg[status2]);
-          }
-        }
-      }
-    }
-    Inflate2.prototype.push = function(data2, mode) {
-      var strm = this.strm;
-      var chunkSize = this.options.chunkSize;
-      var dictionary2 = this.options.dictionary;
-      var status2, _mode;
-      var next_out_utf8, tail, utf8str;
-      var allowBufError = false;
-      if (this.ended) {
-        return false;
-      }
-      _mode = mode === ~~mode ? mode : mode === true ? c.Z_FINISH : c.Z_NO_FLUSH;
-      if (typeof data2 === "string") {
-        strm.input = strings.binstring2buf(data2);
-      } else if (toString.call(data2) === "[object ArrayBuffer]") {
-        strm.input = new Uint8Array(data2);
-      } else {
-        strm.input = data2;
-      }
-      strm.next_in = 0;
-      strm.avail_in = strm.input.length;
-      do {
-        if (strm.avail_out === 0) {
-          strm.output = new utils3.Buf8(chunkSize);
-          strm.next_out = 0;
-          strm.avail_out = chunkSize;
-        }
-        status2 = zlib_inflate.inflate(strm, c.Z_NO_FLUSH);
-        if (status2 === c.Z_NEED_DICT && dictionary2) {
-          status2 = zlib_inflate.inflateSetDictionary(this.strm, dictionary2);
-        }
-        if (status2 === c.Z_BUF_ERROR && allowBufError === true) {
-          status2 = c.Z_OK;
-          allowBufError = false;
-        }
-        if (status2 !== c.Z_STREAM_END && status2 !== c.Z_OK) {
-          this.onEnd(status2);
-          this.ended = true;
-          return false;
-        }
-        if (strm.next_out) {
-          if (strm.avail_out === 0 || status2 === c.Z_STREAM_END || strm.avail_in === 0 && (_mode === c.Z_FINISH || _mode === c.Z_SYNC_FLUSH)) {
-            if (this.options.to === "string") {
-              next_out_utf8 = strings.utf8border(strm.output, strm.next_out);
-              tail = strm.next_out - next_out_utf8;
-              utf8str = strings.buf2string(strm.output, next_out_utf8);
-              strm.next_out = tail;
-              strm.avail_out = chunkSize - tail;
-              if (tail) {
-                utils3.arraySet(strm.output, strm.output, next_out_utf8, tail, 0);
-              }
-              this.onData(utf8str);
-            } else {
-              this.onData(utils3.shrinkBuf(strm.output, strm.next_out));
-            }
-          }
-        }
-        if (strm.avail_in === 0 && strm.avail_out === 0) {
-          allowBufError = true;
-        }
-      } while ((strm.avail_in > 0 || strm.avail_out === 0) && status2 !== c.Z_STREAM_END);
-      if (status2 === c.Z_STREAM_END) {
-        _mode = c.Z_FINISH;
-      }
-      if (_mode === c.Z_FINISH) {
-        status2 = zlib_inflate.inflateEnd(this.strm);
-        this.onEnd(status2);
-        this.ended = true;
-        return status2 === c.Z_OK;
-      }
-      if (_mode === c.Z_SYNC_FLUSH) {
-        this.onEnd(c.Z_OK);
-        strm.avail_out = 0;
-        return true;
-      }
-      return true;
-    };
-    Inflate2.prototype.onData = function(chunk) {
-      this.chunks.push(chunk);
-    };
-    Inflate2.prototype.onEnd = function(status2) {
-      if (status2 === c.Z_OK) {
-        if (this.options.to === "string") {
-          this.result = this.chunks.join("");
-        } else {
-          this.result = utils3.flattenChunks(this.chunks);
-        }
-      }
-      this.chunks = [];
-      this.err = status2;
-      this.msg = this.strm.msg;
-    };
-    function inflate2(input4, options2) {
-      var inflator = new Inflate2(options2);
-      inflator.push(input4, true);
-      if (inflator.err) {
-        throw inflator.msg || msg[inflator.err];
-      }
-      return inflator.result;
-    }
-    function inflateRaw(input4, options2) {
-      options2 = options2 || {};
-      options2.raw = true;
-      return inflate2(input4, options2);
-    }
-    exports.Inflate = Inflate2;
-    exports.inflate = inflate2;
-    exports.inflateRaw = inflateRaw;
-    exports.ungzip = inflate2;
-  }
-});
-
-// node_modules/pako/index.js
-var require_pako = __commonJS({
-  "node_modules/pako/index.js"(exports, module) {
-    "use strict";
-    var assign = require_common().assign;
-    var deflate = require_deflate2();
-    var inflate2 = require_inflate2();
-    var constants = require_constants();
-    var pako6 = {};
-    assign(pako6, deflate, inflate2, constants);
-    module.exports = pako6;
-  }
-});
-
 // node_modules/exceljs/dist/exceljs.min.js
 var require_exceljs_min = __commonJS({
   "node_modules/exceljs/dist/exceljs.min.js"(exports, module) {
@@ -27965,6 +23742,4229 @@ var require_exceljs_min = __commonJS({
   }
 });
 
+// node_modules/pako/lib/utils/common.js
+var require_common = __commonJS({
+  "node_modules/pako/lib/utils/common.js"(exports) {
+    "use strict";
+    var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
+    function _has(obj, key4) {
+      return Object.prototype.hasOwnProperty.call(obj, key4);
+    }
+    exports.assign = function(obj) {
+      var sources = Array.prototype.slice.call(arguments, 1);
+      while (sources.length) {
+        var source = sources.shift();
+        if (!source) {
+          continue;
+        }
+        if (typeof source !== "object") {
+          throw new TypeError(source + "must be non-object");
+        }
+        for (var p in source) {
+          if (_has(source, p)) {
+            obj[p] = source[p];
+          }
+        }
+      }
+      return obj;
+    };
+    exports.shrinkBuf = function(buf, size) {
+      if (buf.length === size) {
+        return buf;
+      }
+      if (buf.subarray) {
+        return buf.subarray(0, size);
+      }
+      buf.length = size;
+      return buf;
+    };
+    var fnTyped = {
+      arraySet: function(dest, src2, src_offs, len2, dest_offs) {
+        if (src2.subarray && dest.subarray) {
+          dest.set(src2.subarray(src_offs, src_offs + len2), dest_offs);
+          return;
+        }
+        for (var i = 0; i < len2; i++) {
+          dest[dest_offs + i] = src2[src_offs + i];
+        }
+      },
+      // Join array of chunks to single array.
+      flattenChunks: function(chunks) {
+        var i, l, len2, pos, chunk, result2;
+        len2 = 0;
+        for (i = 0, l = chunks.length; i < l; i++) {
+          len2 += chunks[i].length;
+        }
+        result2 = new Uint8Array(len2);
+        pos = 0;
+        for (i = 0, l = chunks.length; i < l; i++) {
+          chunk = chunks[i];
+          result2.set(chunk, pos);
+          pos += chunk.length;
+        }
+        return result2;
+      }
+    };
+    var fnUntyped = {
+      arraySet: function(dest, src2, src_offs, len2, dest_offs) {
+        for (var i = 0; i < len2; i++) {
+          dest[dest_offs + i] = src2[src_offs + i];
+        }
+      },
+      // Join array of chunks to single array.
+      flattenChunks: function(chunks) {
+        return [].concat.apply([], chunks);
+      }
+    };
+    exports.setTyped = function(on2) {
+      if (on2) {
+        exports.Buf8 = Uint8Array;
+        exports.Buf16 = Uint16Array;
+        exports.Buf32 = Int32Array;
+        exports.assign(exports, fnTyped);
+      } else {
+        exports.Buf8 = Array;
+        exports.Buf16 = Array;
+        exports.Buf32 = Array;
+        exports.assign(exports, fnUntyped);
+      }
+    };
+    exports.setTyped(TYPED_OK);
+  }
+});
+
+// node_modules/pako/lib/zlib/trees.js
+var require_trees = __commonJS({
+  "node_modules/pako/lib/zlib/trees.js"(exports) {
+    "use strict";
+    var utils3 = require_common();
+    var Z_FIXED = 4;
+    var Z_BINARY = 0;
+    var Z_TEXT = 1;
+    var Z_UNKNOWN = 2;
+    function zero(buf) {
+      var len2 = buf.length;
+      while (--len2 >= 0) {
+        buf[len2] = 0;
+      }
+    }
+    var STORED_BLOCK = 0;
+    var STATIC_TREES = 1;
+    var DYN_TREES = 2;
+    var MIN_MATCH = 3;
+    var MAX_MATCH = 258;
+    var LENGTH_CODES = 29;
+    var LITERALS = 256;
+    var L_CODES = LITERALS + 1 + LENGTH_CODES;
+    var D_CODES = 30;
+    var BL_CODES = 19;
+    var HEAP_SIZE = 2 * L_CODES + 1;
+    var MAX_BITS = 15;
+    var Buf_size = 16;
+    var MAX_BL_BITS = 7;
+    var END_BLOCK = 256;
+    var REP_3_6 = 16;
+    var REPZ_3_10 = 17;
+    var REPZ_11_138 = 18;
+    var extra_lbits = (
+      /* extra bits for each length code */
+      [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
+    );
+    var extra_dbits = (
+      /* extra bits for each distance code */
+      [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
+    );
+    var extra_blbits = (
+      /* extra bits for each bit length code */
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7]
+    );
+    var bl_order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    var DIST_CODE_LEN = 512;
+    var static_ltree = new Array((L_CODES + 2) * 2);
+    zero(static_ltree);
+    var static_dtree = new Array(D_CODES * 2);
+    zero(static_dtree);
+    var _dist_code = new Array(DIST_CODE_LEN);
+    zero(_dist_code);
+    var _length_code = new Array(MAX_MATCH - MIN_MATCH + 1);
+    zero(_length_code);
+    var base_length = new Array(LENGTH_CODES);
+    zero(base_length);
+    var base_dist = new Array(D_CODES);
+    zero(base_dist);
+    function StaticTreeDesc(static_tree, extra_bits, extra_base, elems, max_length) {
+      this.static_tree = static_tree;
+      this.extra_bits = extra_bits;
+      this.extra_base = extra_base;
+      this.elems = elems;
+      this.max_length = max_length;
+      this.has_stree = static_tree && static_tree.length;
+    }
+    var static_l_desc;
+    var static_d_desc;
+    var static_bl_desc;
+    function TreeDesc(dyn_tree, stat_desc) {
+      this.dyn_tree = dyn_tree;
+      this.max_code = 0;
+      this.stat_desc = stat_desc;
+    }
+    function d_code(dist) {
+      return dist < 256 ? _dist_code[dist] : _dist_code[256 + (dist >>> 7)];
+    }
+    function put_short(s2, w) {
+      s2.pending_buf[s2.pending++] = w & 255;
+      s2.pending_buf[s2.pending++] = w >>> 8 & 255;
+    }
+    function send_bits(s2, value2, length) {
+      if (s2.bi_valid > Buf_size - length) {
+        s2.bi_buf |= value2 << s2.bi_valid & 65535;
+        put_short(s2, s2.bi_buf);
+        s2.bi_buf = value2 >> Buf_size - s2.bi_valid;
+        s2.bi_valid += length - Buf_size;
+      } else {
+        s2.bi_buf |= value2 << s2.bi_valid & 65535;
+        s2.bi_valid += length;
+      }
+    }
+    function send_code(s2, c, tree) {
+      send_bits(
+        s2,
+        tree[c * 2],
+        tree[c * 2 + 1]
+        /*.Len*/
+      );
+    }
+    function bi_reverse(code3, len2) {
+      var res = 0;
+      do {
+        res |= code3 & 1;
+        code3 >>>= 1;
+        res <<= 1;
+      } while (--len2 > 0);
+      return res >>> 1;
+    }
+    function bi_flush(s2) {
+      if (s2.bi_valid === 16) {
+        put_short(s2, s2.bi_buf);
+        s2.bi_buf = 0;
+        s2.bi_valid = 0;
+      } else if (s2.bi_valid >= 8) {
+        s2.pending_buf[s2.pending++] = s2.bi_buf & 255;
+        s2.bi_buf >>= 8;
+        s2.bi_valid -= 8;
+      }
+    }
+    function gen_bitlen(s2, desc) {
+      var tree = desc.dyn_tree;
+      var max_code = desc.max_code;
+      var stree = desc.stat_desc.static_tree;
+      var has_stree = desc.stat_desc.has_stree;
+      var extra = desc.stat_desc.extra_bits;
+      var base = desc.stat_desc.extra_base;
+      var max_length = desc.stat_desc.max_length;
+      var h;
+      var n2, m;
+      var bits4;
+      var xbits;
+      var f;
+      var overflow = 0;
+      for (bits4 = 0; bits4 <= MAX_BITS; bits4++) {
+        s2.bl_count[bits4] = 0;
+      }
+      tree[s2.heap[s2.heap_max] * 2 + 1] = 0;
+      for (h = s2.heap_max + 1; h < HEAP_SIZE; h++) {
+        n2 = s2.heap[h];
+        bits4 = tree[tree[n2 * 2 + 1] * 2 + 1] + 1;
+        if (bits4 > max_length) {
+          bits4 = max_length;
+          overflow++;
+        }
+        tree[n2 * 2 + 1] = bits4;
+        if (n2 > max_code) {
+          continue;
+        }
+        s2.bl_count[bits4]++;
+        xbits = 0;
+        if (n2 >= base) {
+          xbits = extra[n2 - base];
+        }
+        f = tree[n2 * 2];
+        s2.opt_len += f * (bits4 + xbits);
+        if (has_stree) {
+          s2.static_len += f * (stree[n2 * 2 + 1] + xbits);
+        }
+      }
+      if (overflow === 0) {
+        return;
+      }
+      do {
+        bits4 = max_length - 1;
+        while (s2.bl_count[bits4] === 0) {
+          bits4--;
+        }
+        s2.bl_count[bits4]--;
+        s2.bl_count[bits4 + 1] += 2;
+        s2.bl_count[max_length]--;
+        overflow -= 2;
+      } while (overflow > 0);
+      for (bits4 = max_length; bits4 !== 0; bits4--) {
+        n2 = s2.bl_count[bits4];
+        while (n2 !== 0) {
+          m = s2.heap[--h];
+          if (m > max_code) {
+            continue;
+          }
+          if (tree[m * 2 + 1] !== bits4) {
+            s2.opt_len += (bits4 - tree[m * 2 + 1]) * tree[m * 2];
+            tree[m * 2 + 1] = bits4;
+          }
+          n2--;
+        }
+      }
+    }
+    function gen_codes(tree, max_code, bl_count) {
+      var next_code = new Array(MAX_BITS + 1);
+      var code3 = 0;
+      var bits4;
+      var n2;
+      for (bits4 = 1; bits4 <= MAX_BITS; bits4++) {
+        next_code[bits4] = code3 = code3 + bl_count[bits4 - 1] << 1;
+      }
+      for (n2 = 0; n2 <= max_code; n2++) {
+        var len2 = tree[n2 * 2 + 1];
+        if (len2 === 0) {
+          continue;
+        }
+        tree[n2 * 2] = bi_reverse(next_code[len2]++, len2);
+      }
+    }
+    function tr_static_init() {
+      var n2;
+      var bits4;
+      var length;
+      var code3;
+      var dist;
+      var bl_count = new Array(MAX_BITS + 1);
+      length = 0;
+      for (code3 = 0; code3 < LENGTH_CODES - 1; code3++) {
+        base_length[code3] = length;
+        for (n2 = 0; n2 < 1 << extra_lbits[code3]; n2++) {
+          _length_code[length++] = code3;
+        }
+      }
+      _length_code[length - 1] = code3;
+      dist = 0;
+      for (code3 = 0; code3 < 16; code3++) {
+        base_dist[code3] = dist;
+        for (n2 = 0; n2 < 1 << extra_dbits[code3]; n2++) {
+          _dist_code[dist++] = code3;
+        }
+      }
+      dist >>= 7;
+      for (; code3 < D_CODES; code3++) {
+        base_dist[code3] = dist << 7;
+        for (n2 = 0; n2 < 1 << extra_dbits[code3] - 7; n2++) {
+          _dist_code[256 + dist++] = code3;
+        }
+      }
+      for (bits4 = 0; bits4 <= MAX_BITS; bits4++) {
+        bl_count[bits4] = 0;
+      }
+      n2 = 0;
+      while (n2 <= 143) {
+        static_ltree[n2 * 2 + 1] = 8;
+        n2++;
+        bl_count[8]++;
+      }
+      while (n2 <= 255) {
+        static_ltree[n2 * 2 + 1] = 9;
+        n2++;
+        bl_count[9]++;
+      }
+      while (n2 <= 279) {
+        static_ltree[n2 * 2 + 1] = 7;
+        n2++;
+        bl_count[7]++;
+      }
+      while (n2 <= 287) {
+        static_ltree[n2 * 2 + 1] = 8;
+        n2++;
+        bl_count[8]++;
+      }
+      gen_codes(static_ltree, L_CODES + 1, bl_count);
+      for (n2 = 0; n2 < D_CODES; n2++) {
+        static_dtree[n2 * 2 + 1] = 5;
+        static_dtree[n2 * 2] = bi_reverse(n2, 5);
+      }
+      static_l_desc = new StaticTreeDesc(static_ltree, extra_lbits, LITERALS + 1, L_CODES, MAX_BITS);
+      static_d_desc = new StaticTreeDesc(static_dtree, extra_dbits, 0, D_CODES, MAX_BITS);
+      static_bl_desc = new StaticTreeDesc(new Array(0), extra_blbits, 0, BL_CODES, MAX_BL_BITS);
+    }
+    function init_block(s2) {
+      var n2;
+      for (n2 = 0; n2 < L_CODES; n2++) {
+        s2.dyn_ltree[n2 * 2] = 0;
+      }
+      for (n2 = 0; n2 < D_CODES; n2++) {
+        s2.dyn_dtree[n2 * 2] = 0;
+      }
+      for (n2 = 0; n2 < BL_CODES; n2++) {
+        s2.bl_tree[n2 * 2] = 0;
+      }
+      s2.dyn_ltree[END_BLOCK * 2] = 1;
+      s2.opt_len = s2.static_len = 0;
+      s2.last_lit = s2.matches = 0;
+    }
+    function bi_windup(s2) {
+      if (s2.bi_valid > 8) {
+        put_short(s2, s2.bi_buf);
+      } else if (s2.bi_valid > 0) {
+        s2.pending_buf[s2.pending++] = s2.bi_buf;
+      }
+      s2.bi_buf = 0;
+      s2.bi_valid = 0;
+    }
+    function copy_block(s2, buf, len2, header) {
+      bi_windup(s2);
+      if (header) {
+        put_short(s2, len2);
+        put_short(s2, ~len2);
+      }
+      utils3.arraySet(s2.pending_buf, s2.window, buf, len2, s2.pending);
+      s2.pending += len2;
+    }
+    function smaller(tree, n2, m, depth) {
+      var _n2 = n2 * 2;
+      var _m2 = m * 2;
+      return tree[_n2] < tree[_m2] || tree[_n2] === tree[_m2] && depth[n2] <= depth[m];
+    }
+    function pqdownheap(s2, tree, k) {
+      var v2 = s2.heap[k];
+      var j = k << 1;
+      while (j <= s2.heap_len) {
+        if (j < s2.heap_len && smaller(tree, s2.heap[j + 1], s2.heap[j], s2.depth)) {
+          j++;
+        }
+        if (smaller(tree, v2, s2.heap[j], s2.depth)) {
+          break;
+        }
+        s2.heap[k] = s2.heap[j];
+        k = j;
+        j <<= 1;
+      }
+      s2.heap[k] = v2;
+    }
+    function compress_block(s2, ltree, dtree) {
+      var dist;
+      var lc;
+      var lx = 0;
+      var code3;
+      var extra;
+      if (s2.last_lit !== 0) {
+        do {
+          dist = s2.pending_buf[s2.d_buf + lx * 2] << 8 | s2.pending_buf[s2.d_buf + lx * 2 + 1];
+          lc = s2.pending_buf[s2.l_buf + lx];
+          lx++;
+          if (dist === 0) {
+            send_code(s2, lc, ltree);
+          } else {
+            code3 = _length_code[lc];
+            send_code(s2, code3 + LITERALS + 1, ltree);
+            extra = extra_lbits[code3];
+            if (extra !== 0) {
+              lc -= base_length[code3];
+              send_bits(s2, lc, extra);
+            }
+            dist--;
+            code3 = d_code(dist);
+            send_code(s2, code3, dtree);
+            extra = extra_dbits[code3];
+            if (extra !== 0) {
+              dist -= base_dist[code3];
+              send_bits(s2, dist, extra);
+            }
+          }
+        } while (lx < s2.last_lit);
+      }
+      send_code(s2, END_BLOCK, ltree);
+    }
+    function build_tree(s2, desc) {
+      var tree = desc.dyn_tree;
+      var stree = desc.stat_desc.static_tree;
+      var has_stree = desc.stat_desc.has_stree;
+      var elems = desc.stat_desc.elems;
+      var n2, m;
+      var max_code = -1;
+      var node;
+      s2.heap_len = 0;
+      s2.heap_max = HEAP_SIZE;
+      for (n2 = 0; n2 < elems; n2++) {
+        if (tree[n2 * 2] !== 0) {
+          s2.heap[++s2.heap_len] = max_code = n2;
+          s2.depth[n2] = 0;
+        } else {
+          tree[n2 * 2 + 1] = 0;
+        }
+      }
+      while (s2.heap_len < 2) {
+        node = s2.heap[++s2.heap_len] = max_code < 2 ? ++max_code : 0;
+        tree[node * 2] = 1;
+        s2.depth[node] = 0;
+        s2.opt_len--;
+        if (has_stree) {
+          s2.static_len -= stree[node * 2 + 1];
+        }
+      }
+      desc.max_code = max_code;
+      for (n2 = s2.heap_len >> 1; n2 >= 1; n2--) {
+        pqdownheap(s2, tree, n2);
+      }
+      node = elems;
+      do {
+        n2 = s2.heap[
+          1
+          /*SMALLEST*/
+        ];
+        s2.heap[
+          1
+          /*SMALLEST*/
+        ] = s2.heap[s2.heap_len--];
+        pqdownheap(
+          s2,
+          tree,
+          1
+          /*SMALLEST*/
+        );
+        m = s2.heap[
+          1
+          /*SMALLEST*/
+        ];
+        s2.heap[--s2.heap_max] = n2;
+        s2.heap[--s2.heap_max] = m;
+        tree[node * 2] = tree[n2 * 2] + tree[m * 2];
+        s2.depth[node] = (s2.depth[n2] >= s2.depth[m] ? s2.depth[n2] : s2.depth[m]) + 1;
+        tree[n2 * 2 + 1] = tree[m * 2 + 1] = node;
+        s2.heap[
+          1
+          /*SMALLEST*/
+        ] = node++;
+        pqdownheap(
+          s2,
+          tree,
+          1
+          /*SMALLEST*/
+        );
+      } while (s2.heap_len >= 2);
+      s2.heap[--s2.heap_max] = s2.heap[
+        1
+        /*SMALLEST*/
+      ];
+      gen_bitlen(s2, desc);
+      gen_codes(tree, max_code, s2.bl_count);
+    }
+    function scan_tree(s2, tree, max_code) {
+      var n2;
+      var prevlen = -1;
+      var curlen;
+      var nextlen = tree[0 * 2 + 1];
+      var count = 0;
+      var max_count = 7;
+      var min_count = 4;
+      if (nextlen === 0) {
+        max_count = 138;
+        min_count = 3;
+      }
+      tree[(max_code + 1) * 2 + 1] = 65535;
+      for (n2 = 0; n2 <= max_code; n2++) {
+        curlen = nextlen;
+        nextlen = tree[(n2 + 1) * 2 + 1];
+        if (++count < max_count && curlen === nextlen) {
+          continue;
+        } else if (count < min_count) {
+          s2.bl_tree[curlen * 2] += count;
+        } else if (curlen !== 0) {
+          if (curlen !== prevlen) {
+            s2.bl_tree[curlen * 2]++;
+          }
+          s2.bl_tree[REP_3_6 * 2]++;
+        } else if (count <= 10) {
+          s2.bl_tree[REPZ_3_10 * 2]++;
+        } else {
+          s2.bl_tree[REPZ_11_138 * 2]++;
+        }
+        count = 0;
+        prevlen = curlen;
+        if (nextlen === 0) {
+          max_count = 138;
+          min_count = 3;
+        } else if (curlen === nextlen) {
+          max_count = 6;
+          min_count = 3;
+        } else {
+          max_count = 7;
+          min_count = 4;
+        }
+      }
+    }
+    function send_tree(s2, tree, max_code) {
+      var n2;
+      var prevlen = -1;
+      var curlen;
+      var nextlen = tree[0 * 2 + 1];
+      var count = 0;
+      var max_count = 7;
+      var min_count = 4;
+      if (nextlen === 0) {
+        max_count = 138;
+        min_count = 3;
+      }
+      for (n2 = 0; n2 <= max_code; n2++) {
+        curlen = nextlen;
+        nextlen = tree[(n2 + 1) * 2 + 1];
+        if (++count < max_count && curlen === nextlen) {
+          continue;
+        } else if (count < min_count) {
+          do {
+            send_code(s2, curlen, s2.bl_tree);
+          } while (--count !== 0);
+        } else if (curlen !== 0) {
+          if (curlen !== prevlen) {
+            send_code(s2, curlen, s2.bl_tree);
+            count--;
+          }
+          send_code(s2, REP_3_6, s2.bl_tree);
+          send_bits(s2, count - 3, 2);
+        } else if (count <= 10) {
+          send_code(s2, REPZ_3_10, s2.bl_tree);
+          send_bits(s2, count - 3, 3);
+        } else {
+          send_code(s2, REPZ_11_138, s2.bl_tree);
+          send_bits(s2, count - 11, 7);
+        }
+        count = 0;
+        prevlen = curlen;
+        if (nextlen === 0) {
+          max_count = 138;
+          min_count = 3;
+        } else if (curlen === nextlen) {
+          max_count = 6;
+          min_count = 3;
+        } else {
+          max_count = 7;
+          min_count = 4;
+        }
+      }
+    }
+    function build_bl_tree(s2) {
+      var max_blindex;
+      scan_tree(s2, s2.dyn_ltree, s2.l_desc.max_code);
+      scan_tree(s2, s2.dyn_dtree, s2.d_desc.max_code);
+      build_tree(s2, s2.bl_desc);
+      for (max_blindex = BL_CODES - 1; max_blindex >= 3; max_blindex--) {
+        if (s2.bl_tree[bl_order[max_blindex] * 2 + 1] !== 0) {
+          break;
+        }
+      }
+      s2.opt_len += 3 * (max_blindex + 1) + 5 + 5 + 4;
+      return max_blindex;
+    }
+    function send_all_trees(s2, lcodes, dcodes, blcodes) {
+      var rank;
+      send_bits(s2, lcodes - 257, 5);
+      send_bits(s2, dcodes - 1, 5);
+      send_bits(s2, blcodes - 4, 4);
+      for (rank = 0; rank < blcodes; rank++) {
+        send_bits(s2, s2.bl_tree[bl_order[rank] * 2 + 1], 3);
+      }
+      send_tree(s2, s2.dyn_ltree, lcodes - 1);
+      send_tree(s2, s2.dyn_dtree, dcodes - 1);
+    }
+    function detect_data_type(s2) {
+      var black_mask = 4093624447;
+      var n2;
+      for (n2 = 0; n2 <= 31; n2++, black_mask >>>= 1) {
+        if (black_mask & 1 && s2.dyn_ltree[n2 * 2] !== 0) {
+          return Z_BINARY;
+        }
+      }
+      if (s2.dyn_ltree[9 * 2] !== 0 || s2.dyn_ltree[10 * 2] !== 0 || s2.dyn_ltree[13 * 2] !== 0) {
+        return Z_TEXT;
+      }
+      for (n2 = 32; n2 < LITERALS; n2++) {
+        if (s2.dyn_ltree[n2 * 2] !== 0) {
+          return Z_TEXT;
+        }
+      }
+      return Z_BINARY;
+    }
+    var static_init_done = false;
+    function _tr_init(s2) {
+      if (!static_init_done) {
+        tr_static_init();
+        static_init_done = true;
+      }
+      s2.l_desc = new TreeDesc(s2.dyn_ltree, static_l_desc);
+      s2.d_desc = new TreeDesc(s2.dyn_dtree, static_d_desc);
+      s2.bl_desc = new TreeDesc(s2.bl_tree, static_bl_desc);
+      s2.bi_buf = 0;
+      s2.bi_valid = 0;
+      init_block(s2);
+    }
+    function _tr_stored_block(s2, buf, stored_len, last2) {
+      send_bits(s2, (STORED_BLOCK << 1) + (last2 ? 1 : 0), 3);
+      copy_block(s2, buf, stored_len, true);
+    }
+    function _tr_align(s2) {
+      send_bits(s2, STATIC_TREES << 1, 3);
+      send_code(s2, END_BLOCK, static_ltree);
+      bi_flush(s2);
+    }
+    function _tr_flush_block(s2, buf, stored_len, last2) {
+      var opt_lenb, static_lenb;
+      var max_blindex = 0;
+      if (s2.level > 0) {
+        if (s2.strm.data_type === Z_UNKNOWN) {
+          s2.strm.data_type = detect_data_type(s2);
+        }
+        build_tree(s2, s2.l_desc);
+        build_tree(s2, s2.d_desc);
+        max_blindex = build_bl_tree(s2);
+        opt_lenb = s2.opt_len + 3 + 7 >>> 3;
+        static_lenb = s2.static_len + 3 + 7 >>> 3;
+        if (static_lenb <= opt_lenb) {
+          opt_lenb = static_lenb;
+        }
+      } else {
+        opt_lenb = static_lenb = stored_len + 5;
+      }
+      if (stored_len + 4 <= opt_lenb && buf !== -1) {
+        _tr_stored_block(s2, buf, stored_len, last2);
+      } else if (s2.strategy === Z_FIXED || static_lenb === opt_lenb) {
+        send_bits(s2, (STATIC_TREES << 1) + (last2 ? 1 : 0), 3);
+        compress_block(s2, static_ltree, static_dtree);
+      } else {
+        send_bits(s2, (DYN_TREES << 1) + (last2 ? 1 : 0), 3);
+        send_all_trees(s2, s2.l_desc.max_code + 1, s2.d_desc.max_code + 1, max_blindex + 1);
+        compress_block(s2, s2.dyn_ltree, s2.dyn_dtree);
+      }
+      init_block(s2);
+      if (last2) {
+        bi_windup(s2);
+      }
+    }
+    function _tr_tally(s2, dist, lc) {
+      s2.pending_buf[s2.d_buf + s2.last_lit * 2] = dist >>> 8 & 255;
+      s2.pending_buf[s2.d_buf + s2.last_lit * 2 + 1] = dist & 255;
+      s2.pending_buf[s2.l_buf + s2.last_lit] = lc & 255;
+      s2.last_lit++;
+      if (dist === 0) {
+        s2.dyn_ltree[lc * 2]++;
+      } else {
+        s2.matches++;
+        dist--;
+        s2.dyn_ltree[(_length_code[lc] + LITERALS + 1) * 2]++;
+        s2.dyn_dtree[d_code(dist) * 2]++;
+      }
+      return s2.last_lit === s2.lit_bufsize - 1;
+    }
+    exports._tr_init = _tr_init;
+    exports._tr_stored_block = _tr_stored_block;
+    exports._tr_flush_block = _tr_flush_block;
+    exports._tr_tally = _tr_tally;
+    exports._tr_align = _tr_align;
+  }
+});
+
+// node_modules/pako/lib/zlib/adler32.js
+var require_adler32 = __commonJS({
+  "node_modules/pako/lib/zlib/adler32.js"(exports, module) {
+    "use strict";
+    function adler32(adler, buf, len2, pos) {
+      var s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n2 = 0;
+      while (len2 !== 0) {
+        n2 = len2 > 2e3 ? 2e3 : len2;
+        len2 -= n2;
+        do {
+          s1 = s1 + buf[pos++] | 0;
+          s2 = s2 + s1 | 0;
+        } while (--n2);
+        s1 %= 65521;
+        s2 %= 65521;
+      }
+      return s1 | s2 << 16 | 0;
+    }
+    module.exports = adler32;
+  }
+});
+
+// node_modules/pako/lib/zlib/crc32.js
+var require_crc32 = __commonJS({
+  "node_modules/pako/lib/zlib/crc32.js"(exports, module) {
+    "use strict";
+    function makeTable() {
+      var c, table10 = [];
+      for (var n2 = 0; n2 < 256; n2++) {
+        c = n2;
+        for (var k = 0; k < 8; k++) {
+          c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+        }
+        table10[n2] = c;
+      }
+      return table10;
+    }
+    var crcTable = makeTable();
+    function crc32(crc, buf, len2, pos) {
+      var t2 = crcTable, end = pos + len2;
+      crc ^= -1;
+      for (var i = pos; i < end; i++) {
+        crc = crc >>> 8 ^ t2[(crc ^ buf[i]) & 255];
+      }
+      return crc ^ -1;
+    }
+    module.exports = crc32;
+  }
+});
+
+// node_modules/pako/lib/zlib/messages.js
+var require_messages = __commonJS({
+  "node_modules/pako/lib/zlib/messages.js"(exports, module) {
+    "use strict";
+    module.exports = {
+      2: "need dictionary",
+      /* Z_NEED_DICT       2  */
+      1: "stream end",
+      /* Z_STREAM_END      1  */
+      0: "",
+      /* Z_OK              0  */
+      "-1": "file error",
+      /* Z_ERRNO         (-1) */
+      "-2": "stream error",
+      /* Z_STREAM_ERROR  (-2) */
+      "-3": "data error",
+      /* Z_DATA_ERROR    (-3) */
+      "-4": "insufficient memory",
+      /* Z_MEM_ERROR     (-4) */
+      "-5": "buffer error",
+      /* Z_BUF_ERROR     (-5) */
+      "-6": "incompatible version"
+      /* Z_VERSION_ERROR (-6) */
+    };
+  }
+});
+
+// node_modules/pako/lib/zlib/deflate.js
+var require_deflate = __commonJS({
+  "node_modules/pako/lib/zlib/deflate.js"(exports) {
+    "use strict";
+    var utils3 = require_common();
+    var trees = require_trees();
+    var adler32 = require_adler32();
+    var crc32 = require_crc32();
+    var msg = require_messages();
+    var Z_NO_FLUSH = 0;
+    var Z_PARTIAL_FLUSH = 1;
+    var Z_FULL_FLUSH = 3;
+    var Z_FINISH = 4;
+    var Z_BLOCK = 5;
+    var Z_OK = 0;
+    var Z_STREAM_END = 1;
+    var Z_STREAM_ERROR = -2;
+    var Z_DATA_ERROR = -3;
+    var Z_BUF_ERROR = -5;
+    var Z_DEFAULT_COMPRESSION = -1;
+    var Z_FILTERED = 1;
+    var Z_HUFFMAN_ONLY = 2;
+    var Z_RLE = 3;
+    var Z_FIXED = 4;
+    var Z_DEFAULT_STRATEGY = 0;
+    var Z_UNKNOWN = 2;
+    var Z_DEFLATED = 8;
+    var MAX_MEM_LEVEL = 9;
+    var MAX_WBITS = 15;
+    var DEF_MEM_LEVEL = 8;
+    var LENGTH_CODES = 29;
+    var LITERALS = 256;
+    var L_CODES = LITERALS + 1 + LENGTH_CODES;
+    var D_CODES = 30;
+    var BL_CODES = 19;
+    var HEAP_SIZE = 2 * L_CODES + 1;
+    var MAX_BITS = 15;
+    var MIN_MATCH = 3;
+    var MAX_MATCH = 258;
+    var MIN_LOOKAHEAD = MAX_MATCH + MIN_MATCH + 1;
+    var PRESET_DICT = 32;
+    var INIT_STATE = 42;
+    var EXTRA_STATE = 69;
+    var NAME_STATE = 73;
+    var COMMENT_STATE = 91;
+    var HCRC_STATE = 103;
+    var BUSY_STATE = 113;
+    var FINISH_STATE = 666;
+    var BS_NEED_MORE = 1;
+    var BS_BLOCK_DONE = 2;
+    var BS_FINISH_STARTED = 3;
+    var BS_FINISH_DONE = 4;
+    var OS_CODE = 3;
+    function err2(strm, errorCode) {
+      strm.msg = msg[errorCode];
+      return errorCode;
+    }
+    function rank(f) {
+      return (f << 1) - (f > 4 ? 9 : 0);
+    }
+    function zero(buf) {
+      var len2 = buf.length;
+      while (--len2 >= 0) {
+        buf[len2] = 0;
+      }
+    }
+    function flush_pending(strm) {
+      var s2 = strm.state;
+      var len2 = s2.pending;
+      if (len2 > strm.avail_out) {
+        len2 = strm.avail_out;
+      }
+      if (len2 === 0) {
+        return;
+      }
+      utils3.arraySet(strm.output, s2.pending_buf, s2.pending_out, len2, strm.next_out);
+      strm.next_out += len2;
+      s2.pending_out += len2;
+      strm.total_out += len2;
+      strm.avail_out -= len2;
+      s2.pending -= len2;
+      if (s2.pending === 0) {
+        s2.pending_out = 0;
+      }
+    }
+    function flush_block_only(s2, last2) {
+      trees._tr_flush_block(s2, s2.block_start >= 0 ? s2.block_start : -1, s2.strstart - s2.block_start, last2);
+      s2.block_start = s2.strstart;
+      flush_pending(s2.strm);
+    }
+    function put_byte(s2, b) {
+      s2.pending_buf[s2.pending++] = b;
+    }
+    function putShortMSB(s2, b) {
+      s2.pending_buf[s2.pending++] = b >>> 8 & 255;
+      s2.pending_buf[s2.pending++] = b & 255;
+    }
+    function read_buf(strm, buf, start, size) {
+      var len2 = strm.avail_in;
+      if (len2 > size) {
+        len2 = size;
+      }
+      if (len2 === 0) {
+        return 0;
+      }
+      strm.avail_in -= len2;
+      utils3.arraySet(buf, strm.input, strm.next_in, len2, start);
+      if (strm.state.wrap === 1) {
+        strm.adler = adler32(strm.adler, buf, len2, start);
+      } else if (strm.state.wrap === 2) {
+        strm.adler = crc32(strm.adler, buf, len2, start);
+      }
+      strm.next_in += len2;
+      strm.total_in += len2;
+      return len2;
+    }
+    function longest_match(s2, cur_match) {
+      var chain_length = s2.max_chain_length;
+      var scan = s2.strstart;
+      var match;
+      var len2;
+      var best_len = s2.prev_length;
+      var nice_match = s2.nice_match;
+      var limit = s2.strstart > s2.w_size - MIN_LOOKAHEAD ? s2.strstart - (s2.w_size - MIN_LOOKAHEAD) : 0;
+      var _win = s2.window;
+      var wmask = s2.w_mask;
+      var prev = s2.prev;
+      var strend = s2.strstart + MAX_MATCH;
+      var scan_end1 = _win[scan + best_len - 1];
+      var scan_end = _win[scan + best_len];
+      if (s2.prev_length >= s2.good_match) {
+        chain_length >>= 2;
+      }
+      if (nice_match > s2.lookahead) {
+        nice_match = s2.lookahead;
+      }
+      do {
+        match = cur_match;
+        if (_win[match + best_len] !== scan_end || _win[match + best_len - 1] !== scan_end1 || _win[match] !== _win[scan] || _win[++match] !== _win[scan + 1]) {
+          continue;
+        }
+        scan += 2;
+        match++;
+        do {
+        } while (_win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && scan < strend);
+        len2 = MAX_MATCH - (strend - scan);
+        scan = strend - MAX_MATCH;
+        if (len2 > best_len) {
+          s2.match_start = cur_match;
+          best_len = len2;
+          if (len2 >= nice_match) {
+            break;
+          }
+          scan_end1 = _win[scan + best_len - 1];
+          scan_end = _win[scan + best_len];
+        }
+      } while ((cur_match = prev[cur_match & wmask]) > limit && --chain_length !== 0);
+      if (best_len <= s2.lookahead) {
+        return best_len;
+      }
+      return s2.lookahead;
+    }
+    function fill_window(s2) {
+      var _w_size = s2.w_size;
+      var p, n2, m, more, str;
+      do {
+        more = s2.window_size - s2.lookahead - s2.strstart;
+        if (s2.strstart >= _w_size + (_w_size - MIN_LOOKAHEAD)) {
+          utils3.arraySet(s2.window, s2.window, _w_size, _w_size, 0);
+          s2.match_start -= _w_size;
+          s2.strstart -= _w_size;
+          s2.block_start -= _w_size;
+          n2 = s2.hash_size;
+          p = n2;
+          do {
+            m = s2.head[--p];
+            s2.head[p] = m >= _w_size ? m - _w_size : 0;
+          } while (--n2);
+          n2 = _w_size;
+          p = n2;
+          do {
+            m = s2.prev[--p];
+            s2.prev[p] = m >= _w_size ? m - _w_size : 0;
+          } while (--n2);
+          more += _w_size;
+        }
+        if (s2.strm.avail_in === 0) {
+          break;
+        }
+        n2 = read_buf(s2.strm, s2.window, s2.strstart + s2.lookahead, more);
+        s2.lookahead += n2;
+        if (s2.lookahead + s2.insert >= MIN_MATCH) {
+          str = s2.strstart - s2.insert;
+          s2.ins_h = s2.window[str];
+          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[str + 1]) & s2.hash_mask;
+          while (s2.insert) {
+            s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[str + MIN_MATCH - 1]) & s2.hash_mask;
+            s2.prev[str & s2.w_mask] = s2.head[s2.ins_h];
+            s2.head[s2.ins_h] = str;
+            str++;
+            s2.insert--;
+            if (s2.lookahead + s2.insert < MIN_MATCH) {
+              break;
+            }
+          }
+        }
+      } while (s2.lookahead < MIN_LOOKAHEAD && s2.strm.avail_in !== 0);
+    }
+    function deflate_stored(s2, flush) {
+      var max_block_size = 65535;
+      if (max_block_size > s2.pending_buf_size - 5) {
+        max_block_size = s2.pending_buf_size - 5;
+      }
+      for (; ; ) {
+        if (s2.lookahead <= 1) {
+          fill_window(s2);
+          if (s2.lookahead === 0 && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s2.lookahead === 0) {
+            break;
+          }
+        }
+        s2.strstart += s2.lookahead;
+        s2.lookahead = 0;
+        var max_start = s2.block_start + max_block_size;
+        if (s2.strstart === 0 || s2.strstart >= max_start) {
+          s2.lookahead = s2.strstart - max_start;
+          s2.strstart = max_start;
+          flush_block_only(s2, false);
+          if (s2.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+        if (s2.strstart - s2.block_start >= s2.w_size - MIN_LOOKAHEAD) {
+          flush_block_only(s2, false);
+          if (s2.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s2.insert = 0;
+      if (flush === Z_FINISH) {
+        flush_block_only(s2, true);
+        if (s2.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s2.strstart > s2.block_start) {
+        flush_block_only(s2, false);
+        if (s2.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_NEED_MORE;
+    }
+    function deflate_fast(s2, flush) {
+      var hash_head;
+      var bflush;
+      for (; ; ) {
+        if (s2.lookahead < MIN_LOOKAHEAD) {
+          fill_window(s2);
+          if (s2.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s2.lookahead === 0) {
+            break;
+          }
+        }
+        hash_head = 0;
+        if (s2.lookahead >= MIN_MATCH) {
+          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
+          hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
+          s2.head[s2.ins_h] = s2.strstart;
+        }
+        if (hash_head !== 0 && s2.strstart - hash_head <= s2.w_size - MIN_LOOKAHEAD) {
+          s2.match_length = longest_match(s2, hash_head);
+        }
+        if (s2.match_length >= MIN_MATCH) {
+          bflush = trees._tr_tally(s2, s2.strstart - s2.match_start, s2.match_length - MIN_MATCH);
+          s2.lookahead -= s2.match_length;
+          if (s2.match_length <= s2.max_lazy_match && s2.lookahead >= MIN_MATCH) {
+            s2.match_length--;
+            do {
+              s2.strstart++;
+              s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
+              hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
+              s2.head[s2.ins_h] = s2.strstart;
+            } while (--s2.match_length !== 0);
+            s2.strstart++;
+          } else {
+            s2.strstart += s2.match_length;
+            s2.match_length = 0;
+            s2.ins_h = s2.window[s2.strstart];
+            s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + 1]) & s2.hash_mask;
+          }
+        } else {
+          bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart]);
+          s2.lookahead--;
+          s2.strstart++;
+        }
+        if (bflush) {
+          flush_block_only(s2, false);
+          if (s2.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s2.insert = s2.strstart < MIN_MATCH - 1 ? s2.strstart : MIN_MATCH - 1;
+      if (flush === Z_FINISH) {
+        flush_block_only(s2, true);
+        if (s2.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s2.last_lit) {
+        flush_block_only(s2, false);
+        if (s2.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function deflate_slow(s2, flush) {
+      var hash_head;
+      var bflush;
+      var max_insert;
+      for (; ; ) {
+        if (s2.lookahead < MIN_LOOKAHEAD) {
+          fill_window(s2);
+          if (s2.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s2.lookahead === 0) {
+            break;
+          }
+        }
+        hash_head = 0;
+        if (s2.lookahead >= MIN_MATCH) {
+          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
+          hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
+          s2.head[s2.ins_h] = s2.strstart;
+        }
+        s2.prev_length = s2.match_length;
+        s2.prev_match = s2.match_start;
+        s2.match_length = MIN_MATCH - 1;
+        if (hash_head !== 0 && s2.prev_length < s2.max_lazy_match && s2.strstart - hash_head <= s2.w_size - MIN_LOOKAHEAD) {
+          s2.match_length = longest_match(s2, hash_head);
+          if (s2.match_length <= 5 && (s2.strategy === Z_FILTERED || s2.match_length === MIN_MATCH && s2.strstart - s2.match_start > 4096)) {
+            s2.match_length = MIN_MATCH - 1;
+          }
+        }
+        if (s2.prev_length >= MIN_MATCH && s2.match_length <= s2.prev_length) {
+          max_insert = s2.strstart + s2.lookahead - MIN_MATCH;
+          bflush = trees._tr_tally(s2, s2.strstart - 1 - s2.prev_match, s2.prev_length - MIN_MATCH);
+          s2.lookahead -= s2.prev_length - 1;
+          s2.prev_length -= 2;
+          do {
+            if (++s2.strstart <= max_insert) {
+              s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[s2.strstart + MIN_MATCH - 1]) & s2.hash_mask;
+              hash_head = s2.prev[s2.strstart & s2.w_mask] = s2.head[s2.ins_h];
+              s2.head[s2.ins_h] = s2.strstart;
+            }
+          } while (--s2.prev_length !== 0);
+          s2.match_available = 0;
+          s2.match_length = MIN_MATCH - 1;
+          s2.strstart++;
+          if (bflush) {
+            flush_block_only(s2, false);
+            if (s2.strm.avail_out === 0) {
+              return BS_NEED_MORE;
+            }
+          }
+        } else if (s2.match_available) {
+          bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart - 1]);
+          if (bflush) {
+            flush_block_only(s2, false);
+          }
+          s2.strstart++;
+          s2.lookahead--;
+          if (s2.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        } else {
+          s2.match_available = 1;
+          s2.strstart++;
+          s2.lookahead--;
+        }
+      }
+      if (s2.match_available) {
+        bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart - 1]);
+        s2.match_available = 0;
+      }
+      s2.insert = s2.strstart < MIN_MATCH - 1 ? s2.strstart : MIN_MATCH - 1;
+      if (flush === Z_FINISH) {
+        flush_block_only(s2, true);
+        if (s2.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s2.last_lit) {
+        flush_block_only(s2, false);
+        if (s2.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function deflate_rle(s2, flush) {
+      var bflush;
+      var prev;
+      var scan, strend;
+      var _win = s2.window;
+      for (; ; ) {
+        if (s2.lookahead <= MAX_MATCH) {
+          fill_window(s2);
+          if (s2.lookahead <= MAX_MATCH && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s2.lookahead === 0) {
+            break;
+          }
+        }
+        s2.match_length = 0;
+        if (s2.lookahead >= MIN_MATCH && s2.strstart > 0) {
+          scan = s2.strstart - 1;
+          prev = _win[scan];
+          if (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan]) {
+            strend = s2.strstart + MAX_MATCH;
+            do {
+            } while (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && scan < strend);
+            s2.match_length = MAX_MATCH - (strend - scan);
+            if (s2.match_length > s2.lookahead) {
+              s2.match_length = s2.lookahead;
+            }
+          }
+        }
+        if (s2.match_length >= MIN_MATCH) {
+          bflush = trees._tr_tally(s2, 1, s2.match_length - MIN_MATCH);
+          s2.lookahead -= s2.match_length;
+          s2.strstart += s2.match_length;
+          s2.match_length = 0;
+        } else {
+          bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart]);
+          s2.lookahead--;
+          s2.strstart++;
+        }
+        if (bflush) {
+          flush_block_only(s2, false);
+          if (s2.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s2.insert = 0;
+      if (flush === Z_FINISH) {
+        flush_block_only(s2, true);
+        if (s2.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s2.last_lit) {
+        flush_block_only(s2, false);
+        if (s2.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function deflate_huff(s2, flush) {
+      var bflush;
+      for (; ; ) {
+        if (s2.lookahead === 0) {
+          fill_window(s2);
+          if (s2.lookahead === 0) {
+            if (flush === Z_NO_FLUSH) {
+              return BS_NEED_MORE;
+            }
+            break;
+          }
+        }
+        s2.match_length = 0;
+        bflush = trees._tr_tally(s2, 0, s2.window[s2.strstart]);
+        s2.lookahead--;
+        s2.strstart++;
+        if (bflush) {
+          flush_block_only(s2, false);
+          if (s2.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s2.insert = 0;
+      if (flush === Z_FINISH) {
+        flush_block_only(s2, true);
+        if (s2.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s2.last_lit) {
+        flush_block_only(s2, false);
+        if (s2.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function Config(good_length, max_lazy, nice_length, max_chain, func) {
+      this.good_length = good_length;
+      this.max_lazy = max_lazy;
+      this.nice_length = nice_length;
+      this.max_chain = max_chain;
+      this.func = func;
+    }
+    var configuration_table;
+    configuration_table = [
+      /*      good lazy nice chain */
+      new Config(0, 0, 0, 0, deflate_stored),
+      /* 0 store only */
+      new Config(4, 4, 8, 4, deflate_fast),
+      /* 1 max speed, no lazy matches */
+      new Config(4, 5, 16, 8, deflate_fast),
+      /* 2 */
+      new Config(4, 6, 32, 32, deflate_fast),
+      /* 3 */
+      new Config(4, 4, 16, 16, deflate_slow),
+      /* 4 lazy matches */
+      new Config(8, 16, 32, 32, deflate_slow),
+      /* 5 */
+      new Config(8, 16, 128, 128, deflate_slow),
+      /* 6 */
+      new Config(8, 32, 128, 256, deflate_slow),
+      /* 7 */
+      new Config(32, 128, 258, 1024, deflate_slow),
+      /* 8 */
+      new Config(32, 258, 258, 4096, deflate_slow)
+      /* 9 max compression */
+    ];
+    function lm_init(s2) {
+      s2.window_size = 2 * s2.w_size;
+      zero(s2.head);
+      s2.max_lazy_match = configuration_table[s2.level].max_lazy;
+      s2.good_match = configuration_table[s2.level].good_length;
+      s2.nice_match = configuration_table[s2.level].nice_length;
+      s2.max_chain_length = configuration_table[s2.level].max_chain;
+      s2.strstart = 0;
+      s2.block_start = 0;
+      s2.lookahead = 0;
+      s2.insert = 0;
+      s2.match_length = s2.prev_length = MIN_MATCH - 1;
+      s2.match_available = 0;
+      s2.ins_h = 0;
+    }
+    function DeflateState() {
+      this.strm = null;
+      this.status = 0;
+      this.pending_buf = null;
+      this.pending_buf_size = 0;
+      this.pending_out = 0;
+      this.pending = 0;
+      this.wrap = 0;
+      this.gzhead = null;
+      this.gzindex = 0;
+      this.method = Z_DEFLATED;
+      this.last_flush = -1;
+      this.w_size = 0;
+      this.w_bits = 0;
+      this.w_mask = 0;
+      this.window = null;
+      this.window_size = 0;
+      this.prev = null;
+      this.head = null;
+      this.ins_h = 0;
+      this.hash_size = 0;
+      this.hash_bits = 0;
+      this.hash_mask = 0;
+      this.hash_shift = 0;
+      this.block_start = 0;
+      this.match_length = 0;
+      this.prev_match = 0;
+      this.match_available = 0;
+      this.strstart = 0;
+      this.match_start = 0;
+      this.lookahead = 0;
+      this.prev_length = 0;
+      this.max_chain_length = 0;
+      this.max_lazy_match = 0;
+      this.level = 0;
+      this.strategy = 0;
+      this.good_match = 0;
+      this.nice_match = 0;
+      this.dyn_ltree = new utils3.Buf16(HEAP_SIZE * 2);
+      this.dyn_dtree = new utils3.Buf16((2 * D_CODES + 1) * 2);
+      this.bl_tree = new utils3.Buf16((2 * BL_CODES + 1) * 2);
+      zero(this.dyn_ltree);
+      zero(this.dyn_dtree);
+      zero(this.bl_tree);
+      this.l_desc = null;
+      this.d_desc = null;
+      this.bl_desc = null;
+      this.bl_count = new utils3.Buf16(MAX_BITS + 1);
+      this.heap = new utils3.Buf16(2 * L_CODES + 1);
+      zero(this.heap);
+      this.heap_len = 0;
+      this.heap_max = 0;
+      this.depth = new utils3.Buf16(2 * L_CODES + 1);
+      zero(this.depth);
+      this.l_buf = 0;
+      this.lit_bufsize = 0;
+      this.last_lit = 0;
+      this.d_buf = 0;
+      this.opt_len = 0;
+      this.static_len = 0;
+      this.matches = 0;
+      this.insert = 0;
+      this.bi_buf = 0;
+      this.bi_valid = 0;
+    }
+    function deflateResetKeep(strm) {
+      var s2;
+      if (!strm || !strm.state) {
+        return err2(strm, Z_STREAM_ERROR);
+      }
+      strm.total_in = strm.total_out = 0;
+      strm.data_type = Z_UNKNOWN;
+      s2 = strm.state;
+      s2.pending = 0;
+      s2.pending_out = 0;
+      if (s2.wrap < 0) {
+        s2.wrap = -s2.wrap;
+      }
+      s2.status = s2.wrap ? INIT_STATE : BUSY_STATE;
+      strm.adler = s2.wrap === 2 ? 0 : 1;
+      s2.last_flush = Z_NO_FLUSH;
+      trees._tr_init(s2);
+      return Z_OK;
+    }
+    function deflateReset(strm) {
+      var ret = deflateResetKeep(strm);
+      if (ret === Z_OK) {
+        lm_init(strm.state);
+      }
+      return ret;
+    }
+    function deflateSetHeader(strm, head2) {
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      if (strm.state.wrap !== 2) {
+        return Z_STREAM_ERROR;
+      }
+      strm.state.gzhead = head2;
+      return Z_OK;
+    }
+    function deflateInit2(strm, level, method, windowBits, memLevel, strategy) {
+      if (!strm) {
+        return Z_STREAM_ERROR;
+      }
+      var wrap2 = 1;
+      if (level === Z_DEFAULT_COMPRESSION) {
+        level = 6;
+      }
+      if (windowBits < 0) {
+        wrap2 = 0;
+        windowBits = -windowBits;
+      } else if (windowBits > 15) {
+        wrap2 = 2;
+        windowBits -= 16;
+      }
+      if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method !== Z_DEFLATED || windowBits < 8 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > Z_FIXED) {
+        return err2(strm, Z_STREAM_ERROR);
+      }
+      if (windowBits === 8) {
+        windowBits = 9;
+      }
+      var s2 = new DeflateState();
+      strm.state = s2;
+      s2.strm = strm;
+      s2.wrap = wrap2;
+      s2.gzhead = null;
+      s2.w_bits = windowBits;
+      s2.w_size = 1 << s2.w_bits;
+      s2.w_mask = s2.w_size - 1;
+      s2.hash_bits = memLevel + 7;
+      s2.hash_size = 1 << s2.hash_bits;
+      s2.hash_mask = s2.hash_size - 1;
+      s2.hash_shift = ~~((s2.hash_bits + MIN_MATCH - 1) / MIN_MATCH);
+      s2.window = new utils3.Buf8(s2.w_size * 2);
+      s2.head = new utils3.Buf16(s2.hash_size);
+      s2.prev = new utils3.Buf16(s2.w_size);
+      s2.lit_bufsize = 1 << memLevel + 6;
+      s2.pending_buf_size = s2.lit_bufsize * 4;
+      s2.pending_buf = new utils3.Buf8(s2.pending_buf_size);
+      s2.d_buf = 1 * s2.lit_bufsize;
+      s2.l_buf = (1 + 2) * s2.lit_bufsize;
+      s2.level = level;
+      s2.strategy = strategy;
+      s2.method = method;
+      return deflateReset(strm);
+    }
+    function deflateInit(strm, level) {
+      return deflateInit2(strm, level, Z_DEFLATED, MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY);
+    }
+    function deflate(strm, flush) {
+      var old_flush, s2;
+      var beg, val3;
+      if (!strm || !strm.state || flush > Z_BLOCK || flush < 0) {
+        return strm ? err2(strm, Z_STREAM_ERROR) : Z_STREAM_ERROR;
+      }
+      s2 = strm.state;
+      if (!strm.output || !strm.input && strm.avail_in !== 0 || s2.status === FINISH_STATE && flush !== Z_FINISH) {
+        return err2(strm, strm.avail_out === 0 ? Z_BUF_ERROR : Z_STREAM_ERROR);
+      }
+      s2.strm = strm;
+      old_flush = s2.last_flush;
+      s2.last_flush = flush;
+      if (s2.status === INIT_STATE) {
+        if (s2.wrap === 2) {
+          strm.adler = 0;
+          put_byte(s2, 31);
+          put_byte(s2, 139);
+          put_byte(s2, 8);
+          if (!s2.gzhead) {
+            put_byte(s2, 0);
+            put_byte(s2, 0);
+            put_byte(s2, 0);
+            put_byte(s2, 0);
+            put_byte(s2, 0);
+            put_byte(s2, s2.level === 9 ? 2 : s2.strategy >= Z_HUFFMAN_ONLY || s2.level < 2 ? 4 : 0);
+            put_byte(s2, OS_CODE);
+            s2.status = BUSY_STATE;
+          } else {
+            put_byte(
+              s2,
+              (s2.gzhead.text ? 1 : 0) + (s2.gzhead.hcrc ? 2 : 0) + (!s2.gzhead.extra ? 0 : 4) + (!s2.gzhead.name ? 0 : 8) + (!s2.gzhead.comment ? 0 : 16)
+            );
+            put_byte(s2, s2.gzhead.time & 255);
+            put_byte(s2, s2.gzhead.time >> 8 & 255);
+            put_byte(s2, s2.gzhead.time >> 16 & 255);
+            put_byte(s2, s2.gzhead.time >> 24 & 255);
+            put_byte(s2, s2.level === 9 ? 2 : s2.strategy >= Z_HUFFMAN_ONLY || s2.level < 2 ? 4 : 0);
+            put_byte(s2, s2.gzhead.os & 255);
+            if (s2.gzhead.extra && s2.gzhead.extra.length) {
+              put_byte(s2, s2.gzhead.extra.length & 255);
+              put_byte(s2, s2.gzhead.extra.length >> 8 & 255);
+            }
+            if (s2.gzhead.hcrc) {
+              strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending, 0);
+            }
+            s2.gzindex = 0;
+            s2.status = EXTRA_STATE;
+          }
+        } else {
+          var header = Z_DEFLATED + (s2.w_bits - 8 << 4) << 8;
+          var level_flags = -1;
+          if (s2.strategy >= Z_HUFFMAN_ONLY || s2.level < 2) {
+            level_flags = 0;
+          } else if (s2.level < 6) {
+            level_flags = 1;
+          } else if (s2.level === 6) {
+            level_flags = 2;
+          } else {
+            level_flags = 3;
+          }
+          header |= level_flags << 6;
+          if (s2.strstart !== 0) {
+            header |= PRESET_DICT;
+          }
+          header += 31 - header % 31;
+          s2.status = BUSY_STATE;
+          putShortMSB(s2, header);
+          if (s2.strstart !== 0) {
+            putShortMSB(s2, strm.adler >>> 16);
+            putShortMSB(s2, strm.adler & 65535);
+          }
+          strm.adler = 1;
+        }
+      }
+      if (s2.status === EXTRA_STATE) {
+        if (s2.gzhead.extra) {
+          beg = s2.pending;
+          while (s2.gzindex < (s2.gzhead.extra.length & 65535)) {
+            if (s2.pending === s2.pending_buf_size) {
+              if (s2.gzhead.hcrc && s2.pending > beg) {
+                strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
+              }
+              flush_pending(strm);
+              beg = s2.pending;
+              if (s2.pending === s2.pending_buf_size) {
+                break;
+              }
+            }
+            put_byte(s2, s2.gzhead.extra[s2.gzindex] & 255);
+            s2.gzindex++;
+          }
+          if (s2.gzhead.hcrc && s2.pending > beg) {
+            strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
+          }
+          if (s2.gzindex === s2.gzhead.extra.length) {
+            s2.gzindex = 0;
+            s2.status = NAME_STATE;
+          }
+        } else {
+          s2.status = NAME_STATE;
+        }
+      }
+      if (s2.status === NAME_STATE) {
+        if (s2.gzhead.name) {
+          beg = s2.pending;
+          do {
+            if (s2.pending === s2.pending_buf_size) {
+              if (s2.gzhead.hcrc && s2.pending > beg) {
+                strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
+              }
+              flush_pending(strm);
+              beg = s2.pending;
+              if (s2.pending === s2.pending_buf_size) {
+                val3 = 1;
+                break;
+              }
+            }
+            if (s2.gzindex < s2.gzhead.name.length) {
+              val3 = s2.gzhead.name.charCodeAt(s2.gzindex++) & 255;
+            } else {
+              val3 = 0;
+            }
+            put_byte(s2, val3);
+          } while (val3 !== 0);
+          if (s2.gzhead.hcrc && s2.pending > beg) {
+            strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
+          }
+          if (val3 === 0) {
+            s2.gzindex = 0;
+            s2.status = COMMENT_STATE;
+          }
+        } else {
+          s2.status = COMMENT_STATE;
+        }
+      }
+      if (s2.status === COMMENT_STATE) {
+        if (s2.gzhead.comment) {
+          beg = s2.pending;
+          do {
+            if (s2.pending === s2.pending_buf_size) {
+              if (s2.gzhead.hcrc && s2.pending > beg) {
+                strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
+              }
+              flush_pending(strm);
+              beg = s2.pending;
+              if (s2.pending === s2.pending_buf_size) {
+                val3 = 1;
+                break;
+              }
+            }
+            if (s2.gzindex < s2.gzhead.comment.length) {
+              val3 = s2.gzhead.comment.charCodeAt(s2.gzindex++) & 255;
+            } else {
+              val3 = 0;
+            }
+            put_byte(s2, val3);
+          } while (val3 !== 0);
+          if (s2.gzhead.hcrc && s2.pending > beg) {
+            strm.adler = crc32(strm.adler, s2.pending_buf, s2.pending - beg, beg);
+          }
+          if (val3 === 0) {
+            s2.status = HCRC_STATE;
+          }
+        } else {
+          s2.status = HCRC_STATE;
+        }
+      }
+      if (s2.status === HCRC_STATE) {
+        if (s2.gzhead.hcrc) {
+          if (s2.pending + 2 > s2.pending_buf_size) {
+            flush_pending(strm);
+          }
+          if (s2.pending + 2 <= s2.pending_buf_size) {
+            put_byte(s2, strm.adler & 255);
+            put_byte(s2, strm.adler >> 8 & 255);
+            strm.adler = 0;
+            s2.status = BUSY_STATE;
+          }
+        } else {
+          s2.status = BUSY_STATE;
+        }
+      }
+      if (s2.pending !== 0) {
+        flush_pending(strm);
+        if (strm.avail_out === 0) {
+          s2.last_flush = -1;
+          return Z_OK;
+        }
+      } else if (strm.avail_in === 0 && rank(flush) <= rank(old_flush) && flush !== Z_FINISH) {
+        return err2(strm, Z_BUF_ERROR);
+      }
+      if (s2.status === FINISH_STATE && strm.avail_in !== 0) {
+        return err2(strm, Z_BUF_ERROR);
+      }
+      if (strm.avail_in !== 0 || s2.lookahead !== 0 || flush !== Z_NO_FLUSH && s2.status !== FINISH_STATE) {
+        var bstate = s2.strategy === Z_HUFFMAN_ONLY ? deflate_huff(s2, flush) : s2.strategy === Z_RLE ? deflate_rle(s2, flush) : configuration_table[s2.level].func(s2, flush);
+        if (bstate === BS_FINISH_STARTED || bstate === BS_FINISH_DONE) {
+          s2.status = FINISH_STATE;
+        }
+        if (bstate === BS_NEED_MORE || bstate === BS_FINISH_STARTED) {
+          if (strm.avail_out === 0) {
+            s2.last_flush = -1;
+          }
+          return Z_OK;
+        }
+        if (bstate === BS_BLOCK_DONE) {
+          if (flush === Z_PARTIAL_FLUSH) {
+            trees._tr_align(s2);
+          } else if (flush !== Z_BLOCK) {
+            trees._tr_stored_block(s2, 0, 0, false);
+            if (flush === Z_FULL_FLUSH) {
+              zero(s2.head);
+              if (s2.lookahead === 0) {
+                s2.strstart = 0;
+                s2.block_start = 0;
+                s2.insert = 0;
+              }
+            }
+          }
+          flush_pending(strm);
+          if (strm.avail_out === 0) {
+            s2.last_flush = -1;
+            return Z_OK;
+          }
+        }
+      }
+      if (flush !== Z_FINISH) {
+        return Z_OK;
+      }
+      if (s2.wrap <= 0) {
+        return Z_STREAM_END;
+      }
+      if (s2.wrap === 2) {
+        put_byte(s2, strm.adler & 255);
+        put_byte(s2, strm.adler >> 8 & 255);
+        put_byte(s2, strm.adler >> 16 & 255);
+        put_byte(s2, strm.adler >> 24 & 255);
+        put_byte(s2, strm.total_in & 255);
+        put_byte(s2, strm.total_in >> 8 & 255);
+        put_byte(s2, strm.total_in >> 16 & 255);
+        put_byte(s2, strm.total_in >> 24 & 255);
+      } else {
+        putShortMSB(s2, strm.adler >>> 16);
+        putShortMSB(s2, strm.adler & 65535);
+      }
+      flush_pending(strm);
+      if (s2.wrap > 0) {
+        s2.wrap = -s2.wrap;
+      }
+      return s2.pending !== 0 ? Z_OK : Z_STREAM_END;
+    }
+    function deflateEnd(strm) {
+      var status2;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      status2 = strm.state.status;
+      if (status2 !== INIT_STATE && status2 !== EXTRA_STATE && status2 !== NAME_STATE && status2 !== COMMENT_STATE && status2 !== HCRC_STATE && status2 !== BUSY_STATE && status2 !== FINISH_STATE) {
+        return err2(strm, Z_STREAM_ERROR);
+      }
+      strm.state = null;
+      return status2 === BUSY_STATE ? err2(strm, Z_DATA_ERROR) : Z_OK;
+    }
+    function deflateSetDictionary(strm, dictionary2) {
+      var dictLength = dictionary2.length;
+      var s2;
+      var str, n2;
+      var wrap2;
+      var avail;
+      var next;
+      var input4;
+      var tmpDict;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      s2 = strm.state;
+      wrap2 = s2.wrap;
+      if (wrap2 === 2 || wrap2 === 1 && s2.status !== INIT_STATE || s2.lookahead) {
+        return Z_STREAM_ERROR;
+      }
+      if (wrap2 === 1) {
+        strm.adler = adler32(strm.adler, dictionary2, dictLength, 0);
+      }
+      s2.wrap = 0;
+      if (dictLength >= s2.w_size) {
+        if (wrap2 === 0) {
+          zero(s2.head);
+          s2.strstart = 0;
+          s2.block_start = 0;
+          s2.insert = 0;
+        }
+        tmpDict = new utils3.Buf8(s2.w_size);
+        utils3.arraySet(tmpDict, dictionary2, dictLength - s2.w_size, s2.w_size, 0);
+        dictionary2 = tmpDict;
+        dictLength = s2.w_size;
+      }
+      avail = strm.avail_in;
+      next = strm.next_in;
+      input4 = strm.input;
+      strm.avail_in = dictLength;
+      strm.next_in = 0;
+      strm.input = dictionary2;
+      fill_window(s2);
+      while (s2.lookahead >= MIN_MATCH) {
+        str = s2.strstart;
+        n2 = s2.lookahead - (MIN_MATCH - 1);
+        do {
+          s2.ins_h = (s2.ins_h << s2.hash_shift ^ s2.window[str + MIN_MATCH - 1]) & s2.hash_mask;
+          s2.prev[str & s2.w_mask] = s2.head[s2.ins_h];
+          s2.head[s2.ins_h] = str;
+          str++;
+        } while (--n2);
+        s2.strstart = str;
+        s2.lookahead = MIN_MATCH - 1;
+        fill_window(s2);
+      }
+      s2.strstart += s2.lookahead;
+      s2.block_start = s2.strstart;
+      s2.insert = s2.lookahead;
+      s2.lookahead = 0;
+      s2.match_length = s2.prev_length = MIN_MATCH - 1;
+      s2.match_available = 0;
+      strm.next_in = next;
+      strm.input = input4;
+      strm.avail_in = avail;
+      s2.wrap = wrap2;
+      return Z_OK;
+    }
+    exports.deflateInit = deflateInit;
+    exports.deflateInit2 = deflateInit2;
+    exports.deflateReset = deflateReset;
+    exports.deflateResetKeep = deflateResetKeep;
+    exports.deflateSetHeader = deflateSetHeader;
+    exports.deflate = deflate;
+    exports.deflateEnd = deflateEnd;
+    exports.deflateSetDictionary = deflateSetDictionary;
+    exports.deflateInfo = "pako deflate (from Nodeca project)";
+  }
+});
+
+// node_modules/pako/lib/utils/strings.js
+var require_strings = __commonJS({
+  "node_modules/pako/lib/utils/strings.js"(exports) {
+    "use strict";
+    var utils3 = require_common();
+    var STR_APPLY_OK = true;
+    var STR_APPLY_UIA_OK = true;
+    try {
+      String.fromCharCode.apply(null, [0]);
+    } catch (__) {
+      STR_APPLY_OK = false;
+    }
+    try {
+      String.fromCharCode.apply(null, new Uint8Array(1));
+    } catch (__) {
+      STR_APPLY_UIA_OK = false;
+    }
+    var _utf8len = new utils3.Buf8(256);
+    for (q = 0; q < 256; q++) {
+      _utf8len[q] = q >= 252 ? 6 : q >= 248 ? 5 : q >= 240 ? 4 : q >= 224 ? 3 : q >= 192 ? 2 : 1;
+    }
+    var q;
+    _utf8len[254] = _utf8len[254] = 1;
+    exports.string2buf = function(str) {
+      var buf, c, c2, m_pos, i, str_len = str.length, buf_len = 0;
+      for (m_pos = 0; m_pos < str_len; m_pos++) {
+        c = str.charCodeAt(m_pos);
+        if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
+          c2 = str.charCodeAt(m_pos + 1);
+          if ((c2 & 64512) === 56320) {
+            c = 65536 + (c - 55296 << 10) + (c2 - 56320);
+            m_pos++;
+          }
+        }
+        buf_len += c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
+      }
+      buf = new utils3.Buf8(buf_len);
+      for (i = 0, m_pos = 0; i < buf_len; m_pos++) {
+        c = str.charCodeAt(m_pos);
+        if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
+          c2 = str.charCodeAt(m_pos + 1);
+          if ((c2 & 64512) === 56320) {
+            c = 65536 + (c - 55296 << 10) + (c2 - 56320);
+            m_pos++;
+          }
+        }
+        if (c < 128) {
+          buf[i++] = c;
+        } else if (c < 2048) {
+          buf[i++] = 192 | c >>> 6;
+          buf[i++] = 128 | c & 63;
+        } else if (c < 65536) {
+          buf[i++] = 224 | c >>> 12;
+          buf[i++] = 128 | c >>> 6 & 63;
+          buf[i++] = 128 | c & 63;
+        } else {
+          buf[i++] = 240 | c >>> 18;
+          buf[i++] = 128 | c >>> 12 & 63;
+          buf[i++] = 128 | c >>> 6 & 63;
+          buf[i++] = 128 | c & 63;
+        }
+      }
+      return buf;
+    };
+    function buf2binstring(buf, len2) {
+      if (len2 < 65534) {
+        if (buf.subarray && STR_APPLY_UIA_OK || !buf.subarray && STR_APPLY_OK) {
+          return String.fromCharCode.apply(null, utils3.shrinkBuf(buf, len2));
+        }
+      }
+      var result2 = "";
+      for (var i = 0; i < len2; i++) {
+        result2 += String.fromCharCode(buf[i]);
+      }
+      return result2;
+    }
+    exports.buf2binstring = function(buf) {
+      return buf2binstring(buf, buf.length);
+    };
+    exports.binstring2buf = function(str) {
+      var buf = new utils3.Buf8(str.length);
+      for (var i = 0, len2 = buf.length; i < len2; i++) {
+        buf[i] = str.charCodeAt(i);
+      }
+      return buf;
+    };
+    exports.buf2string = function(buf, max3) {
+      var i, out, c, c_len;
+      var len2 = max3 || buf.length;
+      var utf16buf = new Array(len2 * 2);
+      for (out = 0, i = 0; i < len2; ) {
+        c = buf[i++];
+        if (c < 128) {
+          utf16buf[out++] = c;
+          continue;
+        }
+        c_len = _utf8len[c];
+        if (c_len > 4) {
+          utf16buf[out++] = 65533;
+          i += c_len - 1;
+          continue;
+        }
+        c &= c_len === 2 ? 31 : c_len === 3 ? 15 : 7;
+        while (c_len > 1 && i < len2) {
+          c = c << 6 | buf[i++] & 63;
+          c_len--;
+        }
+        if (c_len > 1) {
+          utf16buf[out++] = 65533;
+          continue;
+        }
+        if (c < 65536) {
+          utf16buf[out++] = c;
+        } else {
+          c -= 65536;
+          utf16buf[out++] = 55296 | c >> 10 & 1023;
+          utf16buf[out++] = 56320 | c & 1023;
+        }
+      }
+      return buf2binstring(utf16buf, out);
+    };
+    exports.utf8border = function(buf, max3) {
+      var pos;
+      max3 = max3 || buf.length;
+      if (max3 > buf.length) {
+        max3 = buf.length;
+      }
+      pos = max3 - 1;
+      while (pos >= 0 && (buf[pos] & 192) === 128) {
+        pos--;
+      }
+      if (pos < 0) {
+        return max3;
+      }
+      if (pos === 0) {
+        return max3;
+      }
+      return pos + _utf8len[buf[pos]] > max3 ? pos : max3;
+    };
+  }
+});
+
+// node_modules/pako/lib/zlib/zstream.js
+var require_zstream = __commonJS({
+  "node_modules/pako/lib/zlib/zstream.js"(exports, module) {
+    "use strict";
+    function ZStream() {
+      this.input = null;
+      this.next_in = 0;
+      this.avail_in = 0;
+      this.total_in = 0;
+      this.output = null;
+      this.next_out = 0;
+      this.avail_out = 0;
+      this.total_out = 0;
+      this.msg = "";
+      this.state = null;
+      this.data_type = 2;
+      this.adler = 0;
+    }
+    module.exports = ZStream;
+  }
+});
+
+// node_modules/pako/lib/deflate.js
+var require_deflate2 = __commonJS({
+  "node_modules/pako/lib/deflate.js"(exports) {
+    "use strict";
+    var zlib_deflate = require_deflate();
+    var utils3 = require_common();
+    var strings = require_strings();
+    var msg = require_messages();
+    var ZStream = require_zstream();
+    var toString = Object.prototype.toString;
+    var Z_NO_FLUSH = 0;
+    var Z_FINISH = 4;
+    var Z_OK = 0;
+    var Z_STREAM_END = 1;
+    var Z_SYNC_FLUSH = 2;
+    var Z_DEFAULT_COMPRESSION = -1;
+    var Z_DEFAULT_STRATEGY = 0;
+    var Z_DEFLATED = 8;
+    function Deflate(options2) {
+      if (!(this instanceof Deflate)) return new Deflate(options2);
+      this.options = utils3.assign({
+        level: Z_DEFAULT_COMPRESSION,
+        method: Z_DEFLATED,
+        chunkSize: 16384,
+        windowBits: 15,
+        memLevel: 8,
+        strategy: Z_DEFAULT_STRATEGY,
+        to: ""
+      }, options2 || {});
+      var opt = this.options;
+      if (opt.raw && opt.windowBits > 0) {
+        opt.windowBits = -opt.windowBits;
+      } else if (opt.gzip && opt.windowBits > 0 && opt.windowBits < 16) {
+        opt.windowBits += 16;
+      }
+      this.err = 0;
+      this.msg = "";
+      this.ended = false;
+      this.chunks = [];
+      this.strm = new ZStream();
+      this.strm.avail_out = 0;
+      var status2 = zlib_deflate.deflateInit2(
+        this.strm,
+        opt.level,
+        opt.method,
+        opt.windowBits,
+        opt.memLevel,
+        opt.strategy
+      );
+      if (status2 !== Z_OK) {
+        throw new Error(msg[status2]);
+      }
+      if (opt.header) {
+        zlib_deflate.deflateSetHeader(this.strm, opt.header);
+      }
+      if (opt.dictionary) {
+        var dict;
+        if (typeof opt.dictionary === "string") {
+          dict = strings.string2buf(opt.dictionary);
+        } else if (toString.call(opt.dictionary) === "[object ArrayBuffer]") {
+          dict = new Uint8Array(opt.dictionary);
+        } else {
+          dict = opt.dictionary;
+        }
+        status2 = zlib_deflate.deflateSetDictionary(this.strm, dict);
+        if (status2 !== Z_OK) {
+          throw new Error(msg[status2]);
+        }
+        this._dict_set = true;
+      }
+    }
+    Deflate.prototype.push = function(data2, mode) {
+      var strm = this.strm;
+      var chunkSize = this.options.chunkSize;
+      var status2, _mode;
+      if (this.ended) {
+        return false;
+      }
+      _mode = mode === ~~mode ? mode : mode === true ? Z_FINISH : Z_NO_FLUSH;
+      if (typeof data2 === "string") {
+        strm.input = strings.string2buf(data2);
+      } else if (toString.call(data2) === "[object ArrayBuffer]") {
+        strm.input = new Uint8Array(data2);
+      } else {
+        strm.input = data2;
+      }
+      strm.next_in = 0;
+      strm.avail_in = strm.input.length;
+      do {
+        if (strm.avail_out === 0) {
+          strm.output = new utils3.Buf8(chunkSize);
+          strm.next_out = 0;
+          strm.avail_out = chunkSize;
+        }
+        status2 = zlib_deflate.deflate(strm, _mode);
+        if (status2 !== Z_STREAM_END && status2 !== Z_OK) {
+          this.onEnd(status2);
+          this.ended = true;
+          return false;
+        }
+        if (strm.avail_out === 0 || strm.avail_in === 0 && (_mode === Z_FINISH || _mode === Z_SYNC_FLUSH)) {
+          if (this.options.to === "string") {
+            this.onData(strings.buf2binstring(utils3.shrinkBuf(strm.output, strm.next_out)));
+          } else {
+            this.onData(utils3.shrinkBuf(strm.output, strm.next_out));
+          }
+        }
+      } while ((strm.avail_in > 0 || strm.avail_out === 0) && status2 !== Z_STREAM_END);
+      if (_mode === Z_FINISH) {
+        status2 = zlib_deflate.deflateEnd(this.strm);
+        this.onEnd(status2);
+        this.ended = true;
+        return status2 === Z_OK;
+      }
+      if (_mode === Z_SYNC_FLUSH) {
+        this.onEnd(Z_OK);
+        strm.avail_out = 0;
+        return true;
+      }
+      return true;
+    };
+    Deflate.prototype.onData = function(chunk) {
+      this.chunks.push(chunk);
+    };
+    Deflate.prototype.onEnd = function(status2) {
+      if (status2 === Z_OK) {
+        if (this.options.to === "string") {
+          this.result = this.chunks.join("");
+        } else {
+          this.result = utils3.flattenChunks(this.chunks);
+        }
+      }
+      this.chunks = [];
+      this.err = status2;
+      this.msg = this.strm.msg;
+    };
+    function deflate(input4, options2) {
+      var deflator = new Deflate(options2);
+      deflator.push(input4, true);
+      if (deflator.err) {
+        throw deflator.msg || msg[deflator.err];
+      }
+      return deflator.result;
+    }
+    function deflateRaw(input4, options2) {
+      options2 = options2 || {};
+      options2.raw = true;
+      return deflate(input4, options2);
+    }
+    function gzip(input4, options2) {
+      options2 = options2 || {};
+      options2.gzip = true;
+      return deflate(input4, options2);
+    }
+    exports.Deflate = Deflate;
+    exports.deflate = deflate;
+    exports.deflateRaw = deflateRaw;
+    exports.gzip = gzip;
+  }
+});
+
+// node_modules/pako/lib/zlib/inffast.js
+var require_inffast = __commonJS({
+  "node_modules/pako/lib/zlib/inffast.js"(exports, module) {
+    "use strict";
+    var BAD = 30;
+    var TYPE = 12;
+    module.exports = function inflate_fast(strm, start) {
+      var state;
+      var _in;
+      var last2;
+      var _out;
+      var beg;
+      var end;
+      var dmax;
+      var wsize;
+      var whave;
+      var wnext;
+      var s_window;
+      var hold;
+      var bits4;
+      var lcode;
+      var dcode;
+      var lmask;
+      var dmask;
+      var here;
+      var op;
+      var len2;
+      var dist;
+      var from;
+      var from_source;
+      var input4, output;
+      state = strm.state;
+      _in = strm.next_in;
+      input4 = strm.input;
+      last2 = _in + (strm.avail_in - 5);
+      _out = strm.next_out;
+      output = strm.output;
+      beg = _out - (start - strm.avail_out);
+      end = _out + (strm.avail_out - 257);
+      dmax = state.dmax;
+      wsize = state.wsize;
+      whave = state.whave;
+      wnext = state.wnext;
+      s_window = state.window;
+      hold = state.hold;
+      bits4 = state.bits;
+      lcode = state.lencode;
+      dcode = state.distcode;
+      lmask = (1 << state.lenbits) - 1;
+      dmask = (1 << state.distbits) - 1;
+      top:
+        do {
+          if (bits4 < 15) {
+            hold += input4[_in++] << bits4;
+            bits4 += 8;
+            hold += input4[_in++] << bits4;
+            bits4 += 8;
+          }
+          here = lcode[hold & lmask];
+          dolen:
+            for (; ; ) {
+              op = here >>> 24;
+              hold >>>= op;
+              bits4 -= op;
+              op = here >>> 16 & 255;
+              if (op === 0) {
+                output[_out++] = here & 65535;
+              } else if (op & 16) {
+                len2 = here & 65535;
+                op &= 15;
+                if (op) {
+                  if (bits4 < op) {
+                    hold += input4[_in++] << bits4;
+                    bits4 += 8;
+                  }
+                  len2 += hold & (1 << op) - 1;
+                  hold >>>= op;
+                  bits4 -= op;
+                }
+                if (bits4 < 15) {
+                  hold += input4[_in++] << bits4;
+                  bits4 += 8;
+                  hold += input4[_in++] << bits4;
+                  bits4 += 8;
+                }
+                here = dcode[hold & dmask];
+                dodist:
+                  for (; ; ) {
+                    op = here >>> 24;
+                    hold >>>= op;
+                    bits4 -= op;
+                    op = here >>> 16 & 255;
+                    if (op & 16) {
+                      dist = here & 65535;
+                      op &= 15;
+                      if (bits4 < op) {
+                        hold += input4[_in++] << bits4;
+                        bits4 += 8;
+                        if (bits4 < op) {
+                          hold += input4[_in++] << bits4;
+                          bits4 += 8;
+                        }
+                      }
+                      dist += hold & (1 << op) - 1;
+                      if (dist > dmax) {
+                        strm.msg = "invalid distance too far back";
+                        state.mode = BAD;
+                        break top;
+                      }
+                      hold >>>= op;
+                      bits4 -= op;
+                      op = _out - beg;
+                      if (dist > op) {
+                        op = dist - op;
+                        if (op > whave) {
+                          if (state.sane) {
+                            strm.msg = "invalid distance too far back";
+                            state.mode = BAD;
+                            break top;
+                          }
+                        }
+                        from = 0;
+                        from_source = s_window;
+                        if (wnext === 0) {
+                          from += wsize - op;
+                          if (op < len2) {
+                            len2 -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = _out - dist;
+                            from_source = output;
+                          }
+                        } else if (wnext < op) {
+                          from += wsize + wnext - op;
+                          op -= wnext;
+                          if (op < len2) {
+                            len2 -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = 0;
+                            if (wnext < len2) {
+                              op = wnext;
+                              len2 -= op;
+                              do {
+                                output[_out++] = s_window[from++];
+                              } while (--op);
+                              from = _out - dist;
+                              from_source = output;
+                            }
+                          }
+                        } else {
+                          from += wnext - op;
+                          if (op < len2) {
+                            len2 -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = _out - dist;
+                            from_source = output;
+                          }
+                        }
+                        while (len2 > 2) {
+                          output[_out++] = from_source[from++];
+                          output[_out++] = from_source[from++];
+                          output[_out++] = from_source[from++];
+                          len2 -= 3;
+                        }
+                        if (len2) {
+                          output[_out++] = from_source[from++];
+                          if (len2 > 1) {
+                            output[_out++] = from_source[from++];
+                          }
+                        }
+                      } else {
+                        from = _out - dist;
+                        do {
+                          output[_out++] = output[from++];
+                          output[_out++] = output[from++];
+                          output[_out++] = output[from++];
+                          len2 -= 3;
+                        } while (len2 > 2);
+                        if (len2) {
+                          output[_out++] = output[from++];
+                          if (len2 > 1) {
+                            output[_out++] = output[from++];
+                          }
+                        }
+                      }
+                    } else if ((op & 64) === 0) {
+                      here = dcode[(here & 65535) + (hold & (1 << op) - 1)];
+                      continue dodist;
+                    } else {
+                      strm.msg = "invalid distance code";
+                      state.mode = BAD;
+                      break top;
+                    }
+                    break;
+                  }
+              } else if ((op & 64) === 0) {
+                here = lcode[(here & 65535) + (hold & (1 << op) - 1)];
+                continue dolen;
+              } else if (op & 32) {
+                state.mode = TYPE;
+                break top;
+              } else {
+                strm.msg = "invalid literal/length code";
+                state.mode = BAD;
+                break top;
+              }
+              break;
+            }
+        } while (_in < last2 && _out < end);
+      len2 = bits4 >> 3;
+      _in -= len2;
+      bits4 -= len2 << 3;
+      hold &= (1 << bits4) - 1;
+      strm.next_in = _in;
+      strm.next_out = _out;
+      strm.avail_in = _in < last2 ? 5 + (last2 - _in) : 5 - (_in - last2);
+      strm.avail_out = _out < end ? 257 + (end - _out) : 257 - (_out - end);
+      state.hold = hold;
+      state.bits = bits4;
+      return;
+    };
+  }
+});
+
+// node_modules/pako/lib/zlib/inftrees.js
+var require_inftrees = __commonJS({
+  "node_modules/pako/lib/zlib/inftrees.js"(exports, module) {
+    "use strict";
+    var utils3 = require_common();
+    var MAXBITS = 15;
+    var ENOUGH_LENS = 852;
+    var ENOUGH_DISTS = 592;
+    var CODES = 0;
+    var LENS = 1;
+    var DISTS = 2;
+    var lbase = [
+      /* Length codes 257..285 base */
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      15,
+      17,
+      19,
+      23,
+      27,
+      31,
+      35,
+      43,
+      51,
+      59,
+      67,
+      83,
+      99,
+      115,
+      131,
+      163,
+      195,
+      227,
+      258,
+      0,
+      0
+    ];
+    var lext = [
+      /* Length codes 257..285 extra */
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      17,
+      17,
+      18,
+      18,
+      18,
+      18,
+      19,
+      19,
+      19,
+      19,
+      20,
+      20,
+      20,
+      20,
+      21,
+      21,
+      21,
+      21,
+      16,
+      72,
+      78
+    ];
+    var dbase = [
+      /* Distance codes 0..29 base */
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      9,
+      13,
+      17,
+      25,
+      33,
+      49,
+      65,
+      97,
+      129,
+      193,
+      257,
+      385,
+      513,
+      769,
+      1025,
+      1537,
+      2049,
+      3073,
+      4097,
+      6145,
+      8193,
+      12289,
+      16385,
+      24577,
+      0,
+      0
+    ];
+    var dext = [
+      /* Distance codes 0..29 extra */
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      19,
+      20,
+      20,
+      21,
+      21,
+      22,
+      22,
+      23,
+      23,
+      24,
+      24,
+      25,
+      25,
+      26,
+      26,
+      27,
+      27,
+      28,
+      28,
+      29,
+      29,
+      64,
+      64
+    ];
+    module.exports = function inflate_table(type, lens, lens_index, codes, table10, table_index, work, opts2) {
+      var bits4 = opts2.bits;
+      var len2 = 0;
+      var sym = 0;
+      var min2 = 0, max3 = 0;
+      var root = 0;
+      var curr = 0;
+      var drop = 0;
+      var left = 0;
+      var used = 0;
+      var huff = 0;
+      var incr;
+      var fill3;
+      var low;
+      var mask;
+      var next;
+      var base = null;
+      var base_index = 0;
+      var end;
+      var count = new utils3.Buf16(MAXBITS + 1);
+      var offs2 = new utils3.Buf16(MAXBITS + 1);
+      var extra = null;
+      var extra_index = 0;
+      var here_bits, here_op, here_val;
+      for (len2 = 0; len2 <= MAXBITS; len2++) {
+        count[len2] = 0;
+      }
+      for (sym = 0; sym < codes; sym++) {
+        count[lens[lens_index + sym]]++;
+      }
+      root = bits4;
+      for (max3 = MAXBITS; max3 >= 1; max3--) {
+        if (count[max3] !== 0) {
+          break;
+        }
+      }
+      if (root > max3) {
+        root = max3;
+      }
+      if (max3 === 0) {
+        table10[table_index++] = 1 << 24 | 64 << 16 | 0;
+        table10[table_index++] = 1 << 24 | 64 << 16 | 0;
+        opts2.bits = 1;
+        return 0;
+      }
+      for (min2 = 1; min2 < max3; min2++) {
+        if (count[min2] !== 0) {
+          break;
+        }
+      }
+      if (root < min2) {
+        root = min2;
+      }
+      left = 1;
+      for (len2 = 1; len2 <= MAXBITS; len2++) {
+        left <<= 1;
+        left -= count[len2];
+        if (left < 0) {
+          return -1;
+        }
+      }
+      if (left > 0 && (type === CODES || max3 !== 1)) {
+        return -1;
+      }
+      offs2[1] = 0;
+      for (len2 = 1; len2 < MAXBITS; len2++) {
+        offs2[len2 + 1] = offs2[len2] + count[len2];
+      }
+      for (sym = 0; sym < codes; sym++) {
+        if (lens[lens_index + sym] !== 0) {
+          work[offs2[lens[lens_index + sym]]++] = sym;
+        }
+      }
+      if (type === CODES) {
+        base = extra = work;
+        end = 19;
+      } else if (type === LENS) {
+        base = lbase;
+        base_index -= 257;
+        extra = lext;
+        extra_index -= 257;
+        end = 256;
+      } else {
+        base = dbase;
+        extra = dext;
+        end = -1;
+      }
+      huff = 0;
+      sym = 0;
+      len2 = min2;
+      next = table_index;
+      curr = root;
+      drop = 0;
+      low = -1;
+      used = 1 << root;
+      mask = used - 1;
+      if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+        return 1;
+      }
+      for (; ; ) {
+        here_bits = len2 - drop;
+        if (work[sym] < end) {
+          here_op = 0;
+          here_val = work[sym];
+        } else if (work[sym] > end) {
+          here_op = extra[extra_index + work[sym]];
+          here_val = base[base_index + work[sym]];
+        } else {
+          here_op = 32 + 64;
+          here_val = 0;
+        }
+        incr = 1 << len2 - drop;
+        fill3 = 1 << curr;
+        min2 = fill3;
+        do {
+          fill3 -= incr;
+          table10[next + (huff >> drop) + fill3] = here_bits << 24 | here_op << 16 | here_val | 0;
+        } while (fill3 !== 0);
+        incr = 1 << len2 - 1;
+        while (huff & incr) {
+          incr >>= 1;
+        }
+        if (incr !== 0) {
+          huff &= incr - 1;
+          huff += incr;
+        } else {
+          huff = 0;
+        }
+        sym++;
+        if (--count[len2] === 0) {
+          if (len2 === max3) {
+            break;
+          }
+          len2 = lens[lens_index + work[sym]];
+        }
+        if (len2 > root && (huff & mask) !== low) {
+          if (drop === 0) {
+            drop = root;
+          }
+          next += min2;
+          curr = len2 - drop;
+          left = 1 << curr;
+          while (curr + drop < max3) {
+            left -= count[curr + drop];
+            if (left <= 0) {
+              break;
+            }
+            curr++;
+            left <<= 1;
+          }
+          used += 1 << curr;
+          if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+            return 1;
+          }
+          low = huff & mask;
+          table10[low] = root << 24 | curr << 16 | next - table_index | 0;
+        }
+      }
+      if (huff !== 0) {
+        table10[next + huff] = len2 - drop << 24 | 64 << 16 | 0;
+      }
+      opts2.bits = root;
+      return 0;
+    };
+  }
+});
+
+// node_modules/pako/lib/zlib/inflate.js
+var require_inflate = __commonJS({
+  "node_modules/pako/lib/zlib/inflate.js"(exports) {
+    "use strict";
+    var utils3 = require_common();
+    var adler32 = require_adler32();
+    var crc32 = require_crc32();
+    var inflate_fast = require_inffast();
+    var inflate_table = require_inftrees();
+    var CODES = 0;
+    var LENS = 1;
+    var DISTS = 2;
+    var Z_FINISH = 4;
+    var Z_BLOCK = 5;
+    var Z_TREES = 6;
+    var Z_OK = 0;
+    var Z_STREAM_END = 1;
+    var Z_NEED_DICT = 2;
+    var Z_STREAM_ERROR = -2;
+    var Z_DATA_ERROR = -3;
+    var Z_MEM_ERROR = -4;
+    var Z_BUF_ERROR = -5;
+    var Z_DEFLATED = 8;
+    var HEAD = 1;
+    var FLAGS = 2;
+    var TIME = 3;
+    var OS = 4;
+    var EXLEN = 5;
+    var EXTRA = 6;
+    var NAME = 7;
+    var COMMENT = 8;
+    var HCRC = 9;
+    var DICTID = 10;
+    var DICT = 11;
+    var TYPE = 12;
+    var TYPEDO = 13;
+    var STORED = 14;
+    var COPY_ = 15;
+    var COPY = 16;
+    var TABLE = 17;
+    var LENLENS = 18;
+    var CODELENS = 19;
+    var LEN_ = 20;
+    var LEN = 21;
+    var LENEXT = 22;
+    var DIST = 23;
+    var DISTEXT = 24;
+    var MATCH = 25;
+    var LIT = 26;
+    var CHECK = 27;
+    var LENGTH = 28;
+    var DONE = 29;
+    var BAD = 30;
+    var MEM = 31;
+    var SYNC = 32;
+    var ENOUGH_LENS = 852;
+    var ENOUGH_DISTS = 592;
+    var MAX_WBITS = 15;
+    var DEF_WBITS = MAX_WBITS;
+    function zswap32(q) {
+      return (q >>> 24 & 255) + (q >>> 8 & 65280) + ((q & 65280) << 8) + ((q & 255) << 24);
+    }
+    function InflateState() {
+      this.mode = 0;
+      this.last = false;
+      this.wrap = 0;
+      this.havedict = false;
+      this.flags = 0;
+      this.dmax = 0;
+      this.check = 0;
+      this.total = 0;
+      this.head = null;
+      this.wbits = 0;
+      this.wsize = 0;
+      this.whave = 0;
+      this.wnext = 0;
+      this.window = null;
+      this.hold = 0;
+      this.bits = 0;
+      this.length = 0;
+      this.offset = 0;
+      this.extra = 0;
+      this.lencode = null;
+      this.distcode = null;
+      this.lenbits = 0;
+      this.distbits = 0;
+      this.ncode = 0;
+      this.nlen = 0;
+      this.ndist = 0;
+      this.have = 0;
+      this.next = null;
+      this.lens = new utils3.Buf16(320);
+      this.work = new utils3.Buf16(288);
+      this.lendyn = null;
+      this.distdyn = null;
+      this.sane = 0;
+      this.back = 0;
+      this.was = 0;
+    }
+    function inflateResetKeep(strm) {
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      strm.total_in = strm.total_out = state.total = 0;
+      strm.msg = "";
+      if (state.wrap) {
+        strm.adler = state.wrap & 1;
+      }
+      state.mode = HEAD;
+      state.last = 0;
+      state.havedict = 0;
+      state.dmax = 32768;
+      state.head = null;
+      state.hold = 0;
+      state.bits = 0;
+      state.lencode = state.lendyn = new utils3.Buf32(ENOUGH_LENS);
+      state.distcode = state.distdyn = new utils3.Buf32(ENOUGH_DISTS);
+      state.sane = 1;
+      state.back = -1;
+      return Z_OK;
+    }
+    function inflateReset(strm) {
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      state.wsize = 0;
+      state.whave = 0;
+      state.wnext = 0;
+      return inflateResetKeep(strm);
+    }
+    function inflateReset2(strm, windowBits) {
+      var wrap2;
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if (windowBits < 0) {
+        wrap2 = 0;
+        windowBits = -windowBits;
+      } else {
+        wrap2 = (windowBits >> 4) + 1;
+        if (windowBits < 48) {
+          windowBits &= 15;
+        }
+      }
+      if (windowBits && (windowBits < 8 || windowBits > 15)) {
+        return Z_STREAM_ERROR;
+      }
+      if (state.window !== null && state.wbits !== windowBits) {
+        state.window = null;
+      }
+      state.wrap = wrap2;
+      state.wbits = windowBits;
+      return inflateReset(strm);
+    }
+    function inflateInit2(strm, windowBits) {
+      var ret;
+      var state;
+      if (!strm) {
+        return Z_STREAM_ERROR;
+      }
+      state = new InflateState();
+      strm.state = state;
+      state.window = null;
+      ret = inflateReset2(strm, windowBits);
+      if (ret !== Z_OK) {
+        strm.state = null;
+      }
+      return ret;
+    }
+    function inflateInit(strm) {
+      return inflateInit2(strm, DEF_WBITS);
+    }
+    var virgin = true;
+    var lenfix;
+    var distfix;
+    function fixedtables(state) {
+      if (virgin) {
+        var sym;
+        lenfix = new utils3.Buf32(512);
+        distfix = new utils3.Buf32(32);
+        sym = 0;
+        while (sym < 144) {
+          state.lens[sym++] = 8;
+        }
+        while (sym < 256) {
+          state.lens[sym++] = 9;
+        }
+        while (sym < 280) {
+          state.lens[sym++] = 7;
+        }
+        while (sym < 288) {
+          state.lens[sym++] = 8;
+        }
+        inflate_table(LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
+        sym = 0;
+        while (sym < 32) {
+          state.lens[sym++] = 5;
+        }
+        inflate_table(DISTS, state.lens, 0, 32, distfix, 0, state.work, { bits: 5 });
+        virgin = false;
+      }
+      state.lencode = lenfix;
+      state.lenbits = 9;
+      state.distcode = distfix;
+      state.distbits = 5;
+    }
+    function updatewindow(strm, src2, end, copy2) {
+      var dist;
+      var state = strm.state;
+      if (state.window === null) {
+        state.wsize = 1 << state.wbits;
+        state.wnext = 0;
+        state.whave = 0;
+        state.window = new utils3.Buf8(state.wsize);
+      }
+      if (copy2 >= state.wsize) {
+        utils3.arraySet(state.window, src2, end - state.wsize, state.wsize, 0);
+        state.wnext = 0;
+        state.whave = state.wsize;
+      } else {
+        dist = state.wsize - state.wnext;
+        if (dist > copy2) {
+          dist = copy2;
+        }
+        utils3.arraySet(state.window, src2, end - copy2, dist, state.wnext);
+        copy2 -= dist;
+        if (copy2) {
+          utils3.arraySet(state.window, src2, end - copy2, copy2, 0);
+          state.wnext = copy2;
+          state.whave = state.wsize;
+        } else {
+          state.wnext += dist;
+          if (state.wnext === state.wsize) {
+            state.wnext = 0;
+          }
+          if (state.whave < state.wsize) {
+            state.whave += dist;
+          }
+        }
+      }
+      return 0;
+    }
+    function inflate2(strm, flush) {
+      var state;
+      var input4, output;
+      var next;
+      var put;
+      var have, left;
+      var hold;
+      var bits4;
+      var _in, _out;
+      var copy2;
+      var from;
+      var from_source;
+      var here = 0;
+      var here_bits, here_op, here_val;
+      var last_bits, last_op, last_val;
+      var len2;
+      var ret;
+      var hbuf = new utils3.Buf8(4);
+      var opts2;
+      var n2;
+      var order = (
+        /* permutation of code lengths */
+        [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+      );
+      if (!strm || !strm.state || !strm.output || !strm.input && strm.avail_in !== 0) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if (state.mode === TYPE) {
+        state.mode = TYPEDO;
+      }
+      put = strm.next_out;
+      output = strm.output;
+      left = strm.avail_out;
+      next = strm.next_in;
+      input4 = strm.input;
+      have = strm.avail_in;
+      hold = state.hold;
+      bits4 = state.bits;
+      _in = have;
+      _out = left;
+      ret = Z_OK;
+      inf_leave:
+        for (; ; ) {
+          switch (state.mode) {
+            case HEAD:
+              if (state.wrap === 0) {
+                state.mode = TYPEDO;
+                break;
+              }
+              while (bits4 < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              if (state.wrap & 2 && hold === 35615) {
+                state.check = 0;
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc32(state.check, hbuf, 2, 0);
+                hold = 0;
+                bits4 = 0;
+                state.mode = FLAGS;
+                break;
+              }
+              state.flags = 0;
+              if (state.head) {
+                state.head.done = false;
+              }
+              if (!(state.wrap & 1) || /* check if zlib header allowed */
+              (((hold & 255) << 8) + (hold >> 8)) % 31) {
+                strm.msg = "incorrect header check";
+                state.mode = BAD;
+                break;
+              }
+              if ((hold & 15) !== Z_DEFLATED) {
+                strm.msg = "unknown compression method";
+                state.mode = BAD;
+                break;
+              }
+              hold >>>= 4;
+              bits4 -= 4;
+              len2 = (hold & 15) + 8;
+              if (state.wbits === 0) {
+                state.wbits = len2;
+              } else if (len2 > state.wbits) {
+                strm.msg = "invalid window size";
+                state.mode = BAD;
+                break;
+              }
+              state.dmax = 1 << len2;
+              strm.adler = state.check = 1;
+              state.mode = hold & 512 ? DICTID : TYPE;
+              hold = 0;
+              bits4 = 0;
+              break;
+            case FLAGS:
+              while (bits4 < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              state.flags = hold;
+              if ((state.flags & 255) !== Z_DEFLATED) {
+                strm.msg = "unknown compression method";
+                state.mode = BAD;
+                break;
+              }
+              if (state.flags & 57344) {
+                strm.msg = "unknown header flags set";
+                state.mode = BAD;
+                break;
+              }
+              if (state.head) {
+                state.head.text = hold >> 8 & 1;
+              }
+              if (state.flags & 512) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc32(state.check, hbuf, 2, 0);
+              }
+              hold = 0;
+              bits4 = 0;
+              state.mode = TIME;
+            /* falls through */
+            case TIME:
+              while (bits4 < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              if (state.head) {
+                state.head.time = hold;
+              }
+              if (state.flags & 512) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                hbuf[2] = hold >>> 16 & 255;
+                hbuf[3] = hold >>> 24 & 255;
+                state.check = crc32(state.check, hbuf, 4, 0);
+              }
+              hold = 0;
+              bits4 = 0;
+              state.mode = OS;
+            /* falls through */
+            case OS:
+              while (bits4 < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              if (state.head) {
+                state.head.xflags = hold & 255;
+                state.head.os = hold >> 8;
+              }
+              if (state.flags & 512) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc32(state.check, hbuf, 2, 0);
+              }
+              hold = 0;
+              bits4 = 0;
+              state.mode = EXLEN;
+            /* falls through */
+            case EXLEN:
+              if (state.flags & 1024) {
+                while (bits4 < 16) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                state.length = hold;
+                if (state.head) {
+                  state.head.extra_len = hold;
+                }
+                if (state.flags & 512) {
+                  hbuf[0] = hold & 255;
+                  hbuf[1] = hold >>> 8 & 255;
+                  state.check = crc32(state.check, hbuf, 2, 0);
+                }
+                hold = 0;
+                bits4 = 0;
+              } else if (state.head) {
+                state.head.extra = null;
+              }
+              state.mode = EXTRA;
+            /* falls through */
+            case EXTRA:
+              if (state.flags & 1024) {
+                copy2 = state.length;
+                if (copy2 > have) {
+                  copy2 = have;
+                }
+                if (copy2) {
+                  if (state.head) {
+                    len2 = state.head.extra_len - state.length;
+                    if (!state.head.extra) {
+                      state.head.extra = new Array(state.head.extra_len);
+                    }
+                    utils3.arraySet(
+                      state.head.extra,
+                      input4,
+                      next,
+                      // extra field is limited to 65536 bytes
+                      // - no need for additional size check
+                      copy2,
+                      /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
+                      len2
+                    );
+                  }
+                  if (state.flags & 512) {
+                    state.check = crc32(state.check, input4, copy2, next);
+                  }
+                  have -= copy2;
+                  next += copy2;
+                  state.length -= copy2;
+                }
+                if (state.length) {
+                  break inf_leave;
+                }
+              }
+              state.length = 0;
+              state.mode = NAME;
+            /* falls through */
+            case NAME:
+              if (state.flags & 2048) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                copy2 = 0;
+                do {
+                  len2 = input4[next + copy2++];
+                  if (state.head && len2 && state.length < 65536) {
+                    state.head.name += String.fromCharCode(len2);
+                  }
+                } while (len2 && copy2 < have);
+                if (state.flags & 512) {
+                  state.check = crc32(state.check, input4, copy2, next);
+                }
+                have -= copy2;
+                next += copy2;
+                if (len2) {
+                  break inf_leave;
+                }
+              } else if (state.head) {
+                state.head.name = null;
+              }
+              state.length = 0;
+              state.mode = COMMENT;
+            /* falls through */
+            case COMMENT:
+              if (state.flags & 4096) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                copy2 = 0;
+                do {
+                  len2 = input4[next + copy2++];
+                  if (state.head && len2 && state.length < 65536) {
+                    state.head.comment += String.fromCharCode(len2);
+                  }
+                } while (len2 && copy2 < have);
+                if (state.flags & 512) {
+                  state.check = crc32(state.check, input4, copy2, next);
+                }
+                have -= copy2;
+                next += copy2;
+                if (len2) {
+                  break inf_leave;
+                }
+              } else if (state.head) {
+                state.head.comment = null;
+              }
+              state.mode = HCRC;
+            /* falls through */
+            case HCRC:
+              if (state.flags & 512) {
+                while (bits4 < 16) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                if (hold !== (state.check & 65535)) {
+                  strm.msg = "header crc mismatch";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits4 = 0;
+              }
+              if (state.head) {
+                state.head.hcrc = state.flags >> 9 & 1;
+                state.head.done = true;
+              }
+              strm.adler = state.check = 0;
+              state.mode = TYPE;
+              break;
+            case DICTID:
+              while (bits4 < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              strm.adler = state.check = zswap32(hold);
+              hold = 0;
+              bits4 = 0;
+              state.mode = DICT;
+            /* falls through */
+            case DICT:
+              if (state.havedict === 0) {
+                strm.next_out = put;
+                strm.avail_out = left;
+                strm.next_in = next;
+                strm.avail_in = have;
+                state.hold = hold;
+                state.bits = bits4;
+                return Z_NEED_DICT;
+              }
+              strm.adler = state.check = 1;
+              state.mode = TYPE;
+            /* falls through */
+            case TYPE:
+              if (flush === Z_BLOCK || flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case TYPEDO:
+              if (state.last) {
+                hold >>>= bits4 & 7;
+                bits4 -= bits4 & 7;
+                state.mode = CHECK;
+                break;
+              }
+              while (bits4 < 3) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              state.last = hold & 1;
+              hold >>>= 1;
+              bits4 -= 1;
+              switch (hold & 3) {
+                case 0:
+                  state.mode = STORED;
+                  break;
+                case 1:
+                  fixedtables(state);
+                  state.mode = LEN_;
+                  if (flush === Z_TREES) {
+                    hold >>>= 2;
+                    bits4 -= 2;
+                    break inf_leave;
+                  }
+                  break;
+                case 2:
+                  state.mode = TABLE;
+                  break;
+                case 3:
+                  strm.msg = "invalid block type";
+                  state.mode = BAD;
+              }
+              hold >>>= 2;
+              bits4 -= 2;
+              break;
+            case STORED:
+              hold >>>= bits4 & 7;
+              bits4 -= bits4 & 7;
+              while (bits4 < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              if ((hold & 65535) !== (hold >>> 16 ^ 65535)) {
+                strm.msg = "invalid stored block lengths";
+                state.mode = BAD;
+                break;
+              }
+              state.length = hold & 65535;
+              hold = 0;
+              bits4 = 0;
+              state.mode = COPY_;
+              if (flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case COPY_:
+              state.mode = COPY;
+            /* falls through */
+            case COPY:
+              copy2 = state.length;
+              if (copy2) {
+                if (copy2 > have) {
+                  copy2 = have;
+                }
+                if (copy2 > left) {
+                  copy2 = left;
+                }
+                if (copy2 === 0) {
+                  break inf_leave;
+                }
+                utils3.arraySet(output, input4, next, copy2, put);
+                have -= copy2;
+                next += copy2;
+                left -= copy2;
+                put += copy2;
+                state.length -= copy2;
+                break;
+              }
+              state.mode = TYPE;
+              break;
+            case TABLE:
+              while (bits4 < 14) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              state.nlen = (hold & 31) + 257;
+              hold >>>= 5;
+              bits4 -= 5;
+              state.ndist = (hold & 31) + 1;
+              hold >>>= 5;
+              bits4 -= 5;
+              state.ncode = (hold & 15) + 4;
+              hold >>>= 4;
+              bits4 -= 4;
+              if (state.nlen > 286 || state.ndist > 30) {
+                strm.msg = "too many length or distance symbols";
+                state.mode = BAD;
+                break;
+              }
+              state.have = 0;
+              state.mode = LENLENS;
+            /* falls through */
+            case LENLENS:
+              while (state.have < state.ncode) {
+                while (bits4 < 3) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                state.lens[order[state.have++]] = hold & 7;
+                hold >>>= 3;
+                bits4 -= 3;
+              }
+              while (state.have < 19) {
+                state.lens[order[state.have++]] = 0;
+              }
+              state.lencode = state.lendyn;
+              state.lenbits = 7;
+              opts2 = { bits: state.lenbits };
+              ret = inflate_table(CODES, state.lens, 0, 19, state.lencode, 0, state.work, opts2);
+              state.lenbits = opts2.bits;
+              if (ret) {
+                strm.msg = "invalid code lengths set";
+                state.mode = BAD;
+                break;
+              }
+              state.have = 0;
+              state.mode = CODELENS;
+            /* falls through */
+            case CODELENS:
+              while (state.have < state.nlen + state.ndist) {
+                for (; ; ) {
+                  here = state.lencode[hold & (1 << state.lenbits) - 1];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (here_bits <= bits4) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                if (here_val < 16) {
+                  hold >>>= here_bits;
+                  bits4 -= here_bits;
+                  state.lens[state.have++] = here_val;
+                } else {
+                  if (here_val === 16) {
+                    n2 = here_bits + 2;
+                    while (bits4 < n2) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input4[next++] << bits4;
+                      bits4 += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits4 -= here_bits;
+                    if (state.have === 0) {
+                      strm.msg = "invalid bit length repeat";
+                      state.mode = BAD;
+                      break;
+                    }
+                    len2 = state.lens[state.have - 1];
+                    copy2 = 3 + (hold & 3);
+                    hold >>>= 2;
+                    bits4 -= 2;
+                  } else if (here_val === 17) {
+                    n2 = here_bits + 3;
+                    while (bits4 < n2) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input4[next++] << bits4;
+                      bits4 += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits4 -= here_bits;
+                    len2 = 0;
+                    copy2 = 3 + (hold & 7);
+                    hold >>>= 3;
+                    bits4 -= 3;
+                  } else {
+                    n2 = here_bits + 7;
+                    while (bits4 < n2) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input4[next++] << bits4;
+                      bits4 += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits4 -= here_bits;
+                    len2 = 0;
+                    copy2 = 11 + (hold & 127);
+                    hold >>>= 7;
+                    bits4 -= 7;
+                  }
+                  if (state.have + copy2 > state.nlen + state.ndist) {
+                    strm.msg = "invalid bit length repeat";
+                    state.mode = BAD;
+                    break;
+                  }
+                  while (copy2--) {
+                    state.lens[state.have++] = len2;
+                  }
+                }
+              }
+              if (state.mode === BAD) {
+                break;
+              }
+              if (state.lens[256] === 0) {
+                strm.msg = "invalid code -- missing end-of-block";
+                state.mode = BAD;
+                break;
+              }
+              state.lenbits = 9;
+              opts2 = { bits: state.lenbits };
+              ret = inflate_table(LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts2);
+              state.lenbits = opts2.bits;
+              if (ret) {
+                strm.msg = "invalid literal/lengths set";
+                state.mode = BAD;
+                break;
+              }
+              state.distbits = 6;
+              state.distcode = state.distdyn;
+              opts2 = { bits: state.distbits };
+              ret = inflate_table(DISTS, state.lens, state.nlen, state.ndist, state.distcode, 0, state.work, opts2);
+              state.distbits = opts2.bits;
+              if (ret) {
+                strm.msg = "invalid distances set";
+                state.mode = BAD;
+                break;
+              }
+              state.mode = LEN_;
+              if (flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case LEN_:
+              state.mode = LEN;
+            /* falls through */
+            case LEN:
+              if (have >= 6 && left >= 258) {
+                strm.next_out = put;
+                strm.avail_out = left;
+                strm.next_in = next;
+                strm.avail_in = have;
+                state.hold = hold;
+                state.bits = bits4;
+                inflate_fast(strm, _out);
+                put = strm.next_out;
+                output = strm.output;
+                left = strm.avail_out;
+                next = strm.next_in;
+                input4 = strm.input;
+                have = strm.avail_in;
+                hold = state.hold;
+                bits4 = state.bits;
+                if (state.mode === TYPE) {
+                  state.back = -1;
+                }
+                break;
+              }
+              state.back = 0;
+              for (; ; ) {
+                here = state.lencode[hold & (1 << state.lenbits) - 1];
+                here_bits = here >>> 24;
+                here_op = here >>> 16 & 255;
+                here_val = here & 65535;
+                if (here_bits <= bits4) {
+                  break;
+                }
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              if (here_op && (here_op & 240) === 0) {
+                last_bits = here_bits;
+                last_op = here_op;
+                last_val = here_val;
+                for (; ; ) {
+                  here = state.lencode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (last_bits + here_bits <= bits4) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                hold >>>= last_bits;
+                bits4 -= last_bits;
+                state.back += last_bits;
+              }
+              hold >>>= here_bits;
+              bits4 -= here_bits;
+              state.back += here_bits;
+              state.length = here_val;
+              if (here_op === 0) {
+                state.mode = LIT;
+                break;
+              }
+              if (here_op & 32) {
+                state.back = -1;
+                state.mode = TYPE;
+                break;
+              }
+              if (here_op & 64) {
+                strm.msg = "invalid literal/length code";
+                state.mode = BAD;
+                break;
+              }
+              state.extra = here_op & 15;
+              state.mode = LENEXT;
+            /* falls through */
+            case LENEXT:
+              if (state.extra) {
+                n2 = state.extra;
+                while (bits4 < n2) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                state.length += hold & (1 << state.extra) - 1;
+                hold >>>= state.extra;
+                bits4 -= state.extra;
+                state.back += state.extra;
+              }
+              state.was = state.length;
+              state.mode = DIST;
+            /* falls through */
+            case DIST:
+              for (; ; ) {
+                here = state.distcode[hold & (1 << state.distbits) - 1];
+                here_bits = here >>> 24;
+                here_op = here >>> 16 & 255;
+                here_val = here & 65535;
+                if (here_bits <= bits4) {
+                  break;
+                }
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input4[next++] << bits4;
+                bits4 += 8;
+              }
+              if ((here_op & 240) === 0) {
+                last_bits = here_bits;
+                last_op = here_op;
+                last_val = here_val;
+                for (; ; ) {
+                  here = state.distcode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (last_bits + here_bits <= bits4) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                hold >>>= last_bits;
+                bits4 -= last_bits;
+                state.back += last_bits;
+              }
+              hold >>>= here_bits;
+              bits4 -= here_bits;
+              state.back += here_bits;
+              if (here_op & 64) {
+                strm.msg = "invalid distance code";
+                state.mode = BAD;
+                break;
+              }
+              state.offset = here_val;
+              state.extra = here_op & 15;
+              state.mode = DISTEXT;
+            /* falls through */
+            case DISTEXT:
+              if (state.extra) {
+                n2 = state.extra;
+                while (bits4 < n2) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                state.offset += hold & (1 << state.extra) - 1;
+                hold >>>= state.extra;
+                bits4 -= state.extra;
+                state.back += state.extra;
+              }
+              if (state.offset > state.dmax) {
+                strm.msg = "invalid distance too far back";
+                state.mode = BAD;
+                break;
+              }
+              state.mode = MATCH;
+            /* falls through */
+            case MATCH:
+              if (left === 0) {
+                break inf_leave;
+              }
+              copy2 = _out - left;
+              if (state.offset > copy2) {
+                copy2 = state.offset - copy2;
+                if (copy2 > state.whave) {
+                  if (state.sane) {
+                    strm.msg = "invalid distance too far back";
+                    state.mode = BAD;
+                    break;
+                  }
+                }
+                if (copy2 > state.wnext) {
+                  copy2 -= state.wnext;
+                  from = state.wsize - copy2;
+                } else {
+                  from = state.wnext - copy2;
+                }
+                if (copy2 > state.length) {
+                  copy2 = state.length;
+                }
+                from_source = state.window;
+              } else {
+                from_source = output;
+                from = put - state.offset;
+                copy2 = state.length;
+              }
+              if (copy2 > left) {
+                copy2 = left;
+              }
+              left -= copy2;
+              state.length -= copy2;
+              do {
+                output[put++] = from_source[from++];
+              } while (--copy2);
+              if (state.length === 0) {
+                state.mode = LEN;
+              }
+              break;
+            case LIT:
+              if (left === 0) {
+                break inf_leave;
+              }
+              output[put++] = state.length;
+              left--;
+              state.mode = LEN;
+              break;
+            case CHECK:
+              if (state.wrap) {
+                while (bits4 < 32) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold |= input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                _out -= left;
+                strm.total_out += _out;
+                state.total += _out;
+                if (_out) {
+                  strm.adler = state.check = /*UPDATE(state.check, put - _out, _out);*/
+                  state.flags ? crc32(state.check, output, _out, put - _out) : adler32(state.check, output, _out, put - _out);
+                }
+                _out = left;
+                if ((state.flags ? hold : zswap32(hold)) !== state.check) {
+                  strm.msg = "incorrect data check";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits4 = 0;
+              }
+              state.mode = LENGTH;
+            /* falls through */
+            case LENGTH:
+              if (state.wrap && state.flags) {
+                while (bits4 < 32) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input4[next++] << bits4;
+                  bits4 += 8;
+                }
+                if (hold !== (state.total & 4294967295)) {
+                  strm.msg = "incorrect length check";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits4 = 0;
+              }
+              state.mode = DONE;
+            /* falls through */
+            case DONE:
+              ret = Z_STREAM_END;
+              break inf_leave;
+            case BAD:
+              ret = Z_DATA_ERROR;
+              break inf_leave;
+            case MEM:
+              return Z_MEM_ERROR;
+            case SYNC:
+            /* falls through */
+            default:
+              return Z_STREAM_ERROR;
+          }
+        }
+      strm.next_out = put;
+      strm.avail_out = left;
+      strm.next_in = next;
+      strm.avail_in = have;
+      state.hold = hold;
+      state.bits = bits4;
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
+        if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
+          state.mode = MEM;
+          return Z_MEM_ERROR;
+        }
+      }
+      _in -= strm.avail_in;
+      _out -= strm.avail_out;
+      strm.total_in += _in;
+      strm.total_out += _out;
+      state.total += _out;
+      if (state.wrap && _out) {
+        strm.adler = state.check = /*UPDATE(state.check, strm.next_out - _out, _out);*/
+        state.flags ? crc32(state.check, output, _out, strm.next_out - _out) : adler32(state.check, output, _out, strm.next_out - _out);
+      }
+      strm.data_type = state.bits + (state.last ? 64 : 0) + (state.mode === TYPE ? 128 : 0) + (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
+      if ((_in === 0 && _out === 0 || flush === Z_FINISH) && ret === Z_OK) {
+        ret = Z_BUF_ERROR;
+      }
+      return ret;
+    }
+    function inflateEnd(strm) {
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      var state = strm.state;
+      if (state.window) {
+        state.window = null;
+      }
+      strm.state = null;
+      return Z_OK;
+    }
+    function inflateGetHeader(strm, head2) {
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if ((state.wrap & 2) === 0) {
+        return Z_STREAM_ERROR;
+      }
+      state.head = head2;
+      head2.done = false;
+      return Z_OK;
+    }
+    function inflateSetDictionary(strm, dictionary2) {
+      var dictLength = dictionary2.length;
+      var state;
+      var dictid;
+      var ret;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if (state.wrap !== 0 && state.mode !== DICT) {
+        return Z_STREAM_ERROR;
+      }
+      if (state.mode === DICT) {
+        dictid = 1;
+        dictid = adler32(dictid, dictionary2, dictLength, 0);
+        if (dictid !== state.check) {
+          return Z_DATA_ERROR;
+        }
+      }
+      ret = updatewindow(strm, dictionary2, dictLength, dictLength);
+      if (ret) {
+        state.mode = MEM;
+        return Z_MEM_ERROR;
+      }
+      state.havedict = 1;
+      return Z_OK;
+    }
+    exports.inflateReset = inflateReset;
+    exports.inflateReset2 = inflateReset2;
+    exports.inflateResetKeep = inflateResetKeep;
+    exports.inflateInit = inflateInit;
+    exports.inflateInit2 = inflateInit2;
+    exports.inflate = inflate2;
+    exports.inflateEnd = inflateEnd;
+    exports.inflateGetHeader = inflateGetHeader;
+    exports.inflateSetDictionary = inflateSetDictionary;
+    exports.inflateInfo = "pako inflate (from Nodeca project)";
+  }
+});
+
+// node_modules/pako/lib/zlib/constants.js
+var require_constants = __commonJS({
+  "node_modules/pako/lib/zlib/constants.js"(exports, module) {
+    "use strict";
+    module.exports = {
+      /* Allowed flush values; see deflate() and inflate() below for details */
+      Z_NO_FLUSH: 0,
+      Z_PARTIAL_FLUSH: 1,
+      Z_SYNC_FLUSH: 2,
+      Z_FULL_FLUSH: 3,
+      Z_FINISH: 4,
+      Z_BLOCK: 5,
+      Z_TREES: 6,
+      /* Return codes for the compression/decompression functions. Negative values
+      * are errors, positive values are used for special but normal events.
+      */
+      Z_OK: 0,
+      Z_STREAM_END: 1,
+      Z_NEED_DICT: 2,
+      Z_ERRNO: -1,
+      Z_STREAM_ERROR: -2,
+      Z_DATA_ERROR: -3,
+      //Z_MEM_ERROR:     -4,
+      Z_BUF_ERROR: -5,
+      //Z_VERSION_ERROR: -6,
+      /* compression levels */
+      Z_NO_COMPRESSION: 0,
+      Z_BEST_SPEED: 1,
+      Z_BEST_COMPRESSION: 9,
+      Z_DEFAULT_COMPRESSION: -1,
+      Z_FILTERED: 1,
+      Z_HUFFMAN_ONLY: 2,
+      Z_RLE: 3,
+      Z_FIXED: 4,
+      Z_DEFAULT_STRATEGY: 0,
+      /* Possible values of the data_type field (though see inflate()) */
+      Z_BINARY: 0,
+      Z_TEXT: 1,
+      //Z_ASCII:                1, // = Z_TEXT (deprecated)
+      Z_UNKNOWN: 2,
+      /* The deflate compression method */
+      Z_DEFLATED: 8
+      //Z_NULL:                 null // Use -1 or null inline, depending on var type
+    };
+  }
+});
+
+// node_modules/pako/lib/zlib/gzheader.js
+var require_gzheader = __commonJS({
+  "node_modules/pako/lib/zlib/gzheader.js"(exports, module) {
+    "use strict";
+    function GZheader() {
+      this.text = 0;
+      this.time = 0;
+      this.xflags = 0;
+      this.os = 0;
+      this.extra = null;
+      this.extra_len = 0;
+      this.name = "";
+      this.comment = "";
+      this.hcrc = 0;
+      this.done = false;
+    }
+    module.exports = GZheader;
+  }
+});
+
+// node_modules/pako/lib/inflate.js
+var require_inflate2 = __commonJS({
+  "node_modules/pako/lib/inflate.js"(exports) {
+    "use strict";
+    var zlib_inflate = require_inflate();
+    var utils3 = require_common();
+    var strings = require_strings();
+    var c = require_constants();
+    var msg = require_messages();
+    var ZStream = require_zstream();
+    var GZheader = require_gzheader();
+    var toString = Object.prototype.toString;
+    function Inflate2(options2) {
+      if (!(this instanceof Inflate2)) return new Inflate2(options2);
+      this.options = utils3.assign({
+        chunkSize: 16384,
+        windowBits: 0,
+        to: ""
+      }, options2 || {});
+      var opt = this.options;
+      if (opt.raw && opt.windowBits >= 0 && opt.windowBits < 16) {
+        opt.windowBits = -opt.windowBits;
+        if (opt.windowBits === 0) {
+          opt.windowBits = -15;
+        }
+      }
+      if (opt.windowBits >= 0 && opt.windowBits < 16 && !(options2 && options2.windowBits)) {
+        opt.windowBits += 32;
+      }
+      if (opt.windowBits > 15 && opt.windowBits < 48) {
+        if ((opt.windowBits & 15) === 0) {
+          opt.windowBits |= 15;
+        }
+      }
+      this.err = 0;
+      this.msg = "";
+      this.ended = false;
+      this.chunks = [];
+      this.strm = new ZStream();
+      this.strm.avail_out = 0;
+      var status2 = zlib_inflate.inflateInit2(
+        this.strm,
+        opt.windowBits
+      );
+      if (status2 !== c.Z_OK) {
+        throw new Error(msg[status2]);
+      }
+      this.header = new GZheader();
+      zlib_inflate.inflateGetHeader(this.strm, this.header);
+      if (opt.dictionary) {
+        if (typeof opt.dictionary === "string") {
+          opt.dictionary = strings.string2buf(opt.dictionary);
+        } else if (toString.call(opt.dictionary) === "[object ArrayBuffer]") {
+          opt.dictionary = new Uint8Array(opt.dictionary);
+        }
+        if (opt.raw) {
+          status2 = zlib_inflate.inflateSetDictionary(this.strm, opt.dictionary);
+          if (status2 !== c.Z_OK) {
+            throw new Error(msg[status2]);
+          }
+        }
+      }
+    }
+    Inflate2.prototype.push = function(data2, mode) {
+      var strm = this.strm;
+      var chunkSize = this.options.chunkSize;
+      var dictionary2 = this.options.dictionary;
+      var status2, _mode;
+      var next_out_utf8, tail, utf8str;
+      var allowBufError = false;
+      if (this.ended) {
+        return false;
+      }
+      _mode = mode === ~~mode ? mode : mode === true ? c.Z_FINISH : c.Z_NO_FLUSH;
+      if (typeof data2 === "string") {
+        strm.input = strings.binstring2buf(data2);
+      } else if (toString.call(data2) === "[object ArrayBuffer]") {
+        strm.input = new Uint8Array(data2);
+      } else {
+        strm.input = data2;
+      }
+      strm.next_in = 0;
+      strm.avail_in = strm.input.length;
+      do {
+        if (strm.avail_out === 0) {
+          strm.output = new utils3.Buf8(chunkSize);
+          strm.next_out = 0;
+          strm.avail_out = chunkSize;
+        }
+        status2 = zlib_inflate.inflate(strm, c.Z_NO_FLUSH);
+        if (status2 === c.Z_NEED_DICT && dictionary2) {
+          status2 = zlib_inflate.inflateSetDictionary(this.strm, dictionary2);
+        }
+        if (status2 === c.Z_BUF_ERROR && allowBufError === true) {
+          status2 = c.Z_OK;
+          allowBufError = false;
+        }
+        if (status2 !== c.Z_STREAM_END && status2 !== c.Z_OK) {
+          this.onEnd(status2);
+          this.ended = true;
+          return false;
+        }
+        if (strm.next_out) {
+          if (strm.avail_out === 0 || status2 === c.Z_STREAM_END || strm.avail_in === 0 && (_mode === c.Z_FINISH || _mode === c.Z_SYNC_FLUSH)) {
+            if (this.options.to === "string") {
+              next_out_utf8 = strings.utf8border(strm.output, strm.next_out);
+              tail = strm.next_out - next_out_utf8;
+              utf8str = strings.buf2string(strm.output, next_out_utf8);
+              strm.next_out = tail;
+              strm.avail_out = chunkSize - tail;
+              if (tail) {
+                utils3.arraySet(strm.output, strm.output, next_out_utf8, tail, 0);
+              }
+              this.onData(utf8str);
+            } else {
+              this.onData(utils3.shrinkBuf(strm.output, strm.next_out));
+            }
+          }
+        }
+        if (strm.avail_in === 0 && strm.avail_out === 0) {
+          allowBufError = true;
+        }
+      } while ((strm.avail_in > 0 || strm.avail_out === 0) && status2 !== c.Z_STREAM_END);
+      if (status2 === c.Z_STREAM_END) {
+        _mode = c.Z_FINISH;
+      }
+      if (_mode === c.Z_FINISH) {
+        status2 = zlib_inflate.inflateEnd(this.strm);
+        this.onEnd(status2);
+        this.ended = true;
+        return status2 === c.Z_OK;
+      }
+      if (_mode === c.Z_SYNC_FLUSH) {
+        this.onEnd(c.Z_OK);
+        strm.avail_out = 0;
+        return true;
+      }
+      return true;
+    };
+    Inflate2.prototype.onData = function(chunk) {
+      this.chunks.push(chunk);
+    };
+    Inflate2.prototype.onEnd = function(status2) {
+      if (status2 === c.Z_OK) {
+        if (this.options.to === "string") {
+          this.result = this.chunks.join("");
+        } else {
+          this.result = utils3.flattenChunks(this.chunks);
+        }
+      }
+      this.chunks = [];
+      this.err = status2;
+      this.msg = this.strm.msg;
+    };
+    function inflate2(input4, options2) {
+      var inflator = new Inflate2(options2);
+      inflator.push(input4, true);
+      if (inflator.err) {
+        throw inflator.msg || msg[inflator.err];
+      }
+      return inflator.result;
+    }
+    function inflateRaw(input4, options2) {
+      options2 = options2 || {};
+      options2.raw = true;
+      return inflate2(input4, options2);
+    }
+    exports.Inflate = Inflate2;
+    exports.inflate = inflate2;
+    exports.inflateRaw = inflateRaw;
+    exports.ungzip = inflate2;
+  }
+});
+
+// node_modules/pako/index.js
+var require_pako = __commonJS({
+  "node_modules/pako/index.js"(exports, module) {
+    "use strict";
+    var assign = require_common().assign;
+    var deflate = require_deflate2();
+    var inflate2 = require_inflate2();
+    var constants = require_constants();
+    var pako6 = {};
+    assign(pako6, deflate, inflate2, constants);
+    module.exports = pako6;
+  }
+});
+
 // node_modules/jszip/dist/jszip.min.js
 var require_jszip_min = __commonJS({
   "node_modules/jszip/dist/jszip.min.js"(exports, module) {
@@ -30341,6 +30341,3229 @@ var require_jszip_min = __commonJS({
     });
   }
 });
+
+// src/distribution-xlsx.ts
+var import_exceljs = __toESM(require_exceljs_min(), 1);
+
+// src/distribution-editor.ts
+var mmToPt = (mm) => mm * 72 / 25.4;
+var ptToMm = (pt) => pt * 25.4 / 72;
+var eps = 1e-6;
+var finite = (...ns) => ns.every(Number.isFinite);
+var copy = structuredClone;
+var assert = (ok, msg) => {
+  if (!ok) throw Error(msg);
+};
+var verticalScale = (a) => a.scaleY ?? a.scale;
+var fontScale = (a) => Math.min(a.scale, verticalScale(a));
+function validateLayout(layout, items) {
+  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
+  if (byId.size !== items.length) errors.push("duplicate source item");
+  if (!layout.pages.length) errors.push("no pages");
+  for (const [index, p] of layout.pages.entries()) {
+    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
+      errors.push("invalid page " + index);
+      continue;
+    }
+    const bottom = p.height - 24 - mmToPt(p.blankMm);
+    if (bottom <= p.top) errors.push("no printable space " + index);
+    for (const a of p.items) {
+      const source = byId.get(a.id);
+      if (!source) {
+        errors.push("unknown item " + a.id);
+        continue;
+      }
+      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
+      seen.add(a.id);
+      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
+        errors.push("invalid geometry " + a.id);
+        continue;
+      }
+      const w = source.width * a.scale, h = source.height * verticalScale(a);
+      if (a.x < 24 - eps || a.y < p.top - eps || a.x + w > p.width - 24 + eps || a.y + h > bottom + eps) errors.push("outside printable bounds " + a.id);
+      if (source.bodyPt * fontScale(a) < 8 - eps || source.numberPt * fontScale(a) < 7 - eps) errors.push("font too small " + a.id);
+      if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps)) errors.push("result area too small " + a.id);
+    }
+    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
+      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
+      if (!sa || !sb) continue;
+      if (a.x < b.x + sb.width * b.scale - eps && b.x < a.x + sa.width * a.scale - eps && a.y < b.y + sb.height * verticalScale(b) - eps && b.y < a.y + sa.height * verticalScale(a) - eps) errors.push("overlap " + a.id + " " + b.id);
+    }
+  }
+  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
+  return errors;
+}
+function clampPlacement(p, x, y, w, h) {
+  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
+  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps || bottom < p.top - eps) return void 0;
+  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
+}
+function createEditor(initial, items) {
+  const source = copy(items), original = copy(initial), past = [], future = [];
+  let current = copy(original);
+  const check2 = (next) => validateLayout(next, source);
+  const commit = (next) => {
+    const errors = check2(next);
+    if (errors.length) return { ok: false, errors };
+    past.push(copy(current));
+    if (past.length > 100) past.shift();
+    current = copy(next);
+    future.length = 0;
+    return { ok: true, errors: [] };
+  };
+  const apply3 = (fn) => {
+    const next = copy(current);
+    fn(next);
+    return commit(next);
+  };
+  const locate = (state, id) => {
+    for (const [index, p] of state.pages.entries()) {
+      const item = p.items.find((a) => a.id === id);
+      if (item) return { item, index, p };
+    }
+    throw Error("unknown item " + id);
+  };
+  return {
+    state: () => copy(current),
+    errors: () => check2(current),
+    // Apply position and size together so intermediate collisions do not block a valid final layout.
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
+        p.items = p.items.filter((a) => a.id !== id);
+        const scale2 = mmToPt(widthMm) / s2.width, sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
+        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
+        const { scaleY: _2, ...rest } = item;
+        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps ? { scaleY: sy2 } : {} });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
+      });
+    },
+    move(id, page2, xMm, yMm) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p } = locate(next, id);
+        p.items = p.items.filter((a) => a.id !== id);
+        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
+      });
+    },
+    moveClamped(id, page2, x, y, removeEmpty = false) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
+        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
+        assert(pos, "outside printable bounds " + id);
+        p.items = p.items.filter((a) => a.id !== id);
+        target.items.push({ ...item, ...pos });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
+      });
+    },
+    arrange(ids, action, dx = 0, dy = 0, destination) {
+      return apply3((next) => {
+        const unique = [...new Set(ids)];
+        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const boxes = unique.map((id) => {
+          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
+          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
+        });
+        const page2 = boxes[0].index;
+        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
+        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
+        const horizontal2 = ["left", "right", "center", "space-x"].includes(action);
+        const pos = horizontal2 ? "x" : "y", dimension = horizontal2 ? "w" : "h";
+        if (action === "move") {
+          const target = next.pages[destination ?? page2];
+          assert(target, "unknown page");
+          for (const b of boxes) {
+            b.item.x += dx;
+            b.item.y += dy;
+          }
+          const start = next.pages[page2];
+          if (target !== start) {
+            start.items = start.items.filter((i) => !unique.includes(i.id));
+            target.items.push(...boxes.map((b) => b.item));
+          }
+        } else if (action === "space-x" || action === "space-y") {
+          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
+          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
+          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
+          let cursor = start;
+          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
+            b.item[pos] = cursor;
+            cursor += b[dimension] + gap;
+          }
+        } else {
+          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
+          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
+          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
+        }
+      });
+    },
+    movePage(from, to) {
+      return apply3((next) => {
+        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
+        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
+      });
+    },
+    insertPage(template, at) {
+      return apply3((next) => {
+        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
+        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
+      });
+    },
+    resize(id, widthMm) {
+      return apply3((next) => {
+        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
+        item.scale = mmToPt(widthMm) / s2.width;
+        delete item.scaleY;
+      });
+    },
+    blank(page2, mm) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        next.pages[page2].blankMm = mm;
+      });
+    },
+    addPage(templateIndex = 0) {
+      return apply3((next) => {
+        assert(next.pages[templateIndex], "unknown page");
+        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
+      });
+    },
+    removePage(page2) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        assert(!next.pages[page2].items.length, "page is not empty");
+        next.pages.splice(page2, 1);
+      });
+    },
+    undo() {
+      if (!past.length) return false;
+      future.push(copy(current));
+      current = past.pop();
+      return true;
+    },
+    redo() {
+      if (!future.length) return false;
+      past.push(copy(current));
+      current = future.pop();
+      return true;
+    },
+    reset() {
+      return commit(original);
+    },
+    restore(layout) {
+      return commit(layout);
+    }
+  };
+}
+function placeItems(page2, remaining, byId, existing = []) {
+  const placed = [...existing];
+  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
+  for (const item of remaining) {
+    const source = byId.get(item.id);
+    const w = source.width * item.scale, h = source.height * verticalScale(item);
+    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
+    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
+    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
+    const last2 = placed.at(-1);
+    let position;
+    for (const y of ys) {
+      if (y + h > bottom + eps) break;
+      if (existing.length && last2 && y < last2.y - eps) continue;
+      for (const x of xs) {
+        if (x + w > page2.width - 24 + eps) break;
+        if (existing.length && last2 && Math.abs(y - last2.y) < eps && x < last2.x - eps) continue;
+        if (boxes.every((b) => x + w + gap <= b.x + eps || b.right + gap <= x + eps || y + h + gap <= b.y + eps || b.bottom + gap <= y + eps)) {
+          position = { x, y };
+          break;
+        }
+      }
+      if (position) break;
+    }
+    if (!position) return void 0;
+    placed.push({ ...item, ...position });
+  }
+  return placed;
+}
+function compactEditorLayout(layout, sources) {
+  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
+  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
+  return validateLayout(result2, sources).length ? layout : result2;
+}
+function aggregateEditorLayout(layout, sources) {
+  if (validateLayout(layout, sources).length) return layout;
+  const result2 = copy(layout);
+  const byId = new Map(sources.map((s2) => [s2.id, s2]));
+  const series = (page2) => {
+    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
+    return first && page2.items.every(({ id }) => {
+      const source = byId.get(id);
+      return !source.dedicated && source.series === first;
+    }) ? first : void 0;
+  };
+  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
+  const pages = [];
+  for (const page2 of result2.pages) {
+    const target = pages.at(-1), key4 = series(page2);
+    const merged = target && key4 && key4 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
+    if (target && merged) target.items = merged;
+    else pages.push(page2);
+  }
+  return validateLayout({ pages }, sources).length ? layout : { pages };
+}
+
+// src/distribution-editor-adapter.ts
+var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
+function drawEditorInput(reports, sheets2, top) {
+  const items = reports.map((r) => {
+    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
+    return {
+      id: r.id,
+      series: JSON.stringify([r.eventId, r.stageId]),
+      dedicated: r.dedicated,
+      width: r.width,
+      height: r.height,
+      numberPt: min(sizes, r.fontSize),
+      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
+      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
+      marks: structuredClone(r.marks),
+      resultAreas: structuredClone(r.resultAreas),
+      excelScoreAreas: structuredClone(r.excelScoreAreas)
+    };
+  });
+  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
+}
+function timetableEditorInput(plan2, previews) {
+  const items = [], pages = [];
+  for (const [i, p] of plan2.pages.entries()) {
+    const top = p.top - 18, id = "timetable-page-" + p.number;
+    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
+    const last2 = p.rows.at(-1);
+    if (!last2) throw Error("empty timetable page");
+    items.push({ id, width: p.width - 48, height: last2.y + last2.height - top, bodyPt: 8, numberPt: 8, marks: marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top })), day: p.day, section: p.section });
+    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
+  }
+  return { items, layout: { pages } };
+}
+function transformMarks(item, placement) {
+  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
+  return item.marks.map((m) => {
+    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
+    if (m.kind === "text") {
+      const area = "excelTextArea" in m ? m.excelTextArea : void 0;
+      return { ...m, ...base, size: m.size * sf, ...area ? { excelTextArea: { ...area, x: placement.x + area.x * s2, y: placement.y + area.y * sy2, width: area.width * s2, height: area.height * sy2 } } : {} };
+    }
+    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
+    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
+  });
+}
+function compactTimetableLayout(input4) {
+  const layout = structuredClone(input4.layout), byId = new Map(input4.items.map((i) => [i.id, i]));
+  for (let i = 1; i < layout.pages.length; ) {
+    const target = layout.pages[i - 1], source = layout.pages[i];
+    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
+    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
+    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
+      i++;
+      continue;
+    }
+    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
+    const candidate = structuredClone(layout);
+    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
+    candidate.pages.splice(i, 1);
+    if (validateLayout(candidate, input4.items).length) {
+      i++;
+      continue;
+    }
+    layout.pages = candidate.pages;
+  }
+  return layout;
+}
+
+// src/distribution-xlsx.ts
+var coordinate = (value2) => Math.round(value2 * 10) / 10;
+var box = (left, top, right, bottom) => ({ left: coordinate(left), top: coordinate(top), right: coordinate(right), bottom: coordinate(bottom) });
+var within = (value2, a, b) => value2 >= Math.min(a, b) - 0.11 && value2 <= Math.max(a, b) + 0.11;
+var horizontal = (rule2) => coordinate(rule2.y) === coordinate(rule2.y2);
+var vertical = (rule2) => coordinate(rule2.x) === coordinate(rule2.x2);
+var overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+function fitWrappedFont(value2, width, height, preferred) {
+  const usableWidth = Math.max(1, width * 0.86 - 3);
+  const usableHeight = Math.max(1, height - 3);
+  const linesAt = (size2) => value2.split("\n").reduce((sum2, line) => {
+    let count = 1, used = 0;
+    for (const ch of line) {
+      const unit = /^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08;
+      const advance = unit * size2;
+      if (used > 0 && used + advance > usableWidth) {
+        count++;
+        used = 0;
+      }
+      used += advance;
+    }
+    return sum2 + count;
+  }, 0);
+  let size = preferred;
+  while (size > 5 && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(5, Math.round((size - 0.25) * 100) / 100);
+  return size;
+}
+function tableCell(mark, rows, columns) {
+  const x = mark.x + 0.2;
+  const y = mark.y - mark.size / 2;
+  const rowEdges = rows.filter((line) => within(x, line.x, line.x2)).map((line) => line.y);
+  const columnEdges = columns.filter((line) => within(y, line.y, line.y2)).map((line) => line.x);
+  const left = Math.max(...columnEdges.filter((edge) => edge <= x));
+  const right = Math.min(...columnEdges.filter((edge) => edge > x));
+  const top = Math.max(...rowEdges.filter((edge) => edge <= y));
+  const bottom = Math.min(...rowEdges.filter((edge) => edge > y));
+  if ([left, right, top, bottom].every(Number.isFinite) && [top, bottom].every((edge) => rows.some((line) => line.y === edge && within(left, line.x, line.x2) && within(right, line.x, line.x2)))) {
+    return box(left, top, right, bottom);
+  }
+}
+function worksheetContent(marks, scoreAreas, bracketEntries, pageRight, headingBottom, title3) {
+  const rules = [];
+  const rectangles = [];
+  for (const mark of marks) {
+    if (mark.kind === "line") rules.push(mark);
+    if (mark.kind === "rect") {
+      const { x, y, width, height } = mark;
+      const right = x + width, bottom = y + height;
+      rectangles.push({ box: box(x, y, right, bottom), head: !!mark.head });
+      rules.push(
+        { kind: "line", x, y, x2: right, y2: y },
+        { kind: "line", x, y: bottom, x2: right, y2: bottom },
+        { kind: "line", x, y, x2: x, y2: bottom },
+        { kind: "line", x: right, y, x2: right, y2: bottom }
+      );
+    }
+  }
+  const rows = rules.filter(horizontal), columns = rules.filter(vertical);
+  const texts = marks.filter((mark) => mark.kind === "text" && !!mark.text);
+  const scoreColumns = /* @__PURE__ */ new Map();
+  for (const area of scoreAreas) {
+    const list = scoreColumns.get(area.left) ?? [];
+    list.push(area);
+    scoreColumns.set(area.left, list);
+  }
+  const grouped = /* @__PURE__ */ new Map();
+  for (const area of scoreAreas) grouped.set(JSON.stringify(area), { box: area, marks: [], align: "left" });
+  const floating = [];
+  for (const mark of texts) {
+    const caption = "excelTextArea" in mark ? mark.excelTextArea : void 0;
+    let cell = caption ? box(caption.x, caption.y, caption.x + caption.width, caption.y + caption.height) : rectangles.find(({ box: b }) => mark.x >= b.left - 0.11 && mark.x < b.right && mark.y > b.top && mark.y <= b.bottom)?.box ?? tableCell(mark, rows, columns);
+    if (cell) {
+      const score2 = scoreColumns.get(cell.left)?.find((area) => area.right === cell.right && area.top > cell.top && area.bottom === cell.bottom);
+      if (score2) cell = mark.y - mark.size / 2 >= score2.top ? score2 : { ...cell, bottom: score2.top };
+    }
+    if (!cell) {
+      floating.push(mark);
+      continue;
+    }
+    const key4 = JSON.stringify(cell);
+    const existing = grouped.get(key4);
+    if (existing) existing.marks.push(mark);
+    else grouped.set(key4, { box: cell, marks: [mark], align: caption?.align ?? (rectangles.length ? "center" : "left"), caption: !!caption });
+  }
+  const diagonalCells = rules.filter((line) => !horizontal(line) && !vertical(line)).map((line) => ({
+    box: box(Math.min(line.x, line.x2), Math.min(line.y, line.y2), Math.max(line.x, line.x2), Math.max(line.y, line.y2)),
+    marks: [],
+    align: "left"
+  }));
+  const blocks = [...diagonalCells, ...grouped.values()];
+  for (const mark of floating) {
+    const top = mark.y - mark.size;
+    const bottom = mark.y;
+    const right = Math.min(pageRight, ...texts.filter((other) => other.x > mark.x + 0.11 && other.y - other.size < bottom - 0.1 && other.y > top + 0.1).map((other) => other.x));
+    blocks.push({ box: box(mark.x, top, right, bottom), marks: [mark], align: "left" });
+  }
+  blocks.push({ box: box(24, 3, pageRight, headingBottom), marks: [{ kind: "text", x: 24, y: 17, size: 12, text: title3 }], align: "left" });
+  for (const area of bracketEntries) {
+    const crossesRule = rules.some((line) => horizontal(line) ? line.y > area.top && line.y < area.bottom && Math.min(line.x, line.x2) < area.right && Math.max(line.x, line.x2) > area.left : vertical(line) && line.x > area.left && line.x < area.right && Math.min(line.y, line.y2) < area.bottom && Math.max(line.y, line.y2) > area.top);
+    if (area.left >= 24 && area.right <= pageRight && area.bottom > area.top && !crossesRule && !blocks.some((block) => overlaps(block.box, area))) {
+      blocks.push({ box: area, marks: [], entry: true, align: "left" });
+    }
+  }
+  return { rules, rectangles, blocks };
+}
+async function distributionWorkbook(title3, input4, layout = input4.layout, onPage) {
+  const errors = validateLayout(layout, input4.items);
+  if (errors.length) throw Error(errors.join(" / "));
+  const workbook = new import_exceljs.default.Workbook();
+  const items = new Map(input4.items.map((item) => [item.id, item]));
+  for (const [index, page2] of layout.pages.entries()) {
+    const right = coordinate(page2.width - 24), bottom = coordinate(page2.height - 25);
+    const marks = page2.items.flatMap((placement) => transformMarks(items.get(placement.id), placement));
+    const areas = (kind) => page2.items.flatMap((placement) => {
+      const item = items.get(placement.id);
+      if (kind === "resultAreas" && item.excelScoreAreas?.length) return [];
+      const sy2 = verticalScale(placement);
+      return (item[kind] ?? []).map((area) => {
+        const x = placement.x + area.x * placement.scale;
+        const y = placement.y + area.y * sy2;
+        return box(x, y, x + area.width * placement.scale, y + area.height * sy2);
+      });
+    });
+    const { rules, rectangles, blocks } = worksheetContent(marks, areas("excelScoreAreas"), areas("resultAreas"), right, Math.min(page2.top, 31), title3);
+    const xs = /* @__PURE__ */ new Set([24, right]), ys = /* @__PURE__ */ new Set([0, bottom]);
+    for (const { box: b } of blocks) {
+      xs.add(b.left);
+      xs.add(b.right);
+      ys.add(b.top);
+      ys.add(b.bottom);
+    }
+    for (const line of rules) {
+      xs.add(coordinate(line.x));
+      xs.add(coordinate(line.x2));
+      ys.add(coordinate(line.y));
+      ys.add(coordinate(line.y2));
+    }
+    const xEdges = [...xs].sort((a, b) => a - b);
+    const stops = [...ys].sort((a, b) => a - b);
+    const yEdges = [stops[0]];
+    for (const edge of stops.slice(1)) {
+      for (let next = yEdges.at(-1) + 300; next < edge; next += 300) yEdges.push(coordinate(next));
+      yEdges.push(edge);
+    }
+    const xIndex = new Map(xEdges.map((value2, i) => [value2, i]));
+    const yIndex = new Map(yEdges.map((value2, i) => [value2, i]));
+    const col = (x) => xIndex.get(coordinate(x));
+    const row = (y) => yIndex.get(coordinate(y));
+    const sheet = workbook.addWorksheet("\u30DA\u30FC\u30B8 " + (index + 1), {
+      views: [{ showGridLines: false }],
+      pageSetup: {
+        paperSize: 9,
+        orientation: page2.width > page2.height ? "landscape" : "portrait",
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 1,
+        margins: { left: 24 / 72, right: 24 / 72, top: 0.03, bottom: 22 / 72, header: 0, footer: 6 / 72 }
+      },
+      headerFooter: { oddFooter: "&R" + (index + 1) + " / " + layout.pages.length }
+    });
+    xEdges.slice(1).forEach((edge, i) => {
+      sheet.getColumn(i + 1).width = Math.max(0.1, (edge - xEdges[i]) / 5.25);
+    });
+    yEdges.slice(1).forEach((edge, i) => {
+      sheet.getRow(i + 1).height = edge - yEdges[i];
+    });
+    sheet.pageSetup.printArea = "A1:" + sheet.getCell(yEdges.length - 1, xEdges.length - 1).address;
+    for (const { box: b, head: head2 } of rectangles) {
+      if (!head2) continue;
+      for (let r = row(b.top); r < row(b.bottom); r++) {
+        for (let c = col(b.left); c < col(b.right); c++) {
+          sheet.getCell(r + 1, c + 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
+        }
+      }
+    }
+    const occupied = /* @__PURE__ */ new Set();
+    for (const { box: b, marks: labels, align, caption, entry } of blocks) {
+      const r = row(b.top) + 1, c = col(b.left) + 1, endR = row(b.bottom), endC = col(b.right);
+      const start = sheet.getCell(r, c);
+      const range3 = [];
+      for (let rr = r; rr <= endR; rr++) for (let cc = c; cc <= endC; cc++) range3.push(rr + ":" + cc);
+      if (range3.length && range3.every((address) => !occupied.has(address))) {
+        if (endR > r || endC > c) sheet.mergeCells(r, c, endR, endC);
+        range3.forEach((address) => occupied.add(address));
+      }
+      const cell = start.master;
+      if (!labels.length) {
+        cell.font = { name: "Yu Gothic", size: 8 };
+        cell.alignment = { vertical: "top", wrapText: true };
+        if (entry) cell.border = { ...cell.border, bottom: { style: "dotted", color: { argb: "FF777777" } } };
+        continue;
+      }
+      const value2 = labels.sort((a, b2) => a.y - b2.y || a.x - b2.x).map((mark) => mark.text).join("\n");
+      cell.value = cell.value == null ? value2 : String(cell.value) + "\n" + value2;
+      const preferred = Math.max(...labels.map((mark) => mark.size));
+      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? preferred : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred) };
+      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 ? { shrinkToFit: true } : { wrapText: true } };
+    }
+    for (const line of rules) {
+      const r = row(line.y), c = col(line.x), endR = row(line.y2), endC = col(line.x2);
+      const style = { style: line.red ? "medium" : "thin", color: { argb: line.red ? "FFC31329" : "FF252525" } };
+      if (horizontal(line)) {
+        for (let i = Math.min(c, endC); i < Math.max(c, endC); i++) {
+          const cell = sheet.getCell(Math.max(1, r), i + 1);
+          const edge = r ? "bottom" : "top";
+          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
+        }
+      } else if (vertical(line)) {
+        for (let i = Math.min(r, endR); i < Math.max(r, endR); i++) {
+          const cell = sheet.getCell(i + 1, Math.max(1, c));
+          const edge = c ? "right" : "left";
+          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
+        }
+      } else {
+        const cell = sheet.getCell(Math.min(r, endR) + 1, Math.min(c, endC) + 1).master;
+        cell.border = { ...cell.border, diagonal: { ...style, down: (c - endC) * (r - endR) > 0, up: (c - endC) * (r - endR) < 0 } };
+      }
+    }
+    await onPage?.(index + 1, layout.pages.length);
+  }
+  return workbook;
+}
+
+// src/distribution-xlsx-ui.ts
+var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+var paint = () => new Promise((resolve) => setTimeout(resolve, 16));
+function offerWorkbook(bytes, title3) {
+  const filename = (title3.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/, "").slice(0, 100) || "\u914D\u5E03\u7528\u5E33\u7968") + ".xlsx";
+  const file = new File([new Uint8Array(bytes)], filename, { type: mime });
+  const url = URL.createObjectURL(file);
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "player-picker";
+  dialog2.innerHTML = '<h2>Excel\u306E\u4FDD\u5B58\u30FB\u5171\u6709</h2><p role="status"></p><div class="actions"><button type="button" data-share>\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58</button><a class="file">\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a><button type="button" data-close>\u9589\u3058\u308B</button></div>';
+  const download2 = dialog2.querySelector("a");
+  download2.href = url;
+  download2.download = filename;
+  const share = dialog2.querySelector("[data-share]");
+  const status2 = dialog2.querySelector("p");
+  share.hidden = !navigator.share || !navigator.canShare?.({ files: [file] });
+  status2.textContent = filename;
+  share.onclick = async () => {
+    share.disabled = true;
+    try {
+      await navigator.share({ files: [file], title: filename });
+      status2.textContent = "\u5171\u6709\u5148\u3067\u4FDD\u5B58\u7D50\u679C\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+    } catch (error2) {
+      status2.textContent = error2.name === "AbortError" ? "\u5171\u6709\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F\u3002" : "\u5171\u6709\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002";
+    } finally {
+      share.disabled = false;
+    }
+  };
+  dialog2.querySelector("[data-close]").onclick = () => dialog2.close();
+  dialog2.addEventListener("close", () => {
+    dialog2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }, { once: true });
+  document.body.append(dialog2);
+  dialog2.showModal();
+}
+async function saveDistributionExcel(title3, input4, layout, status2, active) {
+  status2.textContent = "Excel\u5E33\u7968\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u2026";
+  await paint();
+  try {
+    const workbook = await distributionWorkbook(title3, input4, layout, async (done3, total) => {
+      if (!active()) throw Error("\u51FA\u529B\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F");
+      status2.textContent = "Excel\u5E33\u7968\u3092\u4F5C\u6210\u4E2D\uFF08" + done3 + " / " + total + "\u30DA\u30FC\u30B8\uFF09";
+      await paint();
+    });
+    status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3057\u3066\u3044\u307E\u3059\u2026";
+    await paint();
+    const bytes = await workbook.xlsx.writeBuffer();
+    if (active()) {
+      offerWorkbook(new Uint8Array(bytes), title3);
+      status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002";
+    }
+  } catch (error2) {
+    if (active()) status2.textContent = "Excel\u51FA\u529B\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u518D\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002 " + error2.message;
+  }
+}
+function bindDistributionExcel(panel, title3, input4, layout) {
+  const button5 = panel.querySelector("[data-distribution-xlsx]");
+  const status2 = panel.querySelector("[data-distribution-xlsx-status]");
+  button5.onclick = async () => {
+    if (button5.disabled) return;
+    button5.disabled = true;
+    try {
+      const report2 = input4();
+      await saveDistributionExcel(title3, report2, layout ?? report2.layout, status2, () => panel.open);
+    } finally {
+      button5.disabled = false;
+    }
+  };
+}
+
+// src/model.ts
+var uid = () => crypto.randomUUID();
+function ensure(ok, msg) {
+  if (!ok) throw Error(msg);
+}
+function ruleCheck(r) {
+  ensure(r && Number.isInteger(r.base) && r.base >= 1 && r.base <= 99 && Number.isInteger(r.cap) && r.cap >= r.base && r.cap <= 199 && Number.isInteger(r.wins) && r.wins >= 1 && r.wins <= 5 && typeof r.deuce === "boolean" && (r.deuce ? r.cap > r.base : r.cap === r.base), "\u5F97\u70B9\u30EB\u30FC\u30EB\u304C\u4E0D\u6B63\u3067\u3059");
+}
+function gameValid(g, r) {
+  if (!Array.isArray(g) || g.length !== 2 || !g.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 <= r.cap) || g[0] === g[1]) return false;
+  const hi = Math.max(...g), lo = Math.min(...g);
+  return !r.deuce ? hi === r.base : hi === r.cap ? lo >= r.cap - 2 : hi === r.base && lo <= r.base - 2 || hi > r.base && hi === lo + 2;
+}
+function result(games2, r) {
+  ruleCheck(r);
+  ensure(Array.isArray(games2) && games2.length >= r.wins && games2.length <= 2 * r.wins - 1, "\u30B2\u30FC\u30E0\u6570\u304C\u4E0D\u6B63\u3067\u3059");
+  let a = 0, b = 0;
+  games2.forEach((g, i) => {
+    ensure(gameValid(g, r), "\u7D42\u4E86\u5F97\u70B9\u304C\u4E0D\u6B63\u3067\u3059");
+    g[0] > g[1] ? a++ : b++;
+    ensure(i === games2.length - 1 || Math.max(a, b) < r.wins, "\u52DD\u6557\u78BA\u5B9A\u5F8C\u306E\u30B2\u30FC\u30E0\u304C\u3042\u308A\u307E\u3059");
+  });
+  ensure(Math.max(a, b) === r.wins, "\u8A66\u5408\u304C\u672A\u5B8C\u4E86\u3067\u3059");
+  return a > b ? "left" : "right";
+}
+function create(name6) {
+  ensure(name6.trim() && name6.length <= 120, "\u5927\u4F1A\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const id = uid(), at = (/* @__PURE__ */ new Date()).toISOString();
+  return { schema: 2, featureVersion: 2, id, origin: id, revision: 0, name: name6, date: [(/* @__PURE__ */ new Date()).getFullYear(), String((/* @__PURE__ */ new Date()).getMonth() + 1).padStart(2, "0"), String((/* @__PURE__ */ new Date()).getDate()).padStart(2, "0")].join("-"), venue: "", courts: 4, events: [], stages: [], matches: [], history: [], created: at, updated: at };
+}
+function eventOf(t2, id) {
+  const e = t2.events.find((e2) => e2.id === id);
+  ensure(e, "\u7A2E\u76EE\u304C\u3042\u308A\u307E\u305B\u3093");
+  return e;
+}
+function entryOf(t2, id) {
+  return t2.events.flatMap((e) => e.entries).find((e) => e.id === id);
+}
+var feeder = (m, side) => m.feeds ? m.feeds[side] : m.deps[side];
+var eventCodePattern = /^[\p{Script=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}A-Z0-9]+(?:[-‐‑－][\p{Script=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}A-Z0-9]+)*$/u;
+var finished = (m) => m.status === "completed" || m.status === "bye";
+function validate(t2) {
+  ensure(t2 && (t2.schema === 1 || t2.schema === 2) && typeof t2.id === "string" && typeof t2.origin === "string" && typeof t2.name === "string" && t2.name.trim() && t2.name.length <= 120 && Number.isSafeInteger(t2.revision) && t2.revision >= 0, "\u5927\u4F1A\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  ensure(Number.isInteger(t2.courts) && t2.courts >= 1 && t2.courts <= 64, "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64");
+  if (t2.restMinutes !== void 0) ensure(Number.isInteger(t2.restMinutes) && t2.restMinutes >= 0 && t2.restMinutes <= 120, "\u4F11\u61A9\u6642\u9593\u4E0D\u6B63");
+  if (t2.scheduleMode !== void 0) ensure(["fixed", "flow"].includes(t2.scheduleMode), "\u9032\u884C\u65B9\u5F0F\u4E0D\u6B63");
+  if (t2.certificate) ensure(typeof t2.certificate.background === "string" && t2.certificate.background.length <= 3e6 && (!t2.certificate.background || /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(t2.certificate.background)) && Number.isFinite(t2.certificate.x) && Math.abs(t2.certificate.x) <= 200 && Number.isFinite(t2.certificate.y) && Math.abs(t2.certificate.y) <= 300 && t2.certificate.fontSize >= 12 && t2.certificate.fontSize <= 80, "\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u4E0D\u6B63");
+  ensure(Array.isArray(t2.events) && Array.isArray(t2.stages) && Array.isArray(t2.matches) && Array.isArray(t2.history) && t2.events.length <= 200 && t2.matches.length <= 5e4, "\u30C7\u30FC\u30BF\u4EF6\u6570\u30FB\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  const isDate2 = (s2) => typeof s2 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
+  const integer = (v2, min2, max3) => Number.isSafeInteger(v2) && v2 >= min2 && v2 <= max3;
+  const ref = (v2) => typeof v2 === "string" && v2.length > 0 && v2.length <= 120;
+  const ranges = (rs) => Array.isArray(rs) && rs.length <= 1e3 && rs.every((r) => r && (!r.eventId || ref(r.eventId)) && (r.kind === "all" || r.kind === "finals" || (r.kind === "round" || r.kind === "after-round") && integer(r.value, 1, 32) || (r.kind === "best" || r.kind === "after-best") && [2, 4, 8, 16, 32, 64, 128, 256].includes(r.value) || (r.kind === "stage" || r.kind === "through-stage" || r.kind === "through-match") && ref(r.id) || r.kind === "matches" && Array.isArray(r.ids) && r.ids.length <= 5e4 && r.ids.every(ref) && new Set(r.ids).size === r.ids.length));
+  if (t2.competitionDays !== void 0) ensure(Array.isArray(t2.competitionDays) && t2.competitionDays.length > 0 && t2.competitionDays.length <= 31 && new Set(t2.competitionDays.map((d) => d.date)).size === t2.competitionDays.length && t2.competitionDays.every((d, i) => d && isDate2(d.date) && (!i || t2.competitionDays[i - 1].date < d.date) && integer(d.start, 0, 1439) && integer(d.end, d.start + 1, 1440) && integer(d.courts, 1, 64) && integer(d.rest, 0, 120) && ranges(d.ranges) && (d.breaks === void 0 || Array.isArray(d.breaks) && d.breaks.length <= 12 && d.breaks.every((b, i2) => b && integer(b.start, d.start, d.end - 1) && integer(b.end, b.start + 1, d.end) && (!i2 || d.breaks[i2 - 1].end <= b.start)))), "\u958B\u50AC\u65E5\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  const settings = t2.schedulePdf;
+  if (settings !== void 0) ensure(settings && ["simple", "standard", "detail", "custom"].includes(settings.preset) && (settings.referee === void 0 || typeof settings.referee === "boolean") && (settings.autoPages === void 0 || typeof settings.autoPages === "boolean") && [settings.landscape, settings.names, settings.clubs, settings.status, settings.time, settings.score].every((v2) => typeof v2 === "boolean") && (settings.date === "" || isDate2(settings.date)) && (settings.eventId === "" || ref(settings.eventId)), "\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  const split = t2.printSplit;
+  if (split !== void 0) ensure(split && (["one", "days", "events", "stages", "rounds"].includes(split.kind) || split.kind === "boundaries" && Array.isArray(split.ids) && split.ids.length <= 499 && split.ids.every(ref) || split.kind === "times" && Array.isArray(split.starts) && split.starts.length <= 499 && split.starts.every((b) => b && isDate2(b.date) && integer(b.time, 0, 1439)) && new Set(split.starts.map((b) => b.date + "/" + b.time)).size === split.starts.length || split.kind === "ranges" && Array.isArray(split.pages) && split.pages.length <= 499 && split.pages.every((q) => q && typeof q.title === "string" && q.title.length <= 120 && ranges(q.ranges))), "PDF\u5206\u5272\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  const courtLimit = Math.max(t2.courts, ...(t2.competitionDays ?? []).map((d) => d.courts));
+  const ids = /* @__PURE__ */ new Set();
+  const unique = (id) => {
+    ensure(typeof id === "string" && /^[\w-]{1,100}$/.test(id) && !["__proto__", "constructor", "prototype"].includes(id) && !ids.has(id), "ID\u91CD\u8907\u307E\u305F\u306F\u4E0D\u6B63");
+    ids.add(id);
+  };
+  unique(t2.id);
+  t2.events.forEach((e) => {
+    if (e.team) {
+      const r = e.team;
+      ensure(e.type === "team" && ["first", "all"].includes(r.mode) && Number.isInteger(r.rubbers) && r.rubbers >= 1 && r.rubbers <= 9 && Number.isInteger(r.maxAppearances) && r.maxAppearances >= 1 && r.maxAppearances <= 9 && r.orderSizes.length === r.rubbers && r.orderSizes.every((n2) => n2 === 1 || n2 === 2) && r.ranking.length > 0 && r.ranking.every((k) => ["rate", "rubber", "game", "point"].includes(k)), "\u56E3\u4F53\u30EB\u30FC\u30EB\u304C\u4E0D\u6B63");
+      ensure(r.tieBreak === void 0 || r.tieBreak === "manual", "\u540C\u70B9\u6C7A\u7740\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+      ensure(r.allowDraw === void 0 || typeof r.allowDraw === "boolean", "\u5F15\u5206\u3051\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+      ensure(r.drawValue === void 0 || r.drawValue === 0 || r.drawValue === 0.5, "\u5F15\u5206\u3051\u52DD\u7387\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+      if (r.eligibility) {
+        const q = r.eligibility;
+        ensure(Array.isArray(q.genders) && q.genders.length <= 50 && q.genders.every((v2) => typeof v2 === "string" && v2.length <= 40) && Array.isArray(q.grades) && q.grades.length <= 50 && q.grades.every((v2) => typeof v2 === "string" && v2.length <= 40) && q.players && typeof q.players === "object" && !Array.isArray(q.players) && Object.keys(q.players).length <= 1e4, "\u51FA\u5834\u8CC7\u683C\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+        for (const [id, p] of Object.entries(q.players)) ensure(id.length > 0 && id.length <= 120 && !["__proto__", "constructor", "prototype"].includes(id) && p && typeof p === "object" && typeof p.gender === "string" && p.gender.length <= 40 && typeof p.grade === "string" && p.grade.length <= 40 && typeof p.active === "boolean", "\u8CC7\u683C\u5224\u5B9A\u7528\u9078\u624B\u60C5\u5831\u304C\u4E0D\u6B63");
+      }
+    }
+    unique(e.id);
+    ensure(typeof e.name === "string" && e.name.length > 0 && e.name.length <= 120 && ["singles", "doubles", "team"].includes(e.type) && Array.isArray(e.entries) && e.entries.length <= 2e3, "\u7A2E\u76EE\u5F62\u5F0F\u304C\u4E0D\u6B63");
+    ruleCheck(e.rule);
+    ensure(e.code === void 0 || typeof e.code === "string" && e.code.length <= 12 && eventCodePattern.test(e.code.toUpperCase()), "\u7A2E\u76EE\u8A18\u53F7\u304C\u4E0D\u6B63\u3067\u3059");
+    ensure(e.schedulePriority === void 0 || Number.isSafeInteger(e.schedulePriority) && e.schedulePriority >= 0, "\u90E8\u9580\u512A\u5148\u9806\u4F4D\u304C\u4E0D\u6B63");
+    e.entries.forEach((p) => {
+      unique(p.id);
+      ensure(typeof p.name === "string" && p.name.trim() && p.name.length <= 120 && typeof p.club === "string" && Array.isArray(p.players) && p.players.length > 0 && p.players.every((x) => typeof x === "string" && x.length > 0 && x.length <= 120) && new Set(p.players).size === p.players.length && (p.level === void 0 || typeof p.level === "string" && p.level.length <= 32) && (p.joinedAt === void 0 || Number.isSafeInteger(p.joinedAt) && p.joinedAt >= 0) && Number.isInteger(p.seed) && p.seed >= 0 && (p.rank === void 0 || Number.isSafeInteger(p.rank) && p.rank >= 1), "\u53C2\u52A0\u8005\u5F62\u5F0F\u304C\u4E0D\u6B63");
+      ensure(e.type !== "doubles" || p.players.length === 2, "\u30C0\u30D6\u30EB\u30B9\u306F2\u540D\u767B\u9332");
+      ensure(e.type !== "singles" || p.players.length === 1, "\u30B7\u30F3\u30B0\u30EB\u30B9\u306F1\u540D\u767B\u9332");
+    });
+  });
+  const codes = t2.events.flatMap((e) => e.code ? [e.code] : []);
+  ensure(new Set(codes).size === codes.length, "\u7A2E\u76EE\u8A18\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  const eventIndex = new Map(t2.events.map((e) => [e.id, e])), entryIndex = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), eventMembers = new Map(t2.events.map((e) => [e.id, new Set(e.entries.map((p) => p.id))]));
+  const eventLookup = (id) => {
+    const e = eventIndex.get(id);
+    ensure(e, "\u7A2E\u76EE\u306A\u3057");
+    return e;
+  };
+  t2.stages.forEach((s2) => {
+    unique(s2.id);
+    const e = eventLookup(s2.eventId);
+    ensure(["league", "bracket"].includes(s2.kind) && typeof s2.name === "string" && Array.isArray(s2.groups), "\u30B9\u30C6\u30FC\u30B8\u5F62\u5F0F\u304C\u4E0D\u6B63");
+    if (s2.source) ensure(t2.stages.slice(0, t2.stages.indexOf(s2)).some((p) => p.id === s2.source && p.eventId === s2.eventId), "\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
+    const used = /* @__PURE__ */ new Set();
+    s2.groups.forEach((g) => {
+      unique(g.id);
+      ensure(Array.isArray(g.entries) && g.entries.every((id) => eventMembers.get(e.id).has(id) && !used.has(id) && (used.add(id), true)), "\u6240\u5C5E\u30FB\u91CD\u8907\u53C2\u7167\u304C\u4E0D\u6B63");
+    });
+  });
+  for (const s2 of t2.stages) for (const g of s2.groups) if (g.slots !== void 0) {
+    ensure(s2.kind === "bracket" && Array.isArray(g.slots) && g.slots.length >= 2 && g.slots.length <= 512 && Number.isInteger(Math.log2(g.slots.length)) && g.slots.every((id) => typeof id === "string") && g.slots.filter(Boolean).length === g.entries.length && new Set(g.slots.filter(Boolean)).size === g.entries.length && g.slots.every((id) => !id || g.entries.includes(id)), "\u7D44\u5408\u305B\u67A0\u304C\u4E0D\u6B63");
+  }
+  t2.matches.forEach((m) => unique(m.id));
+  const map = new Map(t2.matches.map((m) => [m.id, m]));
+  for (const s2 of t2.stages) if (s2.qualification !== void 0) {
+    const q = s2.qualification, source = t2.stages.find((p) => p.id === s2.source), entries = s2.groups.flatMap((g) => g.entries);
+    ensure(q && source && Array.isArray(q.previous) && q.previous.length === entries.length && new Set(q.previous).size === entries.length && q.previous.every((id) => entries.includes(id)), "\u6C7A\u52DD\u306E\u9032\u51FA\u8A18\u9332\u304C\u4E0D\u6B63");
+    if ("slots" in q) ensure(Array.isArray(q.slots) && q.slots.length === q.previous.length && q.slots.every((slot) => slot && ["winner", "loser"].includes(slot.side) && t2.matches.some((m) => m.id === slot.matchId && m.stageId === source.id)), "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u8A18\u9332\u304C\u4E0D\u6B63");
+    else ensure(Array.isArray(q.counts) && q.counts.length === source.groups.length && q.counts.every((n2) => Number.isSafeInteger(n2) && n2 > 0) && (q.place === void 0 || Number.isSafeInteger(q.place) && q.place > 0), "\u9806\u4F4D\u5225\u306E\u9032\u51FA\u8A18\u9332\u304C\u4E0D\u6B63");
+  }
+  for (const s2 of t2.stages) if (s2.finalSlots !== void 0) {
+    ensure(s2.kind === "bracket" && Array.isArray(s2.finalSlots) && s2.finalSlots.length >= 2 && s2.finalSlots.length <= 512, "\u6C7A\u52DD\u67A0\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+    const references = /* @__PURE__ */ new Set();
+    for (const slot of s2.finalSlots) {
+      ensure(slot && (slot.side === "winner" || slot.side === "loser") && map.get(slot.matchId)?.stageId === s2.id, "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
+      const key4 = slot.matchId + ":" + slot.side;
+      ensure(!references.has(key4), "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907");
+      references.add(key4);
+    }
+  }
+  const stageIndex = new Map(t2.stages.map((s2) => [s2.id, s2]));
+  t2.matches.forEach((m) => {
+    const s2 = stageIndex.get(m.stageId), e = eventLookup(m.eventId);
+    ensure(s2 && s2.eventId === e.id && s2.groups.some((g) => g.id === m.groupId), "\u8A66\u5408\u30B9\u30C6\u30FC\u30B8\u53C2\u7167\u304C\u4E0D\u6B63");
+    ensure(Array.isArray(m.deps) && m.deps.length <= 2 && m.deps.every((id) => map.has(id) && map.get(id).stageId === m.stageId && map.get(id).round < m.round), "\u4F9D\u5B58\u53C2\u7167\u304C\u4E0D\u6B63");
+    ensure([m.left, m.right].every((id) => !id || eventMembers.get(e.id).has(id)) && (!m.left || m.left !== m.right), "\u8A66\u5408\u53C2\u52A0\u8005\u53C2\u7167\u304C\u4E0D\u6B63");
+    if (m.left && m.right) {
+      const left = entryIndex.get(m.left).players, right = entryIndex.get(m.right).players;
+      ensure(!left.some((p) => right.includes(p)), "\u540C\u3058\u9078\u624B\u304C\u5BFE\u6226\u306E\u4E21\u5074\u306B\u3044\u307E\u3059");
+    }
+    ensure(m.dateOverride === void 0 || typeof m.dateOverride === "boolean" && !!m.scheduledDate, "\u65E5\u7A0B\u306E\u624B\u52D5\u6307\u5B9A\u304C\u4E0D\u6B63");
+    ensure(m.scheduledDate === void 0 || t2.competitionDays?.some((d) => d.date === m.scheduledDate), "\u8A66\u5408\u306E\u958B\u50AC\u65E5\u304C\u4E0D\u6B63");
+    ensure(m.scheduleOrdinal === void 0 || Number.isSafeInteger(m.scheduleOrdinal) && m.scheduleOrdinal > 0 && m.status !== "bye", "\u4E88\u5B9A\u63A1\u756A\u304C\u4E0D\u6B63");
+    ensure(m.manualSchedule === void 0 || typeof m.manualSchedule === "boolean", "\u624B\u52D5\u5272\u5F53\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+    ensure(m.exchangeSequence === void 0 || !!s2.exchange && Number.isSafeInteger(m.exchangeSequence) && m.exchangeSequence >= 1 && m.exchangeSequence <= (s2.exchange.sequence ?? 0), "\u4EA4\u6D41\u6226\u306E\u8868\u793A\u9806\u304C\u4E0D\u6B63");
+    ensure(m.queueOrder === void 0 || Number.isSafeInteger(m.queueOrder) && m.queueOrder > 0, "\u8A66\u5408\u9806\u304C\u4E0D\u6B63");
+    ensure(m.bracketNo === void 0 || s2.kind === "bracket" && m.status !== "bye" && Number.isSafeInteger(m.bracketNo) && m.bracketNo > 0, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
+    if (m.referee !== void 0) ensure(validReferee(m.referee), "\u5BE9\u5224\u62C5\u5F53\u304C\u4E0D\u6B63");
+    if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string" && m.displayNumber.trim().length > 0 && m.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(m.displayNumber), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
+    ensure(Number.isInteger(m.number) && m.number > 0 && Number.isInteger(m.round) && m.round > 0 && Number.isInteger(m.court) && m.court >= 0 && m.court <= courtLimit && Number.isFinite(m.time) && m.time >= 0 && Number.isInteger(m.duration) && m.duration >= 1, "\u8A66\u5408\u9032\u884C\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+    ensure(["waiting", "called", "playing", "completed", "bye"].includes(m.status) && Array.isArray(m.games), "\u8A66\u5408\u72B6\u614B\u304C\u4E0D\u6B63");
+    if (m.termination !== void 0) ensure(["walkover", "withdrawal", "retirement"].includes(m.termination) && m.status === "completed" && m.walkover === true && !m.games.length, "\u68C4\u6A29\u533A\u5206\u304C\u4E0D\u6B63\u3067\u3059");
+    if (m.retirementGames !== void 0) {
+      ensure(m.termination === "retirement" && e.type !== "team" && Array.isArray(m.retirementGames) && m.retirementGames.every((g) => gameValid(g, e.rule)) && [0, 1].every((i) => m.retirementGames.filter((g) => g[i] > g[1 - i]).length < e.rule.wins), "\u9014\u4E2D\u68C4\u6A29\u306E\u7D42\u4E86\u6E08\u307F\u30B2\u30FC\u30E0\u304C\u4E0D\u6B63\u3067\u3059");
+    }
+    if (m.status === "completed") {
+      ensure(m.left && m.right && (m.draw === true ? e.type === "team" && s2.kind === "league" && e.team?.allowDraw === true && !m.winner && !m.walkover : m.winner === m.left || m.winner === m.right), "\u52DD\u8005\u30FB\u5F15\u5206\u3051\u53C2\u7167\u304C\u4E0D\u6B63");
+      if (e.type === "team" && !(m.walkover || t2.schema === 1 && m.walkover === void 0 && t2.history.some((h) => h.action === "walkover:" + m.id))) {
+        ensure(Array.isArray(m.rubbers) && m.rubbers.length > 0, "\u56E3\u4F53\u5185\u8A33\u304C\u4E0D\u6B63");
+        let a = 0, b = 0;
+        for (const r of m.rubbers) {
+          ensure(r.left.length > 0 && r.left.length <= 2 && r.right.length === r.left.length, "\u30AA\u30FC\u30C0\u30FC\u5F62\u5F0F\u304C\u4E0D\u6B63");
+          ensure(r.left.every((x) => entryIndex.get(m.left).players.includes(x)) && r.right.every((x) => entryIndex.get(m.right).players.includes(x)), "\u30AA\u30FC\u30C0\u30FC\u6240\u5C5E\u304C\u4E0D\u6B63");
+          if (r.games.length) {
+            const w = result(r.games, e.rule);
+            ensure(w === r.winner, "\u56E3\u4F53\u5185\u8A33\u52DD\u8005\u304C\u4E0D\u6B63");
+            w === "left" ? a++ : b++;
+          }
+        }
+        ensure(m.decision ? m.rubbers.every((r) => r.winner) && a === b : m.draw === true ? m.rubbers.every((r) => r.winner) && a === b : (e.team?.mode !== "all" || m.rubbers.every((r) => r.winner)) && Math.max(a, b) >= Math.floor(m.rubbers.length / 2) + 1 && m.winner === (a > b ? m.left : m.right), "\u56E3\u4F53\u52DD\u6557\u304C\u4E0D\u6B63");
+      } else if (m.games.length) ensure(m.winner === m[result(m.games, e.rule)], "\u30B9\u30B3\u30A2\u3068\u52DD\u8005\u304C\u4E0D\u4E00\u81F4");
+      else ensure(m.walkover || t2.schema === 1 && m.walkover === void 0 && t2.history.some((h) => h.action === "walkover:" + m.id), "\u4E0D\u6226\u52DD\u5C65\u6B74\u304C\u3042\u308A\u307E\u305B\u3093");
+    } else if (m.status === "bye") ensure(s2.kind === "bracket" && !!m.winner && m.winner === (m.left || m.right) && !(m.left && m.right), "BYE\u304C\u4E0D\u6B63");
+    else ensure(!m.winner && !m.games.length && !m.draw, "\u672A\u5B8C\u4E86\u8A66\u5408\u306B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059");
+    if (m.decision !== void 0) {
+      const d = m.decision;
+      ensure(d && typeof d === "object" && e.type === "team" && s2.kind === "bracket" && e.team?.tieBreak === "manual" && m.status === "completed" && !m.draw && !m.walkover && d.winner === m.winner && (d.winner === m.left || d.winner === m.right) && typeof d.reason === "string" && d.reason.trim() && d.reason.length <= 1e3 && typeof d.at === "string" && Number.isFinite(Date.parse(d.at)) && typeof d.basis === "string" && d.basis === JSON.stringify(m.rubbers) && m.rubbers?.every((r) => r.winner) && m.rubbers.filter((r) => r.winner === "left").length === m.rubbers.filter((r) => r.winner === "right").length, "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\u306E\u8A18\u9332\u304C\u4E0D\u6B63\u307E\u305F\u306F\u5143\u5185\u8A33\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059");
+    }
+    ensure(m.draw === void 0 || typeof m.draw === "boolean", "\u5F15\u5206\u3051\u5F62\u5F0F\u304C\u4E0D\u6B63");
+    if (m.draw) ensure(m.status === "completed" && e.type === "team" && s2.kind === "league", "\u5F15\u5206\u3051\u72B6\u614B\u304C\u4E0D\u6B63");
+    if (m.startedAt !== void 0) ensure(typeof m.startedAt === "number" && Number.isFinite(m.startedAt) && m.startedAt >= 0, "\u958B\u59CB\u65E5\u6642\u304C\u4E0D\u6B63");
+    if (m.finishedAt !== void 0) ensure(typeof m.finishedAt === "number" && Number.isFinite(m.finishedAt) && m.finishedAt >= 0 && (m.startedAt === void 0 || m.finishedAt >= m.startedAt), "\u7D42\u4E86\u65E5\u6642\u304C\u4E0D\u6B63\u307E\u305F\u306F\u958B\u59CB\u524D\u3067\u3059");
+    if (s2.kind === "league") ensure(s2.groups.find((g) => g.id === m.groupId).entries.includes(m.left) && s2.groups.find((g) => g.id === m.groupId).entries.includes(m.right), "\u8A66\u5408\u306E\u30EA\u30FC\u30B0\u6240\u5C5E\u304C\u4E0D\u6B63");
+    if (m.feeds !== void 0) {
+      const group = s2.groups.find((g) => g.id === m.groupId);
+      ensure(s2.kind === "bracket" && Array.isArray(m.feeds) && m.feeds.length === 2 && m.feeds.every((x) => typeof x === "string") && JSON.stringify(m.feeds.filter(Boolean)) === JSON.stringify(m.deps) && Number.isInteger(m.node) && m.node > 0 && group.slots !== void 0 && m.status !== "bye", "\u8A66\u5408\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
+      ensure(m.feeds.every((id, i) => id ? map.get(id)?.groupId === m.groupId : group.entries.includes(i ? m.right : m.left)), "\u9032\u51FA\u5143\u307E\u305F\u306F\u521D\u6226\u514D\u9664\u9078\u624B\u306E\u53C2\u7167\u304C\u4E0D\u6B63");
+    } else if (m.deps.length) ensure(m.deps.length === 2, "\u4F9D\u5B58\u8A66\u5408\u6570\u304C\u4E0D\u6B63");
+    for (const side of [0, 1]) {
+      const d = feeder(m, side);
+      if (d) ensure(m[side === 0 ? "left" : "right"] === (finished(map.get(d)) ? map.get(d).winner : ""), "\u52DD\u3061\u4E0A\u304C\u308A\u4E0D\u4E00\u81F4");
+    }
+  });
+  for (const m of t2.matches) {
+    const e = eventLookup(m.eventId);
+    if (m.rubbers) {
+      ensure(e.type === "team" && m.left && m.right, "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u53C2\u7167\u304C\u4E0D\u6B63");
+      const used = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()];
+      m.rubbers.forEach((r, i) => {
+        ensure(r.left.length > 0 && r.left.length <= 2 && r.right.length === r.left.length && (!e.team || r.left.length === e.team.orderSizes[i]), "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u5F62\u5F0F\u304C\u4E0D\u6B63");
+        for (const [side, ids2] of [r.left, r.right].entries()) {
+          ensure(new Set(ids2).size === ids2.length && ids2.every((id) => entryIndex.get(side ? m.right : m.left).players.includes(id)), "\u56E3\u4F53\u9078\u624B\u6240\u5C5E\u304C\u4E0D\u6B63");
+          for (const id of ids2) {
+            checkTeamEligibility(e.team, id);
+            const n2 = (used[side].get(id) || 0) + 1;
+            ensure(n2 <= (e.team?.maxAppearances || 9), "\u51FA\u5834\u56DE\u6570\u8D85\u904E");
+            used[side].set(id, n2);
+          }
+        }
+        if (r.games.length) ensure(r.winner === result(r.games, e.rule), "\u56E3\u4F53\u5185\u8A33\u52DD\u6557\u4E0D\u4E00\u81F4");
+        else ensure(!r.winner, "\u672A\u5165\u529B\u5185\u8A33\u306E\u52DD\u8005\u304C\u4E0D\u6B63");
+      });
+      if (e.team) ensure(m.rubbers.length === e.team.rubbers, "\u5BFE\u6226\u672C\u6570\u4E0D\u4E00\u81F4");
+    }
+  }
+  if (t2.roster !== void 0) ensure(Array.isArray(t2.roster) && t2.roster.length <= 1e5 && new Set(t2.roster.map((p) => p.id)).size === t2.roster.length && t2.roster.every((p) => typeof p.id === "string" && p.id.length > 0 && p.id.length <= 120 && typeof p.name === "string" && p.name.length <= 120 && typeof p.club === "string"), "\u5927\u4F1A\u540D\u7C3F\u304C\u4E0D\u6B63");
+  const teamIds = new Set(t2.registrationTeams?.map((x) => x.id));
+  if (t2.registrationTeams !== void 0) ensure(Array.isArray(t2.registrationTeams) && teamIds.size === t2.registrationTeams.length && new Set(t2.registrationTeams.map((x) => x.name.normalize("NFKC").trim().toLowerCase())).size === t2.registrationTeams.length && t2.registrationTeams.every((x) => typeof x.id === "string" && /^[\w-]{1,100}$/.test(x.id) && typeof x.name === "string" && x.name.trim() && x.name.length <= 120), "\u30C1\u30FC\u30E0\u30DE\u30B9\u30BF\u30FC\u304C\u4E0D\u6B63");
+  if (t2.applicationFields !== void 0) ensure(["none", "age", "grade"].includes(t2.applicationFields), "\u7533\u8FBC\u9805\u76EE\u304C\u4E0D\u6B63");
+  if (t2.scheduleNumbersLocked !== void 0) ensure(typeof t2.scheduleNumbersLocked === "boolean", "\u63A1\u756A\u30ED\u30C3\u30AF\u304C\u4E0D\u6B63");
+  for (const e of t2.events) for (const p of e.entries) ensure(p.registrationTeamId === void 0 || e.type === "team" && teamIds.has(p.registrationTeamId), "\u56E3\u4F53\u306E\u30C1\u30FC\u30E0\u53C2\u7167\u304C\u4E0D\u6B63");
+  const masterIds = new Set(t2.roster?.map((p) => p.id)), members = new Map((t2.roster ?? []).map((p) => [p.id, p.teamId ?? ""]));
+  const rosterLinks = (t2.roster ?? []).flatMap((p) => p.masterId === void 0 ? [] : [p.masterId]);
+  ensure(new Set(rosterLinks).size === rosterLinks.length && rosterLinks.every((id) => typeof id === "string" && id.length > 0 && id.length <= 120), "\u5171\u901A\u540D\u7C3F\u53C2\u7167\u304C\u4E0D\u6B63\u3067\u3059");
+  for (const p of t2.roster ?? []) ensure((p.teamId === void 0 || teamIds.has(p.teamId)) && (p.teamRank === void 0 || Number.isSafeInteger(p.teamRank) && p.teamRank > 0) && (p.age === void 0 || Number.isInteger(p.age) && p.age >= 0 && p.age <= 120) && [p.kana, p.grade, p.gender].every((x) => x === void 0 || typeof x === "string" && x.length <= 120), "\u53C2\u52A0\u8005\u5C5E\u6027\u304C\u4E0D\u6B63");
+  for (const e of t2.events) {
+    if (e.entryEligibility) {
+      const q = e.entryEligibility;
+      ensure(typeof q === "object" && [q.gender, q.grade].every((v2) => v2 === void 0 || typeof v2 === "string" && v2.length <= 120) && [q.minAge, q.maxAge].every((v2) => v2 === void 0 || Number.isInteger(v2) && v2 >= 0 && v2 <= 120) && (q.minAge ?? 0) <= (q.maxAge ?? 120), "\u7A2E\u76EE\u53C2\u52A0\u8CC7\u683C\u304C\u4E0D\u6B63");
+    }
+    ensure(e.pairCounter === void 0 || e.type === "doubles" && Number.isSafeInteger(e.pairCounter) && e.pairCounter > 0, "\u30DA\u30A2\u63A1\u756A\u304C\u4E0D\u6B63");
+    const pairs = e.pairDrafts ?? [], numbered = e.entries.filter((p) => p.pairNo !== void 0);
+    ensure(Array.isArray(pairs) && (!pairs.length && !numbered.length || e.type === "doubles") && pairs.length <= 2e3 && (/* @__PURE__ */ new Set([...pairs.map((p) => p.number), ...numbered.map((p) => p.pairNo)])).size === pairs.length + numbered.length && pairs.every((p) => Number.isSafeInteger(p.number) && p.number > 0 && Array.isArray(p.players) && p.players.length === 1 && masterIds.has(p.players[0])) && numbered.every((p) => Number.isSafeInteger(p.pairNo) && p.pairNo > 0 && p.players.every((id) => masterIds.has(id))), "\u30DA\u30A2\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+    ensure([...pairs, ...numbered].every((p) => p.pairRank === void 0 || Number.isSafeInteger(p.pairRank) && p.pairRank > 0), "\u30C1\u30FC\u30E0\u5225\u30DA\u30A2\u9806\u4F4D\u304C\u4E0D\u6B63");
+    const seenRanks = /* @__PURE__ */ new Set();
+    for (const p of [...pairs, ...numbered]) if (p.pairRank !== void 0) {
+      const groups = new Set(p.players.map((id) => members.get(id) ?? ""));
+      const scope = groups.size === 1 ? [...groups][0] : "@mixed", mark = scope + ":" + p.pairRank;
+      ensure(!seenRanks.has(mark), "\u540C\u3058\u6240\u5C5E\u30FB\u7A2E\u76EE\u306E\u30DA\u30A2\u9806\u4F4D\u304C\u91CD\u8907");
+      seenRanks.add(mark);
+    }
+    const pending = pairs.flatMap((p) => p.players);
+    ensure(new Set(pending).size === pending.length && pending.every((id) => !e.entries.some((p) => p.players.includes(id))), "\u30DA\u30A2\u6240\u5C5E\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  }
+  if (t2.clubs !== void 0) ensure(Array.isArray(t2.clubs) && t2.clubs.every((c) => typeof c === "string"), "\u6240\u5C5E\u4E00\u89A7\u304C\u4E0D\u6B63");
+  if (t2.playerRest !== void 0) ensure(Array.isArray(t2.playerRest) && new Set(t2.playerRest.map((p) => p.id)).size === t2.playerRest.length && t2.playerRest.every((p) => typeof p.id === "string" && p.id.length > 0 && p.id.length <= 120 && Number.isInteger(p.minutes) && p.minutes >= 0 && p.minutes <= 120), "\u9078\u624B\u5225\u306E\u4F11\u61A9\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  for (const stage of t2.stages) {
+    ensure(stage.excludeClub === void 0 || stage.kind === "league" && typeof stage.excludeClub === "boolean", "\u540C\u6240\u5C5E\u9664\u5916\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+    const x = stage.exchange;
+    if (!x) continue;
+    ensure(stage.kind === "league" && stage.excludeClub && stage.groups.length === 1 && ["all", "balanced"].includes(x.mode) && Number.isInteger(x.target) && x.target >= 1 && x.target <= 511 && typeof x.byLevel === "boolean" && typeof x.ranked === "boolean" && Number.isInteger(x.end) && x.end >= 0 && x.end <= 1440 && Number.isInteger(x.duration) && x.duration >= 1 && x.duration <= 600 && Number.isSafeInteger(x.created) && x.created >= 0 && (x.sequence === void 0 || Number.isSafeInteger(x.sequence) && x.sequence >= 0) && Array.isArray(x.inactive) && new Set(x.inactive).size === x.inactive.length && x.inactive.every((p) => stage.groups[0].entries.includes(p)), "\u4EA4\u6D41\u6226\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  }
+  if (t2.archives) ensure(Array.isArray(t2.archives) && t2.archives.every((a) => typeof a.id === "string" && typeof a.reason === "string" && a.reason.trim() && Array.isArray(a.stages) && Array.isArray(a.matches)), "\u4FDD\u7BA1\u7D44\u5408\u305B\u304C\u4E0D\u6B63");
+  if (t2.corrections) ensure(Array.isArray(t2.corrections) && t2.corrections.every((c) => typeof c.matchId === "string" && typeof c.reason === "string" && c.reason.trim()), "\u8A02\u6B63\u5C65\u6B74\u4E0D\u6B63");
+  if (t2.rulings) for (const r of t2.rulings) {
+    ensure(typeof r.reason === "string" && r.reason.trim() && typeof r.basis === "string" && Array.isArray(r.order) && new Set(r.order).size === r.order.length, "\u88C1\u5B9A\u8A18\u9332\u4E0D\u6B63");
+    const group = t2.stages.flatMap((s2) => s2.groups).find((g) => g.id === r.groupId);
+    ensure(group || r.cancelled, "\u88C1\u5B9A\u53C2\u7167\u4E0D\u6B63");
+    if (!r.cancelled && group) ensure(r.order.length === group.entries.length && r.order.every((id) => group.entries.includes(id)), "\u88C1\u5B9A\u306E\u53C2\u52A0\u8005\u96C6\u5408\u304C\u4E0D\u6B63");
+  }
+  for (const e of t2.events) {
+    const ordinals = t2.matches.filter((m) => m.eventId === e.id && m.scheduleOrdinal !== void 0).map((m) => m.scheduleOrdinal);
+    ensure(new Set(ordinals).size === ordinals.length, "\u4E88\u5B9A\u63A1\u756A\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  }
+  const numbers = t2.matches.map((m) => m.number);
+  ensure(new Set(numbers).size === numbers.length, "\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
+  const labels = t2.matches.map((m) => m.displayNumber?.trim() || String(m.number));
+  ensure(new Set(labels).size === labels.length, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
+  if (codes.length) {
+    const effective = t2.matches.map((m) => m.status === "bye" ? null : String(matchNumber(m, t2)));
+    const uniqueLabels = /* @__PURE__ */ new Set();
+    for (const [i, key4] of effective.entries()) {
+      if (key4 === null) continue;
+      const coded = !!eventIndex.get(t2.matches[i].eventId)?.code || t2.matches[i].scheduleOrdinal !== void 0;
+      if (coded || t2.matches[i].displayNumber) {
+        ensure(!uniqueLabels.has(key4), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
+        uniqueLabels.add(key4);
+      }
+    }
+  }
+  const active = t2.matches.filter((m) => ["called", "playing"].includes(m.status));
+  const busy2 = /* @__PURE__ */ new Set(), courts = /* @__PURE__ */ new Set();
+  active.forEach((m) => {
+    ensure(m.left && m.right && m.court > 0 && !courts.has(m.court), "\u30B3\u30FC\u30C8\u91CD\u8907");
+    courts.add(m.court);
+    for (const id of [m.left, m.right].flatMap((id2) => entryIndex.get(id2).players)) {
+      ensure(!busy2.has(id), "\u540C\u4E00\u9078\u624B\u306E\u8A66\u5408\u304C\u91CD\u8907");
+      busy2.add(id);
+    }
+  });
+  if (t2.practice) {
+    ensure(Array.isArray(t2.practice) && t2.practice.length <= 500, "\u7DF4\u7FD2\u30BB\u30C3\u30B7\u30E7\u30F3\u5F62\u5F0F\u304C\u4E0D\u6B63");
+    for (const p of t2.practice) {
+      unique(p.id);
+      ruleCheck(p.rule);
+      ensure(p.members.length >= 4 && p.members.length <= 200 && p.matches.length <= 2500, "\u7DF4\u7FD2\u4EF6\u6570\u304C\u4E0D\u6B63");
+      const members2 = new Set(p.members.map((m) => m.id));
+      p.members.forEach((m) => {
+        unique(m.id);
+        ensure(typeof m.name === "string" && m.name.length > 0, "\u7DF4\u7FD2\u8005\u540D\u4E0D\u6B63");
+      });
+      const rounds = /* @__PURE__ */ new Map();
+      for (const m of p.matches) {
+        unique(m.id);
+        const all = [...m.left, ...m.right];
+        ensure(m.left.length === 2 && m.right.length === 2 && new Set(all).size === 4 && all.every((id) => members2.has(id)), "\u7DF4\u7FD2\u69CB\u6210\u304C\u4E0D\u6B63");
+        const used = rounds.get(m.round) || /* @__PURE__ */ new Set();
+        ensure(all.every((id) => !used.has(id)), "\u5DE1\u5185\u3067\u9078\u624B\u304C\u91CD\u8907");
+        all.forEach((id) => used.add(id));
+        rounds.set(m.round, used);
+        if (m.games.length) ensure(m.winner === result(m.games, p.rule), "\u7DF4\u7FD2\u52DD\u6557\u4E0D\u4E00\u81F4");
+        else ensure(!m.winner, "\u7DF4\u7FD2\u672A\u5165\u529B\u306B\u52DD\u8005");
+      }
+    }
+  }
+  return t2;
+}
+function repairProgressMetadata(t2) {
+  ensure(Array.isArray(t2.matches), "\u8A66\u5408\u5F62\u5F0F\u304C\u4E0D\u6B63");
+  for (const m of t2.matches) if (m.finishedAt !== void 0) ensure(typeof m.finishedAt === "number" && Number.isFinite(m.finishedAt) && m.finishedAt >= 0, "\u7D42\u4E86\u65E5\u6642\u304C\u4E0D\u6B63");
+  const affected = t2.matches.filter((m) => m.finishedAt !== void 0 && m.status !== "completed" && m.status !== "bye");
+  for (const m of affected) {
+    delete m.finishedAt;
+    t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "RC3 repair finishedAt:" + m.id, revision: t2.revision });
+  }
+  return affected.length;
+}
+function checkTeamEligibility(rule2, id) {
+  const q = rule2?.eligibility;
+  if (!q) return;
+  const p = Object.hasOwn(q.players, id) ? q.players[id] : void 0;
+  ensure(p, "\u51FA\u5834\u8CC7\u683C\u60C5\u5831\u304C\u672A\u767B\u9332\u3067\u3059\uFF1A" + id);
+  ensure(p.active, "\u767B\u9332\u4F11\u6B62\u4E2D\u306E\u9078\u624B\u3067\u3059\uFF1A" + id);
+  ensure(!q.genders.length || q.genders.includes(p.gender), "\u6027\u5225\u306E\u51FA\u5834\u6761\u4EF6\u306B\u9069\u5408\u3057\u307E\u305B\u3093\uFF1A" + id);
+  ensure(!q.grades.length || q.grades.includes(p.grade), "\u5B66\u5E74\u306E\u51FA\u5834\u6761\u4EF6\u306B\u9069\u5408\u3057\u307E\u305B\u3093\uFF1A" + id);
+}
+var numberingCache = /* @__PURE__ */ new WeakMap();
+function invalidateMatchNumbers(t2) {
+  numberingCache.delete(t2.matches);
+}
+function eventOrdinals(t2) {
+  let cache2 = numberingCache.get(t2.matches);
+  if (!cache2 || cache2.length !== t2.matches.length) {
+    const stages = new Map(t2.stages.map((s2, i) => [s2.id, i]));
+    const ordered2 = t2.matches.filter((x) => x.status !== "bye").sort((a, b) => (stages.get(a.stageId) ?? 0) - (stages.get(b.stageId) ?? 0) || a.round - b.round || a.number - b.number);
+    const counts = /* @__PURE__ */ new Map(), ordinals = /* @__PURE__ */ new Map();
+    for (const x of ordered2) if (x.scheduleOrdinal !== void 0) counts.set(x.eventId, Math.max(counts.get(x.eventId) ?? 0, x.scheduleOrdinal));
+    for (const x of ordered2) {
+      if (x.scheduleOrdinal !== void 0) {
+        ordinals.set(x.id, x.scheduleOrdinal);
+        continue;
+      }
+      const n2 = (counts.get(x.eventId) ?? 0) + 1;
+      counts.set(x.eventId, n2);
+      ordinals.set(x.id, n2);
+    }
+    cache2 = { length: t2.matches.length, ordinals, planned: new Set(ordered2.filter((x) => x.scheduleOrdinal !== void 0).map((x) => x.eventId)) };
+    numberingCache.set(t2.matches, cache2);
+  }
+  return cache2;
+}
+function matchNumber(m, t2) {
+  const code3 = t2?.events.find((e) => e.id === m.eventId)?.code;
+  if (t2 && m.status !== "bye") {
+    const e = t2.events.find((e2) => e2.id === m.eventId);
+    if (m.scheduleOrdinal !== void 0 || eventOrdinals(t2).planned.has(m.eventId)) {
+      const prefix3 = code3 || (e ? "E" + e.id.slice(0, 8) : "\u8A66\u5408");
+      return m.displayNumber || prefix3 + "-" + (m.scheduleOrdinal ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
+    }
+  }
+  if (!t2 || !code3 || m.status === "bye") return m.displayNumber || (m.bracketNo === void 0 ? m.number : "No." + m.bracketNo);
+  return m.displayNumber || code3 + "-" + (m.exchangeSequence ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
+}
+function setMatchReferee(t2, id, value2) {
+  const match = t2.matches.find((m) => m.id === id && m.status !== "bye");
+  ensure(match, "\u5BE9\u5224\u62C5\u5F53\u3092\u767B\u9332\u3067\u304D\u308B\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  const name6 = value2.trim();
+  ensure(validReferee(name6), "\u5BE9\u5224\u62C5\u5F53\u306F\u6539\u884C\u306A\u3057\u306780\u6587\u5B57\u4EE5\u5185\u3067\u3059");
+  if (name6) match.referee = name6;
+  else delete match.referee;
+}
+var validReferee = (value2) => typeof value2 === "string" && value2.length <= 80 && !/[\x00-\x1F\x7F]/.test(value2);
+var terminationName = (m) => m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover ? "\u4E0D\u6226\u52DD" : "";
+function setEventCode(t2, eventId, value2) {
+  const e = eventOf(t2, eventId), code3 = value2.normalize("NFKC").trim().toUpperCase();
+  ensure(code3.length <= 12 && eventCodePattern.test(code3), "\u7A2E\u76EE\u8A18\u53F7\u306F\u65E5\u672C\u8A9E\u30FB\u82F1\u6570\u5B57\u30FB\u4E2D\u9593\u30CF\u30A4\u30D5\u30F3\u30671\u301C12\u6587\u5B57");
+  ensure(!t2.events.some((x) => x.id !== eventId && x.code === code3), "\u7A2E\u76EE\u8A18\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  const matches = t2.matches.filter((m) => m.eventId === eventId), ordinals = eventOrdinals(t2).ordinals;
+  if (t2.scheduleNumbersLocked && matches.length) {
+    ensure(code3 === e.code, "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u306E\u7A2E\u76EE\u8A18\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+    return;
+  }
+  const legacy = matches.flatMap((m) => {
+    const parsed = m.displayNumber?.match(/^([A-Z0-9]{1,12})-(\d+)$/i);
+    return parsed ? [{ m, parsed }] : [];
+  });
+  const auto = !e.code && legacy.length > 1 && legacy.every(({ m, parsed }) => parsed[1] === legacy[0].parsed[1] && Number(parsed[2]) === ordinals.get(m.id));
+  if (auto) for (const { m } of legacy) delete m.displayNumber;
+  for (const m of matches) if (m.displayNumber && /^(?:No\.)?\d+$/.test(m.displayNumber)) delete m.displayNumber;
+  e.code = code3;
+}
+function renameStage(t2, id, value2) {
+  const stage = t2.stages.find((s2) => s2.id === id), next = value2.trim();
+  ensure(stage, "\u30B9\u30C6\u30FC\u30B8\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(next.length > 0 && next.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u306F1\u301C120\u6587\u5B57");
+  const old = stage.name;
+  stage.name = next;
+  for (const group of stage.groups) {
+    if (group.name === old) group.name = next;
+    else if (group.name.startsWith(old + " ")) group.name = next + group.name.slice(old.length);
+  }
+}
+
+// src/display.ts
+var matchStateName = {
+  waiting: "\u5F85\u6A5F",
+  called: "\u547C\u51FA\u6E08",
+  playing: "\u8A66\u5408\u4E2D",
+  completed: "\u7D42\u4E86",
+  bye: "\u521D\u6226\u514D\u9664"
+};
+function playerDirectory(t2) {
+  const people = /* @__PURE__ */ new Map();
+  for (const p of t2.roster ?? []) if (p.id !== p.name || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(p.id)) people.set(p.id, p);
+  for (const e of t2.events) for (const entry of e.entries) {
+    if (e.type === "team") continue;
+    const names = entry.name.split(/[／/]/).map((name6) => name6.trim());
+    entry.players.forEach((id, i) => {
+      if (!people.has(id) && (entry.players.length === 1 || names.length === entry.players.length))
+        people.set(id, { id, name: names[i], club: entry.club });
+    });
+  }
+  return people;
+}
+function playerText(directory, id, teamPlayers = []) {
+  const player = directory.get(id);
+  if (player) return player.name;
+  if (id.startsWith("TEAM-PENDING-")) return "\u9078\u624B\u672A\u767B\u9332";
+  if (/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(id))
+    return teamPlayers.includes(id) ? "\u6C0F\u540D\u672A\u767B\u9332\uFF08\u767B\u9332\u9806 " + (teamPlayers.indexOf(id) + 1) + "\uFF09" : "\u6C0F\u540D\u672A\u767B\u9332";
+  return id || "\u672A\u9078\u629E";
+}
+function playerMatchRows(t2) {
+  const directory = playerDirectory(t2), rows = /* @__PURE__ */ new Map();
+  const events2 = new Map(t2.events.map((e) => [e.id, e])), entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
+  for (const m of t2.matches) {
+    if (m.status === "bye") continue;
+    for (const side of ["left", "right"]) {
+      const entry = entries.get(m[side]), event = events2.get(m.eventId);
+      if (!entry || !event) continue;
+      const team = event.type === "team";
+      const ids = team ? [...new Set(m.rubbers?.flatMap((r) => r[side]) ?? [])] : entry.players;
+      for (const id of ids) {
+        const p = directory.get(id);
+        const row = rows.get(id) ?? { name: playerText(directory, id, entry.players), club: p?.club || entry.club || (team ? entry.name : ""), numbers: /* @__PURE__ */ new Set() };
+        row.numbers.add(String(matchNumber(m, t2)) + (team ? "\uFF08\u78BA\u5B9A\u30AA\u30FC\u30C0\u30FC\uFF09" : ""));
+        rows.set(id, row);
+      }
+    }
+  }
+  return [...rows.values()].map((row) => [row.name, row.club, [...row.numbers].join(" / ")]);
+}
+function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
+  return (m.rubbers ?? []).map((r, i) => [
+    i + 1 + "\u672C\u76EE " + (r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"),
+    r.left.map((id) => playerText(directory, id, entryOf(t2, m.left)?.players)).join(" \uFF0F "),
+    r.right.map((id) => playerText(directory, id, entryOf(t2, m.right)?.players)).join(" \uFF0F "),
+    r.games.map((g) => g.join("-")).join("/"),
+    r.winner ? entryOf(t2, r.winner === "left" ? m.left : m.right)?.name || (r.winner === "left" ? "\u5DE6\u5074" : "\u53F3\u5074") : "\u672A\u78BA\u5B9A"
+  ]);
+}
+
+// src/atomic.ts
+function reconcile(target, source) {
+  if (Array.isArray(source)) {
+    const old = Array.isArray(target) ? target : [];
+    const byId = new Map(old.filter((v2) => v2 && typeof v2 === "object" && "id" in v2).map((v2) => [v2.id, v2]));
+    const next = source.map((v2, i) => reconcile(v2 && typeof v2 === "object" && "id" in v2 ? byId.get(v2.id) : old[i], v2));
+    old.splice(0, old.length, ...next);
+    return old;
+  }
+  if (source && typeof source === "object") {
+    const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
+    const row = source;
+    for (const key4 of Object.keys(out)) if (!Object.hasOwn(row, key4)) delete out[key4];
+    for (const [key4, value2] of Object.entries(row)) Object.defineProperty(out, key4, { value: reconcile(Object.hasOwn(out, key4) ? out[key4] : void 0, value2), writable: true, enumerable: true, configurable: true });
+    return out;
+  }
+  return source;
+}
+function atomicMutation(t2, work) {
+  validate(t2);
+  const draft = structuredClone(t2), result2 = work(draft);
+  validate(draft);
+  reconcile(t2, draft);
+  invalidateMatchNumbers(t2);
+  return result2;
+}
+
+// src/roster.ts
+function collectRoster(t2) {
+  const players = new Map((t2.roster ?? []).map((p) => [p.id, p]));
+  const clubs = new Set(t2.clubs ?? []);
+  for (const e of t2.events) for (const entry of e.entries) {
+    if (entry.club.trim() && !(e.type === "doubles" && entry.pairNo !== void 0 && entry.club.includes("\uFF0F"))) clubs.add(entry.club.trim());
+    const separator = /[／/\n]/;
+    const names = entry.name.split(separator.test(entry.name) ? separator : /・/).map((n2) => n2.trim());
+    entry.players.forEach((id, i) => {
+      if (id.startsWith("TEAM-PENDING-")) return;
+      const name6 = e.type === "singles" ? entry.name : e.type === "doubles" && names.length === 2 ? names[i] : id;
+      const old = players.get(id);
+      if (!old || e.type === "singles" && !old.teamId) players.set(id, { ...old, id, name: name6, club: entry.club, kana: old?.kana ?? entry.kana, gender: old?.gender ?? entry.gender, grade: old?.grade ?? entry.grade });
+      else if (!old.club && entry.club) players.set(id, { ...old, club: entry.club });
+    });
+  }
+  return { players: [...players.values()], clubs: [...clubs] };
+}
+function preserveRoster(t2) {
+  const { players, clubs } = collectRoster(t2);
+  if (players.length || t2.roster) t2.roster = players;
+  if (clubs.length || t2.clubs) t2.clubs = clubs;
+}
+function deletionSummary(t2, id) {
+  const event = eventOf(t2, id), matches = t2.matches.filter((m) => m.eventId === id && m.status !== "bye");
+  return { name: event.name, entrants: event.entries.length, players: new Set(event.entries.flatMap((p) => p.players).filter((p) => !p.startsWith("TEAM-PENDING-"))).size, matches: matches.length, results: matches.filter((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)).length };
+}
+function deleteEvent(t2, id) {
+  return atomicMutation(t2, (d) => {
+    eventOf(d, id);
+    preserveRoster(d);
+    const stages = new Set(d.stages.filter((s2) => s2.eventId === id).map((s2) => s2.id));
+    const groups = new Set(d.stages.filter((s2) => stages.has(s2.id)).flatMap((s2) => s2.groups.map((g) => g.id)));
+    const removed = new Set(d.matches.filter((m) => m.eventId === id).map((m) => m.id));
+    for (const a of d.archives ?? []) {
+      for (const s2 of a.stages.filter((s3) => s3.eventId === id)) s2.groups.forEach((g) => groups.add(g.id));
+      for (const m of a.matches.filter((m2) => m2.eventId === id)) removed.add(m.id);
+      a.stages = a.stages.filter((s2) => s2.eventId !== id);
+      a.matches = a.matches.filter((m) => m.eventId !== id);
+      if (a.events) a.events = a.events.filter((e) => e.id !== id);
+    }
+    ensure(d.matches.every((m) => m.eventId === id || m.deps.every((x) => !removed.has(x))), "\u4ED6\u7A2E\u76EE\u306E\u8A66\u5408\u304C\u5BFE\u8C61\u7A2E\u76EE\u3092\u53C2\u7167\u3057\u3066\u3044\u307E\u3059");
+    d.events = d.events.filter((e) => e.id !== id);
+    d.stages = d.stages.filter((s2) => !stages.has(s2.id));
+    d.matches = d.matches.filter((m) => !removed.has(m.id));
+    if (d.rulings) d.rulings = d.rulings.filter((r) => !groups.has(r.groupId));
+    if (d.corrections) d.corrections = d.corrections.filter((c) => !removed.has(c.matchId));
+    if (d.archives) d.archives = d.archives.filter((a) => a.stages.length || a.matches.length || a.events?.length);
+  });
+}
+
+// src/registration.ts
+var key = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+function registrationView(t2) {
+  const { players, clubs } = collectRoster(t2);
+  const teams = [...t2.registrationTeams ?? []];
+  for (const name6 of clubs) if (name6.trim() && name6.length <= 120 && !teams.some((x) => key(x.name) === key(name6))) {
+    let n2 = teams.length + 1;
+    while (teams.some((x) => x.id === "legacy-club-" + n2)) n2++;
+    teams.push({ id: "legacy-club-" + n2, name: name6 });
+  }
+  const byClub = new Map(teams.map((x) => [key(x.name), x.id]));
+  return { teams, players: players.map((p) => ({ ...p, teamId: p.teamId ?? byClub.get(key(p.club)) })) };
+}
+function initializeRegistration(t2) {
+  const { teams, players } = registrationView(t2);
+  t2.registrationTeams = teams;
+  t2.roster = players;
+}
+function registerTeam(t2, name6) {
+  const normalized = name6.trim();
+  ensure(normalized && normalized.length <= 120, "\u6240\u5C5E\u30C1\u30FC\u30E0\u540D\u306F1\u301C120\u6587\u5B57\u3067\u3059");
+  const found = t2.registrationTeams.find((x) => key(x.name) === key(normalized));
+  if (found) return found;
+  const team = { id: uid(), name: normalized };
+  t2.registrationTeams.push(team);
+  return team;
+}
+function nextTeamRank(t2, teamId) {
+  return Math.max(0, ...(t2.roster ?? []).filter((p) => p.teamId === teamId).map((p) => p.teamRank ?? 0)) + 1;
+}
+function putParticipant(t2, input4, id) {
+  const name6 = input4.name.trim(), team = t2.registrationTeams.find((x) => x.id === input4.teamId);
+  ensure(name6 && name6.length <= 120 && team, "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const p = t2.roster.find((x) => x.id === id);
+  ensure(!id || p, "\u9078\u624BID\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!p || p.teamId === team.id || !t2.events.some((e) => e.entries.some((x) => x.players.includes(p.id)) || e.pairDrafts?.some((x) => x.players.includes(p.id))), "\u51FA\u5834\u4E2D\u306E\u9078\u624B\u306E\u6240\u5C5E\u5909\u66F4\u306F\u5148\u306B\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+  const peers = t2.roster.filter((x) => x.id !== id && x.teamId === team.id && x.teamRank !== void 0);
+  const value2 = { ...input4, id: p?.id ?? uid(), name: name6, club: team.name, teamRank: input4.teamRank ?? p?.teamRank ?? nextTeamRank(t2, team.id) };
+  if (p && p.teamId === team.id && p.teamRank !== void 0 && value2.teamRank !== p.teamRank) {
+    const old = p.teamRank, next = value2.teamRank;
+    for (const peer of peers) {
+      const rank = peer.teamRank;
+      if (next < old && rank >= next && rank < old) peer.teamRank = rank + 1;
+      if (next > old && rank <= next && rank > old) peer.teamRank = rank - 1;
+    }
+  } else ensure(!peers.some((x) => x.teamRank === value2.teamRank), "\u540C\u3058\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
+  if (p) Object.assign(p, value2);
+  else t2.roster.push(value2);
+  for (const e of t2.events.filter((e2) => !t2.stages.some((s2) => s2.eventId === e2.id))) {
+    if (e.entries.some((entry) => entry.players.includes(value2.id)) || e.pairDrafts?.some((x) => x.players.includes(value2.id))) eligible(e, value2);
+    for (const entry of e.entries.filter((e2) => e2.players.includes(value2.id))) {
+      if (e.type === "singles") Object.assign(entry, { name: value2.name, club: value2.club, kana: value2.kana, gender: value2.gender, grade: value2.grade });
+      if (e.type === "doubles" && entry.pairNo !== void 0) Object.assign(entry, pairDetails(t2, entry.players));
+    }
+  }
+  return value2;
+}
+function eligible(e, p) {
+  const q = e.entryEligibility;
+  ensure(
+    !q || (!q.gender || q.gender === p.gender) && (!q.grade || q.grade === p.grade) && (q.minAge === void 0 || p.age !== void 0 && p.age >= q.minAge) && (q.maxAge === void 0 || p.age !== void 0 && p.age <= q.maxAge),
+    e.name + " \u306E\u53C2\u52A0\u8CC7\u683C\u3092\u6E80\u305F\u3057\u307E\u305B\u3093\uFF1A" + p.name
+  );
+}
+function assertEntryEligibility(t2, e, players, label3) {
+  const { gender, grade, minAge, maxAge } = e.entryEligibility ?? {};
+  if (!gender && !grade && minAge === void 0 && maxAge === void 0) return;
+  const roster = new Map(collectRoster(t2).players.map((player) => [player.id, player]));
+  for (const id of new Set(players)) {
+    if (e.type === "team" && id.startsWith("TEAM-PENDING-")) continue;
+    eligible(e, roster.get(id) ?? { id, name: label3 ?? id, club: "" });
+  }
+}
+function editable(t2, id) {
+  const e = eventOf(t2, id);
+  ensure(!t2.stages.some((s2) => s2.eventId === id), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  return e;
+}
+function pairDetails(t2, players) {
+  const names = players.map((id) => {
+    const p = t2.roster.find((x) => x.id === id);
+    ensure(p, "\u30DA\u30A2\u306E\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+    return p;
+  });
+  const clubs = [...new Set(names.map((p) => p.club))];
+  return { name: names.map((p) => p.name).join("\uFF0F"), club: clubs.length === 1 ? clubs[0] : clubs.join("\uFF0F") };
+}
+function addPair(t2, e, number, players, rank) {
+  ensure(players.length === 2 && players.every(Boolean) && new Set(players).size === 2 && !e.entries.some((p) => p.players.some((id) => players.includes(id))), "\u30C0\u30D6\u30EB\u30B9\u306E\u69CB\u6210\u307E\u305F\u306F\u91CD\u8907\u304C\u4E0D\u6B63\u3067\u3059");
+  for (const id of players) {
+    const p = t2.roster.find((x) => x.id === id);
+    ensure(p, "\u9078\u624B\u672A\u767B\u9332");
+    eligible(e, p);
+  }
+  ensure(!e.entries.some((p) => p.pairNo === number), "\u30DA\u30A2\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  if (rank === void 0) rank = nextPairRank(t2, e, players);
+  e.entries.push({ id: uid(), seed: 0, players, pairNo: number, ...rank === void 0 ? {} : { pairRank: rank }, ...pairDetails(t2, players) });
+  e.pairCounter = Math.max(e.pairCounter ?? 1, number + 1);
+}
+function setRegistration(t2, eventId, playerId, selected2) {
+  const e = editable(t2, eventId), p = t2.roster.find((x) => x.id === playerId);
+  ensure(p, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+  const existing = e.entries.find((x) => x.players.includes(playerId));
+  const drafts = e.pairDrafts ?? (e.pairDrafts = []);
+  const pending = drafts.findIndex((d) => d.players.includes(playerId));
+  if (e.type === "team") {
+    if (selected2 && !existing) {
+      eligible(e, p);
+      const team = t2.registrationTeams.find((x) => x.id === p.teamId);
+      ensure(team, "\u56E3\u4F53\u6226\u3067\u306F\u6240\u5C5E\u30C1\u30FC\u30E0\u3092\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044");
+      const row = e.entries.find((r) => r.registrationTeamId === team.id) ?? e.entries.find((r) => key(r.club || r.name) === key(team.name));
+      if (row) {
+        row.registrationTeamId = team.id;
+        row.players = row.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
+        row.players.push(p.id);
+      } else e.entries.push({ id: uid(), name: team.name, club: team.name, seed: 0, players: [p.id], registrationTeamId: team.id });
+    }
+    if (!selected2 && existing) {
+      existing.players = existing.players.filter((id) => id !== p.id);
+      if (!existing.players.length) e.entries = e.entries.filter((x) => x !== existing);
+    }
+    return;
+  }
+  if (e.type === "singles") {
+    if (selected2 && !existing) {
+      eligible(e, p);
+      e.entries.push({ id: uid(), players: [p.id], name: p.name, club: p.club, seed: 0, kana: p.kana, gender: p.gender, grade: p.grade });
+    }
+    if (!selected2 && existing) e.entries = e.entries.filter((x) => x !== existing);
+    return;
+  }
+  if (!selected2) {
+    if (existing) {
+      const n2 = existing.pairNo ?? allocatePair(e);
+      const currentRank = pairDisplay(t2, e, { number: existing.pairNo ?? 0, id: existing.id, players: existing.players, pairRank: existing.pairRank });
+      e.entries = e.entries.filter((x) => x !== existing);
+      drafts.push({ number: n2, players: existing.players.filter((id) => id !== playerId), pairRank: pairScope(t2, existing.players) === "@mixed" ? nextPairRank(t2, e, [existing.players.find((id) => id !== playerId)]) : currentRank });
+    } else if (pending >= 0) drafts.splice(pending, 1);
+  } else if (!existing && pending < 0) {
+    eligible(e, p);
+    const candidates2 = drafts.filter((d) => pairScope(t2, d.players) === pairScope(t2, [playerId]));
+    if (candidates2.length) {
+      const first = candidates2.sort((a, b) => a.number - b.number)[0];
+      drafts.splice(drafts.indexOf(first), 1);
+      addPair(t2, e, first.number, [...first.players, playerId], first.pairRank);
+    } else drafts.push({ number: allocatePair(e), players: [playerId], pairRank: nextPairRank(t2, e, [playerId]) });
+  }
+}
+function allocatePair(e) {
+  const n2 = Math.max(e.pairCounter ?? 1, ...e.entries.map((x) => (x.pairNo ?? 0) + 1), ...(e.pairDrafts ?? []).map((x) => x.number + 1));
+  e.pairCounter = n2 + 1;
+  return n2;
+}
+function changePair(t2, eventId, number, ids) {
+  const e = editable(t2, eventId);
+  ensure(e.type === "doubles" && ids.length === 2 && ids.every(Boolean) && new Set(ids).size === 2, "\u5225\u3005\u306E2\u540D\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  const old = e.entries.find((p) => p.pairNo === number);
+  const draft = e.pairDrafts?.find((p) => p.number === number);
+  ensure(old || draft, "\u30DA\u30A2\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(!e.entries.some((p) => p !== old && p.players.some((id) => ids.includes(id))) && !e.pairDrafts?.some((p) => p !== draft && p.players.some((id) => ids.includes(id))), "\u5225\u306E\u30DA\u30A2\u306B\u767B\u9332\u6E08\u307F\u306E\u9078\u624B\u306F\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (old && ids.every((id) => old.players.includes(id))) {
+    Object.assign(old, { players: ids, ...pairDetails(t2, ids) });
+    return;
+  }
+  if (old) e.entries = e.entries.filter((p) => p !== old);
+  if (draft) e.pairDrafts = e.pairDrafts.filter((p) => p !== draft);
+  addPair(t2, e, number, ids, pairScope(t2, old?.players ?? draft.players) === pairScope(t2, ids) ? old?.pairRank ?? draft?.pairRank : void 0);
+}
+function setRegistrationSeed(t2, eventId, entryId, seed) {
+  const e = eventOf(t2, eventId);
+  ensure(!t2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u30B7\u30FC\u30C9\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u5148\u306B\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  const entry = e.entries.find((p) => p.id === entryId);
+  ensure(entry && Number.isSafeInteger(seed) && seed >= 0 && !e.entries.some((p) => p !== entry && seed > 0 && p.seed === seed), "\u30B7\u30FC\u30C9\u9806\u4F4D\u304C\u4E0D\u6B63\u3001\u307E\u305F\u306F\u540C\u4E00\u7A2E\u76EE\u5185\u3067\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  entry.seed = seed;
+}
+function assertNoPendingPairs(e) {
+  ensure(!e.pairDrafts?.length, "\u30C0\u30D6\u30EB\u30B9\u30DA\u30A2\u306B\u6B20\u54E1\u304C\u3042\u308A\u307E\u3059\u30022\u540D\u305A\u3064\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
+}
+function pairScope(t2, players) {
+  const byId = new Map((t2.roster ?? []).map((p) => [p.id, p]));
+  const teams = [...new Set(players.map((id) => byId.get(id)?.teamId ?? ""))];
+  return teams.length === 1 ? teams[0] : "@mixed";
+}
+function pairSlots(e) {
+  return [...e.entries.map((p) => ({ number: p.pairNo ?? 0, players: p.players, pairRank: p.pairRank, id: p.id })), ...e.pairDrafts ?? []].sort((a, b) => a.number - b.number);
+}
+function pairDisplay(t2, e, slot) {
+  const team = pairScope(t2, slot.players);
+  const slots = pairSlots(e).filter((p) => pairScope(t2, p.players) === team);
+  const reserved = new Set(slots.flatMap((p) => p.pairRank ? [p.pairRank] : []));
+  let candidate = 0;
+  for (const p of slots) {
+    if (p.pairRank) {
+      if (p.id ? slot.id === p.id : slot.number === p.number) return p.pairRank;
+    } else {
+      do {
+        candidate++;
+      } while (reserved.has(candidate));
+      if (p.id ? slot.id === p.id : slot.number === p.number) return candidate;
+    }
+  }
+  return candidate + 1;
+}
+function rankPair(t2, eid2, number, rank) {
+  const e = eventOf(t2, eid2);
+  const target = e.entries.find((p) => p.pairNo === number);
+  ensure(target && Number.isSafeInteger(rank) && rank > 0, "\u30DA\u30A2\u3068\u9806\u4F4D\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const scope = pairScope(t2, target.players), peers = pairSlots(e).filter((p) => pairScope(t2, p.players) === scope);
+  ensure(rank <= peers.length, "\u30DA\u30A2\u9806\u4F4D\u306F1\u301C" + peers.length + "\u3067\u3059");
+  const ordered2 = peers.sort((a, b) => pairDisplay(t2, e, a) - pairDisplay(t2, e, b));
+  const index = ordered2.findIndex((p) => p.number === number);
+  const [moved] = ordered2.splice(index, 1);
+  ordered2.splice(rank - 1, 0, moved);
+  for (const [i, p] of ordered2.entries()) {
+    const row = p.id ? e.entries.find((x) => x.id === p.id) : e.pairDrafts?.find((x) => x.number === p.number);
+    if (row) row.pairRank = i + 1;
+  }
+}
+function nextPairRank(t2, e, players) {
+  const scope = pairScope(t2, players);
+  return Math.max(0, ...pairSlots(e).filter((p) => pairScope(t2, p.players) === scope).map((p) => pairDisplay(t2, e, p))) + 1;
+}
+
+// src/exchange.ts
+var clubKey = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+function opposing(a, b) {
+  const x = clubKey(a.club), y = clubKey(b.club);
+  return a.id !== b.id && !a.players.some((p) => b.players.includes(p)) && (!x || !y || x !== y);
+}
+var pairKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
+function exchangeSetup(t2, eventId, options2) {
+  return atomicMutation(t2, (d) => {
+    const e = eventOf(d, eventId);
+    assertNoPendingPairs(e);
+    ensure(e.type !== "team" && e.entries.length >= 2 && e.entries.length <= 512, "\u4EA4\u6D41\u6226\u306F\u500B\u4EBA\u6226\u306E2\u301C512\u67A0\u3067\u3059");
+    assertEntryEligibility(d, e, e.entries.flatMap((p) => p.players));
+    ensure(!options2.byLevel || e.entries.every((p) => p.level?.trim()), "\u4EA4\u6D41\u6226\u306E\u5168\u53C2\u52A0\u8005\u306B\u30EC\u30D9\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!d.stages.some((s3) => s3.eventId === eventId), "\u3053\u306E\u7A2E\u76EE\u306B\u306F\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u3059");
+    ensure(new Set(e.entries.flatMap((p) => p.players)).size === e.entries.reduce((n2, p) => n2 + p.players.length, 0), "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u67A0\u306B\u3044\u307E\u3059");
+    const id = uid(), s2 = { id, eventId, name: "\u4EA4\u6D41\u6226\u30FB\u7DF4\u7FD2\u8A66\u5408", kind: "league", excludeClub: true, exchange: structuredClone(options2), groups: [{ id: uid(), name: "\u4EA4\u6D41\u6226", entries: e.entries.map((p) => p.id) }] };
+    d.stages.push(s2);
+    plan(d, s2);
+    return id;
+  });
+}
+function allowed(s2, a, b) {
+  return opposing(a, b) && (!s2.exchange.byLevel || (a.level ?? "") === (b.level ?? ""));
+}
+function canRemove(m) {
+  return m.status === "waiting" && !m.manualSchedule && !m.queueOrder && !m.startedAt && !m.games.length;
+}
+function fixture(s2, a, b, number, duration) {
+  const options2 = s2.exchange;
+  options2.sequence = (options2.sequence ?? 0) + 1;
+  return { id: uid(), exchangeSequence: options2.sequence, eventId: s2.eventId, stageId: s2.id, groupId: s2.groups[0].id, number, round: 1, left: a.id, right: b.id, deps: [], games: [], winner: "", status: "waiting", court: 0, time: 0, duration };
+}
+function plan(t2, s2) {
+  const options2 = s2.exchange, entries = eventOf(t2, s2.eventId).entries.filter((p) => !options2.inactive.includes(p.id));
+  const existing = t2.matches.filter((m) => m.stageId === s2.id);
+  const used = new Set(existing.map((m) => pairKey(m.left, m.right))), counts = new Map(entries.map((p) => [p.id, 0]));
+  for (const m of existing) for (const id of [m.left, m.right]) if (counts.has(id)) counts.set(id, counts.get(id) + 1);
+  const choices = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => allowed(s2, a, b) && !used.has(pairKey(a.id, b.id))).map((b) => [a, b]));
+  const capacity = new Map(entries.map((p) => [p.id, 0]));
+  for (const [a, b] of choices) {
+    capacity.set(a.id, capacity.get(a.id) + 1);
+    capacity.set(b.id, capacity.get(b.id) + 1);
+  }
+  let number = t2.matches.reduce((n2, m) => Math.max(n2, m.number), 0);
+  const append = (a, b) => {
+    ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
+    t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
+    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
+  };
+  if (options2.mode === "all") {
+    for (const [a, b] of choices) append(a, b);
+    return;
+  }
+  const selected2 = /* @__PURE__ */ new Map();
+  function select4(a, b) {
+    selected2.set(pairKey(a.id, b.id), [a, b]);
+    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
+  }
+  const viable = choices.filter(([a, b]) => counts.get(a.id) < options2.target && counts.get(b.id) < options2.target);
+  const neighbours = new Map(entries.map((e) => [e.id, /* @__PURE__ */ new Set()]));
+  for (const [a, b] of viable) {
+    neighbours.get(a.id).add(b);
+    neighbours.get(b.id).add(a);
+  }
+  const order = (a, b) => counts.get(a.id) - counts.get(b.id) || neighbours.get(a.id).size - neighbours.get(b.id).size || capacity.get(a.id) - capacity.get(b.id);
+  function remove(a, b) {
+    neighbours.get(a.id).delete(b);
+    neighbours.get(b.id).delete(a);
+  }
+  while (true) {
+    const a = entries.filter((p) => neighbours.get(p.id).size).sort(order)[0];
+    if (!a) break;
+    const b = [...neighbours.get(a.id)].sort(order)[0];
+    select4(a, b);
+    remove(a, b);
+    for (const p of [a, b]) if (counts.get(p.id) >= options2.target) for (const q of neighbours.get(p.id)) remove(p, q);
+  }
+  const eligible2 = new Set(choices.map(([a, b]) => pairKey(a.id, b.id)));
+  for (const [key4, [a, b]] of [...selected2]) {
+    const under = entries.filter((p) => counts.get(p.id) < options2.target).sort(order);
+    if (!under.length) break;
+    const edges = (from) => under.filter((p) => {
+      if (p === a || p === b) return false;
+      const id = pairKey(from.id, p.id);
+      return eligible2.has(id) && !selected2.has(id);
+    });
+    const first = edges(a), second = edges(b);
+    const u = first.find((p) => second.some((q) => p !== q || counts.get(p.id) + 2 <= options2.target));
+    const v2 = u && second.find((q) => q !== u || counts.get(u.id) + 2 <= options2.target);
+    if (!u || !v2) continue;
+    selected2.delete(key4);
+    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) - 1);
+    select4(a, u);
+    select4(b, v2);
+  }
+  ensure(t2.matches.length + selected2.size <= 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
+  for (const [a, b] of selected2.values()) t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
+}
+function exchangeOf(t2, id) {
+  const s2 = t2.stages.find((x) => x.id === id);
+  ensure(s2?.exchange, "\u4EA4\u6D41\u6226\u304C\u3042\u308A\u307E\u305B\u3093");
+  return s2;
+}
+function addExchangeEntry(t2, id, input4) {
+  return atomicMutation(t2, (d) => {
+    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId);
+    ensure(e.entries.length < 512 && input4.players.every((p2) => !e.entries.some((x) => x.players.includes(p2))), "\u9078\u624BID\u304C\u91CD\u8907\u307E\u305F\u306F\u53C2\u52A0\u4E0A\u9650\u3067\u3059");
+    assertEntryEligibility(d, e, input4.players, input4.name);
+    ensure(!s2.exchange.byLevel || input4.level?.trim(), "\u30EC\u30D9\u30EB\u5225\u4EA4\u6D41\u6226\u306B\u306F\u30EC\u30D9\u30EB\u304C\u5FC5\u8981\u3067\u3059");
+    const p = { ...input4, id: uid(), seed: 0, joinedAt: Date.now() };
+    e.entries.push(p);
+    s2.groups[0].entries.push(p.id);
+    plan(d, s2);
+  });
+}
+function leaveExchange(t2, id, entrant2) {
+  return atomicMutation(t2, (d) => {
+    const s2 = exchangeOf(d, id);
+    ensure(s2.groups[0].entries.includes(entrant2) && !s2.exchange.inactive.includes(entrant2), "\u53C2\u52A0\u4E2D\u306E\u9078\u624B\u30FB\u7D44\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    const affected = d.matches.filter((m) => m.stageId === id && (m.left === entrant2 || m.right === entrant2));
+    ensure(!affected.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u6E08\u307F\u30FB\u9032\u884C\u4E2D\u306E\u8A66\u5408\u3092\u5148\u306B\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!affected.some((m) => m.status === "waiting" && !canRemove(m)), "\u4E88\u5B9A\u6E08\u307F\u30FB\u624B\u52D5\u8A2D\u5B9A\u6E08\u307F\u306E\u8A66\u5408\u3092\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+    s2.exchange.inactive.push(entrant2);
+    const remove = new Set(affected.filter((m) => canRemove(m)).map((m) => m.id));
+    d.matches = d.matches.filter((m) => !remove.has(m.id));
+    plan(d, s2);
+  });
+}
+function addExchangeMatch(t2, id, left, right) {
+  return atomicMutation(t2, (d) => {
+    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId), a = e.entries.find((p) => p.id === left), b = e.entries.find((p) => p.id === right);
+    ensure(a && b && allowed(s2, a, b) && ![left, right].some((p) => s2.exchange.inactive.includes(p)), "\u540C\u6240\u5C5E\u30FB\u96E2\u8131\u6E08\u307F\u30FB\u30EC\u30D9\u30EB\u9055\u3044\u306E\u5BFE\u6226\u306F\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
+    ensure(!d.matches.some((m) => m.stageId === id && pairKey(m.left, m.right) === pairKey(left, right)), "\u4E88\u5B9A\u6E08\u307F\u307E\u305F\u306F\u5BFE\u6226\u6E08\u307F\u3067\u3059");
+    ensure(d.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
+    d.matches.push(fixture(s2, a, b, d.matches.reduce((n2, m) => Math.max(n2, m.number), 0) + 1, s2.exchange.duration));
+  });
+}
+function exchangeStats(t2, id, now = Date.now()) {
+  const s2 = exchangeOf(t2, id), rows = new Map(eventOf(t2, s2.eventId).entries.map((p) => [p.id, { entry: p, planned: 0, done: 0, status: "\u5F85\u6A5F", last: 0, wait: 0 }]));
+  for (const m of t2.matches) if (m.stageId === id) for (const key4 of [m.left, m.right]) {
+    const r = rows.get(key4);
+    if (!r) continue;
+    r.planned++;
+    if (m.status === "completed") {
+      r.done++;
+      r.last = Math.max(r.last, m.finishedAt ?? 0);
+    }
+    if (m.status === "called" || m.status === "playing") r.status = m.status === "called" ? "\u547C\u51FA\u6E08" : "\u8A66\u5408\u4E2D";
+  }
+  for (const r of rows.values()) {
+    if (s2.exchange.inactive.includes(r.entry.id)) r.status = "\u96E2\u8131";
+    else if (r.status === "\u5F85\u6A5F" && r.planned === r.done && r.planned > 0) r.status = "\u7D42\u4E86";
+    if (r.status === "\u5F85\u6A5F") r.wait = Math.max(0, Math.floor((now - (r.last || r.entry.joinedAt || s2.exchange.created)) / 6e4));
+  }
+  return [...rows.values()];
+}
+function releaseExchangeBooking(t2, id) {
+  return atomicMutation(t2, (d) => {
+    const m = d.matches.find((m2) => m2.id === id);
+    ensure(m && d.stages.some((s2) => s2.id === m.stageId && s2.exchange) && m.status === "waiting" && !m.startedAt && !m.games.length, "\u672A\u958B\u59CB\u306E\u4EA4\u6D41\u6226\u3060\u3051\u4E88\u5B9A\u3092\u89E3\u9664\u3067\u304D\u307E\u3059");
+    m.court = 0;
+    m.time = 0;
+    delete m.queueOrder;
+    delete m.manualSchedule;
+  });
+}
+
+// src/calendar.ts
+var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
+var dayOffset = (s2) => Date.parse(s2) / 6e4;
+var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
+function rangeMatches(t2, m, r) {
+  if (r.eventId && m.eventId !== r.eventId) return false;
+  if (r.kind === "all") return true;
+  if (r.kind === "matches") return r.ids.includes(m.id);
+  const stage = t2.stages.find((s2) => s2.id === m.stageId);
+  if (r.kind === "finals") return !!stage?.source;
+  if (r.kind === "stage") return m.stageId === r.id;
+  if (r.kind === "through-stage") {
+    const stop = t2.stages.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
+  }
+  if (r.kind === "through-match") {
+    const stop = t2.matches.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
+  }
+  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
+  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
+    const g = stage.groups.find((g2) => g2.id === m.groupId);
+    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
+    const limit = Math.log2(size) - Math.log2(r.value);
+    return r.kind === "best" ? m.round <= limit : m.round > limit;
+  }
+  return false;
+}
+function rangeProblems(t2, r) {
+  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
+  return "";
+}
+function plannedDate(t2, m) {
+  if (!t2.competitionDays?.length) return t2.date;
+  if (m.scheduledDate) return m.scheduledDate;
+  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
+}
+var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
+var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
+var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
+var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
+function moveFixture(t2, id, date) {
+  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
+}
+function moveFixtureInto(t2, id, date) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
+  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  m.scheduledDate = date;
+  m.dateOverride = true;
+  m.court = 0;
+  m.time = 0;
+  m.manualSchedule = false;
+  validateDayOrder(t2);
+}
+function configureCalendar(t2, days2) {
+  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
+}
+function configureCalendarInto(t2, days2) {
+  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
+  t2.competitionDays = sorted.length ? sorted : void 0;
+  for (const m of t2.matches) {
+    const old = previous.get(m.id);
+    if (protectedFixture(m)) {
+      if (sorted.length) {
+        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+        m.scheduledDate = old;
+      } else {
+        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+    } else {
+      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
+        m.court = 0;
+        m.time = 0;
+        m.manualSchedule = false;
+      }
+    }
+  }
+  validateDayOrder(t2);
+}
+function validateDayOrder(t2) {
+  if (!t2.competitionDays) return;
+  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const matchStages = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const date = dates.get(m.id);
+    if (m.status === "bye" || !date) continue;
+    for (const id of m.deps) {
+      const dependency = dates.get(id);
+      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
+    }
+    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
+  }
+  for (const s2 of t2.stages.filter((s3) => s3.source)) {
+    const source = matchStages.get(s2.source);
+    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+  }
+}
+function scheduleOrder(t2, fixtures = t2.matches) {
+  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
+}
+function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
+  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
+  for (const m of scheduleOrder(t2, fixtures)) {
+    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+    if (!m.court) {
+      const list = waiting.get(date) ?? [];
+      list.push(m);
+      waiting.set(date, list);
+      continue;
+    }
+    const key4 = date + " " + m.time, rows = byTime.get(key4) ?? [];
+    let row = rows.find((r) => !r.cells[m.court - 1]);
+    if (!row) {
+      row = { date, time: m.time, cells: Array.from({ length: columns }) };
+      rows.push(row);
+      byTime.set(key4, rows);
+    }
+    row.cells[m.court - 1] = m;
+  }
+  for (const rows of byTime.values()) output.push(...rows);
+  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
+    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
+    output.push({ date, cells });
+  }
+  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
+}
+function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
+  const pages = [];
+  const add = (title3, fixtures) => {
+    if (fixtures.length) pages.push({ title: title3, fixtures });
+  };
+  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
+  else if (split.kind === "boundaries") {
+    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
+    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
+    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
+    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
+  } else if (split.kind === "times") {
+    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
+    const locate = (m) => {
+      const date = plannedDate(t2, m);
+      let index = 0;
+      if (date && m.court) {
+        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
+      }
+      return index;
+    };
+    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
+  } else if (split.kind === "ranges") {
+    for (const pg of split.pages) {
+      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
+      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
+    }
+    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
+    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
+  } else {
+    const groups = /* @__PURE__ */ new Map();
+    for (const m of all) {
+      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
+      const [key4, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
+      const g = groups.get(key4) ?? { title: title3, fixtures: [] };
+      g.fixtures.push(m);
+      groups.set(key4, g);
+    }
+    pages.push(...groups.values());
+  }
+  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
+  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
+  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
+  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
+}
+
+// src/planning.ts
+function possiblePlayers(t2, id, seen = /* @__PURE__ */ new Set()) {
+  ensure(!seen.has(id), "\u4F9D\u5B58\u5FAA\u74B0");
+  seen.add(id);
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m, "\u4F9D\u5B58\u8A66\u5408\u306A\u3057");
+  const p = (side, i) => m[side] ? entryOf(t2, m[side]).players : feeder(m, i) ? possiblePlayers(t2, feeder(m, i), new Set(seen)) : [];
+  return [.../* @__PURE__ */ new Set([...p("left", 0), ...p("right", 1)])];
+}
+var localDay = (epoch2) => {
+  const d = new Date(epoch2);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+var actualDateAllowed = (t2, epoch2, date) => dayMinute(t2, epoch2, date) !== void 0 || !!t2.competitionDays && !!dayConfig(t2, localDay(epoch2));
+var actualEndAllowed = (t2, m, date) => {
+  const end = m.finishedAt;
+  if (end === void 0 || !Number.isSafeInteger(end)) return false;
+  if (actualDateAllowed(t2, end, date)) return true;
+  const start = m.startedAt, planned = plannedDate(t2, m);
+  return start !== void 0 && planned === localDay(start) && end >= start && dayOffset(localDay(end)) - dayOffset(planned) === 1440;
+};
+var restFor = (t2, id, date) => t2.playerRest?.find((x) => x.id === id)?.minutes ?? dayConfig(t2, date)?.rest ?? t2.restMinutes ?? 0;
+function dayMinute(t2, epoch2, date = t2.date) {
+  if (epoch2 === void 0 || !Number.isFinite(epoch2) || localDay(epoch2) !== date) return void 0;
+  const d = new Date(epoch2);
+  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 6e4;
+}
+function relativeMinute(t2, epoch2, date) {
+  if (epoch2 === void 0 || !Number.isFinite(epoch2) || !date) return void 0;
+  const day = localDay(epoch2);
+  return dayOffset(day) - dayOffset(date) + (dayMinute(t2, epoch2, day) ?? 0);
+}
+function reservation(t2, m, now) {
+  const date = plannedDate(t2, m);
+  const start = dayMinute(t2, m.startedAt, date);
+  if (start === void 0) return m;
+  let end = m.status === "completed" ? relativeMinute(t2, m.finishedAt, date) : void 0;
+  if (end === void 0) {
+    end = start + m.duration;
+    const minute2 = relativeMinute(t2, now, date);
+    if (m.status === "playing" && minute2 !== void 0 && minute2 >= end) end = minute2 + m.duration;
+  }
+  ensure(end >= start, "\u5B9F\u7D42\u4E86\u65E5\u6642\u304C\u5B9F\u958B\u59CB\u524D\u3067\u3059");
+  return { ...m, time: start, duration: Math.max(1, end - start) };
+}
+var offset = (t2, m) => t2.competitionDays?.length ? dayOffset(plannedDate(t2, m) ?? t2.date) : 0;
+var absolute = (t2, m, now) => {
+  const slot = reservation(t2, m, now);
+  return { ...slot, time: slot.time + offset(t2, m) };
+};
+function progressStatus(t2, now = Date.now()) {
+  return t2.matches.map((m) => {
+    const date = plannedDate(t2, m), minute2 = dayMinute(t2, now, date);
+    const actualStart = ["playing", "completed"].includes(m.status) ? dayMinute(t2, m.startedAt, date) : void 0, rawEnd = m.status === "completed" && actualStart !== void 0 && m.finishedAt !== void 0 ? relativeMinute(t2, m.finishedAt, date) : void 0, actualEnd = rawEnd !== void 0 && rawEnd >= actualStart ? rawEnd : void 0;
+    const delayMinutes = Math.max(0, actualStart !== void 0 ? actualStart - m.time : m.status === "called" && minute2 !== void 0 && m.court > 0 ? minute2 - m.time : 0);
+    const overrunMinutes = m.status === "playing" && actualStart !== void 0 ? Math.max(0, (relativeMinute(t2, now, date) ?? actualStart) - (actualStart + m.duration)) : actualEnd !== void 0 && actualStart !== void 0 ? Math.max(0, actualEnd - (actualStart + m.duration)) : 0;
+    return { id: m.id, number: m.number, status: m.status, scheduledStart: m.time, startedAt: m.startedAt, finishedAt: m.finishedAt, actualTimingKnown: actualStart !== void 0 && (m.status !== "completed" || actualEnd !== void 0), delayMinutes: Math.floor(delayMinutes), overrunMinutes: Math.floor(overrunMinutes) };
+  });
+}
+function startMatch(t2, id, now = Date.now()) {
+  return atomicMutation(t2, (d) => {
+    const m = d.matches.find((m2) => m2.id === id);
+    const date = m && plannedDate(d, m);
+    ensure(m && m.status === "called" && m.court >= 1 && m.court <= calendarCourts(d, date) && m.left && m.right, "\u547C\u51FA\u6E08\u307F\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u6E08\u307F\u306E\u8A66\u5408\u3060\u3051\u958B\u59CB\u3067\u304D\u307E\u3059");
+    ensure(Number.isSafeInteger(now) && now >= 0 && localDay(now) === date, "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u958B\u59CB\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(m.deps.every((id2) => {
+      const dep = d.matches.find((x) => x.id === id2);
+      return !!dep && finished(dep);
+    }), "\u9032\u51FA\u5143\u304C\u5B58\u5728\u3057\u306A\u3044\u304B\u672A\u5B8C\u4E86\u3067\u3059");
+    const stage = d.stages.find((s2) => s2.id === m.stageId);
+    ensure(stage, "\u8A66\u5408\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
+    ensure(!stage.source || d.matches.filter((x) => x.stageId === stage.source).every(finished), "\u4E88\u9078\u304C\u672A\u5B8C\u4E86\u3067\u3059");
+    const players = new Set(possiblePlayers(d, id));
+    for (const other of d.matches) {
+      if (other.id === id) continue;
+      if (other.status === "completed" && other.court === m.court && other.finishedAt !== void 0 && dayMinute(d, other.finishedAt, date) !== void 0) ensure(now >= other.finishedAt, "\u7AEF\u672B\u6642\u8A08\u304C\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u65E5\u6642\u3088\u308A\u524D\u3067\u3059");
+      if (["called", "playing"].includes(other.status)) {
+        ensure(other.court !== m.court, "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059");
+        ensure(!possiblePlayers(d, other.id).some((p) => players.has(p)), "\u9078\u624B\u304C\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u3067\u3059");
+      }
+      if (other.status === "completed" && other.finishedAt !== void 0 && Number.isSafeInteger(other.finishedAt) && actualEndAllowed(d, other, date) && (other.startedAt === void 0 || !actualDateAllowed(d, other.startedAt, date) || other.finishedAt >= other.startedAt) && possiblePlayers(d, other.id).some((p) => players.has(p) && now - other.finishedAt < restFor(d, p, date) * 6e4)) throw Error("\u4F11\u61A9\u4E0D\u8DB3\u3067\u3059");
+    }
+    m.status = "playing";
+    m.startedAt = now;
+    m.finishedAt = void 0;
+  });
+}
+function validateSchedule(t2) {
+  for (const m of t2.matches) {
+    const date = plannedDate(t2, m), day = dayConfig(t2, date);
+    ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(t2, date), "\u30B3\u30FC\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
+    ensure(Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.time + m.duration <= 1440, "\u4E88\u5B9A\u6642\u523B\u304C\u4E0D\u6B63");
+    if (t2.competitionDays?.length && m.court && m.status !== "bye") {
+      ensure(day, "\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      if (m.status === "waiting" && !partialProgress(m)) {
+        ensure(m.time >= day.start && m.time + m.duration <= day.end, "\u8A66\u5408\u304C\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059");
+        ensure(!day.breaks?.some((b) => m.time < b.end && m.time + m.duration > b.start), "\u4F11\u5834\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059");
+      }
+    }
+  }
+  const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m));
+  const end = new Map(slots.map((m) => [m.id, m.time + m.duration]));
+  const courts = /* @__PURE__ */ new Map(), players = /* @__PURE__ */ new Map();
+  for (const m of slots) {
+    const local = m.time - offset(t2, m), date = plannedDate(t2, m);
+    ensure(Number.isFinite(local) && local >= 0 && Number.isFinite(m.duration), "\u5B9F\u7E3E\u6642\u523B\u304C\u4E0D\u6B63");
+    const overlaps2 = (x) => m.time < x.time + x.duration && x.time < m.time + m.duration;
+    const cs = courts.get(m.court) || [];
+    ensure(!cs.some(overlaps2), "\u4E88\u5B9A\u306E\u30B3\u30FC\u30C8\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+    cs.push(m);
+    courts.set(m.court, cs);
+    for (const p of possiblePlayers(t2, m.id)) {
+      const ps = players.get(p) || [];
+      ensure(!ps.some((x) => m.time < x.time + x.duration + restFor(t2, p, plannedDate(t2, x)) && x.time < m.time + m.duration + restFor(t2, p, date)), "\u9078\u624B\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u4E88\u5B9A\u307E\u305F\u306F\u4F11\u61A9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+      ps.push(m);
+      players.set(p, ps);
+    }
+    const s2 = t2.stages.find((s3) => s3.id === m.stageId);
+    const deps = [...m.deps, ...t2.matches.filter((x) => x.stageId === s2.source && x.status !== "bye").map((x) => x.id)];
+    for (const id of deps) {
+      const dep = t2.matches.find((x) => x.id === id);
+      ensure(dep, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u8A66\u5408\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
+      if (dep.status !== "bye" && !(dep.status === "completed" && dep.court === 0)) ensure(end.has(id) && end.get(id) <= m.time, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u7D42\u4E86\u524D\u3067\u3059");
+    }
+  }
+  return true;
+}
+var partialProgress = (m) => m.status === "waiting" && (m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length));
+function canEditSchedule(m) {
+  return m.status === "waiting" && !partialProgress(m);
+}
+function scheduleNumberingLocked(t2) {
+  return !!t2.scheduleNumbersLocked || t2.matches.some((m) => m.status !== "bye" && (m.status !== "waiting" || m.startedAt !== void 0 || m.rubbers?.some((r) => r.games.length))) || !!t2.corrections?.length;
+}
+function numberBySchedule(t2) {
+  return atomicMutation(t2, (d) => applyScheduleNumbers(d));
+}
+function applyScheduleNumbers(t2) {
+  ensure(!scheduleNumberingLocked(t2), "\u5927\u4F1A\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  validateSchedule(t2);
+  const counters = /* @__PURE__ */ new Map();
+  const order = scheduleOrder(t2);
+  for (const m of order) {
+    const next = (counters.get(m.eventId) ?? 0) + 1;
+    counters.set(m.eventId, next);
+    m.scheduleOrdinal = next;
+    delete m.displayNumber;
+  }
+  invalidateMatchNumbers(t2);
+}
+function leagueScheduleOrder(t2) {
+  const order = /* @__PURE__ */ new Map();
+  if (scheduleNumberingLocked(t2)) return order;
+  const byStage = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const list = byStage.get(m.stageId) ?? [];
+    list.push(m);
+    byStage.set(m.stageId, list);
+  }
+  const key4 = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+  for (const s2 of t2.stages) {
+    if (s2.kind !== "league" || s2.exchange || s2.excludeClub) continue;
+    const fixtures = byStage.get(s2.id) ?? [];
+    if (fixtures.some((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule || m.queueOrder !== void 0)) continue;
+    const byGroup = /* @__PURE__ */ new Map();
+    for (const m of fixtures) {
+      const list = byGroup.get(m.groupId) ?? [];
+      list.push(m);
+      byGroup.set(m.groupId, list);
+    }
+    for (const g of s2.groups) {
+      if (g.entries.length < 3) continue;
+      const ms = byGroup.get(g.id) ?? [], n2 = g.entries.length;
+      if (ms.length !== n2 * (n2 - 1) / 2) continue;
+      const pairs = new Map(ms.map((m) => [key4(m.left, m.right), m]));
+      if (pairs.size !== ms.length) continue;
+      const entries = [...g.entries];
+      if (entries.length % 2) entries.push("");
+      const wheel = [...entries.filter((_2, i) => i % 2 === 0), ...entries.filter((_2, i) => i % 2 === 1).reverse()];
+      const rounds = [];
+      for (let round = 0; round < wheel.length - 1; round++) {
+        const current = { bye: -1, matches: [] };
+        for (let i = 0; i < wheel.length / 2; i++) {
+          const a = wheel[i], b = wheel[wheel.length - 1 - i];
+          if (a && b) {
+            const m = pairs.get(key4(a, b));
+            if (m) current.matches.push(m);
+          } else current.bye = g.entries.indexOf(a || b);
+        }
+        rounds.push(current);
+        wheel.splice(1, 0, wheel.pop());
+      }
+      if (n2 % 2) rounds.sort((a, b) => b.bye - a.bye);
+      const sequence = rounds.flatMap((r) => r.matches);
+      if (sequence.length !== ms.length || new Set(sequence.map((m) => m.id)).size !== ms.length) continue;
+      const ranks = ms.map((m) => m.number).sort((a, b) => a - b);
+      sequence.forEach((m, i) => order.set(m.id, ranks[i]));
+    }
+  }
+  return order;
+}
+function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false) {
+  ensure(Number.isInteger(start) && start >= 0 && start < 1440 && Number.isInteger(duration) && duration > 0 && duration <= 600 && Number.isInteger(gap) && gap >= 0 && gap <= 120 && Number.isInteger(rest) && rest >= 0 && rest <= 120 && ["fixed", "flow"].includes(mode), "\u4E88\u5B9A\u6761\u4EF6\u304C\u4E0D\u6B63");
+  const copy2 = structuredClone(t2);
+  copy2.restMinutes = rest;
+  copy2.scheduleMode = mode;
+  const today = localDay(now);
+  for (const d of copy2.competitionDays ?? []) for (const r of d.ranges) ensure(!rangeProblems(copy2, r), rangeProblems(copy2, r));
+  if (copy2.competitionDays) for (const m of copy2.matches) {
+    if (m.status === "bye") continue;
+    const date = plannedDate(copy2, m);
+    ensure(date, "\u958B\u50AC\u65E5\u304C\u672A\u6307\u5B9A\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u3059");
+    m.scheduledDate = date;
+  }
+  ensure(!copy2.matches.some((m) => ["called", "playing"].includes(m.status) && !m.court), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059");
+  const placed = copy2.matches.filter((m) => (m.status !== "waiting" || (partialProgress(m) || m.manualSchedule)) && m.status !== "bye" && m.court > 0).map((m) => absolute(copy2, m, now));
+  const ready = new Set(copy2.matches.filter((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule && m.court > 0).map((m) => m.id));
+  copy2.matches.filter((m) => m.status === "bye").forEach((m) => ready.add(m.id));
+  const playerMap = new Map(copy2.matches.map((m) => [m.id, new Set(possiblePlayers(copy2, m.id))]));
+  const actualNow = copy2.matches.some((x) => dayMinute(copy2, x.startedAt, today) !== void 0) ? dayMinute(copy2, now, today) : void 0;
+  const unavailable = new Map(copy2.stages.filter((s2) => s2.exchange).map((s2) => [s2.id, new Set(s2.exchange.inactive)]));
+  const pending = copy2.matches.filter((m) => m.status === "waiting" && !partialProgress(m) && !(m.manualSchedule && m.court > 0) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id)));
+  const leagueOrder = leagueScheduleOrder(copy2);
+  const rank = (m) => m.queueOrder ?? leagueOrder.get(m.id) ?? m.number;
+  const weights = new Map(copy2.events.map((e) => [e.id, e.schedulePriority ?? e.entries.length]));
+  const assigned = /* @__PURE__ */ new Map();
+  const priority = (m) => (assigned.get(m.eventId) || 0) / Math.max(1, weights.get(m.eventId) || 1);
+  const stages = new Map(copy2.stages.map((s2) => [s2.id, s2]));
+  const remaining = /* @__PURE__ */ new Map();
+  for (const m of pending) remaining.set(m.stageId, (remaining.get(m.stageId) || 0) + 1);
+  for (const m of pending) m.court = 0;
+  const byCourt = /* @__PURE__ */ new Map(), byPlayer = /* @__PURE__ */ new Map();
+  const indexPlaced = (m) => {
+    const cs = byCourt.get(m.court) || [];
+    cs.push(m);
+    byCourt.set(m.court, cs);
+    for (const p of playerMap.get(m.id)) {
+      const ps = byPlayer.get(p) || [];
+      ps.push(m);
+      byPlayer.set(p, ps);
+    }
+  };
+  placed.forEach(indexPlaced);
+  while (pending.length) {
+    let index = -1;
+    for (const [i, m2] of pending.entries()) {
+      const stage2 = stages.get(m2.stageId);
+      if (!m2.deps.every((id) => ready.has(id)) || stage2.source && remaining.get(stage2.source)) continue;
+      const best = pending[index];
+      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && rank(m2) < rank(best))) index = i;
+    }
+    ensure(index >= 0, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u95A2\u4FC2\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093");
+    const m = pending.splice(index, 1)[0], stage = copy2.stages.find((s2) => s2.id === m.stageId);
+    const deps = [...m.deps, ...copy2.matches.filter((x) => x.stageId === stage.source).map((x) => x.id)];
+    const date = plannedDate(copy2, m), day = dayConfig(copy2, date), base = offset(copy2, m), open = (day?.start ?? start) + base;
+    const earliest = Math.ceil(Math.max(open, date === today && actualNow !== void 0 ? base + actualNow : open, ...deps.map((id) => {
+      const n2 = copy2.matches.find((m2) => m2.id === id);
+      if (copy2.competitionDays && n2.status !== "bye") ensure(plannedDate(copy2, n2) <= date, "\u4F9D\u5B58\u5143\u3088\u308A\u524D\u306E\u958B\u50AC\u65E5\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+      if (n2.status === "bye" || n2.status === "completed" && n2.court === 0) return open;
+      const slot = placed.find((p) => p.id === id);
+      ensure(slot, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u4E88\u5B9A\u304C\u672A\u5272\u5F53\u3067\u3059");
+      return slot.time + slot.duration;
+    })));
+    assigned.set(m.eventId, (assigned.get(m.eventId) || 0) + 1);
+    const ps = playerMap.get(m.id);
+    let bestTime = Infinity, bestCourt = 0;
+    for (let court = 1; court <= calendarCourts(copy2, date); court++) {
+      const blocked = (day?.breaks ?? []).map((b) => ({ start: base + b.start, end: base + b.end }));
+      for (const x of byCourt.get(court) || []) blocked.push({ start: x.time - gap, end: x.time + x.duration + gap });
+      for (const p of ps) for (const x of byPlayer.get(p) || []) blocked.push({ start: x.time - restFor(copy2, p, date), end: x.time + x.duration + restFor(copy2, p, plannedDate(copy2, x)) });
+      blocked.sort((a, b) => a.start - b.start || a.end - b.end);
+      let at = earliest;
+      for (const x of blocked) {
+        if (at + duration <= x.start) break;
+        if (at < x.end && x.start < at + duration) at = Math.ceil(x.end);
+      }
+      if (at < bestTime) {
+        bestTime = at;
+        bestCourt = court;
+      }
+    }
+    ensure(bestTime + duration <= base + (day?.end ?? 1440), (date || "") + " \u5F53\u65E5\u4E2D\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+    m.court = bestCourt;
+    m.time = bestTime - base;
+    m.duration = duration;
+    const position = { ...m, time: bestTime };
+    placed.push(position);
+    indexPlaced(position);
+    ready.add(m.id);
+    remaining.set(m.stageId, remaining.get(m.stageId) - 1);
+  }
+  validateSchedule(copy2);
+  if (numbering && !scheduleNumberingLocked(copy2)) {
+    applyScheduleNumbers(copy2);
+    validate(copy2);
+  }
+  Object.assign(t2, copy2);
+}
+function editSchedule(t2, id, patch) {
+  const copy2 = structuredClone(t2), m = copy2.matches.find((m2) => m2.id === id);
+  ensure(m, "\u8A66\u5408\u306A\u3057");
+  ensure(canEditSchedule(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
+  ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
+  const originalNumber = m.number, originalLabel = m.displayNumber;
+  ensure(!copy2.scheduleNumbersLocked || (!Object.hasOwn(patch, "number") || patch.number === originalNumber) && (!Object.hasOwn(patch, "displayNumber") || patch.displayNumber === originalLabel), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  Object.assign(m, patch);
+  if (copy2.stages.some((s2) => s2.id === m.stageId && s2.exchange)) m.manualSchedule = !!(m.court || m.queueOrder);
+  if (Object.prototype.hasOwnProperty.call(patch, "number") && !Object.prototype.hasOwnProperty.call(patch, "displayNumber") && (originalLabel === void 0 || originalLabel.trim() === String(originalNumber))) m.displayNumber = String(m.number);
+  if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string", "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
+  if (typeof m.displayNumber === "string") m.displayNumber = m.displayNumber.trim();
+  ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(copy2, plannedDate(copy2, m)) && Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.duration <= 1440 && m.time + m.duration <= 1440, "\u30B3\u30FC\u30C8\u30FB\u6642\u9593\u304C\u4E0D\u6B63");
+  ensure(copy2.matches.every((x) => Number.isSafeInteger(x.number) && x.number > 0), "\u8A66\u5408\u756A\u53F7\u306F1\u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(new Set(copy2.matches.map((m2) => m2.number)).size === copy2.matches.length, "\u8A66\u5408\u756A\u53F7\u91CD\u8907");
+  ensure(copy2.matches.every((x) => x.displayNumber === void 0 || typeof x.displayNumber === "string" && x.displayNumber.trim().length > 0 && x.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(x.displayNumber)), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
+  ensure(new Set(copy2.matches.map((x) => x.displayNumber?.trim() || String(x.number))).size === copy2.matches.length, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
+  validateSchedule(copy2);
+  Object.assign(t2, copy2);
+}
+function candidates(t2, now = Date.now(), allowEarly = false) {
+  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), events2 = new Map(t2.events.map((e) => [e.id, e])), matches = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), memo = /* @__PURE__ */ new Map();
+  const players = (m, seen = /* @__PURE__ */ new Set()) => {
+    const cached = memo.get(m.id);
+    if (cached) return cached;
+    ensure(!seen.has(m.id), "\u4F9D\u5B58\u5FAA\u74B0");
+    seen.add(m.id);
+    const side = (id, dep) => id ? entries.get(id)?.players || [] : dep && matches.has(dep) ? players(matches.get(dep), new Set(seen)) : [];
+    const result2 = [.../* @__PURE__ */ new Set([...side(m.left, feeder(m, 0)), ...side(m.right, feeder(m, 1))])];
+    memo.set(m.id, result2);
+    return result2;
+  };
+  const today = localDay(now);
+  const workload = /* @__PURE__ */ new Map();
+  const busy2 = /* @__PURE__ */ new Set(), occupied = /* @__PURE__ */ new Set(), courtLast = /* @__PURE__ */ new Map(), last2 = /* @__PURE__ */ new Map(), stageDone = new Map(t2.stages.map((s2) => [s2.id, true]));
+  for (const m of t2.matches) {
+    if (["completed", "called", "playing"].includes(m.status)) players(m).forEach((p) => workload.set(p, (workload.get(p) || 0) + 1));
+    if (!finished(m)) stageDone.set(m.stageId, false);
+    if (["called", "playing"].includes(m.status)) {
+      occupied.add(m.court);
+      players(m).forEach((p) => busy2.add(p));
+    }
+    if (m.status === "completed" && m.finishedAt !== void 0 && Number.isSafeInteger(m.finishedAt) && actualEndAllowed(t2, m, today)) {
+      if (dayMinute(t2, m.finishedAt, today) !== void 0) courtLast.set(m.court, Math.max(courtLast.get(m.court) || 0, m.finishedAt));
+      if (m.startedAt === void 0 || !actualDateAllowed(t2, m.startedAt, today) || m.finishedAt >= m.startedAt) for (const p of players(m)) last2.set(p, Math.max(last2.get(p) || 0, m.finishedAt));
+    }
+  }
+  const day = dayConfig(t2, today);
+  const validClock = Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, today) : today === t2.date), minute2 = validClock ? new Date(now).getHours() * 60 + new Date(now).getMinutes() : void 0, free = Array.from({ length: calendarCourts(t2, today) }, (_2, i) => i + 1).filter((c) => !occupied.has(c)), safeFree = free.some((c) => (courtLast.get(c) || 0) <= now), fixed2 = t2.scheduleMode === "fixed";
+  return t2.matches.filter((m) => {
+    const stage = stages.get(m.stageId);
+    return m.status === "waiting" && m.left && m.right && m.deps.every((id) => matches.has(id) && finished(matches.get(id))) && stage && (!stage.source || stageDone.get(stage.source));
+  }).sort((a, b) => {
+    const exchangeA = stages.get(a.stageId)?.exchange, exchangeB = stages.get(b.stageId)?.exchange;
+    if (!!exchangeA !== !!exchangeB) return Number(!!exchangeB) - Number(!!exchangeA);
+    if (exchangeA && exchangeB) {
+      const explicit = (m) => !!m.manualSchedule || !!m.queueOrder;
+      const manual = Number(explicit(b)) - Number(explicit(a));
+      if (manual) return manual;
+      if (explicit(a) && explicit(b)) return (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
+      const load = (m) => players(m).map((p) => workload.get(p) || 0);
+      const aLoad = load(a), bLoad = load(b);
+      const readySince = (m) => Math.max(...[m.left, m.right].flatMap((id) => {
+        const entry = entries.get(id);
+        return entry.players.map((p) => last2.get(p) || entry.joinedAt || stages.get(m.stageId).exchange.created);
+      }));
+      const fairness = Math.max(...aLoad) - Math.max(...bLoad) || aLoad.reduce((n2, x) => n2 + x, 0) - bLoad.reduce((n2, x) => n2 + x, 0) || readySince(a) - readySince(b);
+      if (fairness) return fairness;
+    }
+    return a.time - b.time || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
+  }).map((m) => {
+    const ps = players(m), lastPlayed = Math.max(0, ...ps.map((p) => last2.get(p) || 0)), assigned = m.court > 0, reason2 = stages.get(m.stageId)?.exchange?.inactive.some((id) => id === m.left || id === m.right) ? "\u53C2\u52A0\u8005\u304C\u96E2\u8131\u6E08\u307F" : events2.get(m.eventId)?.type === "team" && !m.rubbers ? "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u3092\u5148\u306B\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044" : !validClock || plannedDate(t2, m) !== today ? "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : day && minute2 !== void 0 && (minute2 < day.start || minute2 + m.duration > day.end || day.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start)) ? "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059" : ps.some((p) => busy2.has(p)) ? "\u9078\u624B\u304C\u8A66\u5408\u4E2D" : lastPlayed > now ? "\u9078\u624B\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : ps.some((p) => last2.has(p) && now - last2.get(p) < restFor(t2, p, today) * 6e4) ? "\u4F11\u61A9\u4E0D\u8DB3" : stages.get(m.stageId)?.exchange?.end && minute2 !== void 0 && minute2 + m.duration > stages.get(m.stageId).exchange.end ? "\u7D42\u4E86\u4E88\u5B9A\u307E\u3067\u306B\u53CE\u307E\u308A\u307E\u305B\u3093" : fixed2 && (!Number.isInteger(m.court) || m.court < 1 || m.court > calendarCourts(t2, today)) ? "\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059" : (fixed2 || assigned) && occupied.has(m.court) ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : (fixed2 || assigned) && (courtLast.get(m.court) || 0) > now ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !fixed2 && free.length === 0 ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : !fixed2 && !safeFree ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !allowEarly && fixed2 && minute2 !== void 0 && m.time > minute2 ? "\u958B\u59CB\u4E88\u5B9A\u524D" : "";
+    const court = reason2 ? void 0 : assigned ? m.court : free.find((c) => (courtLast.get(c) || 0) <= now);
+    return { id: m.id, number: m.number, reason: reason2, court };
+  });
+}
+function callNext(t2, now = Date.now()) {
+  ensure(Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, localDay(now)) : localDay(now) === t2.date), "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  return atomicMutation(t2, (d) => {
+    const free = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).filter((c) => !d.matches.some((m) => m.court === c && ["called", "playing"].includes(m.status)));
+    const matches = new Map(d.matches.map((m) => [m.id, m]));
+    const players = (m) => possiblePlayers(d, m.id);
+    const busy2 = new Set(d.matches.filter((m) => ["called", "playing"].includes(m.status)).flatMap(players));
+    for (const c of candidates(d, now)) {
+      if (c.reason) continue;
+      const m = matches.get(c.id);
+      const ps = players(m);
+      if (ps.some((p) => busy2.has(p))) continue;
+      const safeCourt = (court2) => !d.matches.some((x) => x.id !== m.id && x.court === court2 && x.status === "completed" && x.finishedAt !== void 0 && Number.isFinite(x.finishedAt) && dayMinute(d, x.finishedAt, localDay(now)) !== void 0 && x.finishedAt > now);
+      const court = d.scheduleMode === "fixed" || m.court > 0 ? free.find((n2) => n2 === m.court && safeCourt(n2)) : free.find(safeCourt);
+      if (!court) continue;
+      m.court = court;
+      if (d.competitionDays) m.scheduledDate = localDay(now);
+      m.status = "called";
+      ps.forEach((p) => busy2.add(p));
+      free.splice(free.indexOf(court), 1);
+      if (!free.length) break;
+    }
+  });
+}
+function callSelected(t2, id, now = Date.now()) {
+  return atomicMutation(t2, (d) => {
+    const item = candidates(d, now, true).find((c) => c.id === id);
+    ensure(item, "\u672A\u78BA\u5B9A\u307E\u305F\u306F\u547C\u51FA\u3067\u304D\u306A\u3044\u8A66\u5408\u3067\u3059");
+    ensure(!item.reason, item.reason);
+    const match = d.matches.find((m) => m.id === id);
+    if (!match.court) {
+      const court = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).find((c) => !d.matches.some((m) => m.court === c && (["called", "playing"].includes(m.status) || m.status === "completed" && m.finishedAt !== void 0 && dayMinute(d, m.finishedAt, localDay(now)) !== void 0 && m.finishedAt > now)));
+      ensure(court, "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+      match.court = court;
+    }
+    if (d.competitionDays) match.scheduledDate = localDay(now);
+    match.status = "called";
+  });
+}
+
+// src/rank-draw.ts
+function rankPositions(size) {
+  let order = [1, 2];
+  while (order.length < size) {
+    const complement = 2 * order.length + 1;
+    order = order.flatMap((rank, i) => i % 2 ? [complement - rank, rank] : [rank, complement - rank]);
+  }
+  return order;
+}
+function rankOrder(entries, random = Math.random, useRanks = true) {
+  const seats = Array(entries.length).fill(void 0);
+  const seen = /* @__PURE__ */ new Set(), ranks = /* @__PURE__ */ new Set();
+  for (const e of entries) {
+    if (e.seed) {
+      ensure(Number.isSafeInteger(e.seed) && e.seed >= 1 && e.seed <= entries.length && !seen.has(e.seed), "\u30B7\u30FC\u30C9\u756A\u53F7\u306E\u91CD\u8907\u307E\u305F\u306F\u7BC4\u56F2\u5916\u3067\u3059");
+      seen.add(e.seed);
+      seats[e.seed - 1] = e;
+    }
+    if (useRanks && e.rank !== void 0) {
+      ensure(Number.isSafeInteger(e.rank) && e.rank >= 1 && e.rank <= entries.length, "\u30E9\u30F3\u30AF\u306F\u53C2\u52A0\u4EBA\u6570\u4EE5\u5185\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(!ranks.has(e.rank), "\u30E9\u30F3\u30AF\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059: " + e.rank);
+      ranks.add(e.rank);
+    }
+  }
+  const remaining = entries.filter((e) => !e.seed);
+  const ranked2 = useRanks ? remaining.filter((e) => e.rank !== void 0).sort((a, b) => a.rank - b.rank) : [];
+  const deferred = [];
+  for (const e of ranked2) {
+    if (seats[e.rank - 1]) deferred.push(e);
+    else seats[e.rank - 1] = e;
+  }
+  for (const e of deferred) seats[seats.findIndex((x) => !x)] = e;
+  const randomPool = remaining.filter((e) => !useRanks || e.rank === void 0);
+  for (let i = randomPool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [randomPool[i], randomPool[j]] = [randomPool[j], randomPool[i]];
+  }
+  let next = 0;
+  return seats.map((e) => e ?? randomPool[next++]);
+}
+
+// src/ranking-basis.ts
+function rankingSignature(t2, gid, rows) {
+  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid)), group = stage?.groups.find((g) => g.id === gid);
+  const ids = new Set(group?.entries || []);
+  return JSON.stringify({ stats: rows.map(({ id, played, wins, rate, gd, pd, rd }) => ({ id, played, wins, rate, gd, pd, rd })).sort((a, b) => a.id.localeCompare(b.id)), matches: t2.matches.filter((m) => (m.groupId === gid || m.stageId === stage?.source) && ids.has(m.left) && ids.has(m.right)).map((m) => ({ id: m.id, left: m.left, right: m.right, status: m.status, winner: m.winner, games: m.games, rubbers: m.rubbers })).sort((a, b) => a.id.localeCompare(b.id)) });
+}
+
+// src/engine.ts
+function addEvent(t2, name6, type, base = 21, wins = 2, deuce = true, cap = 30) {
+  ensure(name6.trim(), "\u7A2E\u76EE\u540D\u304C\u5FC5\u8981\u3067\u3059");
+  const e = { id: uid(), name: name6, type, rule: { base, wins, deuce, cap: deuce ? cap : base }, entries: [] };
+  t2.events.push(e);
+  return e;
+}
+function addEntry(t2, eid2, name6, club, players, seed = 0) {
+  const e = eventOf(t2, eid2);
+  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u53C2\u52A0\u8005\u8FFD\u52A0\u306F\u3067\u304D\u307E\u305B\u3093");
+  ensure(!e.entries.some((p2) => p2.players.length === players.length && p2.players.every((id) => players.includes(id))), "\u540C\u3058\u9078\u624B\u69CB\u6210\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
+  assertEntryEligibility(t2, e, players, name6);
+  const p = { id: uid(), name: name6, club, players, seed };
+  e.entries.push(p);
+  return p;
+}
+var shuffle = (a) => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function ordered(entries, mode) {
+  return mode === "manual" ? [...entries] : mode === "seed" ? [...entries.filter((e) => e.seed > 0).sort((a, b) => a.seed - b.seed), ...shuffle(entries.filter((e) => !e.seed))] : shuffle(entries);
+}
+function newMatch(t2, s2, gid, left, right, round = 1, deps = []) {
+  ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
+  const m = { id: uid(), eventId: s2.eventId, stageId: s2.id, groupId: gid, number: (t2.matches.at(-1)?.number || 0) + 1, round, left, right, deps, games: [], winner: "", status: "waiting", court: 0, time: 0, duration: 20 };
+  t2.matches.push(m);
+  return m;
+}
+function drawInto(t2, eid2, kind, count = 1, mode = "seed", entries, source, name6, excludeClub = false) {
+  ensure(!excludeClub || kind === "league" && eventOf(t2, eid2).type !== "team", "\u540C\u30C1\u30FC\u30E0\u9664\u5916\u306F\u500B\u4EBA\u30EA\u30FC\u30B0\u304C\u5BFE\u8C61\u3067\u3059");
+  ensure(["league", "bracket"].includes(kind), "\u7D44\u5408\u305B\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  ensure(["manual", "seed", "random", "rank"].includes(mode), "\u632F\u308A\u5206\u3051\u65B9\u6CD5\u304C\u4E0D\u6B63\u3067\u3059");
+  const e = eventOf(t2, eid2);
+  const pool3 = entries ? entries.map((id) => {
+    const p = e.entries.find((p2) => p2.id === id);
+    ensure(p, "\u53C2\u52A0\u8005\u4E0D\u660E");
+    return p;
+  }) : e.entries;
+  ensure(pool3.length >= 2 && pool3.length <= 512, "\u7D44\u5408\u305B\u306F2\u301C512\u7D44\u3067\u3059");
+  ensure(new Set(pool3.map((p) => p.id)).size === pool3.length, "\u53C2\u52A0ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  ensure(pool3.every((p) => !p.players.some((id) => id.startsWith("TEAM-PENDING-"))), "\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u3092\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
+  const players = pool3.flatMap((p) => p.players);
+  assertEntryEligibility(t2, e, players);
+  ensure(new Set(players).size === players.length, "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u306E\u53C2\u52A0\u67A0\u306B\u3044\u307E\u3059");
+  ensure(!t2.stages.some((s3) => s3.eventId === eid2 && !source), "\u521D\u671F\u7D44\u5408\u305B\u306F\u4F5C\u6210\u6E08\u307F\u3067\u3059");
+  ensure(Number.isInteger(count) && count >= 1 && count <= Math.floor(pool3.length / 2), "\u5404\u30EA\u30FC\u30B02\u7D44\u4EE5\u4E0A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (source) ensure(t2.stages.some((s3) => s3.id === source && s3.eventId === eid2), "\u9032\u51FA\u5143\u30B9\u30C6\u30FC\u30B8\u304C\u4E0D\u6B63\u3067\u3059");
+  if (name6 !== void 0) ensure(typeof name6 === "string" && name6.trim() && name6.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
+  let planned = 0;
+  if (kind === "league" && !excludeClub) {
+    const q = Math.floor(pool3.length / count), r = pool3.length % count;
+    planned = r * (q + 1) * q / 2 + (count - r) * q * (q - 1) / 2;
+  } else if (kind === "bracket") {
+    for (let i = 0; i < count; i++) {
+      const n2 = Math.floor(pool3.length / count) + (i < pool3.length % count ? 1 : 0);
+      planned += n2 - 1;
+    }
+  }
+  ensure(t2.matches.length + planned <= 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059\u3002\u30EA\u30FC\u30B0\u3092\u5206\u5272\u3057\u3066\u304F\u3060\u3055\u3044");
+  const s2 = { id: uid(), eventId: eid2, kind, name: name6 || (source ? "\u6C7A\u52DD" : "\u4E88\u9078"), source, groups: [], ...excludeClub ? { excludeClub: true } : {} };
+  t2.stages.push(s2);
+  t2.matches.sort((a, b) => a.number - b.number);
+  const ps = kind === "bracket" && !source && ["rank", "seed"].includes(mode) ? rankOrder(pool3, Math.random, mode === "rank") : ordered(pool3, mode === "rank" ? "seed" : mode);
+  if (kind === "league") {
+    s2.groups = Array.from({ length: count }, (_2, i) => ({ id: uid(), name: `${s2.name} ${i + 1}\u7D44`, entries: [] }));
+    ps.forEach((p, i) => {
+      const row = Math.floor(i / count), col = i % count;
+      s2.groups[row % 2 ? count - 1 - col : col].entries.push(p.id);
+    });
+    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
+  } else {
+    s2.groups = Array.from({ length: count }, (_2, i) => ({ id: uid(), name: count === 1 ? s2.name : s2.name + " " + (i + 1) + "\u7D44", entries: [] }));
+    ps.forEach((p, i) => s2.groups[i % count].entries.push(p.id));
+    for (const g of s2.groups) {
+      let size = 2;
+      while (size < g.entries.length) size *= 2;
+      const slots = rankPositions(size).map((n2) => g.entries[n2 - 1] || "");
+      buildBracketGroup(t2, s2, g, slots);
+    }
+    propagate(t2, s2.id);
+    numberBracket(t2, s2.id);
+    if (mode === "rank") s2.rankDraw = true;
+  }
+  return s2;
+}
+function commitDraws(t2, draft) {
+  const stages = new Set(t2.stages.map((s2) => s2.id)), matches = new Map(t2.matches.map((m) => [m.id, m]));
+  t2.stages.push(...draft.stages.filter((s2) => !stages.has(s2.id)));
+  t2.matches = draft.matches.map((m) => matches.get(m.id) || m);
+}
+function draw(t2, eid2, kind, count = 1, mode = "seed", entries, source, name6, excludeClub = false) {
+  validate(t2);
+  assertNoPendingPairs(eventOf(t2, eid2));
+  const draft = structuredClone(t2), stage = drawInto(draft, eid2, kind, count, mode, entries, source, name6, excludeClub);
+  validate(draft);
+  commitDraws(t2, draft);
+  return t2.stages.find((s2) => s2.id === stage.id);
+}
+function numberBracket(t2, sid2) {
+  const matches = t2.matches.filter((m) => m.stageId === sid2).sort((a, b) => a.round - b.round || a.number - b.number);
+  let number = 0;
+  for (const m of matches) {
+    if (m.status === "bye") delete m.bracketNo;
+    else m.bracketNo = ++number;
+  }
+}
+function buildBracketGroup(t2, s2, g, slots) {
+  const old = t2.matches.filter((m) => m.groupId === g.id);
+  const byNode = new Map(old.map((m) => [m.node, m]));
+  const active = /* @__PURE__ */ new Map();
+  const make = [];
+  for (const [i, id] of slots.entries()) if (id) active.set(slots.length + i, { player: id });
+  for (let lane = slots.length / 2, round = 1; lane >= 1; lane /= 2, round++) {
+    for (let node = lane; node < lane * 2; node++) {
+      const a = active.get(node * 2), b = active.get(node * 2 + 1);
+      if (!a || !b) {
+        if (a || b) active.set(node, a || b);
+        continue;
+      }
+      const id = byNode.get(node)?.id ?? uid();
+      make.push({ node, round, left: a.player ?? "", right: b.player ?? "", feeds: [a.match ?? "", b.match ?? ""], id });
+      active.set(node, { match: id });
+    }
+  }
+  const newNodes = new Set(make.map((m) => m.node));
+  ensure(!old.some((m) => (m.court || m.displayNumber) && !newNodes.has(m.node)), "\u5272\u5F53\u6E08\u307F\u30FB\u63A1\u756A\u6E08\u307F\u306E\u67A0\u3092\u89E3\u9664\u3057\u3066\u304B\u3089\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044");
+  let last2 = t2.matches.reduce((max3, m) => Math.max(max3, m.number), 0);
+  t2.matches = t2.matches.filter((m) => m.groupId !== g.id);
+  for (const n2 of make) {
+    const m = byNode.get(n2.node);
+    const existing = m ? { ...m } : void 0;
+    if (existing) delete existing.rubbers;
+    t2.matches.push({
+      ...existing,
+      id: n2.id,
+      eventId: s2.eventId,
+      stageId: s2.id,
+      groupId: g.id,
+      number: m?.number ?? ++last2,
+      round: n2.round,
+      node: n2.node,
+      left: n2.left,
+      right: n2.right,
+      feeds: n2.feeds,
+      deps: n2.feeds.filter(Boolean),
+      games: [],
+      winner: "",
+      status: "waiting",
+      court: m?.court ?? 0,
+      time: m?.time ?? 0,
+      duration: m?.duration ?? 20
+    });
+  }
+  g.slots = [...slots];
+}
+function propagate(t2, sid2) {
+  const matches = t2.matches.filter((m) => m.stageId === sid2);
+  const byId = new Map(matches.map((m) => [m.id, m]));
+  for (const m of matches.sort((a, b) => a.round - b.round)) {
+    for (const side of [0, 1]) {
+      const id = feeder(m, side);
+      if (id) {
+        const d = byId.get(id);
+        m[side === 0 ? "left" : "right"] = finished(d) ? d.winner : "";
+      }
+    }
+    if (!m.feeds && (!m.deps.length || m.deps.every((id) => finished(byId.get(id)))) && !!m.left !== !!m.right) {
+      m.status = "bye";
+      m.winner = m.left || m.right;
+    }
+  }
+}
+function descendants(t2, id) {
+  const out = [];
+  const todo = [id];
+  while (todo.length) {
+    const at = todo.shift();
+    for (const m of t2.matches.filter((m2) => m2.deps.includes(at))) {
+      out.push(m);
+      todo.push(m.id);
+    }
+  }
+  return out;
+}
+function guardCorrection(t2, m, updateFinals = false) {
+  ensure(!descendants(t2, m.id).some((n2) => finished(n2) || protectedFixture(n2)), "\u52DD\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5F8C\u7D9A\u8A66\u5408\u3092\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u53D6\u6D88\u3057\u3066\u304B\u3089\u3001\u5143\u306E\u8A66\u5408\u3092\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (!updateFinals) ensure(!t2.stages.some((s2) => s2.source === m.stageId), "\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306E\u4E88\u9078\u8A02\u6B63\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+}
+function updateQualifications(t2, sourceId) {
+  const source = t2.stages.find((s2) => s2.id === sourceId);
+  const stages = t2.stages.filter((s2) => s2.source === sourceId);
+  let changed = false;
+  for (const stage of stages) {
+    const rule2 = stage.qualification;
+    ensure(rule2, "\u65E7\u7248\u306E\u6C7A\u52DD\u306F\u9032\u51FA\u6761\u4EF6\u3092\u518D\u8A08\u7B97\u3067\u304D\u307E\u305B\u3093\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+    const next = "slots" in rule2 ? rule2.slots.map((slot) => resolveFinalSlot(t2, slot)) : qualifiedGroups(t2, source).flatMap((rows, i) => {
+      if (rule2.place !== void 0) {
+        ensure(!rows.some((r) => r.tied), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+        return rows.filter((r) => r.rank === rule2.place).map((r) => r.id);
+      }
+      const count = rule2.counts[i];
+      ensure(!(rows[count] && rows[count - 1].rank === rows[count].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      return rows.slice(0, count).map((r) => r.id);
+    });
+    ensure(next.length === rule2.previous.length && next.every((id) => !!id) && new Set(next).size === next.length, "\u8A02\u6B63\u5F8C\u306E\u9032\u51FA\u8005\u306B\u6B20\u843D\u3084\u91CD\u8907\u304C\u3042\u308A\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u67A0\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (next.every((id, i) => id === rule2.previous[i])) continue;
+    const matches = t2.matches.filter((n2) => n2.stageId === stage.id);
+    ensure(!stage.locked && !t2.stages.some((s2) => s2.source === stage.id) && matches.every((n2) => !protectedFixture(n2)), "\u6C7A\u52DD\u9032\u51FA\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+    changed = true;
+    const mapping = new Map(rule2.previous.map((id, i) => [id, next[i]]));
+    const replace = (id) => mapping.get(id) ?? id;
+    for (const g of stage.groups) {
+      g.entries = g.entries.map(replace);
+      if (g.slots) g.slots = g.slots.map(replace);
+    }
+    for (const m of matches) {
+      const left = replace(m.left), right = replace(m.right);
+      if (left !== m.left || right !== m.right) delete m.rubbers;
+      m.left = left;
+      m.right = right;
+      m.winner = replace(m.winner);
+    }
+    rule2.previous = next;
+  }
+  if (changed && t2.matches.some((m) => m.court > 0)) validateSchedule(t2);
+}
+function scoreInto(t2, id, games2, walkover = "") {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && m.left && m.right, "\u5BFE\u6226\u8005\u304C\u672A\u78BA\u5B9A\u3067\u3059");
+  ensure(walkover || eventOf(t2, m.eventId).type !== "team", "\u56E3\u4F53\u6226\u306F\u30AA\u30FC\u30C0\u30FC\u5185\u8A33\u304B\u3089\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const win = walkover ? (ensure([m.left, m.right].includes(walkover), "\u4E0D\u6226\u52DD\u8005\u304C\u4E0D\u6B63"), walkover) : m[result(games2, eventOf(t2, m.eventId).rule)];
+  const changed = m.status !== "completed" || m.winner !== win;
+  if (changed) {
+    guardCorrection(t2, m, true);
+    for (const d of descendants(t2, m.id)) delete d.rubbers;
+  }
+  delete m.decision;
+  delete m.termination;
+  delete m.retirementGames;
+  m.draw = false;
+  m.walkover = !!walkover;
+  m.finishedAt = m.status === "completed" && m.finishedAt !== void 0 ? m.finishedAt : Date.now();
+  if (walkover) m.rubbers = void 0;
+  m.games = walkover ? [] : games2;
+  m.winner = win;
+  m.status = "completed";
+  if (walkover) t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "walkover:" + id, revision: t2.revision + 1 });
+  propagate(t2, m.stageId);
+  if (changed) updateQualifications(t2, m.stageId);
+}
+function cancelInto(t2, id) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m, "\u8A66\u5408\u306A\u3057");
+  guardCorrection(t2, m);
+  ensure(m.status !== "bye", "BYE\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
+  delete m.decision;
+  delete m.termination;
+  delete m.retirementGames;
+  m.games = [];
+  m.draw = false;
+  m.walkover = false;
+  m.finishedAt = void 0;
+  m.startedAt = void 0;
+  m.winner = "";
+  m.status = "waiting";
+  m.rubbers = void 0;
+  for (const d of descendants(t2, id)) {
+    d.status = "waiting";
+    d.winner = "";
+    d.games = [];
+    delete d.rubbers;
+  }
+  propagate(t2, m.stageId);
+}
+function standings(t2, gid, applyRuling = true) {
+  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
+  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
+  const ids = s2.groups.find((g) => g.id === gid).entries;
+  const pair = (a, b) => [a, b].sort().join("|");
+  const ms = /* @__PURE__ */ new Map();
+  if (s2.source && t2.stages.find((p) => p.id === s2.source)?.kind === "league") t2.matches.filter((m) => m.stageId === s2.source && finished(m) && ids.includes(m.left) && ids.includes(m.right)).forEach((m) => {
+    const k = pair(m.left, m.right);
+    ensure(!ms.has(k), "\u4E88\u9078\u7D50\u679C\u304C\u91CD\u8907");
+    ms.set(k, m);
+  });
+  t2.matches.filter((m) => m.groupId === gid && finished(m)).forEach((m) => ms.set(pair(m.left, m.right), m));
+  const e = eventOf(t2, s2.eventId);
+  const criteria = e.type === "team" ? e.team?.ranking || ["rate", "rubber", "game", "point"] : ["rate", "game", "point"];
+  const rows = ids.map((id) => {
+    let played = 0, wins = 0, draws = 0, gf = 0, ga = 0, pf = 0, pa = 0, rd = 0;
+    for (const m of ms.values()) {
+      if (m.left !== id && m.right !== id) continue;
+      played++;
+      if (m.draw) draws++;
+      else if (m.winner === id) wins++;
+      const left = m.left === id;
+      const rs = (m.rubbers || []).filter((r) => r.winner);
+      rd += rs.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : -1), 0);
+      const games2 = e.type === "team" ? rs.flatMap((r) => r.games) : m.games;
+      for (const g of games2) {
+        const a = g[left ? 0 : 1], b = g[left ? 1 : 0];
+        pf += a;
+        pa += b;
+        a > b ? gf++ : ga++;
+      }
+    }
+    return { id, played, wins, draws, losses: played - wins - draws, gf, ga, pf, pa, rate: played ? (wins + draws * (e.team?.drawValue ?? 0.5)) / played : 0, gd: gf - ga, pd: pf - pa, rd, rank: 0, tied: false };
+  });
+  const value2 = (r, key4) => key4 === "rate" ? r.rate : key4 === "rubber" ? r.rd : key4 === "game" ? r.gd : r.pd;
+  const cmp = (a, b) => {
+    for (const k of criteria) {
+      const d = value2(b, k) - value2(a, k);
+      if (d) return d;
+    }
+    return 0;
+  };
+  rows.sort(cmp);
+  rows.forEach((r, i) => {
+    r.rank = i && !cmp(r, rows[i - 1]) ? rows[i - 1].rank : i + 1;
+    r.tied = rows.some((o) => o !== r && !cmp(r, o));
+  });
+  if (applyRuling) {
+    const basis = rankingSignature(t2, gid, rows);
+    const ruling = t2.rulings?.find((r) => r.groupId === gid && !r.cancelled && r.basis === basis);
+    if (ruling) {
+      rows.sort((a, b) => ruling.order.indexOf(a.id) - ruling.order.indexOf(b.id));
+      rows.forEach((r, i) => {
+        r.rank = i + 1;
+        r.tied = false;
+      });
+    }
+  }
+  return rows;
+}
+function qualifiedGroups(t2, s2) {
+  ensure(!s2.exchange, "\u4EA4\u6D41\u6226\u304B\u3089\u306E\u9032\u51FA\u306F\u3067\u304D\u307E\u305B\u3093");
+  const groups = s2.groups.map((g) => {
+    if (s2.kind === "league") {
+      const expected = g.entries.reduce((n2, id, i) => n2 + g.entries.slice(i + 1).filter((other) => !s2.excludeClub || opposing(entryOf(t2, id), entryOf(t2, other))).length, 0);
+      ensure(t2.matches.filter((m) => m.groupId === g.id).length === expected, "\u4E88\u9078\u306E\u8A66\u5408\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059");
+      return standings(t2, g.id);
+    }
+    const ms = t2.matches.filter((m) => m.groupId === g.id && m.status === "completed").sort((a, b) => b.round - a.round);
+    ensure(ms.length && ms.every((m) => m.winner), "\u52DD\u8005\u304C\u78BA\u5B9A\u3057\u3066\u3044\u307E\u305B\u3093");
+    const final = ms[0];
+    return [{ id: final.winner, rank: 1, tied: false }, ...ms.map((m) => ({ id: m.winner === m.left ? m.right : m.left, rank: 2 ** (final.round - m.round) + 1, tied: false }))];
+  });
+  return groups;
+}
+function promoteInto(t2, sid2, top, kind, byRank = false) {
+  ensure(["league", "bracket"].includes(kind) && typeof byRank === "boolean", "\u6C7A\u52DD\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2 && !s2.exchange, "\u6C7A\u52DD\u306E\u9032\u51FA\u5143\u306B\u4EA4\u6D41\u6226\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093");
+  ensure(!t2.stages.some((x) => x.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
+  ensure(s2.groups.length && t2.matches.filter((m) => m.stageId === sid2).every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+  const counts = Array.isArray(top) ? top : s2.groups.map(() => top);
+  ensure(counts.length === s2.groups.length && counts.every((n2) => Number.isInteger(n2) && n2 > 0), "\u9032\u51FA\u6570\u304C\u4E0D\u6B63");
+  const groups = qualifiedGroups(t2, s2);
+  for (const [i, r] of groups.entries()) {
+    const n2 = counts[i];
+    ensure(n2 <= r.length, "\u9032\u51FA\u4EBA\u6570\u304C\u591A\u3059\u304E\u307E\u3059");
+    ensure(byRank ? !r.some((x) => x.tied) : !(r[n2] && r[n2 - 1].rank === r[n2].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u81EA\u52D5\u9032\u51FA\u3092\u505C\u6B62\u3057\u307E\u3057\u305F");
+  }
+  const plans = byRank ? Array.from({ length: Math.max(...groups.map((r) => r.length)) }, (_2, i) => ({ ids: groups.flatMap((r) => r.filter((x) => x.rank === i + 1).map((x) => x.id)), kind: "league", name: `${i + 1}\u4F4D\u6C7A\u52DD`, mode: "manual", place: i + 1 })).filter((p) => p.ids.length >= 2) : [{ ids: groups.flatMap((r, i) => r.slice(0, counts[i]).map((x) => x.id)), kind, name: "\u6C7A\u52DD", mode: "seed" }];
+  ensure(plans.length, "\u751F\u6210\u3067\u304D\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
+  let additional = 0;
+  for (const p of plans) {
+    ensure(p.ids.length >= 2 && p.ids.length <= 512 && new Set(p.ids).size === p.ids.length, "\u6C7A\u52DD\u9032\u51FA\u8005\u6570\u30FB\u91CD\u8907\u304C\u4E0D\u6B63");
+    const players = p.ids.flatMap((id) => entryOf(t2, id).players);
+    ensure(new Set(players).size === players.length, "\u6C7A\u52DD\u3067\u540C\u4E00\u9078\u624B\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+    if (p.kind === "league") additional += p.ids.length * (p.ids.length - 1) / 2;
+    else additional += p.ids.length - 1;
+  }
+  ensure(t2.matches.length + additional <= 5e4, "\u6C7A\u52DD\u5168\u4F53\u306E\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
+  for (const p of plans) {
+    const stage = drawInto(t2, s2.eventId, p.kind, 1, p.mode, p.ids, sid2, p.name);
+    stage.qualification = { previous: p.ids, counts, place: p.place };
+  }
+}
+function promote(t2, sid2, top, kind, byRank = false) {
+  validate(t2);
+  const draft = structuredClone(t2);
+  promoteInto(draft, sid2, top, kind, byRank);
+  validate(draft);
+  commitDraws(t2, draft);
+}
+function moveEntryInto(t2, sid2, pid, target) {
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !t2.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))) && !t2.stages.some((x) => x.source === sid2), "\u958B\u59CB\u524D\u306E\u30EA\u30FC\u30B0\u3060\u3051\u8ABF\u6574\u3067\u304D\u307E\u3059");
+  const dst = s2.groups.find((g) => g.id === target);
+  ensure(dst, "\u79FB\u52D5\u5148\u306A\u3057");
+  const src2 = s2.groups.find((g) => g.entries.includes(pid));
+  ensure(src2 && src2.entries.length > 2 && src2 !== dst, "\u79FB\u52D5\u5143\u306F3\u7D44\u4EE5\u4E0A\u5FC5\u8981\u3067\u3059");
+  src2.entries = src2.entries.filter((x) => x !== pid);
+  dst.entries.push(pid);
+  t2.matches = t2.matches.filter((m) => m.stageId !== sid2).sort((a, b) => a.number - b.number);
+  for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
+}
+function teamOrderInto(t2, id, orders) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && m.left && m.right, "\u56E3\u4F53\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(!finished(m) && !["called", "playing"].includes(m.status) && !m.rubbers?.some((r) => r.games.length), "\u5F97\u70B9\u5165\u529B\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  const tr = eventOf(t2, m.eventId).team;
+  if (tr) ensure(orders.length === tr.rubbers, "\u898F\u5B9A\u306E\u5BFE\u6226\u672C\u6570\u3068\u7570\u306A\u308A\u307E\u3059");
+  for (const side of ["left", "right"]) {
+    const counts = /* @__PURE__ */ new Map();
+    orders.forEach((o, i) => {
+      if (tr) ensure(o[side].length === tr.orderSizes[i], "S/D\u306E\u9806\u756A\u304C\u7570\u306A\u308A\u307E\u3059");
+      for (const p of o[side]) {
+        ensure(p, i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        checkTeamEligibility(tr, p);
+        const count = (counts.get(p) || 0) + 1;
+        ensure(count <= (tr?.maxAppearances || 9), i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u30C1\u30FC\u30E0\u3067\u9078\u624B\u304C\u51FA\u5834\u56DE\u6570\u306E\u4E0A\u9650" + (tr?.maxAppearances || 9) + "\u672C\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+        counts.set(p, count);
+      }
+    });
+  }
+  ensure(orders.length >= 1 && orders.length <= 9 && (tr || orders.length % 2 === 1), "\u56E3\u4F53\u672C\u6570\u306F\u8A2D\u5B9A\u3057\u305F1\u301C9\u672C\u3067\u3059");
+  m.rubbers = orders.map((o) => {
+    ensure(o.left.length >= 1 && o.left.length <= 2 && o.left.length === o.right.length && new Set(o.left).size === o.left.length && new Set(o.right).size === o.right.length, "\u30AA\u30FC\u30C0\u30FC\u4EBA\u6570\u304C\u4E0D\u6B63");
+    ensure(o.left.every((p) => entryOf(t2, m.left).players.includes(p)) && o.right.every((p) => entryOf(t2, m.right).players.includes(p)), "\u767B\u9332\u9078\u624B\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
+    return { ...o, games: [], winner: "" };
+  });
+}
+function refreshTeam(t2, m, priorStatus) {
+  const tr = eventOf(t2, m.eventId).team, rs = m.rubbers;
+  const a = rs.filter((r) => r.winner === "left").length, b = rs.filter((r) => r.winner === "right").length;
+  const complete = rs.every((r) => r.winner), tie = complete && a === b, bracket = t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", pending = tie && bracket && tr?.tieBreak === "manual";
+  ensure(!tie || pending || tr?.allowDraw === true, "\u56E3\u4F53\u304C\u540C\u70B9\u3067\u3059\u3002\u5F15\u5206\u3051\u3092\u8A31\u53EF\u3059\u308B\u5927\u4F1A\u898F\u5B9A\u304B\u3001\u5225\u9014\u306E\u6C7A\u7740\u898F\u5B9A\u304C\u5FC5\u8981\u3067\u3059");
+  ensure(!tie || !bracket || pending, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306F\u5F15\u5206\u3051\u3067\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002\u5927\u4F1A\u898F\u5B9A\u306B\u5F93\u3063\u3066\u6C7A\u7740\u5F8C\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const won = (tr?.mode !== "all" || complete) && Math.max(a, b) > rs.length / 2, draw2 = tie && !pending, ended = won || draw2;
+  delete m.decision;
+  m.draw = draw2;
+  m.walkover = false;
+  m.winner = won ? a > b ? m.left : m.right : "";
+  m.status = ended ? "completed" : ["called", "playing"].includes(priorStatus) ? priorStatus : "waiting";
+  m.finishedAt = ended ? priorStatus === "completed" ? m.finishedAt : Date.now() : void 0;
+  propagate(t2, m.stageId);
+}
+function teamScoreInto(t2, id, index, games2) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index], "\u30AA\u30FC\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093");
+  guardCorrection(t2, m);
+  const priorStatus = m.status, w = result(games2, eventOf(t2, m.eventId).rule), tr = eventOf(t2, m.eventId).team;
+  ensure(tr?.mode !== "first" || !m.winner || m.rubbers[index].games.length, "\u5148\u53D6\u5236\u306E\u52DD\u6557\u306F\u78BA\u5B9A\u6E08\u307F\u3067\u3059");
+  m.rubbers[index].games = games2;
+  m.rubbers[index].winner = w;
+  refreshTeam(t2, m, priorStatus);
+}
+function teamCancelRubberInto(t2, id, index) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index]?.games.length, "\u53D6\u6D88\u3067\u304D\u308B\u5185\u8A33\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093");
+  guardCorrection(t2, m);
+  const priorStatus = m.status;
+  m.rubbers[index].games = [];
+  m.rubbers[index].winner = "";
+  refreshTeam(t2, m, priorStatus);
+}
+function compare(a, b) {
+  ensure(a.origin === b.origin, "\u5225\u5927\u4F1A\u3067\u3059\uFF08\u7531\u6765ID\u4E0D\u4E00\u81F4\uFF09");
+  const diff = [];
+  const check2 = (item, main, sub) => {
+    if (JSON.stringify(main) !== JSON.stringify(sub)) diff.push({ item, main, sub });
+  };
+  const progressSettings = (t2) => ({
+    courts: t2.courts,
+    rest: t2.restMinutes,
+    mode: t2.scheduleMode,
+    playerRest: [...t2.playerRest ?? []].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
+  });
+  const fixture2 = (t2, m) => m && {
+    number: m.number,
+    displayNumber: m.displayNumber,
+    left: m.left,
+    right: m.right,
+    winner: m.winner,
+    draw: m.draw || false,
+    decision: m.decision,
+    startedAt: m.startedAt,
+    finishedAt: m.finishedAt,
+    games: m.games,
+    termination: m.termination,
+    retirementGames: m.retirementGames,
+    status: m.status,
+    rubbers: m.rubbers,
+    scheduledDate: plannedDate(t2, m) ?? "",
+    court: m.court,
+    time: m.time,
+    duration: m.duration,
+    queueOrder: m.queueOrder,
+    manualSchedule: !!m.manualSchedule,
+    referee: m.referee ?? ""
+  };
+  check2("\u7DCF\u8A66\u5408\u6570", a.matches.length, b.matches.length);
+  check2("\u9032\u884C\u8A2D\u5B9A", progressSettings(a), progressSettings(b));
+  check2("\u958B\u50AC\u65E5\u7A0B", a.competitionDays ?? [], b.competitionDays ?? []);
+  check2("\u5165\u529B\u6E08\u307F\u8A66\u5408\u6570", a.matches.filter(finished).length, b.matches.filter(finished).length);
+  const byIdA = new Map(a.matches.map((m) => [m.id, m]));
+  const byIdB = new Map(b.matches.map((m) => [m.id, m]));
+  for (const id of /* @__PURE__ */ new Set([...byIdA.keys(), ...byIdB.keys()])) {
+    const x = byIdA.get(id), y = byIdB.get(id);
+    const label3 = x ? matchNumber(x, a) : matchNumber(y, b);
+    check2(`\u8A66\u5408 ${label3} / ${id}`, fixture2(a, x), fixture2(b, y));
+  }
+  check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
+  for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
+    for (const g of s2.groups) {
+      if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
+    }
+  }
+  return diff;
+}
+function terminateMatch(t2, id, winner, kind, played = []) {
+  return atomicMutation(t2, (d) => {
+    scoreInto(d, id, [], winner);
+    const m = d.matches.find((x) => x.id === id);
+    m.termination = kind;
+    if (played.length) m.retirementGames = structuredClone(played);
+  });
+}
+function score(t2, id, games2, walkover = "") {
+  return atomicMutation(t2, (d) => scoreInto(d, id, games2, walkover));
+}
+function cancel(t2, id) {
+  return atomicMutation(t2, (d) => cancelInto(d, id));
+}
+function teamScore(t2, id, index, games2) {
+  return atomicMutation(t2, (d) => teamScoreInto(d, id, index, games2));
+}
+function teamCancelRubber(t2, id, index) {
+  return atomicMutation(t2, (d) => teamCancelRubberInto(d, id, index));
+}
+function teamOrder(t2, id, orders) {
+  return atomicMutation(t2, (d) => teamOrderInto(d, id, orders));
+}
+function moveEntry(t2, sid2, pid, target) {
+  return atomicMutation(t2, (d) => moveEntryInto(d, sid2, pid, target));
+}
+function teamDecideInto(t2, id, winner, reason2) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && eventOf(t2, m.eventId).team?.tieBreak === "manual" && t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", "\u624B\u52D5\u6C7A\u7740\u3092\u8A2D\u5B9A\u3057\u305F\u56E3\u4F53\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  guardCorrection(t2, m);
+  ensure(typeof reason2 === "string" && reason2.trim() && reason2.length <= 1e3, "\u6C7A\u7740\u7406\u7531\u3068\u5927\u4F1A\u898F\u5B9A\u306E\u6839\u62E0\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\uFF081000\u6587\u5B57\u4EE5\u5185\uFF09");
+  ensure(winner === m.left || winner === m.right, "\u6C7A\u7740\u52DD\u8005\u304C\u5BFE\u6226\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
+  const rs = m.rubbers;
+  ensure(rs && rs.length > 0 && rs.every((r) => r.winner) && rs.filter((r) => r.winner === "left").length === rs.filter((r) => r.winner === "right").length, "\u5168\u672C\u304C\u540C\u70B9\u3067\u7D42\u4E86\u3057\u305F\u56E3\u4F53\u8A66\u5408\u306E\u307F\u6C7A\u7740\u3092\u5165\u529B\u3067\u304D\u307E\u3059");
+  const before = structuredClone(m), at = (/* @__PURE__ */ new Date()).toISOString();
+  m.decision = { winner, reason: reason2.trim(), at, basis: JSON.stringify(rs) };
+  m.draw = false;
+  m.walkover = false;
+  m.winner = winner;
+  m.finishedAt = m.status === "completed" ? m.finishedAt : Date.now();
+  m.status = "completed";
+  propagate(t2, m.stageId);
+  (t2.corrections ??= []).push({ at, matchId: id, reason: "\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), before, after: structuredClone(m) });
+  t2.history.push({ at, op: uid(), action: "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), revision: t2.revision + 1 });
+}
+function teamDecide(t2, id, winner, reason2) {
+  return atomicMutation(t2, (d) => teamDecideInto(d, id, winner, reason2));
+}
+function swapEntries(t2, sid2, first, second) {
+  return atomicMutation(t2, (d) => {
+    const s2 = d.stages.find((x) => x.id === sid2);
+    ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !d.stages.some((x) => x.source === sid2), "\u7DE8\u96C6\u3067\u304D\u308B\u4E88\u9078\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
+    ensure(!d.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))), "\u8A66\u5408\u958B\u59CB\u5F8C\u306F\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093");
+    const a = s2.groups.find((g) => g.entries.includes(first)), b = s2.groups.find((g) => g.entries.includes(second));
+    ensure(a && b && first !== second, "\u4EA4\u63DB\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
+    const ai = a.entries.indexOf(first), bi = b.entries.indexOf(second);
+    a.entries[ai] = second;
+    b.entries[bi] = first;
+    d.matches = d.matches.filter((m) => m.stageId !== sid2);
+    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(d, g.entries[i]), entryOf(d, g.entries[j]))) newMatch(d, s2, g.id, g.entries[i], g.entries[j]);
+  });
+}
+function removeEntry(t2, eid2, id) {
+  return atomicMutation(t2, (d) => {
+    const e = eventOf(d, eid2);
+    ensure(!d.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u524A\u9664\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u5148\u306B\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(e.entries.some((p) => p.id === id), "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+    e.entries = e.entries.filter((p) => p.id !== id);
+  });
+}
+function promoteMatchSlots(t2, sid2, slots, name6 = "\u6C7A\u52DD\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8") {
+  return atomicMutation(t2, (d) => {
+    const source = d.stages.find((s2) => s2.id === sid2);
+    ensure(source?.kind === "bracket", "\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
+    ensure(slots.length >= 2 && slots.length <= 512, "\u6C7A\u52DD\u306E\u53C2\u52A0\u8005\u67A0\u306F2\u301C512\u3067\u3059");
+    const matches = new Map(d.matches.filter((m) => m.stageId === sid2).map((m) => [m.id, m]));
+    ensure([...matches.values()].every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+    const refs = /* @__PURE__ */ new Set();
+    const ids = slots.map(({ matchId, side }) => {
+      ensure(side === "winner" || side === "loser", "\u9032\u51FA\u6761\u4EF6\u304C\u4E0D\u6B63");
+      ensure(!refs.has(matchId + side), "\u540C\u4E00\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+      refs.add(matchId + side);
+      const m = matches.get(matchId);
+      ensure(m?.status === "completed" && m.winner && m.left && m.right, "\u9032\u51FA\u5143\u306E\u5BFE\u6226\u7D50\u679C\u304C\u672A\u78BA\u5B9A\u3067\u3059");
+      return side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
+    });
+    ensure(new Set(ids).size === ids.length, "\u540C\u3058\u9078\u624B\u30FB\u30C1\u30FC\u30E0\u304C\u6C7A\u52DD\u306B\u91CD\u8907\u3057\u307E\u3059");
+    let size = 2;
+    while (size < ids.length) size *= 2;
+    const positions = rankPositions(size).map((n2) => n2 - 1);
+    const order = Array(ids.length);
+    positions.filter((i) => i < ids.length).forEach((i, slot) => order[i] = ids[slot]);
+    const stage = drawInto(d, source.eventId, "bracket", 1, "manual", order, sid2, name6);
+    stage.qualification = { previous: ids, slots: structuredClone(slots) };
+    return stage.id;
+  });
+}
+function saveFinalSlots(t2, sid2, slots) {
+  return atomicMutation(t2, (d) => {
+    const stage = d.stages.find((s2) => s2.id === sid2);
+    ensure(stage?.kind === "bracket" && !d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u751F\u6210\u524D\u306E\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    stage.finalSlots = slots.map((slot) => ({ ...slot }));
+  });
+}
+function resolveFinalSlot(t2, slot) {
+  const m = t2.matches.find((m2) => m2.id === slot.matchId);
+  if (!m || m.status !== "completed" || !m.winner) return void 0;
+  return slot.side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
+}
+
+// src/distribution-results.ts
+var resultPair = (a, b) => JSON.stringify([a, b].sort());
+function pendingResultLabel(match) {
+  return match.left && match.right && !match.games.length && !match.rubbers?.some((r) => r.games.length) ? "\u672A\u5165\u529B" : "\u672A\u78BA\u5B9A";
+}
+function resultLines(m, id, e) {
+  if (id !== m.left && id !== m.right) throw Error("\u5BFE\u6226\u9078\u624B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+  if (m.status !== "completed") return [pendingResultLabel(m)];
+  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
+  const termination = terminationName(m);
+  if (m.termination || m.walkover) {
+    const status2 = m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover || m.termination === "walkover" ? "\u4E0D\u6226" : termination;
+    return [marker, status2, ...(m.retirementGames ?? []).map((g) => (left ? g : [g[1], g[0]]).join("-"))];
+  }
+  if (e.type === "team") {
+    const rubbers = m.rubbers ?? [], a = rubbers.filter((r) => r.winner === (left ? "left" : "right")).length, b = rubbers.filter((r) => r.winner === (left ? "right" : "left")).length;
+    return [marker, a + "-" + b, ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
+  }
+  return [marker, ...m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")), ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
+}
+function leagueResultProjection(t2, e, s2, g) {
+  const ids = g.entries, own = /* @__PURE__ */ new Map(), prior = /* @__PURE__ */ new Map(), members = new Set(ids);
+  const valid = (m) => m.status !== "bye" && members.has(m.left) && members.has(m.right) && m.left !== m.right;
+  if (s2.source && t2.stages.find((x) => x.id === s2.source)?.kind === "league") {
+    for (const m of t2.matches) if (m.stageId === s2.source && valid(m) && finished(m)) prior.set(resultPair(m.left, m.right), m);
+  }
+  for (const m of t2.matches) if (m.stageId === s2.id && m.groupId === g.id && valid(m)) own.set(resultPair(m.left, m.right), m);
+  const pairs = /* @__PURE__ */ new Map();
+  const entries = new Map(e.entries.map((x) => [x.id, x]));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = ids[i], b = ids[j], key4 = resultPair(a, b), m = own.get(key4), p = prior.get(key4), excluded = !!(s2.excludeClub && entries.has(a) && entries.has(b) && !opposing(entries.get(a), entries.get(b)));
+    const result2 = m && finished(m) ? m : p;
+    pairs.set(key4, { result: result2, pending: m && !finished(m) ? m : void 0, carried: !!result2 && result2 === p, excluded: !m && !p && excluded });
+  }
+  const complete = [...pairs.values()].every((p) => p.excluded || !!p.result && !p.pending) && [...pairs.values()].some((p) => !!p.result);
+  const ranked2 = !s2.exchange || !!s2.exchange.ranked;
+  const ranks = new Map(ranked2 ? standings(t2, g.id).map((r) => [r.id, r]) : []);
+  return { pairs, complete, ranked: ranked2, ranks };
+}
+
+// src/distribution-layout.ts
+function paper(o) {
+  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
+}
+function lines(s2, size, width, measure) {
+  const result2 = [];
+  let line = "";
+  for (const c of s2) {
+    if (c === "\n" || line && measure(line + c, size) > width) {
+      result2.push(line);
+      line = "";
+    }
+    if (c !== "\n") line += c;
+  }
+  result2.push(line);
+  return result2;
+}
+function label(r, x, y, values2, size) {
+  for (const value2 of values2) {
+    r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
+    y += size + 2;
+  }
+}
+function rule(r, x, y, x2, y2, red = false) {
+  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
+}
+function report(id, eventId, stageId) {
+  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
+}
+
+// src/distribution-league.ts
+function entrant(t2, e, a, grades, right = false) {
+  const person = (name6, grade) => {
+    const digit = grades && grade?.normalize("NFKC").trim().match(/^(?:小学校|小学|小|中学校|中学|中|高等学校|高校|高)?\s*([1-6])(?:\s*年生?)?$/)?.[1];
+    const mark = digit ? "\u2460\u2461\u2462\u2463\u2464\u2465"[Number(digit) - 1] : "";
+    return right ? name6 + mark : mark + name6;
+  };
+  const members = a.players.map((id) => t2.roster?.find((p) => p.id === id));
+  if (e.type === "doubles" && members.length === 2 && members.every((p) => p)) {
+    const shared = members[0].club === members[1].club;
+    return { names: members.map((p) => person(p.name, p.grade) + (!shared && p.club ? "(" + p.club + ")" : "")), club: shared ? members[0].club || a.club : "" };
+  }
+  if (e.type === "doubles") {
+    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
+    if (pair.length === 2 && pair.every(Boolean)) return { names: pair.map((n2, i) => person(members[i]?.name || n2, members[i]?.grade)), club: a.club };
+  }
+  return { names: [person(a.name, e.type === "singles" ? a.grade || members[0]?.grade : void 0)], club: a.club };
+}
+function opponentHeadings(t2, e, ids) {
+  const entries = new Map(e.entries.map((a) => [a.id, a]));
+  const full = ids.map((id) => {
+    const a = entries.get(id);
+    if (!a) return ["\u672A\u78BA\u5B9A"];
+    if (e.type === "team") return [a.name];
+    if (e.type === "singles") return [a.name];
+    const members = a.players.map((id2) => t2.roster?.find((p) => p.id === id2));
+    if (members.length === 2 && members.every((p) => p)) return members.map((p) => p.name);
+    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
+    return pair.length === 2 && pair.every(Boolean) ? pair : [a.name];
+  });
+  const short = full.map((names) => e.type === "team" ? names : names.map((n2) => {
+    const parts2 = n2.trim().split(/\s+/u);
+    return parts2.length === 2 ? parts2[0] : n2;
+  }));
+  const key4 = (a) => a.map((n2) => n2.normalize("NFKC").replace(/\s/g, "")).join("\uFF0F");
+  const collision = (list, i) => list.some((v2, j) => j !== i && key4(v2) === key4(list[i]));
+  const expanded = short.map((v2, i) => collision(short, i) ? full[i] : v2);
+  const numbered = expanded.map((v2, i) => collision(expanded, i));
+  return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
+}
+function readableLabel(text2, width, measure, base = 9, min2 = 8) {
+  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
+  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
+  const rows = [];
+  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
+  for (const paragraph of text2.split("\n")) {
+    let rest = paragraph;
+    while (rest) {
+      const chars3 = [...rest];
+      let fit = 0;
+      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
+      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      if (fit === chars3.length) {
+        rows.push(rest);
+        break;
+      }
+      let cut = fit;
+      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
+        cut = j;
+        break;
+      }
+      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
+      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
+      rows.push(chars3.slice(0, cut).join(""));
+      rest = chars3.slice(cut).join("");
+    }
+  }
+  return { rows: rows.length ? rows : [""], size: min2 };
+}
+function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
+  const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
+  if (!ids.length) return [];
+  const headings2 = opponentHeadings(t2, e, ids);
+  const labels = ids.map((id, i) => {
+    const a = entries.get(id);
+    const v2 = a ? entrant(t2, e, a, grades) : { names: ["\u672A\u78BA\u5B9A"], club: "" };
+    return { ...v2, names: v2.names.map((n2, j) => j === 0 ? headings2[i].reference + n2 : n2) };
+  });
+  const fit = (text2, span) => readableLabel(text2, span, measure);
+  const stack = (names, span) => {
+    const items = names.map((n2) => fit(n2, span)), size = Math.min(...items.map((v2) => v2.size));
+    return { size, rows: names.flatMap((n2) => readableLabel(n2, span, measure, size, size).rows) };
+  };
+  function cellLabel(index, width) {
+    const v2 = labels[index], club = v2.club ? "(" + v2.club + ")" : "", span = width - 6;
+    if (v2.names.length === 1) {
+      const n2 = v2.names[0];
+      if (!club || measure(n2 + club, 8) <= span) return [{ x: 0, ...fit(n2 + club, span) }];
+      return [{ x: 0, ...stack([n2, club], span) }];
+    }
+    if (!club) return [{ x: 0, ...stack(v2.names, span) }];
+    const nameNeed2 = Math.max(...v2.names.map((n2) => measure(n2, 8)));
+    const clubWidth = Math.min(width * 0.45, measure(club, 9) + 2, width - nameNeed2 - 9);
+    if (clubWidth < Math.min(measure(club, 8), measure("\uFF08\u6240\u5C5E", 8))) return [{ x: 0, ...stack([...v2.names, club], span) }];
+    return [{ x: 0, ...stack(v2.names, width - clubWidth - 7) }, { x: width - clubWidth - 6, ...fit(club, clubWidth) }];
+  }
+  function headerLabel(index, width) {
+    return [{ x: 0, ...stack(headings2[index].names, width - 6) }];
+  }
+  const partHeight = (p) => p.rows.length * (p.size + 2);
+  function drawParts(r, parts2, x, y, height, width, center = false) {
+    for (const p of parts2) {
+      const top = y + (height - partHeight(p)) / 2;
+      if (center) {
+        p.rows.forEach((v2, i) => label(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
+      } else label(r, x + 3 + p.x, top, p.rows, p.size);
+    }
+  }
+  const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
+  const key4 = (a, b) => JSON.stringify([a, b].sort());
+  const numbers = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) if (m.groupId === g.id && m.status !== "bye") {
+    const k = key4(m.left, m.right);
+    numbers.set(k, [numbers.get(k), String(matchNumber(m, t2))].filter(Boolean).join(" / "));
+  }
+  if (s2.source) {
+    const members = new Set(ids);
+    for (const m of t2.matches) if (m.stageId === s2.source && finished(m) && members.has(m.left) && members.has(m.right)) {
+      const k = key4(m.left, m.right);
+      if (!numbers.has(k)) numbers.set(k, String(matchNumber(m, t2)) + "\uFF08\u4E88\u9078\uFF09");
+    }
+  }
+  const projection = results ? leagueResultProjection(t2, e, s2, g) : void 0;
+  const titleParts = [e.name, s2.name + " \uFF0F " + g.name, ...projection ? [projection.ranked ? projection.complete ? "\u7D50\u679C" : "\u66AB\u5B9A\u7D50\u679C" : "\u4EA4\u6D41\u6226\u7D50\u679C\uFF08\u9806\u4F4D\u306A\u3057\uFF09"] : []];
+  const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
+  const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
+  const summary = results ? [35, 33] : [26, 22], summaryW = summary[0] + summary[1];
+  const minCell = results ? Math.max(42, e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29) : e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29;
+  const half = (w - 10) / 2;
+  const preferredName = Math.min(e.type === "team" ? 160 : 145, Math.max(84, nameNeed + 6));
+  const halfCell = e.type === "team" ? Math.max(minCell, Math.min(76, headerNeed + 6)) : minCell;
+  const halfName = e.type === "team" ? Math.min(preferredName, 120) : 84;
+  const canHalf = ids.length * halfCell + halfName + summaryW <= half;
+  const target = canHalf ? half : w;
+  const nameW = Math.min(preferredName, Math.max(84, target - summaryW - ids.length * minCell));
+  const preferredCell = Math.min(e.type === "team" ? 112 : 74, Math.max(minCell, headerNeed + 6, 36));
+  const cell = Math.max(minCell, Math.min(preferredCell, (target - nameW - summaryW) / ids.length));
+  const count = Math.max(1, Math.floor((target - nameW - summaryW + 1e-5) / cell)), out = [];
+  for (let c = 0; c < ids.length; c += count) {
+    const cols = ids.slice(c, c + count), widths = [nameW, ...cols.map(() => cell), ...summary], width = widths.reduce((a, b) => a + b, 0);
+    const title3 = { x: 0, ...stack(titleParts, nameW - 6) };
+    const heads = cols.map((_2, j) => headerLabel(c + j, cell));
+    const stats = ["\u52DD\u6557", "\u9806\u4F4D"].map((v2, i) => ({ x: 0, ...fit(v2, summary[i] - 6) }));
+    const headH = Math.max(22, partHeight(title3) + 6, ...heads.flat().map((p) => partHeight(p) + 6), ...stats.map((p) => partHeight(p) + 6));
+    let start = 0;
+    while (start < ids.length) {
+      const r = report(JSON.stringify([s2.id, g.id, c, start]), e.id, s2.id);
+      r.groupId = g.id;
+      r.width = width;
+      r.columnWidths = widths;
+      let x = 0, y = 0;
+      rule(r, 0, y, width, y);
+      drawParts(r, [title3], 0, y, headH, nameW, true);
+      x += nameW;
+      heads.forEach((parts2) => {
+        drawParts(r, parts2, x, y, headH, cell, true);
+        x += cell;
+      });
+      stats.forEach((p, i) => {
+        drawParts(r, [p], x, y, headH, summary[i], true);
+        x += summary[i];
+      });
+      y += headH;
+      rule(r, 0, y, width, y);
+      let row = start;
+      for (; row < ids.length; row++) {
+        const nums = cols.map((other, j) => {
+          if (!projection) return lines(numbers.get(key4(ids[row], ids[c + j])) || "", 7, cell - 6, measure);
+          const pair = projection.pairs.get(key4(ids[row], other)), m = pair?.result ?? pair?.pending;
+          return m ? lines(String(matchNumber(m, t2)), 7, cell - 6, measure) : [];
+        });
+        const reserve = Math.max(20, 10 * (e.team?.rubbers ?? 2 * e.rule.wins - 1));
+        const scores = cols.map((other, j) => {
+          if (!projection || row === c + j) return [];
+          const pair = projection.pairs.get(key4(ids[row], other));
+          const values2 = pair?.result ? [...resultLines(pair.result, ids[row], e), ...pair.carried ? ["\u4E88\u9078"] : [], ...pair.pending ? ["\u518D\u8A66\u5408\u672A\u78BA\u5B9A"] : []] : [pair?.excluded ? "\u5BFE\u8C61\u5916" : pair?.pending ? pendingResultLabel(pair.pending) : "\u672A\u8A2D\u5B9A"];
+          return values2.flatMap((v2) => lines(v2, 8, cell - 6, measure));
+        });
+        const rank = projection?.ranks.get(ids[row]);
+        const win = rank ? [rank.wins + "\u52DD", rank.losses + "\u6557", ...rank.draws ? [rank.draws + "\u5206"] : []] : [];
+        const rankText = rank ? [String(rank.rank), ...!projection.complete ? ["\u66AB\u5B9A"] : rank.tied ? ["\u88C1\u5B9A\u5F85\u3061"] : []] : [];
+        const winRows = win.flatMap((v2) => lines(v2, 8, summary[0] - 6, measure)), rankRows = rankText.flatMap((v2) => lines(v2, 8, summary[1] - 6, measure));
+        const rh = Math.max(cellHeight(row, nameW), Math.max(...nums.map((v2, j) => v2.length * 9 + Math.max(reserve, scores[j].length * 10) + 5)), Math.max(winRows.length, rankRows.length) * 10 + 8);
+        if (y + rh > h) {
+          if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+          break;
+        }
+        r.rowHeight = Math.max(r.rowHeight, rh);
+        drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
+        cols.forEach((_2, j) => {
+          const left = nameW + j * cell;
+          if (row === c + j) rule(r, left, y, left + cell, y + rh);
+          else if (projection) {
+            const no = nums[j], top = y + no.length * 9 + 2;
+            if (no.length) {
+              label(r, left + 3, y + 1, no, 7);
+              (r.excelScoreAreas ??= []).push({ x: left, y: top, width: cell, height: y + rh - top });
+            }
+            label(r, left + 3, top, scores[j], 8);
+          } else if (!numbers.has(key4(ids[row], ids[c + j]))) {
+            label(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
+          } else {
+            label(r, left + 3, y + 1, nums[j], 7);
+            const area = { x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 };
+            r.resultAreas.push(area);
+            (r.excelScoreAreas ??= []).push(area);
+          }
+        });
+        if (projection) {
+          const x2 = nameW + cols.length * cell;
+          drawParts(r, [{ x: 0, rows: winRows, size: 8 }], x2, y, rh, summary[0], true);
+          drawParts(r, [{ x: 0, rows: rankRows, size: 8 }], x2 + summary[0], y, rh, summary[1], true);
+        }
+        y += rh;
+        rule(r, 0, y, width, y);
+      }
+      x = 0;
+      for (const v2 of widths) {
+        rule(r, x, 0, x, y);
+        x += v2;
+      }
+      rule(r, x, 0, x, y);
+      r.height = y;
+      out.push(r);
+      start = row;
+    }
+  }
+  return out;
+}
+
+// src/distribution-bracket-results.ts
+function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w, h, measure) {
+  const entries = new Map(e.entries.map((a) => [a.id, a]));
+  const name6 = (id) => {
+    const a = entries.get(id);
+    if (!a) return "\u672A\u78BA\u5B9A";
+    const v2 = entrant(t2, e, a, grades);
+    return [...v2.names, ...v2.club ? ["(" + v2.club + ")"] : []].join("\n");
+  };
+  const widths = [w * 0.13, w * 0.25, w * 0.25, w * 0.19, w * 0.18], heads = ["\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u56E3\u4F53", "\u53F3\u9078\u624B\u30FB\u56E3\u4F53", "\u5F97\u70B9\uFF08\u5DE6-\u53F3\uFF09", "\u7D50\u679C"];
+  const team = e.type === "team";
+  const directory = team ? playerDirectory(t2) : void 0;
+  const head2 = lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000" + (s2.kind === "league" ? "\u56E3\u4F53\u5BFE\u6226\u5185\u8A33" : "\u8A66\u5408\u7D50\u679C\u4E00\u89A7"), 11, w - 4, measure);
+  const rows = [...matches].sort((a, b) => a.round - b.round || a.number - b.number).flatMap((m) => {
+    const score2 = m.status === "bye" ? ["\u521D\u6226\u514D\u9664"] : m.status === "completed" && m.left && m.right ? resultLines(m, m.left, e).slice(1) : [pendingResultLabel(m)];
+    const winner = m.status === "bye" ? "\u521D\u6226\u514D\u9664" : m.status !== "completed" ? "\u672A\u78BA\u5B9A" : m.draw ? "\u5F15\u5206\u3051" : m.winner ? "\u52DD\u8005\uFF1A" + name6(m.winner) : "\u52DD\u8005\u672A\u78BA\u5B9A";
+    const number = String(matchNumber(m, t2));
+    const summary = [number, name6(m.left), name6(m.right), score2.join("\n"), winner];
+    if (!directory || !m.rubbers?.length) return [summary];
+    const playerNames = (ids, entryId) => ids?.map((id) => playerText(directory, id, entries.get(entryId)?.players)).join("\uFF0F") || "\u672A\u767B\u9332";
+    const detail = m.rubbers.map((rubber, index2) => [
+      number + " " + (index2 + 1) + "\u672C\u76EE",
+      playerNames(rubber.left, m.left),
+      playerNames(rubber.right, m.right),
+      rubber.games.map((g) => g.join("-")).join("\n") || (m.status === "completed" ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B"),
+      rubber.winner === "left" ? "\u25CB \u5DE6" : rubber.winner === "right" ? "\u53F3 \u25CB" : m.status === "completed" ? "\u5BFE\u8C61\u5916" : "\u672A\u78BA\u5B9A"
+    ]);
+    return [summary, ...detail];
+  });
+  const result2 = [];
+  let index = 0;
+  while (index < rows.length) {
+    const r = report(JSON.stringify([s2.id, groupId ?? null, "result-detail", index]), e.id, s2.id);
+    r.groupId = groupId;
+    r.width = w;
+    r.columnWidths = widths;
+    r.fontSize = 8;
+    r.dedicated = true;
+    label(r, 2, 0, head2, 11);
+    const start = head2.length * 13 + 8;
+    let y = start;
+    const writeRow = (values2, header = false) => {
+      const cells = values2.map((v2, i) => readableLabel(v2, widths[i] - 8, measure, 8, 8).rows);
+      const rh = Math.max(24, ...cells.map((v2) => v2.length * 10 + 8));
+      if (y + rh > h) {
+        if (header) throw Error("\u7D50\u679C\u4E00\u89A7\u306E\u898B\u51FA\u3057\u304C\u53CE\u307E\u308A\u307E\u305B\u3093");
+        return false;
+      }
+      let x2 = 0;
+      rule(r, 0, y, w, y);
+      for (const [i, c] of cells.entries()) {
+        label(r, x2 + 4, y + 4, c, 8);
+        x2 += widths[i];
+      }
+      y += rh;
+      return true;
+    };
+    writeRow(heads, true);
+    const first = index;
+    while (index < rows.length && writeRow(rows[index])) index++;
+    if (index === first) throw Error("\u8A66\u5408\u7D50\u679C\u4E00\u89A7\u306E1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
+    rule(r, 0, y, w, y);
+    let x = 0;
+    for (const width of widths) {
+      rule(r, x, start, x, y);
+      x += width;
+    }
+    rule(r, w, start, w, y);
+    r.height = y;
+    result2.push(r);
+  }
+  return result2;
+}
 
 // node_modules/tslib/tslib.es6.js
 /*! *****************************************************************************
@@ -44790,7 +48013,7 @@ var PDFDocument = (
         transformationMatrices = [];
       }
       return __awaiter(this, void 0, void 0, function() {
-        var idx, len2, currPage, nextPage, context3, maybeCopyPage, embeddedPages, idx, len2, page2, box, matrix, embedder, ref;
+        var idx, len2, currPage, nextPage, context3, maybeCopyPage, embeddedPages, idx, len2, page2, box2, matrix, embedder, ref;
         var _a2;
         return __generator(this, function(_b2) {
           switch (_b2.label) {
@@ -44814,9 +48037,9 @@ var PDFDocument = (
             case 1:
               if (!(idx < len2)) return [3, 4];
               page2 = maybeCopyPage(pages[idx].node);
-              box = boundingBoxes[idx];
+              box2 = boundingBoxes[idx];
               matrix = transformationMatrices[idx];
-              return [4, PDFPageEmbedder_default.for(page2, box, matrix)];
+              return [4, PDFPageEmbedder_default.for(page2, box2, matrix)];
             case 2:
               embedder = _b2.sent();
               ref = this.context.nextRef();
@@ -49514,17 +52737,17 @@ Stream2.prototype.pipe = function(dest, options2) {
 };
 var Buffer2 = buffer.Buffer;
 var safer = {};
-var key;
-for (key in buffer) {
-  if (!buffer.hasOwnProperty(key)) continue;
-  if (key === "SlowBuffer" || key === "Buffer") continue;
-  safer[key] = buffer[key];
+var key2;
+for (key2 in buffer) {
+  if (!buffer.hasOwnProperty(key2)) continue;
+  if (key2 === "SlowBuffer" || key2 === "Buffer") continue;
+  safer[key2] = buffer[key2];
 }
 var Safer = safer.Buffer = {};
-for (key in Buffer2) {
-  if (!Buffer2.hasOwnProperty(key)) continue;
-  if (key === "allocUnsafe" || key === "allocUnsafeSlow") continue;
-  Safer[key] = Buffer2[key];
+for (key2 in Buffer2) {
+  if (!Buffer2.hasOwnProperty(key2)) continue;
+  if (key2 === "allocUnsafe" || key2 === "allocUnsafeSlow") continue;
+  Safer[key2] = Buffer2[key2];
 }
 safer.Buffer.prototype = Buffer2.prototype;
 if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -61214,7 +64437,7 @@ var fontkit = {
   registerFormat: function registerFormat(format3) {
     formats.push(format3);
   },
-  create: function create(uint8ArrayFontData, postscriptName) {
+  create: function create2(uint8ArrayFontData, postscriptName) {
     var buffer2 = new buffer_1.from(uint8ArrayFontData);
     for (var i = 0; i < formats.length; i++) {
       var format3 = formats[i];
@@ -78205,2453 +81428,6 @@ fontkit.registerFormat(TrueTypeCollection);
 fontkit.registerFormat(DFont);
 var fontkit_es_default = fontkit;
 
-// src/model.ts
-var uid = () => crypto.randomUUID();
-function ensure(ok, msg) {
-  if (!ok) throw Error(msg);
-}
-function ruleCheck(r) {
-  ensure(r && Number.isInteger(r.base) && r.base >= 1 && r.base <= 99 && Number.isInteger(r.cap) && r.cap >= r.base && r.cap <= 199 && Number.isInteger(r.wins) && r.wins >= 1 && r.wins <= 5 && typeof r.deuce === "boolean" && (r.deuce ? r.cap > r.base : r.cap === r.base), "\u5F97\u70B9\u30EB\u30FC\u30EB\u304C\u4E0D\u6B63\u3067\u3059");
-}
-function gameValid(g, r) {
-  if (!Array.isArray(g) || g.length !== 2 || !g.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 <= r.cap) || g[0] === g[1]) return false;
-  const hi = Math.max(...g), lo = Math.min(...g);
-  return !r.deuce ? hi === r.base : hi === r.cap ? lo >= r.cap - 2 : hi === r.base && lo <= r.base - 2 || hi > r.base && hi === lo + 2;
-}
-function result(games2, r) {
-  ruleCheck(r);
-  ensure(Array.isArray(games2) && games2.length >= r.wins && games2.length <= 2 * r.wins - 1, "\u30B2\u30FC\u30E0\u6570\u304C\u4E0D\u6B63\u3067\u3059");
-  let a = 0, b = 0;
-  games2.forEach((g, i) => {
-    ensure(gameValid(g, r), "\u7D42\u4E86\u5F97\u70B9\u304C\u4E0D\u6B63\u3067\u3059");
-    g[0] > g[1] ? a++ : b++;
-    ensure(i === games2.length - 1 || Math.max(a, b) < r.wins, "\u52DD\u6557\u78BA\u5B9A\u5F8C\u306E\u30B2\u30FC\u30E0\u304C\u3042\u308A\u307E\u3059");
-  });
-  ensure(Math.max(a, b) === r.wins, "\u8A66\u5408\u304C\u672A\u5B8C\u4E86\u3067\u3059");
-  return a > b ? "left" : "right";
-}
-function create2(name6) {
-  ensure(name6.trim() && name6.length <= 120, "\u5927\u4F1A\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const id = uid(), at = (/* @__PURE__ */ new Date()).toISOString();
-  return { schema: 2, featureVersion: 2, id, origin: id, revision: 0, name: name6, date: [(/* @__PURE__ */ new Date()).getFullYear(), String((/* @__PURE__ */ new Date()).getMonth() + 1).padStart(2, "0"), String((/* @__PURE__ */ new Date()).getDate()).padStart(2, "0")].join("-"), venue: "", courts: 4, events: [], stages: [], matches: [], history: [], created: at, updated: at };
-}
-function eventOf(t2, id) {
-  const e = t2.events.find((e2) => e2.id === id);
-  ensure(e, "\u7A2E\u76EE\u304C\u3042\u308A\u307E\u305B\u3093");
-  return e;
-}
-function entryOf(t2, id) {
-  return t2.events.flatMap((e) => e.entries).find((e) => e.id === id);
-}
-var feeder = (m, side) => m.feeds ? m.feeds[side] : m.deps[side];
-var eventCodePattern = /^[\p{Script=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}A-Z0-9]+(?:[-‐‑－][\p{Script=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}A-Z0-9]+)*$/u;
-var finished = (m) => m.status === "completed" || m.status === "bye";
-function validate(t2) {
-  ensure(t2 && (t2.schema === 1 || t2.schema === 2) && typeof t2.id === "string" && typeof t2.origin === "string" && typeof t2.name === "string" && t2.name.trim() && t2.name.length <= 120 && Number.isSafeInteger(t2.revision) && t2.revision >= 0, "\u5927\u4F1A\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  ensure(Number.isInteger(t2.courts) && t2.courts >= 1 && t2.courts <= 64, "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64");
-  if (t2.restMinutes !== void 0) ensure(Number.isInteger(t2.restMinutes) && t2.restMinutes >= 0 && t2.restMinutes <= 120, "\u4F11\u61A9\u6642\u9593\u4E0D\u6B63");
-  if (t2.scheduleMode !== void 0) ensure(["fixed", "flow"].includes(t2.scheduleMode), "\u9032\u884C\u65B9\u5F0F\u4E0D\u6B63");
-  if (t2.certificate) ensure(typeof t2.certificate.background === "string" && t2.certificate.background.length <= 3e6 && (!t2.certificate.background || /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(t2.certificate.background)) && Number.isFinite(t2.certificate.x) && Math.abs(t2.certificate.x) <= 200 && Number.isFinite(t2.certificate.y) && Math.abs(t2.certificate.y) <= 300 && t2.certificate.fontSize >= 12 && t2.certificate.fontSize <= 80, "\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u4E0D\u6B63");
-  ensure(Array.isArray(t2.events) && Array.isArray(t2.stages) && Array.isArray(t2.matches) && Array.isArray(t2.history) && t2.events.length <= 200 && t2.matches.length <= 5e4, "\u30C7\u30FC\u30BF\u4EF6\u6570\u30FB\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  const isDate2 = (s2) => typeof s2 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
-  const integer = (v2, min2, max3) => Number.isSafeInteger(v2) && v2 >= min2 && v2 <= max3;
-  const ref = (v2) => typeof v2 === "string" && v2.length > 0 && v2.length <= 120;
-  const ranges = (rs) => Array.isArray(rs) && rs.length <= 1e3 && rs.every((r) => r && (!r.eventId || ref(r.eventId)) && (r.kind === "all" || r.kind === "finals" || (r.kind === "round" || r.kind === "after-round") && integer(r.value, 1, 32) || (r.kind === "best" || r.kind === "after-best") && [2, 4, 8, 16, 32, 64, 128, 256].includes(r.value) || (r.kind === "stage" || r.kind === "through-stage" || r.kind === "through-match") && ref(r.id) || r.kind === "matches" && Array.isArray(r.ids) && r.ids.length <= 5e4 && r.ids.every(ref) && new Set(r.ids).size === r.ids.length));
-  if (t2.competitionDays !== void 0) ensure(Array.isArray(t2.competitionDays) && t2.competitionDays.length > 0 && t2.competitionDays.length <= 31 && new Set(t2.competitionDays.map((d) => d.date)).size === t2.competitionDays.length && t2.competitionDays.every((d, i) => d && isDate2(d.date) && (!i || t2.competitionDays[i - 1].date < d.date) && integer(d.start, 0, 1439) && integer(d.end, d.start + 1, 1440) && integer(d.courts, 1, 64) && integer(d.rest, 0, 120) && ranges(d.ranges) && (d.breaks === void 0 || Array.isArray(d.breaks) && d.breaks.length <= 12 && d.breaks.every((b, i2) => b && integer(b.start, d.start, d.end - 1) && integer(b.end, b.start + 1, d.end) && (!i2 || d.breaks[i2 - 1].end <= b.start)))), "\u958B\u50AC\u65E5\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-  const settings = t2.schedulePdf;
-  if (settings !== void 0) ensure(settings && ["simple", "standard", "detail", "custom"].includes(settings.preset) && (settings.referee === void 0 || typeof settings.referee === "boolean") && (settings.autoPages === void 0 || typeof settings.autoPages === "boolean") && [settings.landscape, settings.names, settings.clubs, settings.status, settings.time, settings.score].every((v2) => typeof v2 === "boolean") && (settings.date === "" || isDate2(settings.date)) && (settings.eventId === "" || ref(settings.eventId)), "\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-  const split = t2.printSplit;
-  if (split !== void 0) ensure(split && (["one", "days", "events", "stages", "rounds"].includes(split.kind) || split.kind === "boundaries" && Array.isArray(split.ids) && split.ids.length <= 499 && split.ids.every(ref) || split.kind === "times" && Array.isArray(split.starts) && split.starts.length <= 499 && split.starts.every((b) => b && isDate2(b.date) && integer(b.time, 0, 1439)) && new Set(split.starts.map((b) => b.date + "/" + b.time)).size === split.starts.length || split.kind === "ranges" && Array.isArray(split.pages) && split.pages.length <= 499 && split.pages.every((q) => q && typeof q.title === "string" && q.title.length <= 120 && ranges(q.ranges))), "PDF\u5206\u5272\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-  const courtLimit = Math.max(t2.courts, ...(t2.competitionDays ?? []).map((d) => d.courts));
-  const ids = /* @__PURE__ */ new Set();
-  const unique = (id) => {
-    ensure(typeof id === "string" && /^[\w-]{1,100}$/.test(id) && !["__proto__", "constructor", "prototype"].includes(id) && !ids.has(id), "ID\u91CD\u8907\u307E\u305F\u306F\u4E0D\u6B63");
-    ids.add(id);
-  };
-  unique(t2.id);
-  t2.events.forEach((e) => {
-    if (e.team) {
-      const r = e.team;
-      ensure(e.type === "team" && ["first", "all"].includes(r.mode) && Number.isInteger(r.rubbers) && r.rubbers >= 1 && r.rubbers <= 9 && Number.isInteger(r.maxAppearances) && r.maxAppearances >= 1 && r.maxAppearances <= 9 && r.orderSizes.length === r.rubbers && r.orderSizes.every((n2) => n2 === 1 || n2 === 2) && r.ranking.length > 0 && r.ranking.every((k) => ["rate", "rubber", "game", "point"].includes(k)), "\u56E3\u4F53\u30EB\u30FC\u30EB\u304C\u4E0D\u6B63");
-      ensure(r.tieBreak === void 0 || r.tieBreak === "manual", "\u540C\u70B9\u6C7A\u7740\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-      ensure(r.allowDraw === void 0 || typeof r.allowDraw === "boolean", "\u5F15\u5206\u3051\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-      ensure(r.drawValue === void 0 || r.drawValue === 0 || r.drawValue === 0.5, "\u5F15\u5206\u3051\u52DD\u7387\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-      if (r.eligibility) {
-        const q = r.eligibility;
-        ensure(Array.isArray(q.genders) && q.genders.length <= 50 && q.genders.every((v2) => typeof v2 === "string" && v2.length <= 40) && Array.isArray(q.grades) && q.grades.length <= 50 && q.grades.every((v2) => typeof v2 === "string" && v2.length <= 40) && q.players && typeof q.players === "object" && !Array.isArray(q.players) && Object.keys(q.players).length <= 1e4, "\u51FA\u5834\u8CC7\u683C\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-        for (const [id, p] of Object.entries(q.players)) ensure(id.length > 0 && id.length <= 120 && !["__proto__", "constructor", "prototype"].includes(id) && p && typeof p === "object" && typeof p.gender === "string" && p.gender.length <= 40 && typeof p.grade === "string" && p.grade.length <= 40 && typeof p.active === "boolean", "\u8CC7\u683C\u5224\u5B9A\u7528\u9078\u624B\u60C5\u5831\u304C\u4E0D\u6B63");
-      }
-    }
-    unique(e.id);
-    ensure(typeof e.name === "string" && e.name.length > 0 && e.name.length <= 120 && ["singles", "doubles", "team"].includes(e.type) && Array.isArray(e.entries) && e.entries.length <= 2e3, "\u7A2E\u76EE\u5F62\u5F0F\u304C\u4E0D\u6B63");
-    ruleCheck(e.rule);
-    ensure(e.code === void 0 || typeof e.code === "string" && e.code.length <= 12 && eventCodePattern.test(e.code.toUpperCase()), "\u7A2E\u76EE\u8A18\u53F7\u304C\u4E0D\u6B63\u3067\u3059");
-    ensure(e.schedulePriority === void 0 || Number.isSafeInteger(e.schedulePriority) && e.schedulePriority >= 0, "\u90E8\u9580\u512A\u5148\u9806\u4F4D\u304C\u4E0D\u6B63");
-    e.entries.forEach((p) => {
-      unique(p.id);
-      ensure(typeof p.name === "string" && p.name.trim() && p.name.length <= 120 && typeof p.club === "string" && Array.isArray(p.players) && p.players.length > 0 && p.players.every((x) => typeof x === "string" && x.length > 0 && x.length <= 120) && new Set(p.players).size === p.players.length && (p.level === void 0 || typeof p.level === "string" && p.level.length <= 32) && (p.joinedAt === void 0 || Number.isSafeInteger(p.joinedAt) && p.joinedAt >= 0) && Number.isInteger(p.seed) && p.seed >= 0 && (p.rank === void 0 || Number.isSafeInteger(p.rank) && p.rank >= 1), "\u53C2\u52A0\u8005\u5F62\u5F0F\u304C\u4E0D\u6B63");
-      ensure(e.type !== "doubles" || p.players.length === 2, "\u30C0\u30D6\u30EB\u30B9\u306F2\u540D\u767B\u9332");
-      ensure(e.type !== "singles" || p.players.length === 1, "\u30B7\u30F3\u30B0\u30EB\u30B9\u306F1\u540D\u767B\u9332");
-    });
-  });
-  const codes = t2.events.flatMap((e) => e.code ? [e.code] : []);
-  ensure(new Set(codes).size === codes.length, "\u7A2E\u76EE\u8A18\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  const eventIndex = new Map(t2.events.map((e) => [e.id, e])), entryIndex = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), eventMembers = new Map(t2.events.map((e) => [e.id, new Set(e.entries.map((p) => p.id))]));
-  const eventLookup = (id) => {
-    const e = eventIndex.get(id);
-    ensure(e, "\u7A2E\u76EE\u306A\u3057");
-    return e;
-  };
-  t2.stages.forEach((s2) => {
-    unique(s2.id);
-    const e = eventLookup(s2.eventId);
-    ensure(["league", "bracket"].includes(s2.kind) && typeof s2.name === "string" && Array.isArray(s2.groups), "\u30B9\u30C6\u30FC\u30B8\u5F62\u5F0F\u304C\u4E0D\u6B63");
-    if (s2.source) ensure(t2.stages.slice(0, t2.stages.indexOf(s2)).some((p) => p.id === s2.source && p.eventId === s2.eventId), "\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
-    const used = /* @__PURE__ */ new Set();
-    s2.groups.forEach((g) => {
-      unique(g.id);
-      ensure(Array.isArray(g.entries) && g.entries.every((id) => eventMembers.get(e.id).has(id) && !used.has(id) && (used.add(id), true)), "\u6240\u5C5E\u30FB\u91CD\u8907\u53C2\u7167\u304C\u4E0D\u6B63");
-    });
-  });
-  for (const s2 of t2.stages) for (const g of s2.groups) if (g.slots !== void 0) {
-    ensure(s2.kind === "bracket" && Array.isArray(g.slots) && g.slots.length >= 2 && g.slots.length <= 512 && Number.isInteger(Math.log2(g.slots.length)) && g.slots.every((id) => typeof id === "string") && g.slots.filter(Boolean).length === g.entries.length && new Set(g.slots.filter(Boolean)).size === g.entries.length && g.slots.every((id) => !id || g.entries.includes(id)), "\u7D44\u5408\u305B\u67A0\u304C\u4E0D\u6B63");
-  }
-  t2.matches.forEach((m) => unique(m.id));
-  const map = new Map(t2.matches.map((m) => [m.id, m]));
-  for (const s2 of t2.stages) if (s2.qualification !== void 0) {
-    const q = s2.qualification, source = t2.stages.find((p) => p.id === s2.source), entries = s2.groups.flatMap((g) => g.entries);
-    ensure(q && source && Array.isArray(q.previous) && q.previous.length === entries.length && new Set(q.previous).size === entries.length && q.previous.every((id) => entries.includes(id)), "\u6C7A\u52DD\u306E\u9032\u51FA\u8A18\u9332\u304C\u4E0D\u6B63");
-    if ("slots" in q) ensure(Array.isArray(q.slots) && q.slots.length === q.previous.length && q.slots.every((slot) => slot && ["winner", "loser"].includes(slot.side) && t2.matches.some((m) => m.id === slot.matchId && m.stageId === source.id)), "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u8A18\u9332\u304C\u4E0D\u6B63");
-    else ensure(Array.isArray(q.counts) && q.counts.length === source.groups.length && q.counts.every((n2) => Number.isSafeInteger(n2) && n2 > 0) && (q.place === void 0 || Number.isSafeInteger(q.place) && q.place > 0), "\u9806\u4F4D\u5225\u306E\u9032\u51FA\u8A18\u9332\u304C\u4E0D\u6B63");
-  }
-  for (const s2 of t2.stages) if (s2.finalSlots !== void 0) {
-    ensure(s2.kind === "bracket" && Array.isArray(s2.finalSlots) && s2.finalSlots.length >= 2 && s2.finalSlots.length <= 512, "\u6C7A\u52DD\u67A0\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-    const references = /* @__PURE__ */ new Set();
-    for (const slot of s2.finalSlots) {
-      ensure(slot && (slot.side === "winner" || slot.side === "loser") && map.get(slot.matchId)?.stageId === s2.id, "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
-      const key4 = slot.matchId + ":" + slot.side;
-      ensure(!references.has(key4), "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907");
-      references.add(key4);
-    }
-  }
-  const stageIndex = new Map(t2.stages.map((s2) => [s2.id, s2]));
-  t2.matches.forEach((m) => {
-    const s2 = stageIndex.get(m.stageId), e = eventLookup(m.eventId);
-    ensure(s2 && s2.eventId === e.id && s2.groups.some((g) => g.id === m.groupId), "\u8A66\u5408\u30B9\u30C6\u30FC\u30B8\u53C2\u7167\u304C\u4E0D\u6B63");
-    ensure(Array.isArray(m.deps) && m.deps.length <= 2 && m.deps.every((id) => map.has(id) && map.get(id).stageId === m.stageId && map.get(id).round < m.round), "\u4F9D\u5B58\u53C2\u7167\u304C\u4E0D\u6B63");
-    ensure([m.left, m.right].every((id) => !id || eventMembers.get(e.id).has(id)) && (!m.left || m.left !== m.right), "\u8A66\u5408\u53C2\u52A0\u8005\u53C2\u7167\u304C\u4E0D\u6B63");
-    if (m.left && m.right) {
-      const left = entryIndex.get(m.left).players, right = entryIndex.get(m.right).players;
-      ensure(!left.some((p) => right.includes(p)), "\u540C\u3058\u9078\u624B\u304C\u5BFE\u6226\u306E\u4E21\u5074\u306B\u3044\u307E\u3059");
-    }
-    ensure(m.dateOverride === void 0 || typeof m.dateOverride === "boolean" && !!m.scheduledDate, "\u65E5\u7A0B\u306E\u624B\u52D5\u6307\u5B9A\u304C\u4E0D\u6B63");
-    ensure(m.scheduledDate === void 0 || t2.competitionDays?.some((d) => d.date === m.scheduledDate), "\u8A66\u5408\u306E\u958B\u50AC\u65E5\u304C\u4E0D\u6B63");
-    ensure(m.scheduleOrdinal === void 0 || Number.isSafeInteger(m.scheduleOrdinal) && m.scheduleOrdinal > 0 && m.status !== "bye", "\u4E88\u5B9A\u63A1\u756A\u304C\u4E0D\u6B63");
-    ensure(m.manualSchedule === void 0 || typeof m.manualSchedule === "boolean", "\u624B\u52D5\u5272\u5F53\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-    ensure(m.exchangeSequence === void 0 || !!s2.exchange && Number.isSafeInteger(m.exchangeSequence) && m.exchangeSequence >= 1 && m.exchangeSequence <= (s2.exchange.sequence ?? 0), "\u4EA4\u6D41\u6226\u306E\u8868\u793A\u9806\u304C\u4E0D\u6B63");
-    ensure(m.queueOrder === void 0 || Number.isSafeInteger(m.queueOrder) && m.queueOrder > 0, "\u8A66\u5408\u9806\u304C\u4E0D\u6B63");
-    ensure(m.bracketNo === void 0 || s2.kind === "bracket" && m.status !== "bye" && Number.isSafeInteger(m.bracketNo) && m.bracketNo > 0, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
-    if (m.referee !== void 0) ensure(validReferee(m.referee), "\u5BE9\u5224\u62C5\u5F53\u304C\u4E0D\u6B63");
-    if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string" && m.displayNumber.trim().length > 0 && m.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(m.displayNumber), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
-    ensure(Number.isInteger(m.number) && m.number > 0 && Number.isInteger(m.round) && m.round > 0 && Number.isInteger(m.court) && m.court >= 0 && m.court <= courtLimit && Number.isFinite(m.time) && m.time >= 0 && Number.isInteger(m.duration) && m.duration >= 1, "\u8A66\u5408\u9032\u884C\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-    ensure(["waiting", "called", "playing", "completed", "bye"].includes(m.status) && Array.isArray(m.games), "\u8A66\u5408\u72B6\u614B\u304C\u4E0D\u6B63");
-    if (m.termination !== void 0) ensure(["walkover", "withdrawal", "retirement"].includes(m.termination) && m.status === "completed" && m.walkover === true && !m.games.length, "\u68C4\u6A29\u533A\u5206\u304C\u4E0D\u6B63\u3067\u3059");
-    if (m.retirementGames !== void 0) {
-      ensure(m.termination === "retirement" && e.type !== "team" && Array.isArray(m.retirementGames) && m.retirementGames.every((g) => gameValid(g, e.rule)) && [0, 1].every((i) => m.retirementGames.filter((g) => g[i] > g[1 - i]).length < e.rule.wins), "\u9014\u4E2D\u68C4\u6A29\u306E\u7D42\u4E86\u6E08\u307F\u30B2\u30FC\u30E0\u304C\u4E0D\u6B63\u3067\u3059");
-    }
-    if (m.status === "completed") {
-      ensure(m.left && m.right && (m.draw === true ? e.type === "team" && s2.kind === "league" && e.team?.allowDraw === true && !m.winner && !m.walkover : m.winner === m.left || m.winner === m.right), "\u52DD\u8005\u30FB\u5F15\u5206\u3051\u53C2\u7167\u304C\u4E0D\u6B63");
-      if (e.type === "team" && !(m.walkover || t2.schema === 1 && m.walkover === void 0 && t2.history.some((h) => h.action === "walkover:" + m.id))) {
-        ensure(Array.isArray(m.rubbers) && m.rubbers.length > 0, "\u56E3\u4F53\u5185\u8A33\u304C\u4E0D\u6B63");
-        let a = 0, b = 0;
-        for (const r of m.rubbers) {
-          ensure(r.left.length > 0 && r.left.length <= 2 && r.right.length === r.left.length, "\u30AA\u30FC\u30C0\u30FC\u5F62\u5F0F\u304C\u4E0D\u6B63");
-          ensure(r.left.every((x) => entryIndex.get(m.left).players.includes(x)) && r.right.every((x) => entryIndex.get(m.right).players.includes(x)), "\u30AA\u30FC\u30C0\u30FC\u6240\u5C5E\u304C\u4E0D\u6B63");
-          if (r.games.length) {
-            const w = result(r.games, e.rule);
-            ensure(w === r.winner, "\u56E3\u4F53\u5185\u8A33\u52DD\u8005\u304C\u4E0D\u6B63");
-            w === "left" ? a++ : b++;
-          }
-        }
-        ensure(m.decision ? m.rubbers.every((r) => r.winner) && a === b : m.draw === true ? m.rubbers.every((r) => r.winner) && a === b : (e.team?.mode !== "all" || m.rubbers.every((r) => r.winner)) && Math.max(a, b) >= Math.floor(m.rubbers.length / 2) + 1 && m.winner === (a > b ? m.left : m.right), "\u56E3\u4F53\u52DD\u6557\u304C\u4E0D\u6B63");
-      } else if (m.games.length) ensure(m.winner === m[result(m.games, e.rule)], "\u30B9\u30B3\u30A2\u3068\u52DD\u8005\u304C\u4E0D\u4E00\u81F4");
-      else ensure(m.walkover || t2.schema === 1 && m.walkover === void 0 && t2.history.some((h) => h.action === "walkover:" + m.id), "\u4E0D\u6226\u52DD\u5C65\u6B74\u304C\u3042\u308A\u307E\u305B\u3093");
-    } else if (m.status === "bye") ensure(s2.kind === "bracket" && !!m.winner && m.winner === (m.left || m.right) && !(m.left && m.right), "BYE\u304C\u4E0D\u6B63");
-    else ensure(!m.winner && !m.games.length && !m.draw, "\u672A\u5B8C\u4E86\u8A66\u5408\u306B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059");
-    if (m.decision !== void 0) {
-      const d = m.decision;
-      ensure(d && typeof d === "object" && e.type === "team" && s2.kind === "bracket" && e.team?.tieBreak === "manual" && m.status === "completed" && !m.draw && !m.walkover && d.winner === m.winner && (d.winner === m.left || d.winner === m.right) && typeof d.reason === "string" && d.reason.trim() && d.reason.length <= 1e3 && typeof d.at === "string" && Number.isFinite(Date.parse(d.at)) && typeof d.basis === "string" && d.basis === JSON.stringify(m.rubbers) && m.rubbers?.every((r) => r.winner) && m.rubbers.filter((r) => r.winner === "left").length === m.rubbers.filter((r) => r.winner === "right").length, "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\u306E\u8A18\u9332\u304C\u4E0D\u6B63\u307E\u305F\u306F\u5143\u5185\u8A33\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059");
-    }
-    ensure(m.draw === void 0 || typeof m.draw === "boolean", "\u5F15\u5206\u3051\u5F62\u5F0F\u304C\u4E0D\u6B63");
-    if (m.draw) ensure(m.status === "completed" && e.type === "team" && s2.kind === "league", "\u5F15\u5206\u3051\u72B6\u614B\u304C\u4E0D\u6B63");
-    if (m.startedAt !== void 0) ensure(typeof m.startedAt === "number" && Number.isFinite(m.startedAt) && m.startedAt >= 0, "\u958B\u59CB\u65E5\u6642\u304C\u4E0D\u6B63");
-    if (m.finishedAt !== void 0) ensure(typeof m.finishedAt === "number" && Number.isFinite(m.finishedAt) && m.finishedAt >= 0 && (m.startedAt === void 0 || m.finishedAt >= m.startedAt), "\u7D42\u4E86\u65E5\u6642\u304C\u4E0D\u6B63\u307E\u305F\u306F\u958B\u59CB\u524D\u3067\u3059");
-    if (s2.kind === "league") ensure(s2.groups.find((g) => g.id === m.groupId).entries.includes(m.left) && s2.groups.find((g) => g.id === m.groupId).entries.includes(m.right), "\u8A66\u5408\u306E\u30EA\u30FC\u30B0\u6240\u5C5E\u304C\u4E0D\u6B63");
-    if (m.feeds !== void 0) {
-      const group = s2.groups.find((g) => g.id === m.groupId);
-      ensure(s2.kind === "bracket" && Array.isArray(m.feeds) && m.feeds.length === 2 && m.feeds.every((x) => typeof x === "string") && JSON.stringify(m.feeds.filter(Boolean)) === JSON.stringify(m.deps) && Number.isInteger(m.node) && m.node > 0 && group.slots !== void 0 && m.status !== "bye", "\u8A66\u5408\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
-      ensure(m.feeds.every((id, i) => id ? map.get(id)?.groupId === m.groupId : group.entries.includes(i ? m.right : m.left)), "\u9032\u51FA\u5143\u307E\u305F\u306F\u521D\u6226\u514D\u9664\u9078\u624B\u306E\u53C2\u7167\u304C\u4E0D\u6B63");
-    } else if (m.deps.length) ensure(m.deps.length === 2, "\u4F9D\u5B58\u8A66\u5408\u6570\u304C\u4E0D\u6B63");
-    for (const side of [0, 1]) {
-      const d = feeder(m, side);
-      if (d) ensure(m[side === 0 ? "left" : "right"] === (finished(map.get(d)) ? map.get(d).winner : ""), "\u52DD\u3061\u4E0A\u304C\u308A\u4E0D\u4E00\u81F4");
-    }
-  });
-  for (const m of t2.matches) {
-    const e = eventLookup(m.eventId);
-    if (m.rubbers) {
-      ensure(e.type === "team" && m.left && m.right, "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u53C2\u7167\u304C\u4E0D\u6B63");
-      const used = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()];
-      m.rubbers.forEach((r, i) => {
-        ensure(r.left.length > 0 && r.left.length <= 2 && r.right.length === r.left.length && (!e.team || r.left.length === e.team.orderSizes[i]), "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u5F62\u5F0F\u304C\u4E0D\u6B63");
-        for (const [side, ids2] of [r.left, r.right].entries()) {
-          ensure(new Set(ids2).size === ids2.length && ids2.every((id) => entryIndex.get(side ? m.right : m.left).players.includes(id)), "\u56E3\u4F53\u9078\u624B\u6240\u5C5E\u304C\u4E0D\u6B63");
-          for (const id of ids2) {
-            checkTeamEligibility(e.team, id);
-            const n2 = (used[side].get(id) || 0) + 1;
-            ensure(n2 <= (e.team?.maxAppearances || 9), "\u51FA\u5834\u56DE\u6570\u8D85\u904E");
-            used[side].set(id, n2);
-          }
-        }
-        if (r.games.length) ensure(r.winner === result(r.games, e.rule), "\u56E3\u4F53\u5185\u8A33\u52DD\u6557\u4E0D\u4E00\u81F4");
-        else ensure(!r.winner, "\u672A\u5165\u529B\u5185\u8A33\u306E\u52DD\u8005\u304C\u4E0D\u6B63");
-      });
-      if (e.team) ensure(m.rubbers.length === e.team.rubbers, "\u5BFE\u6226\u672C\u6570\u4E0D\u4E00\u81F4");
-    }
-  }
-  if (t2.roster !== void 0) ensure(Array.isArray(t2.roster) && t2.roster.length <= 1e5 && new Set(t2.roster.map((p) => p.id)).size === t2.roster.length && t2.roster.every((p) => typeof p.id === "string" && p.id.length > 0 && p.id.length <= 120 && typeof p.name === "string" && p.name.length <= 120 && typeof p.club === "string"), "\u5927\u4F1A\u540D\u7C3F\u304C\u4E0D\u6B63");
-  const teamIds = new Set(t2.registrationTeams?.map((x) => x.id));
-  if (t2.registrationTeams !== void 0) ensure(Array.isArray(t2.registrationTeams) && teamIds.size === t2.registrationTeams.length && new Set(t2.registrationTeams.map((x) => x.name.normalize("NFKC").trim().toLowerCase())).size === t2.registrationTeams.length && t2.registrationTeams.every((x) => typeof x.id === "string" && /^[\w-]{1,100}$/.test(x.id) && typeof x.name === "string" && x.name.trim() && x.name.length <= 120), "\u30C1\u30FC\u30E0\u30DE\u30B9\u30BF\u30FC\u304C\u4E0D\u6B63");
-  if (t2.applicationFields !== void 0) ensure(["none", "age", "grade"].includes(t2.applicationFields), "\u7533\u8FBC\u9805\u76EE\u304C\u4E0D\u6B63");
-  if (t2.scheduleNumbersLocked !== void 0) ensure(typeof t2.scheduleNumbersLocked === "boolean", "\u63A1\u756A\u30ED\u30C3\u30AF\u304C\u4E0D\u6B63");
-  for (const e of t2.events) for (const p of e.entries) ensure(p.registrationTeamId === void 0 || e.type === "team" && teamIds.has(p.registrationTeamId), "\u56E3\u4F53\u306E\u30C1\u30FC\u30E0\u53C2\u7167\u304C\u4E0D\u6B63");
-  const masterIds = new Set(t2.roster?.map((p) => p.id)), members = new Map((t2.roster ?? []).map((p) => [p.id, p.teamId ?? ""]));
-  const rosterLinks = (t2.roster ?? []).flatMap((p) => p.masterId === void 0 ? [] : [p.masterId]);
-  ensure(new Set(rosterLinks).size === rosterLinks.length && rosterLinks.every((id) => typeof id === "string" && id.length > 0 && id.length <= 120), "\u5171\u901A\u540D\u7C3F\u53C2\u7167\u304C\u4E0D\u6B63\u3067\u3059");
-  for (const p of t2.roster ?? []) ensure((p.teamId === void 0 || teamIds.has(p.teamId)) && (p.teamRank === void 0 || Number.isSafeInteger(p.teamRank) && p.teamRank > 0) && (p.age === void 0 || Number.isInteger(p.age) && p.age >= 0 && p.age <= 120) && [p.kana, p.grade, p.gender].every((x) => x === void 0 || typeof x === "string" && x.length <= 120), "\u53C2\u52A0\u8005\u5C5E\u6027\u304C\u4E0D\u6B63");
-  for (const e of t2.events) {
-    if (e.entryEligibility) {
-      const q = e.entryEligibility;
-      ensure(typeof q === "object" && [q.gender, q.grade].every((v2) => v2 === void 0 || typeof v2 === "string" && v2.length <= 120) && [q.minAge, q.maxAge].every((v2) => v2 === void 0 || Number.isInteger(v2) && v2 >= 0 && v2 <= 120) && (q.minAge ?? 0) <= (q.maxAge ?? 120), "\u7A2E\u76EE\u53C2\u52A0\u8CC7\u683C\u304C\u4E0D\u6B63");
-    }
-    ensure(e.pairCounter === void 0 || e.type === "doubles" && Number.isSafeInteger(e.pairCounter) && e.pairCounter > 0, "\u30DA\u30A2\u63A1\u756A\u304C\u4E0D\u6B63");
-    const pairs = e.pairDrafts ?? [], numbered = e.entries.filter((p) => p.pairNo !== void 0);
-    ensure(Array.isArray(pairs) && (!pairs.length && !numbered.length || e.type === "doubles") && pairs.length <= 2e3 && (/* @__PURE__ */ new Set([...pairs.map((p) => p.number), ...numbered.map((p) => p.pairNo)])).size === pairs.length + numbered.length && pairs.every((p) => Number.isSafeInteger(p.number) && p.number > 0 && Array.isArray(p.players) && p.players.length === 1 && masterIds.has(p.players[0])) && numbered.every((p) => Number.isSafeInteger(p.pairNo) && p.pairNo > 0 && p.players.every((id) => masterIds.has(id))), "\u30DA\u30A2\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-    ensure([...pairs, ...numbered].every((p) => p.pairRank === void 0 || Number.isSafeInteger(p.pairRank) && p.pairRank > 0), "\u30C1\u30FC\u30E0\u5225\u30DA\u30A2\u9806\u4F4D\u304C\u4E0D\u6B63");
-    const seenRanks = /* @__PURE__ */ new Set();
-    for (const p of [...pairs, ...numbered]) if (p.pairRank !== void 0) {
-      const groups = new Set(p.players.map((id) => members.get(id) ?? ""));
-      const scope = groups.size === 1 ? [...groups][0] : "@mixed", mark = scope + ":" + p.pairRank;
-      ensure(!seenRanks.has(mark), "\u540C\u3058\u6240\u5C5E\u30FB\u7A2E\u76EE\u306E\u30DA\u30A2\u9806\u4F4D\u304C\u91CD\u8907");
-      seenRanks.add(mark);
-    }
-    const pending = pairs.flatMap((p) => p.players);
-    ensure(new Set(pending).size === pending.length && pending.every((id) => !e.entries.some((p) => p.players.includes(id))), "\u30DA\u30A2\u6240\u5C5E\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  }
-  if (t2.clubs !== void 0) ensure(Array.isArray(t2.clubs) && t2.clubs.every((c) => typeof c === "string"), "\u6240\u5C5E\u4E00\u89A7\u304C\u4E0D\u6B63");
-  if (t2.playerRest !== void 0) ensure(Array.isArray(t2.playerRest) && new Set(t2.playerRest.map((p) => p.id)).size === t2.playerRest.length && t2.playerRest.every((p) => typeof p.id === "string" && p.id.length > 0 && p.id.length <= 120 && Number.isInteger(p.minutes) && p.minutes >= 0 && p.minutes <= 120), "\u9078\u624B\u5225\u306E\u4F11\u61A9\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-  for (const stage of t2.stages) {
-    ensure(stage.excludeClub === void 0 || stage.kind === "league" && typeof stage.excludeClub === "boolean", "\u540C\u6240\u5C5E\u9664\u5916\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-    const x = stage.exchange;
-    if (!x) continue;
-    ensure(stage.kind === "league" && stage.excludeClub && stage.groups.length === 1 && ["all", "balanced"].includes(x.mode) && Number.isInteger(x.target) && x.target >= 1 && x.target <= 511 && typeof x.byLevel === "boolean" && typeof x.ranked === "boolean" && Number.isInteger(x.end) && x.end >= 0 && x.end <= 1440 && Number.isInteger(x.duration) && x.duration >= 1 && x.duration <= 600 && Number.isSafeInteger(x.created) && x.created >= 0 && (x.sequence === void 0 || Number.isSafeInteger(x.sequence) && x.sequence >= 0) && Array.isArray(x.inactive) && new Set(x.inactive).size === x.inactive.length && x.inactive.every((p) => stage.groups[0].entries.includes(p)), "\u4EA4\u6D41\u6226\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-  }
-  if (t2.archives) ensure(Array.isArray(t2.archives) && t2.archives.every((a) => typeof a.id === "string" && typeof a.reason === "string" && a.reason.trim() && Array.isArray(a.stages) && Array.isArray(a.matches)), "\u4FDD\u7BA1\u7D44\u5408\u305B\u304C\u4E0D\u6B63");
-  if (t2.corrections) ensure(Array.isArray(t2.corrections) && t2.corrections.every((c) => typeof c.matchId === "string" && typeof c.reason === "string" && c.reason.trim()), "\u8A02\u6B63\u5C65\u6B74\u4E0D\u6B63");
-  if (t2.rulings) for (const r of t2.rulings) {
-    ensure(typeof r.reason === "string" && r.reason.trim() && typeof r.basis === "string" && Array.isArray(r.order) && new Set(r.order).size === r.order.length, "\u88C1\u5B9A\u8A18\u9332\u4E0D\u6B63");
-    const group = t2.stages.flatMap((s2) => s2.groups).find((g) => g.id === r.groupId);
-    ensure(group || r.cancelled, "\u88C1\u5B9A\u53C2\u7167\u4E0D\u6B63");
-    if (!r.cancelled && group) ensure(r.order.length === group.entries.length && r.order.every((id) => group.entries.includes(id)), "\u88C1\u5B9A\u306E\u53C2\u52A0\u8005\u96C6\u5408\u304C\u4E0D\u6B63");
-  }
-  for (const e of t2.events) {
-    const ordinals = t2.matches.filter((m) => m.eventId === e.id && m.scheduleOrdinal !== void 0).map((m) => m.scheduleOrdinal);
-    ensure(new Set(ordinals).size === ordinals.length, "\u4E88\u5B9A\u63A1\u756A\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  }
-  const numbers = t2.matches.map((m) => m.number);
-  ensure(new Set(numbers).size === numbers.length, "\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
-  const labels = t2.matches.map((m) => m.displayNumber?.trim() || String(m.number));
-  ensure(new Set(labels).size === labels.length, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
-  if (codes.length) {
-    const effective = t2.matches.map((m) => m.status === "bye" ? null : String(matchNumber(m, t2)));
-    const uniqueLabels = /* @__PURE__ */ new Set();
-    for (const [i, key4] of effective.entries()) {
-      if (key4 === null) continue;
-      const coded = !!eventIndex.get(t2.matches[i].eventId)?.code || t2.matches[i].scheduleOrdinal !== void 0;
-      if (coded || t2.matches[i].displayNumber) {
-        ensure(!uniqueLabels.has(key4), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
-        uniqueLabels.add(key4);
-      }
-    }
-  }
-  const active = t2.matches.filter((m) => ["called", "playing"].includes(m.status));
-  const busy2 = /* @__PURE__ */ new Set(), courts = /* @__PURE__ */ new Set();
-  active.forEach((m) => {
-    ensure(m.left && m.right && m.court > 0 && !courts.has(m.court), "\u30B3\u30FC\u30C8\u91CD\u8907");
-    courts.add(m.court);
-    for (const id of [m.left, m.right].flatMap((id2) => entryIndex.get(id2).players)) {
-      ensure(!busy2.has(id), "\u540C\u4E00\u9078\u624B\u306E\u8A66\u5408\u304C\u91CD\u8907");
-      busy2.add(id);
-    }
-  });
-  if (t2.practice) {
-    ensure(Array.isArray(t2.practice) && t2.practice.length <= 500, "\u7DF4\u7FD2\u30BB\u30C3\u30B7\u30E7\u30F3\u5F62\u5F0F\u304C\u4E0D\u6B63");
-    for (const p of t2.practice) {
-      unique(p.id);
-      ruleCheck(p.rule);
-      ensure(p.members.length >= 4 && p.members.length <= 200 && p.matches.length <= 2500, "\u7DF4\u7FD2\u4EF6\u6570\u304C\u4E0D\u6B63");
-      const members2 = new Set(p.members.map((m) => m.id));
-      p.members.forEach((m) => {
-        unique(m.id);
-        ensure(typeof m.name === "string" && m.name.length > 0, "\u7DF4\u7FD2\u8005\u540D\u4E0D\u6B63");
-      });
-      const rounds = /* @__PURE__ */ new Map();
-      for (const m of p.matches) {
-        unique(m.id);
-        const all = [...m.left, ...m.right];
-        ensure(m.left.length === 2 && m.right.length === 2 && new Set(all).size === 4 && all.every((id) => members2.has(id)), "\u7DF4\u7FD2\u69CB\u6210\u304C\u4E0D\u6B63");
-        const used = rounds.get(m.round) || /* @__PURE__ */ new Set();
-        ensure(all.every((id) => !used.has(id)), "\u5DE1\u5185\u3067\u9078\u624B\u304C\u91CD\u8907");
-        all.forEach((id) => used.add(id));
-        rounds.set(m.round, used);
-        if (m.games.length) ensure(m.winner === result(m.games, p.rule), "\u7DF4\u7FD2\u52DD\u6557\u4E0D\u4E00\u81F4");
-        else ensure(!m.winner, "\u7DF4\u7FD2\u672A\u5165\u529B\u306B\u52DD\u8005");
-      }
-    }
-  }
-  return t2;
-}
-function repairProgressMetadata(t2) {
-  ensure(Array.isArray(t2.matches), "\u8A66\u5408\u5F62\u5F0F\u304C\u4E0D\u6B63");
-  for (const m of t2.matches) if (m.finishedAt !== void 0) ensure(typeof m.finishedAt === "number" && Number.isFinite(m.finishedAt) && m.finishedAt >= 0, "\u7D42\u4E86\u65E5\u6642\u304C\u4E0D\u6B63");
-  const affected = t2.matches.filter((m) => m.finishedAt !== void 0 && m.status !== "completed" && m.status !== "bye");
-  for (const m of affected) {
-    delete m.finishedAt;
-    t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "RC3 repair finishedAt:" + m.id, revision: t2.revision });
-  }
-  return affected.length;
-}
-function checkTeamEligibility(rule2, id) {
-  const q = rule2?.eligibility;
-  if (!q) return;
-  const p = Object.hasOwn(q.players, id) ? q.players[id] : void 0;
-  ensure(p, "\u51FA\u5834\u8CC7\u683C\u60C5\u5831\u304C\u672A\u767B\u9332\u3067\u3059\uFF1A" + id);
-  ensure(p.active, "\u767B\u9332\u4F11\u6B62\u4E2D\u306E\u9078\u624B\u3067\u3059\uFF1A" + id);
-  ensure(!q.genders.length || q.genders.includes(p.gender), "\u6027\u5225\u306E\u51FA\u5834\u6761\u4EF6\u306B\u9069\u5408\u3057\u307E\u305B\u3093\uFF1A" + id);
-  ensure(!q.grades.length || q.grades.includes(p.grade), "\u5B66\u5E74\u306E\u51FA\u5834\u6761\u4EF6\u306B\u9069\u5408\u3057\u307E\u305B\u3093\uFF1A" + id);
-}
-var numberingCache = /* @__PURE__ */ new WeakMap();
-function invalidateMatchNumbers(t2) {
-  numberingCache.delete(t2.matches);
-}
-function eventOrdinals(t2) {
-  let cache2 = numberingCache.get(t2.matches);
-  if (!cache2 || cache2.length !== t2.matches.length) {
-    const stages = new Map(t2.stages.map((s2, i) => [s2.id, i]));
-    const ordered2 = t2.matches.filter((x) => x.status !== "bye").sort((a, b) => (stages.get(a.stageId) ?? 0) - (stages.get(b.stageId) ?? 0) || a.round - b.round || a.number - b.number);
-    const counts = /* @__PURE__ */ new Map(), ordinals = /* @__PURE__ */ new Map();
-    for (const x of ordered2) if (x.scheduleOrdinal !== void 0) counts.set(x.eventId, Math.max(counts.get(x.eventId) ?? 0, x.scheduleOrdinal));
-    for (const x of ordered2) {
-      if (x.scheduleOrdinal !== void 0) {
-        ordinals.set(x.id, x.scheduleOrdinal);
-        continue;
-      }
-      const n2 = (counts.get(x.eventId) ?? 0) + 1;
-      counts.set(x.eventId, n2);
-      ordinals.set(x.id, n2);
-    }
-    cache2 = { length: t2.matches.length, ordinals, planned: new Set(ordered2.filter((x) => x.scheduleOrdinal !== void 0).map((x) => x.eventId)) };
-    numberingCache.set(t2.matches, cache2);
-  }
-  return cache2;
-}
-function matchNumber(m, t2) {
-  const code3 = t2?.events.find((e) => e.id === m.eventId)?.code;
-  if (t2 && m.status !== "bye") {
-    const e = t2.events.find((e2) => e2.id === m.eventId);
-    if (m.scheduleOrdinal !== void 0 || eventOrdinals(t2).planned.has(m.eventId)) {
-      const prefix3 = code3 || (e ? "E" + e.id.slice(0, 8) : "\u8A66\u5408");
-      return m.displayNumber || prefix3 + "-" + (m.scheduleOrdinal ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
-    }
-  }
-  if (!t2 || !code3 || m.status === "bye") return m.displayNumber || (m.bracketNo === void 0 ? m.number : "No." + m.bracketNo);
-  return m.displayNumber || code3 + "-" + (m.exchangeSequence ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
-}
-function setMatchReferee(t2, id, value2) {
-  const match = t2.matches.find((m) => m.id === id && m.status !== "bye");
-  ensure(match, "\u5BE9\u5224\u62C5\u5F53\u3092\u767B\u9332\u3067\u304D\u308B\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-  const name6 = value2.trim();
-  ensure(validReferee(name6), "\u5BE9\u5224\u62C5\u5F53\u306F\u6539\u884C\u306A\u3057\u306780\u6587\u5B57\u4EE5\u5185\u3067\u3059");
-  if (name6) match.referee = name6;
-  else delete match.referee;
-}
-var validReferee = (value2) => typeof value2 === "string" && value2.length <= 80 && !/[\x00-\x1F\x7F]/.test(value2);
-var terminationName = (m) => m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover ? "\u4E0D\u6226\u52DD" : "";
-function setEventCode(t2, eventId, value2) {
-  const e = eventOf(t2, eventId), code3 = value2.normalize("NFKC").trim().toUpperCase();
-  ensure(code3.length <= 12 && eventCodePattern.test(code3), "\u7A2E\u76EE\u8A18\u53F7\u306F\u65E5\u672C\u8A9E\u30FB\u82F1\u6570\u5B57\u30FB\u4E2D\u9593\u30CF\u30A4\u30D5\u30F3\u30671\u301C12\u6587\u5B57");
-  ensure(!t2.events.some((x) => x.id !== eventId && x.code === code3), "\u7A2E\u76EE\u8A18\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  const matches = t2.matches.filter((m) => m.eventId === eventId), ordinals = eventOrdinals(t2).ordinals;
-  if (t2.scheduleNumbersLocked && matches.length) {
-    ensure(code3 === e.code, "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u306E\u7A2E\u76EE\u8A18\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-    return;
-  }
-  const legacy = matches.flatMap((m) => {
-    const parsed = m.displayNumber?.match(/^([A-Z0-9]{1,12})-(\d+)$/i);
-    return parsed ? [{ m, parsed }] : [];
-  });
-  const auto = !e.code && legacy.length > 1 && legacy.every(({ m, parsed }) => parsed[1] === legacy[0].parsed[1] && Number(parsed[2]) === ordinals.get(m.id));
-  if (auto) for (const { m } of legacy) delete m.displayNumber;
-  for (const m of matches) if (m.displayNumber && /^(?:No\.)?\d+$/.test(m.displayNumber)) delete m.displayNumber;
-  e.code = code3;
-}
-function renameStage(t2, id, value2) {
-  const stage = t2.stages.find((s2) => s2.id === id), next = value2.trim();
-  ensure(stage, "\u30B9\u30C6\u30FC\u30B8\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(next.length > 0 && next.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u306F1\u301C120\u6587\u5B57");
-  const old = stage.name;
-  stage.name = next;
-  for (const group of stage.groups) {
-    if (group.name === old) group.name = next;
-    else if (group.name.startsWith(old + " ")) group.name = next + group.name.slice(old.length);
-  }
-}
-
-// src/atomic.ts
-function reconcile(target, source) {
-  if (Array.isArray(source)) {
-    const old = Array.isArray(target) ? target : [];
-    const byId = new Map(old.filter((v2) => v2 && typeof v2 === "object" && "id" in v2).map((v2) => [v2.id, v2]));
-    const next = source.map((v2, i) => reconcile(v2 && typeof v2 === "object" && "id" in v2 ? byId.get(v2.id) : old[i], v2));
-    old.splice(0, old.length, ...next);
-    return old;
-  }
-  if (source && typeof source === "object") {
-    const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
-    const row = source;
-    for (const key4 of Object.keys(out)) if (!Object.hasOwn(row, key4)) delete out[key4];
-    for (const [key4, value2] of Object.entries(row)) Object.defineProperty(out, key4, { value: reconcile(Object.hasOwn(out, key4) ? out[key4] : void 0, value2), writable: true, enumerable: true, configurable: true });
-    return out;
-  }
-  return source;
-}
-function atomicMutation(t2, work) {
-  validate(t2);
-  const draft = structuredClone(t2), result2 = work(draft);
-  validate(draft);
-  reconcile(t2, draft);
-  invalidateMatchNumbers(t2);
-  return result2;
-}
-
-// src/roster.ts
-function collectRoster(t2) {
-  const players = new Map((t2.roster ?? []).map((p) => [p.id, p]));
-  const clubs = new Set(t2.clubs ?? []);
-  for (const e of t2.events) for (const entry of e.entries) {
-    if (entry.club.trim() && !(e.type === "doubles" && entry.pairNo !== void 0 && entry.club.includes("\uFF0F"))) clubs.add(entry.club.trim());
-    const separator = /[／/\n]/;
-    const names = entry.name.split(separator.test(entry.name) ? separator : /・/).map((n2) => n2.trim());
-    entry.players.forEach((id, i) => {
-      if (id.startsWith("TEAM-PENDING-")) return;
-      const name6 = e.type === "singles" ? entry.name : e.type === "doubles" && names.length === 2 ? names[i] : id;
-      const old = players.get(id);
-      if (!old || e.type === "singles" && !old.teamId) players.set(id, { ...old, id, name: name6, club: entry.club, kana: old?.kana ?? entry.kana, gender: old?.gender ?? entry.gender, grade: old?.grade ?? entry.grade });
-      else if (!old.club && entry.club) players.set(id, { ...old, club: entry.club });
-    });
-  }
-  return { players: [...players.values()], clubs: [...clubs] };
-}
-function preserveRoster(t2) {
-  const { players, clubs } = collectRoster(t2);
-  if (players.length || t2.roster) t2.roster = players;
-  if (clubs.length || t2.clubs) t2.clubs = clubs;
-}
-function deletionSummary(t2, id) {
-  const event = eventOf(t2, id), matches = t2.matches.filter((m) => m.eventId === id && m.status !== "bye");
-  return { name: event.name, entrants: event.entries.length, players: new Set(event.entries.flatMap((p) => p.players).filter((p) => !p.startsWith("TEAM-PENDING-"))).size, matches: matches.length, results: matches.filter((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)).length };
-}
-function deleteEvent(t2, id) {
-  return atomicMutation(t2, (d) => {
-    eventOf(d, id);
-    preserveRoster(d);
-    const stages = new Set(d.stages.filter((s2) => s2.eventId === id).map((s2) => s2.id));
-    const groups = new Set(d.stages.filter((s2) => stages.has(s2.id)).flatMap((s2) => s2.groups.map((g) => g.id)));
-    const removed = new Set(d.matches.filter((m) => m.eventId === id).map((m) => m.id));
-    for (const a of d.archives ?? []) {
-      for (const s2 of a.stages.filter((s3) => s3.eventId === id)) s2.groups.forEach((g) => groups.add(g.id));
-      for (const m of a.matches.filter((m2) => m2.eventId === id)) removed.add(m.id);
-      a.stages = a.stages.filter((s2) => s2.eventId !== id);
-      a.matches = a.matches.filter((m) => m.eventId !== id);
-      if (a.events) a.events = a.events.filter((e) => e.id !== id);
-    }
-    ensure(d.matches.every((m) => m.eventId === id || m.deps.every((x) => !removed.has(x))), "\u4ED6\u7A2E\u76EE\u306E\u8A66\u5408\u304C\u5BFE\u8C61\u7A2E\u76EE\u3092\u53C2\u7167\u3057\u3066\u3044\u307E\u3059");
-    d.events = d.events.filter((e) => e.id !== id);
-    d.stages = d.stages.filter((s2) => !stages.has(s2.id));
-    d.matches = d.matches.filter((m) => !removed.has(m.id));
-    if (d.rulings) d.rulings = d.rulings.filter((r) => !groups.has(r.groupId));
-    if (d.corrections) d.corrections = d.corrections.filter((c) => !removed.has(c.matchId));
-    if (d.archives) d.archives = d.archives.filter((a) => a.stages.length || a.matches.length || a.events?.length);
-  });
-}
-
-// src/registration.ts
-var key2 = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-function registrationView(t2) {
-  const { players, clubs } = collectRoster(t2);
-  const teams = [...t2.registrationTeams ?? []];
-  for (const name6 of clubs) if (name6.trim() && name6.length <= 120 && !teams.some((x) => key2(x.name) === key2(name6))) {
-    let n2 = teams.length + 1;
-    while (teams.some((x) => x.id === "legacy-club-" + n2)) n2++;
-    teams.push({ id: "legacy-club-" + n2, name: name6 });
-  }
-  const byClub = new Map(teams.map((x) => [key2(x.name), x.id]));
-  return { teams, players: players.map((p) => ({ ...p, teamId: p.teamId ?? byClub.get(key2(p.club)) })) };
-}
-function initializeRegistration(t2) {
-  const { teams, players } = registrationView(t2);
-  t2.registrationTeams = teams;
-  t2.roster = players;
-}
-function registerTeam(t2, name6) {
-  const normalized = name6.trim();
-  ensure(normalized && normalized.length <= 120, "\u6240\u5C5E\u30C1\u30FC\u30E0\u540D\u306F1\u301C120\u6587\u5B57\u3067\u3059");
-  const found = t2.registrationTeams.find((x) => key2(x.name) === key2(normalized));
-  if (found) return found;
-  const team = { id: uid(), name: normalized };
-  t2.registrationTeams.push(team);
-  return team;
-}
-function nextTeamRank(t2, teamId) {
-  return Math.max(0, ...(t2.roster ?? []).filter((p) => p.teamId === teamId).map((p) => p.teamRank ?? 0)) + 1;
-}
-function putParticipant(t2, input4, id) {
-  const name6 = input4.name.trim(), team = t2.registrationTeams.find((x) => x.id === input4.teamId);
-  ensure(name6 && name6.length <= 120 && team, "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  const p = t2.roster.find((x) => x.id === id);
-  ensure(!id || p, "\u9078\u624BID\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!p || p.teamId === team.id || !t2.events.some((e) => e.entries.some((x) => x.players.includes(p.id)) || e.pairDrafts?.some((x) => x.players.includes(p.id))), "\u51FA\u5834\u4E2D\u306E\u9078\u624B\u306E\u6240\u5C5E\u5909\u66F4\u306F\u5148\u306B\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-  const peers = t2.roster.filter((x) => x.id !== id && x.teamId === team.id && x.teamRank !== void 0);
-  const value2 = { ...input4, id: p?.id ?? uid(), name: name6, club: team.name, teamRank: input4.teamRank ?? p?.teamRank ?? nextTeamRank(t2, team.id) };
-  if (p && p.teamId === team.id && p.teamRank !== void 0 && value2.teamRank !== p.teamRank) {
-    const old = p.teamRank, next = value2.teamRank;
-    for (const peer of peers) {
-      const rank = peer.teamRank;
-      if (next < old && rank >= next && rank < old) peer.teamRank = rank + 1;
-      if (next > old && rank <= next && rank > old) peer.teamRank = rank - 1;
-    }
-  } else ensure(!peers.some((x) => x.teamRank === value2.teamRank), "\u540C\u3058\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
-  if (p) Object.assign(p, value2);
-  else t2.roster.push(value2);
-  for (const e of t2.events.filter((e2) => !t2.stages.some((s2) => s2.eventId === e2.id))) {
-    if (e.entries.some((entry) => entry.players.includes(value2.id)) || e.pairDrafts?.some((x) => x.players.includes(value2.id))) eligible(e, value2);
-    for (const entry of e.entries.filter((e2) => e2.players.includes(value2.id))) {
-      if (e.type === "singles") Object.assign(entry, { name: value2.name, club: value2.club, kana: value2.kana, gender: value2.gender, grade: value2.grade });
-      if (e.type === "doubles" && entry.pairNo !== void 0) Object.assign(entry, pairDetails(t2, entry.players));
-    }
-  }
-  return value2;
-}
-function eligible(e, p) {
-  const q = e.entryEligibility;
-  ensure(
-    !q || (!q.gender || q.gender === p.gender) && (!q.grade || q.grade === p.grade) && (q.minAge === void 0 || p.age !== void 0 && p.age >= q.minAge) && (q.maxAge === void 0 || p.age !== void 0 && p.age <= q.maxAge),
-    e.name + " \u306E\u53C2\u52A0\u8CC7\u683C\u3092\u6E80\u305F\u3057\u307E\u305B\u3093\uFF1A" + p.name
-  );
-}
-function assertEntryEligibility(t2, e, players, label3) {
-  const { gender, grade, minAge, maxAge } = e.entryEligibility ?? {};
-  if (!gender && !grade && minAge === void 0 && maxAge === void 0) return;
-  const roster = new Map(collectRoster(t2).players.map((player) => [player.id, player]));
-  for (const id of new Set(players)) {
-    if (e.type === "team" && id.startsWith("TEAM-PENDING-")) continue;
-    eligible(e, roster.get(id) ?? { id, name: label3 ?? id, club: "" });
-  }
-}
-function editable(t2, id) {
-  const e = eventOf(t2, id);
-  ensure(!t2.stages.some((s2) => s2.eventId === id), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  return e;
-}
-function pairDetails(t2, players) {
-  const names = players.map((id) => {
-    const p = t2.roster.find((x) => x.id === id);
-    ensure(p, "\u30DA\u30A2\u306E\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-    return p;
-  });
-  const clubs = [...new Set(names.map((p) => p.club))];
-  return { name: names.map((p) => p.name).join("\uFF0F"), club: clubs.length === 1 ? clubs[0] : clubs.join("\uFF0F") };
-}
-function addPair(t2, e, number, players, rank) {
-  ensure(players.length === 2 && players.every(Boolean) && new Set(players).size === 2 && !e.entries.some((p) => p.players.some((id) => players.includes(id))), "\u30C0\u30D6\u30EB\u30B9\u306E\u69CB\u6210\u307E\u305F\u306F\u91CD\u8907\u304C\u4E0D\u6B63\u3067\u3059");
-  for (const id of players) {
-    const p = t2.roster.find((x) => x.id === id);
-    ensure(p, "\u9078\u624B\u672A\u767B\u9332");
-    eligible(e, p);
-  }
-  ensure(!e.entries.some((p) => p.pairNo === number), "\u30DA\u30A2\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  if (rank === void 0) rank = nextPairRank(t2, e, players);
-  e.entries.push({ id: uid(), seed: 0, players, pairNo: number, ...rank === void 0 ? {} : { pairRank: rank }, ...pairDetails(t2, players) });
-  e.pairCounter = Math.max(e.pairCounter ?? 1, number + 1);
-}
-function setRegistration(t2, eventId, playerId, selected2) {
-  const e = editable(t2, eventId), p = t2.roster.find((x) => x.id === playerId);
-  ensure(p, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-  const existing = e.entries.find((x) => x.players.includes(playerId));
-  const drafts = e.pairDrafts ?? (e.pairDrafts = []);
-  const pending = drafts.findIndex((d) => d.players.includes(playerId));
-  if (e.type === "team") {
-    if (selected2 && !existing) {
-      eligible(e, p);
-      const team = t2.registrationTeams.find((x) => x.id === p.teamId);
-      ensure(team, "\u56E3\u4F53\u6226\u3067\u306F\u6240\u5C5E\u30C1\u30FC\u30E0\u3092\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044");
-      const row = e.entries.find((r) => r.registrationTeamId === team.id) ?? e.entries.find((r) => key2(r.club || r.name) === key2(team.name));
-      if (row) {
-        row.registrationTeamId = team.id;
-        row.players = row.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
-        row.players.push(p.id);
-      } else e.entries.push({ id: uid(), name: team.name, club: team.name, seed: 0, players: [p.id], registrationTeamId: team.id });
-    }
-    if (!selected2 && existing) {
-      existing.players = existing.players.filter((id) => id !== p.id);
-      if (!existing.players.length) e.entries = e.entries.filter((x) => x !== existing);
-    }
-    return;
-  }
-  if (e.type === "singles") {
-    if (selected2 && !existing) {
-      eligible(e, p);
-      e.entries.push({ id: uid(), players: [p.id], name: p.name, club: p.club, seed: 0, kana: p.kana, gender: p.gender, grade: p.grade });
-    }
-    if (!selected2 && existing) e.entries = e.entries.filter((x) => x !== existing);
-    return;
-  }
-  if (!selected2) {
-    if (existing) {
-      const n2 = existing.pairNo ?? allocatePair(e);
-      const currentRank = pairDisplay(t2, e, { number: existing.pairNo ?? 0, id: existing.id, players: existing.players, pairRank: existing.pairRank });
-      e.entries = e.entries.filter((x) => x !== existing);
-      drafts.push({ number: n2, players: existing.players.filter((id) => id !== playerId), pairRank: pairScope(t2, existing.players) === "@mixed" ? nextPairRank(t2, e, [existing.players.find((id) => id !== playerId)]) : currentRank });
-    } else if (pending >= 0) drafts.splice(pending, 1);
-  } else if (!existing && pending < 0) {
-    eligible(e, p);
-    const candidates2 = drafts.filter((d) => pairScope(t2, d.players) === pairScope(t2, [playerId]));
-    if (candidates2.length) {
-      const first = candidates2.sort((a, b) => a.number - b.number)[0];
-      drafts.splice(drafts.indexOf(first), 1);
-      addPair(t2, e, first.number, [...first.players, playerId], first.pairRank);
-    } else drafts.push({ number: allocatePair(e), players: [playerId], pairRank: nextPairRank(t2, e, [playerId]) });
-  }
-}
-function allocatePair(e) {
-  const n2 = Math.max(e.pairCounter ?? 1, ...e.entries.map((x) => (x.pairNo ?? 0) + 1), ...(e.pairDrafts ?? []).map((x) => x.number + 1));
-  e.pairCounter = n2 + 1;
-  return n2;
-}
-function changePair(t2, eventId, number, ids) {
-  const e = editable(t2, eventId);
-  ensure(e.type === "doubles" && ids.length === 2 && ids.every(Boolean) && new Set(ids).size === 2, "\u5225\u3005\u306E2\u540D\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  const old = e.entries.find((p) => p.pairNo === number);
-  const draft = e.pairDrafts?.find((p) => p.number === number);
-  ensure(old || draft, "\u30DA\u30A2\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(!e.entries.some((p) => p !== old && p.players.some((id) => ids.includes(id))) && !e.pairDrafts?.some((p) => p !== draft && p.players.some((id) => ids.includes(id))), "\u5225\u306E\u30DA\u30A2\u306B\u767B\u9332\u6E08\u307F\u306E\u9078\u624B\u306F\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (old && ids.every((id) => old.players.includes(id))) {
-    Object.assign(old, { players: ids, ...pairDetails(t2, ids) });
-    return;
-  }
-  if (old) e.entries = e.entries.filter((p) => p !== old);
-  if (draft) e.pairDrafts = e.pairDrafts.filter((p) => p !== draft);
-  addPair(t2, e, number, ids, pairScope(t2, old?.players ?? draft.players) === pairScope(t2, ids) ? old?.pairRank ?? draft?.pairRank : void 0);
-}
-function setRegistrationSeed(t2, eventId, entryId, seed) {
-  const e = eventOf(t2, eventId);
-  ensure(!t2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u30B7\u30FC\u30C9\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u5148\u306B\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const entry = e.entries.find((p) => p.id === entryId);
-  ensure(entry && Number.isSafeInteger(seed) && seed >= 0 && !e.entries.some((p) => p !== entry && seed > 0 && p.seed === seed), "\u30B7\u30FC\u30C9\u9806\u4F4D\u304C\u4E0D\u6B63\u3001\u307E\u305F\u306F\u540C\u4E00\u7A2E\u76EE\u5185\u3067\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  entry.seed = seed;
-}
-function assertNoPendingPairs(e) {
-  ensure(!e.pairDrafts?.length, "\u30C0\u30D6\u30EB\u30B9\u30DA\u30A2\u306B\u6B20\u54E1\u304C\u3042\u308A\u307E\u3059\u30022\u540D\u305A\u3064\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
-}
-function pairScope(t2, players) {
-  const byId = new Map((t2.roster ?? []).map((p) => [p.id, p]));
-  const teams = [...new Set(players.map((id) => byId.get(id)?.teamId ?? ""))];
-  return teams.length === 1 ? teams[0] : "@mixed";
-}
-function pairSlots(e) {
-  return [...e.entries.map((p) => ({ number: p.pairNo ?? 0, players: p.players, pairRank: p.pairRank, id: p.id })), ...e.pairDrafts ?? []].sort((a, b) => a.number - b.number);
-}
-function pairDisplay(t2, e, slot) {
-  const team = pairScope(t2, slot.players);
-  const slots = pairSlots(e).filter((p) => pairScope(t2, p.players) === team);
-  const reserved = new Set(slots.flatMap((p) => p.pairRank ? [p.pairRank] : []));
-  let candidate = 0;
-  for (const p of slots) {
-    if (p.pairRank) {
-      if (p.id ? slot.id === p.id : slot.number === p.number) return p.pairRank;
-    } else {
-      do {
-        candidate++;
-      } while (reserved.has(candidate));
-      if (p.id ? slot.id === p.id : slot.number === p.number) return candidate;
-    }
-  }
-  return candidate + 1;
-}
-function rankPair(t2, eid2, number, rank) {
-  const e = eventOf(t2, eid2);
-  const target = e.entries.find((p) => p.pairNo === number);
-  ensure(target && Number.isSafeInteger(rank) && rank > 0, "\u30DA\u30A2\u3068\u9806\u4F4D\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  const scope = pairScope(t2, target.players), peers = pairSlots(e).filter((p) => pairScope(t2, p.players) === scope);
-  ensure(rank <= peers.length, "\u30DA\u30A2\u9806\u4F4D\u306F1\u301C" + peers.length + "\u3067\u3059");
-  const ordered2 = peers.sort((a, b) => pairDisplay(t2, e, a) - pairDisplay(t2, e, b));
-  const index = ordered2.findIndex((p) => p.number === number);
-  const [moved] = ordered2.splice(index, 1);
-  ordered2.splice(rank - 1, 0, moved);
-  for (const [i, p] of ordered2.entries()) {
-    const row = p.id ? e.entries.find((x) => x.id === p.id) : e.pairDrafts?.find((x) => x.number === p.number);
-    if (row) row.pairRank = i + 1;
-  }
-}
-function nextPairRank(t2, e, players) {
-  const scope = pairScope(t2, players);
-  return Math.max(0, ...pairSlots(e).filter((p) => pairScope(t2, p.players) === scope).map((p) => pairDisplay(t2, e, p))) + 1;
-}
-
-// src/exchange.ts
-var clubKey = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-function opposing(a, b) {
-  const x = clubKey(a.club), y = clubKey(b.club);
-  return a.id !== b.id && !a.players.some((p) => b.players.includes(p)) && (!x || !y || x !== y);
-}
-var pairKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
-function exchangeSetup(t2, eventId, options2) {
-  return atomicMutation(t2, (d) => {
-    const e = eventOf(d, eventId);
-    assertNoPendingPairs(e);
-    ensure(e.type !== "team" && e.entries.length >= 2 && e.entries.length <= 512, "\u4EA4\u6D41\u6226\u306F\u500B\u4EBA\u6226\u306E2\u301C512\u67A0\u3067\u3059");
-    assertEntryEligibility(d, e, e.entries.flatMap((p) => p.players));
-    ensure(!options2.byLevel || e.entries.every((p) => p.level?.trim()), "\u4EA4\u6D41\u6226\u306E\u5168\u53C2\u52A0\u8005\u306B\u30EC\u30D9\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(!d.stages.some((s3) => s3.eventId === eventId), "\u3053\u306E\u7A2E\u76EE\u306B\u306F\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u3059");
-    ensure(new Set(e.entries.flatMap((p) => p.players)).size === e.entries.reduce((n2, p) => n2 + p.players.length, 0), "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u67A0\u306B\u3044\u307E\u3059");
-    const id = uid(), s2 = { id, eventId, name: "\u4EA4\u6D41\u6226\u30FB\u7DF4\u7FD2\u8A66\u5408", kind: "league", excludeClub: true, exchange: structuredClone(options2), groups: [{ id: uid(), name: "\u4EA4\u6D41\u6226", entries: e.entries.map((p) => p.id) }] };
-    d.stages.push(s2);
-    plan(d, s2);
-    return id;
-  });
-}
-function allowed(s2, a, b) {
-  return opposing(a, b) && (!s2.exchange.byLevel || (a.level ?? "") === (b.level ?? ""));
-}
-function canRemove(m) {
-  return m.status === "waiting" && !m.manualSchedule && !m.queueOrder && !m.startedAt && !m.games.length;
-}
-function fixture(s2, a, b, number, duration) {
-  const options2 = s2.exchange;
-  options2.sequence = (options2.sequence ?? 0) + 1;
-  return { id: uid(), exchangeSequence: options2.sequence, eventId: s2.eventId, stageId: s2.id, groupId: s2.groups[0].id, number, round: 1, left: a.id, right: b.id, deps: [], games: [], winner: "", status: "waiting", court: 0, time: 0, duration };
-}
-function plan(t2, s2) {
-  const options2 = s2.exchange, entries = eventOf(t2, s2.eventId).entries.filter((p) => !options2.inactive.includes(p.id));
-  const existing = t2.matches.filter((m) => m.stageId === s2.id);
-  const used = new Set(existing.map((m) => pairKey(m.left, m.right))), counts = new Map(entries.map((p) => [p.id, 0]));
-  for (const m of existing) for (const id of [m.left, m.right]) if (counts.has(id)) counts.set(id, counts.get(id) + 1);
-  const choices = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => allowed(s2, a, b) && !used.has(pairKey(a.id, b.id))).map((b) => [a, b]));
-  const capacity = new Map(entries.map((p) => [p.id, 0]));
-  for (const [a, b] of choices) {
-    capacity.set(a.id, capacity.get(a.id) + 1);
-    capacity.set(b.id, capacity.get(b.id) + 1);
-  }
-  let number = t2.matches.reduce((n2, m) => Math.max(n2, m.number), 0);
-  const append = (a, b) => {
-    ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
-    t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
-    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
-  };
-  if (options2.mode === "all") {
-    for (const [a, b] of choices) append(a, b);
-    return;
-  }
-  const selected2 = /* @__PURE__ */ new Map();
-  function select4(a, b) {
-    selected2.set(pairKey(a.id, b.id), [a, b]);
-    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
-  }
-  const viable = choices.filter(([a, b]) => counts.get(a.id) < options2.target && counts.get(b.id) < options2.target);
-  const neighbours = new Map(entries.map((e) => [e.id, /* @__PURE__ */ new Set()]));
-  for (const [a, b] of viable) {
-    neighbours.get(a.id).add(b);
-    neighbours.get(b.id).add(a);
-  }
-  const order = (a, b) => counts.get(a.id) - counts.get(b.id) || neighbours.get(a.id).size - neighbours.get(b.id).size || capacity.get(a.id) - capacity.get(b.id);
-  function remove(a, b) {
-    neighbours.get(a.id).delete(b);
-    neighbours.get(b.id).delete(a);
-  }
-  while (true) {
-    const a = entries.filter((p) => neighbours.get(p.id).size).sort(order)[0];
-    if (!a) break;
-    const b = [...neighbours.get(a.id)].sort(order)[0];
-    select4(a, b);
-    remove(a, b);
-    for (const p of [a, b]) if (counts.get(p.id) >= options2.target) for (const q of neighbours.get(p.id)) remove(p, q);
-  }
-  const eligible2 = new Set(choices.map(([a, b]) => pairKey(a.id, b.id)));
-  for (const [key4, [a, b]] of [...selected2]) {
-    const under = entries.filter((p) => counts.get(p.id) < options2.target).sort(order);
-    if (!under.length) break;
-    const edges = (from) => under.filter((p) => {
-      if (p === a || p === b) return false;
-      const id = pairKey(from.id, p.id);
-      return eligible2.has(id) && !selected2.has(id);
-    });
-    const first = edges(a), second = edges(b);
-    const u = first.find((p) => second.some((q) => p !== q || counts.get(p.id) + 2 <= options2.target));
-    const v2 = u && second.find((q) => q !== u || counts.get(u.id) + 2 <= options2.target);
-    if (!u || !v2) continue;
-    selected2.delete(key4);
-    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) - 1);
-    select4(a, u);
-    select4(b, v2);
-  }
-  ensure(t2.matches.length + selected2.size <= 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
-  for (const [a, b] of selected2.values()) t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
-}
-function exchangeOf(t2, id) {
-  const s2 = t2.stages.find((x) => x.id === id);
-  ensure(s2?.exchange, "\u4EA4\u6D41\u6226\u304C\u3042\u308A\u307E\u305B\u3093");
-  return s2;
-}
-function addExchangeEntry(t2, id, input4) {
-  return atomicMutation(t2, (d) => {
-    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId);
-    ensure(e.entries.length < 512 && input4.players.every((p2) => !e.entries.some((x) => x.players.includes(p2))), "\u9078\u624BID\u304C\u91CD\u8907\u307E\u305F\u306F\u53C2\u52A0\u4E0A\u9650\u3067\u3059");
-    assertEntryEligibility(d, e, input4.players, input4.name);
-    ensure(!s2.exchange.byLevel || input4.level?.trim(), "\u30EC\u30D9\u30EB\u5225\u4EA4\u6D41\u6226\u306B\u306F\u30EC\u30D9\u30EB\u304C\u5FC5\u8981\u3067\u3059");
-    const p = { ...input4, id: uid(), seed: 0, joinedAt: Date.now() };
-    e.entries.push(p);
-    s2.groups[0].entries.push(p.id);
-    plan(d, s2);
-  });
-}
-function leaveExchange(t2, id, entrant2) {
-  return atomicMutation(t2, (d) => {
-    const s2 = exchangeOf(d, id);
-    ensure(s2.groups[0].entries.includes(entrant2) && !s2.exchange.inactive.includes(entrant2), "\u53C2\u52A0\u4E2D\u306E\u9078\u624B\u30FB\u7D44\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    const affected = d.matches.filter((m) => m.stageId === id && (m.left === entrant2 || m.right === entrant2));
-    ensure(!affected.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u6E08\u307F\u30FB\u9032\u884C\u4E2D\u306E\u8A66\u5408\u3092\u5148\u306B\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(!affected.some((m) => m.status === "waiting" && !canRemove(m)), "\u4E88\u5B9A\u6E08\u307F\u30FB\u624B\u52D5\u8A2D\u5B9A\u6E08\u307F\u306E\u8A66\u5408\u3092\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-    s2.exchange.inactive.push(entrant2);
-    const remove = new Set(affected.filter((m) => canRemove(m)).map((m) => m.id));
-    d.matches = d.matches.filter((m) => !remove.has(m.id));
-    plan(d, s2);
-  });
-}
-function addExchangeMatch(t2, id, left, right) {
-  return atomicMutation(t2, (d) => {
-    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId), a = e.entries.find((p) => p.id === left), b = e.entries.find((p) => p.id === right);
-    ensure(a && b && allowed(s2, a, b) && ![left, right].some((p) => s2.exchange.inactive.includes(p)), "\u540C\u6240\u5C5E\u30FB\u96E2\u8131\u6E08\u307F\u30FB\u30EC\u30D9\u30EB\u9055\u3044\u306E\u5BFE\u6226\u306F\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
-    ensure(!d.matches.some((m) => m.stageId === id && pairKey(m.left, m.right) === pairKey(left, right)), "\u4E88\u5B9A\u6E08\u307F\u307E\u305F\u306F\u5BFE\u6226\u6E08\u307F\u3067\u3059");
-    ensure(d.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
-    d.matches.push(fixture(s2, a, b, d.matches.reduce((n2, m) => Math.max(n2, m.number), 0) + 1, s2.exchange.duration));
-  });
-}
-function exchangeStats(t2, id, now = Date.now()) {
-  const s2 = exchangeOf(t2, id), rows = new Map(eventOf(t2, s2.eventId).entries.map((p) => [p.id, { entry: p, planned: 0, done: 0, status: "\u5F85\u6A5F", last: 0, wait: 0 }]));
-  for (const m of t2.matches) if (m.stageId === id) for (const key4 of [m.left, m.right]) {
-    const r = rows.get(key4);
-    if (!r) continue;
-    r.planned++;
-    if (m.status === "completed") {
-      r.done++;
-      r.last = Math.max(r.last, m.finishedAt ?? 0);
-    }
-    if (m.status === "called" || m.status === "playing") r.status = m.status === "called" ? "\u547C\u51FA\u6E08" : "\u8A66\u5408\u4E2D";
-  }
-  for (const r of rows.values()) {
-    if (s2.exchange.inactive.includes(r.entry.id)) r.status = "\u96E2\u8131";
-    else if (r.status === "\u5F85\u6A5F" && r.planned === r.done && r.planned > 0) r.status = "\u7D42\u4E86";
-    if (r.status === "\u5F85\u6A5F") r.wait = Math.max(0, Math.floor((now - (r.last || r.entry.joinedAt || s2.exchange.created)) / 6e4));
-  }
-  return [...rows.values()];
-}
-function releaseExchangeBooking(t2, id) {
-  return atomicMutation(t2, (d) => {
-    const m = d.matches.find((m2) => m2.id === id);
-    ensure(m && d.stages.some((s2) => s2.id === m.stageId && s2.exchange) && m.status === "waiting" && !m.startedAt && !m.games.length, "\u672A\u958B\u59CB\u306E\u4EA4\u6D41\u6226\u3060\u3051\u4E88\u5B9A\u3092\u89E3\u9664\u3067\u304D\u307E\u3059");
-    m.court = 0;
-    m.time = 0;
-    delete m.queueOrder;
-    delete m.manualSchedule;
-  });
-}
-
-// src/calendar.ts
-var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
-var dayOffset = (s2) => Date.parse(s2) / 6e4;
-var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
-function rangeMatches(t2, m, r) {
-  if (r.eventId && m.eventId !== r.eventId) return false;
-  if (r.kind === "all") return true;
-  if (r.kind === "matches") return r.ids.includes(m.id);
-  const stage = t2.stages.find((s2) => s2.id === m.stageId);
-  if (r.kind === "finals") return !!stage?.source;
-  if (r.kind === "stage") return m.stageId === r.id;
-  if (r.kind === "through-stage") {
-    const stop = t2.stages.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
-  }
-  if (r.kind === "through-match") {
-    const stop = t2.matches.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
-  }
-  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
-  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
-    const g = stage.groups.find((g2) => g2.id === m.groupId);
-    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
-    const limit = Math.log2(size) - Math.log2(r.value);
-    return r.kind === "best" ? m.round <= limit : m.round > limit;
-  }
-  return false;
-}
-function rangeProblems(t2, r) {
-  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
-  return "";
-}
-function plannedDate(t2, m) {
-  if (!t2.competitionDays?.length) return t2.date;
-  if (m.scheduledDate) return m.scheduledDate;
-  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
-}
-var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
-var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
-var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
-var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
-function moveFixture(t2, id, date) {
-  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
-}
-function moveFixtureInto(t2, id, date) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
-  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  m.scheduledDate = date;
-  m.dateOverride = true;
-  m.court = 0;
-  m.time = 0;
-  m.manualSchedule = false;
-  validateDayOrder(t2);
-}
-function configureCalendar(t2, days2) {
-  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
-}
-function configureCalendarInto(t2, days2) {
-  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
-  t2.competitionDays = sorted.length ? sorted : void 0;
-  for (const m of t2.matches) {
-    const old = previous.get(m.id);
-    if (protectedFixture(m)) {
-      if (sorted.length) {
-        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-        m.scheduledDate = old;
-      } else {
-        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-    } else {
-      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
-        m.court = 0;
-        m.time = 0;
-        m.manualSchedule = false;
-      }
-    }
-  }
-  validateDayOrder(t2);
-}
-function validateDayOrder(t2) {
-  if (!t2.competitionDays) return;
-  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const matchStages = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) {
-    const date = dates.get(m.id);
-    if (m.status === "bye" || !date) continue;
-    for (const id of m.deps) {
-      const dependency = dates.get(id);
-      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
-    }
-    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
-  }
-  for (const s2 of t2.stages.filter((s3) => s3.source)) {
-    const source = matchStages.get(s2.source);
-    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-  }
-}
-function scheduleOrder(t2, fixtures = t2.matches) {
-  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
-}
-function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
-  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
-  for (const m of scheduleOrder(t2, fixtures)) {
-    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
-    if (!m.court) {
-      const list = waiting.get(date) ?? [];
-      list.push(m);
-      waiting.set(date, list);
-      continue;
-    }
-    const key4 = date + " " + m.time, rows = byTime.get(key4) ?? [];
-    let row = rows.find((r) => !r.cells[m.court - 1]);
-    if (!row) {
-      row = { date, time: m.time, cells: Array.from({ length: columns }) };
-      rows.push(row);
-      byTime.set(key4, rows);
-    }
-    row.cells[m.court - 1] = m;
-  }
-  for (const rows of byTime.values()) output.push(...rows);
-  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
-    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
-    output.push({ date, cells });
-  }
-  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
-}
-function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
-  const pages = [];
-  const add = (title3, fixtures) => {
-    if (fixtures.length) pages.push({ title: title3, fixtures });
-  };
-  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
-  else if (split.kind === "boundaries") {
-    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
-    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
-    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
-    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
-  } else if (split.kind === "times") {
-    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
-    const locate = (m) => {
-      const date = plannedDate(t2, m);
-      let index = 0;
-      if (date && m.court) {
-        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
-      }
-      return index;
-    };
-    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
-  } else if (split.kind === "ranges") {
-    for (const pg of split.pages) {
-      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
-      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
-    }
-    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
-    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
-  } else {
-    const groups = /* @__PURE__ */ new Map();
-    for (const m of all) {
-      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
-      const [key4, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
-      const g = groups.get(key4) ?? { title: title3, fixtures: [] };
-      g.fixtures.push(m);
-      groups.set(key4, g);
-    }
-    pages.push(...groups.values());
-  }
-  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
-  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
-  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
-  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
-}
-
-// src/planning.ts
-function possiblePlayers(t2, id, seen = /* @__PURE__ */ new Set()) {
-  ensure(!seen.has(id), "\u4F9D\u5B58\u5FAA\u74B0");
-  seen.add(id);
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u4F9D\u5B58\u8A66\u5408\u306A\u3057");
-  const p = (side, i) => m[side] ? entryOf(t2, m[side]).players : feeder(m, i) ? possiblePlayers(t2, feeder(m, i), new Set(seen)) : [];
-  return [.../* @__PURE__ */ new Set([...p("left", 0), ...p("right", 1)])];
-}
-var localDay = (epoch2) => {
-  const d = new Date(epoch2);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-var actualDateAllowed = (t2, epoch2, date) => dayMinute(t2, epoch2, date) !== void 0 || !!t2.competitionDays && !!dayConfig(t2, localDay(epoch2));
-var actualEndAllowed = (t2, m, date) => {
-  const end = m.finishedAt;
-  if (end === void 0 || !Number.isSafeInteger(end)) return false;
-  if (actualDateAllowed(t2, end, date)) return true;
-  const start = m.startedAt, planned = plannedDate(t2, m);
-  return start !== void 0 && planned === localDay(start) && end >= start && dayOffset(localDay(end)) - dayOffset(planned) === 1440;
-};
-var restFor = (t2, id, date) => t2.playerRest?.find((x) => x.id === id)?.minutes ?? dayConfig(t2, date)?.rest ?? t2.restMinutes ?? 0;
-function dayMinute(t2, epoch2, date = t2.date) {
-  if (epoch2 === void 0 || !Number.isFinite(epoch2) || localDay(epoch2) !== date) return void 0;
-  const d = new Date(epoch2);
-  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 6e4;
-}
-function relativeMinute(t2, epoch2, date) {
-  if (epoch2 === void 0 || !Number.isFinite(epoch2) || !date) return void 0;
-  const day = localDay(epoch2);
-  return dayOffset(day) - dayOffset(date) + (dayMinute(t2, epoch2, day) ?? 0);
-}
-function reservation(t2, m, now) {
-  const date = plannedDate(t2, m);
-  const start = dayMinute(t2, m.startedAt, date);
-  if (start === void 0) return m;
-  let end = m.status === "completed" ? relativeMinute(t2, m.finishedAt, date) : void 0;
-  if (end === void 0) {
-    end = start + m.duration;
-    const minute2 = relativeMinute(t2, now, date);
-    if (m.status === "playing" && minute2 !== void 0 && minute2 >= end) end = minute2 + m.duration;
-  }
-  ensure(end >= start, "\u5B9F\u7D42\u4E86\u65E5\u6642\u304C\u5B9F\u958B\u59CB\u524D\u3067\u3059");
-  return { ...m, time: start, duration: Math.max(1, end - start) };
-}
-var offset = (t2, m) => t2.competitionDays?.length ? dayOffset(plannedDate(t2, m) ?? t2.date) : 0;
-var absolute = (t2, m, now) => {
-  const slot = reservation(t2, m, now);
-  return { ...slot, time: slot.time + offset(t2, m) };
-};
-function progressStatus(t2, now = Date.now()) {
-  return t2.matches.map((m) => {
-    const date = plannedDate(t2, m), minute2 = dayMinute(t2, now, date);
-    const actualStart = ["playing", "completed"].includes(m.status) ? dayMinute(t2, m.startedAt, date) : void 0, rawEnd = m.status === "completed" && actualStart !== void 0 && m.finishedAt !== void 0 ? relativeMinute(t2, m.finishedAt, date) : void 0, actualEnd = rawEnd !== void 0 && rawEnd >= actualStart ? rawEnd : void 0;
-    const delayMinutes = Math.max(0, actualStart !== void 0 ? actualStart - m.time : m.status === "called" && minute2 !== void 0 && m.court > 0 ? minute2 - m.time : 0);
-    const overrunMinutes = m.status === "playing" && actualStart !== void 0 ? Math.max(0, (relativeMinute(t2, now, date) ?? actualStart) - (actualStart + m.duration)) : actualEnd !== void 0 && actualStart !== void 0 ? Math.max(0, actualEnd - (actualStart + m.duration)) : 0;
-    return { id: m.id, number: m.number, status: m.status, scheduledStart: m.time, startedAt: m.startedAt, finishedAt: m.finishedAt, actualTimingKnown: actualStart !== void 0 && (m.status !== "completed" || actualEnd !== void 0), delayMinutes: Math.floor(delayMinutes), overrunMinutes: Math.floor(overrunMinutes) };
-  });
-}
-function startMatch(t2, id, now = Date.now()) {
-  return atomicMutation(t2, (d) => {
-    const m = d.matches.find((m2) => m2.id === id);
-    const date = m && plannedDate(d, m);
-    ensure(m && m.status === "called" && m.court >= 1 && m.court <= calendarCourts(d, date) && m.left && m.right, "\u547C\u51FA\u6E08\u307F\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u6E08\u307F\u306E\u8A66\u5408\u3060\u3051\u958B\u59CB\u3067\u304D\u307E\u3059");
-    ensure(Number.isSafeInteger(now) && now >= 0 && localDay(now) === date, "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u958B\u59CB\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(m.deps.every((id2) => {
-      const dep = d.matches.find((x) => x.id === id2);
-      return !!dep && finished(dep);
-    }), "\u9032\u51FA\u5143\u304C\u5B58\u5728\u3057\u306A\u3044\u304B\u672A\u5B8C\u4E86\u3067\u3059");
-    const stage = d.stages.find((s2) => s2.id === m.stageId);
-    ensure(stage, "\u8A66\u5408\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
-    ensure(!stage.source || d.matches.filter((x) => x.stageId === stage.source).every(finished), "\u4E88\u9078\u304C\u672A\u5B8C\u4E86\u3067\u3059");
-    const players = new Set(possiblePlayers(d, id));
-    for (const other of d.matches) {
-      if (other.id === id) continue;
-      if (other.status === "completed" && other.court === m.court && other.finishedAt !== void 0 && dayMinute(d, other.finishedAt, date) !== void 0) ensure(now >= other.finishedAt, "\u7AEF\u672B\u6642\u8A08\u304C\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u65E5\u6642\u3088\u308A\u524D\u3067\u3059");
-      if (["called", "playing"].includes(other.status)) {
-        ensure(other.court !== m.court, "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059");
-        ensure(!possiblePlayers(d, other.id).some((p) => players.has(p)), "\u9078\u624B\u304C\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u3067\u3059");
-      }
-      if (other.status === "completed" && other.finishedAt !== void 0 && Number.isSafeInteger(other.finishedAt) && actualEndAllowed(d, other, date) && (other.startedAt === void 0 || !actualDateAllowed(d, other.startedAt, date) || other.finishedAt >= other.startedAt) && possiblePlayers(d, other.id).some((p) => players.has(p) && now - other.finishedAt < restFor(d, p, date) * 6e4)) throw Error("\u4F11\u61A9\u4E0D\u8DB3\u3067\u3059");
-    }
-    m.status = "playing";
-    m.startedAt = now;
-    m.finishedAt = void 0;
-  });
-}
-function validateSchedule(t2) {
-  for (const m of t2.matches) {
-    const date = plannedDate(t2, m), day = dayConfig(t2, date);
-    ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(t2, date), "\u30B3\u30FC\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
-    ensure(Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.time + m.duration <= 1440, "\u4E88\u5B9A\u6642\u523B\u304C\u4E0D\u6B63");
-    if (t2.competitionDays?.length && m.court && m.status !== "bye") {
-      ensure(day, "\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      if (m.status === "waiting" && !partialProgress(m)) {
-        ensure(m.time >= day.start && m.time + m.duration <= day.end, "\u8A66\u5408\u304C\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059");
-        ensure(!day.breaks?.some((b) => m.time < b.end && m.time + m.duration > b.start), "\u4F11\u5834\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059");
-      }
-    }
-  }
-  const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m));
-  const end = new Map(slots.map((m) => [m.id, m.time + m.duration]));
-  const courts = /* @__PURE__ */ new Map(), players = /* @__PURE__ */ new Map();
-  for (const m of slots) {
-    const local = m.time - offset(t2, m), date = plannedDate(t2, m);
-    ensure(Number.isFinite(local) && local >= 0 && Number.isFinite(m.duration), "\u5B9F\u7E3E\u6642\u523B\u304C\u4E0D\u6B63");
-    const overlaps = (x) => m.time < x.time + x.duration && x.time < m.time + m.duration;
-    const cs = courts.get(m.court) || [];
-    ensure(!cs.some(overlaps), "\u4E88\u5B9A\u306E\u30B3\u30FC\u30C8\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-    cs.push(m);
-    courts.set(m.court, cs);
-    for (const p of possiblePlayers(t2, m.id)) {
-      const ps = players.get(p) || [];
-      ensure(!ps.some((x) => m.time < x.time + x.duration + restFor(t2, p, plannedDate(t2, x)) && x.time < m.time + m.duration + restFor(t2, p, date)), "\u9078\u624B\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u4E88\u5B9A\u307E\u305F\u306F\u4F11\u61A9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      ps.push(m);
-      players.set(p, ps);
-    }
-    const s2 = t2.stages.find((s3) => s3.id === m.stageId);
-    const deps = [...m.deps, ...t2.matches.filter((x) => x.stageId === s2.source && x.status !== "bye").map((x) => x.id)];
-    for (const id of deps) {
-      const dep = t2.matches.find((x) => x.id === id);
-      ensure(dep, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u8A66\u5408\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
-      if (dep.status !== "bye" && !(dep.status === "completed" && dep.court === 0)) ensure(end.has(id) && end.get(id) <= m.time, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u7D42\u4E86\u524D\u3067\u3059");
-    }
-  }
-  return true;
-}
-var partialProgress = (m) => m.status === "waiting" && (m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length));
-function canEditSchedule(m) {
-  return m.status === "waiting" && !partialProgress(m);
-}
-function scheduleNumberingLocked(t2) {
-  return !!t2.scheduleNumbersLocked || t2.matches.some((m) => m.status !== "bye" && (m.status !== "waiting" || m.startedAt !== void 0 || m.rubbers?.some((r) => r.games.length))) || !!t2.corrections?.length;
-}
-function numberBySchedule(t2) {
-  return atomicMutation(t2, (d) => applyScheduleNumbers(d));
-}
-function applyScheduleNumbers(t2) {
-  ensure(!scheduleNumberingLocked(t2), "\u5927\u4F1A\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  validateSchedule(t2);
-  const counters = /* @__PURE__ */ new Map();
-  const order = scheduleOrder(t2);
-  for (const m of order) {
-    const next = (counters.get(m.eventId) ?? 0) + 1;
-    counters.set(m.eventId, next);
-    m.scheduleOrdinal = next;
-    delete m.displayNumber;
-  }
-  invalidateMatchNumbers(t2);
-}
-function leagueScheduleOrder(t2) {
-  const order = /* @__PURE__ */ new Map();
-  if (scheduleNumberingLocked(t2)) return order;
-  const byStage = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) {
-    const list = byStage.get(m.stageId) ?? [];
-    list.push(m);
-    byStage.set(m.stageId, list);
-  }
-  const key4 = (a, b) => a < b ? a + "|" + b : b + "|" + a;
-  for (const s2 of t2.stages) {
-    if (s2.kind !== "league" || s2.exchange || s2.excludeClub) continue;
-    const fixtures = byStage.get(s2.id) ?? [];
-    if (fixtures.some((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule || m.queueOrder !== void 0)) continue;
-    const byGroup = /* @__PURE__ */ new Map();
-    for (const m of fixtures) {
-      const list = byGroup.get(m.groupId) ?? [];
-      list.push(m);
-      byGroup.set(m.groupId, list);
-    }
-    for (const g of s2.groups) {
-      if (g.entries.length < 3) continue;
-      const ms = byGroup.get(g.id) ?? [], n2 = g.entries.length;
-      if (ms.length !== n2 * (n2 - 1) / 2) continue;
-      const pairs = new Map(ms.map((m) => [key4(m.left, m.right), m]));
-      if (pairs.size !== ms.length) continue;
-      const entries = [...g.entries];
-      if (entries.length % 2) entries.push("");
-      const wheel = [...entries.filter((_2, i) => i % 2 === 0), ...entries.filter((_2, i) => i % 2 === 1).reverse()];
-      const rounds = [];
-      for (let round = 0; round < wheel.length - 1; round++) {
-        const current = { bye: -1, matches: [] };
-        for (let i = 0; i < wheel.length / 2; i++) {
-          const a = wheel[i], b = wheel[wheel.length - 1 - i];
-          if (a && b) {
-            const m = pairs.get(key4(a, b));
-            if (m) current.matches.push(m);
-          } else current.bye = g.entries.indexOf(a || b);
-        }
-        rounds.push(current);
-        wheel.splice(1, 0, wheel.pop());
-      }
-      if (n2 % 2) rounds.sort((a, b) => b.bye - a.bye);
-      const sequence = rounds.flatMap((r) => r.matches);
-      if (sequence.length !== ms.length || new Set(sequence.map((m) => m.id)).size !== ms.length) continue;
-      const ranks = ms.map((m) => m.number).sort((a, b) => a - b);
-      sequence.forEach((m, i) => order.set(m.id, ranks[i]));
-    }
-  }
-  return order;
-}
-function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false) {
-  ensure(Number.isInteger(start) && start >= 0 && start < 1440 && Number.isInteger(duration) && duration > 0 && duration <= 600 && Number.isInteger(gap) && gap >= 0 && gap <= 120 && Number.isInteger(rest) && rest >= 0 && rest <= 120 && ["fixed", "flow"].includes(mode), "\u4E88\u5B9A\u6761\u4EF6\u304C\u4E0D\u6B63");
-  const copy2 = structuredClone(t2);
-  copy2.restMinutes = rest;
-  copy2.scheduleMode = mode;
-  const today = localDay(now);
-  for (const d of copy2.competitionDays ?? []) for (const r of d.ranges) ensure(!rangeProblems(copy2, r), rangeProblems(copy2, r));
-  if (copy2.competitionDays) for (const m of copy2.matches) {
-    if (m.status === "bye") continue;
-    const date = plannedDate(copy2, m);
-    ensure(date, "\u958B\u50AC\u65E5\u304C\u672A\u6307\u5B9A\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u3059");
-    m.scheduledDate = date;
-  }
-  ensure(!copy2.matches.some((m) => ["called", "playing"].includes(m.status) && !m.court), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059");
-  const placed = copy2.matches.filter((m) => (m.status !== "waiting" || (partialProgress(m) || m.manualSchedule)) && m.status !== "bye" && m.court > 0).map((m) => absolute(copy2, m, now));
-  const ready = new Set(copy2.matches.filter((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule && m.court > 0).map((m) => m.id));
-  copy2.matches.filter((m) => m.status === "bye").forEach((m) => ready.add(m.id));
-  const playerMap = new Map(copy2.matches.map((m) => [m.id, new Set(possiblePlayers(copy2, m.id))]));
-  const actualNow = copy2.matches.some((x) => dayMinute(copy2, x.startedAt, today) !== void 0) ? dayMinute(copy2, now, today) : void 0;
-  const unavailable = new Map(copy2.stages.filter((s2) => s2.exchange).map((s2) => [s2.id, new Set(s2.exchange.inactive)]));
-  const pending = copy2.matches.filter((m) => m.status === "waiting" && !partialProgress(m) && !(m.manualSchedule && m.court > 0) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id)));
-  const leagueOrder = leagueScheduleOrder(copy2);
-  const rank = (m) => m.queueOrder ?? leagueOrder.get(m.id) ?? m.number;
-  const weights = new Map(copy2.events.map((e) => [e.id, e.schedulePriority ?? e.entries.length]));
-  const assigned = /* @__PURE__ */ new Map();
-  const priority = (m) => (assigned.get(m.eventId) || 0) / Math.max(1, weights.get(m.eventId) || 1);
-  const stages = new Map(copy2.stages.map((s2) => [s2.id, s2]));
-  const remaining = /* @__PURE__ */ new Map();
-  for (const m of pending) remaining.set(m.stageId, (remaining.get(m.stageId) || 0) + 1);
-  for (const m of pending) m.court = 0;
-  const byCourt = /* @__PURE__ */ new Map(), byPlayer = /* @__PURE__ */ new Map();
-  const indexPlaced = (m) => {
-    const cs = byCourt.get(m.court) || [];
-    cs.push(m);
-    byCourt.set(m.court, cs);
-    for (const p of playerMap.get(m.id)) {
-      const ps = byPlayer.get(p) || [];
-      ps.push(m);
-      byPlayer.set(p, ps);
-    }
-  };
-  placed.forEach(indexPlaced);
-  while (pending.length) {
-    let index = -1;
-    for (const [i, m2] of pending.entries()) {
-      const stage2 = stages.get(m2.stageId);
-      if (!m2.deps.every((id) => ready.has(id)) || stage2.source && remaining.get(stage2.source)) continue;
-      const best = pending[index];
-      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && rank(m2) < rank(best))) index = i;
-    }
-    ensure(index >= 0, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u95A2\u4FC2\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093");
-    const m = pending.splice(index, 1)[0], stage = copy2.stages.find((s2) => s2.id === m.stageId);
-    const deps = [...m.deps, ...copy2.matches.filter((x) => x.stageId === stage.source).map((x) => x.id)];
-    const date = plannedDate(copy2, m), day = dayConfig(copy2, date), base = offset(copy2, m), open = (day?.start ?? start) + base;
-    const earliest = Math.ceil(Math.max(open, date === today && actualNow !== void 0 ? base + actualNow : open, ...deps.map((id) => {
-      const n2 = copy2.matches.find((m2) => m2.id === id);
-      if (copy2.competitionDays && n2.status !== "bye") ensure(plannedDate(copy2, n2) <= date, "\u4F9D\u5B58\u5143\u3088\u308A\u524D\u306E\u958B\u50AC\u65E5\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-      if (n2.status === "bye" || n2.status === "completed" && n2.court === 0) return open;
-      const slot = placed.find((p) => p.id === id);
-      ensure(slot, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u4E88\u5B9A\u304C\u672A\u5272\u5F53\u3067\u3059");
-      return slot.time + slot.duration;
-    })));
-    assigned.set(m.eventId, (assigned.get(m.eventId) || 0) + 1);
-    const ps = playerMap.get(m.id);
-    let bestTime = Infinity, bestCourt = 0;
-    for (let court = 1; court <= calendarCourts(copy2, date); court++) {
-      const blocked = (day?.breaks ?? []).map((b) => ({ start: base + b.start, end: base + b.end }));
-      for (const x of byCourt.get(court) || []) blocked.push({ start: x.time - gap, end: x.time + x.duration + gap });
-      for (const p of ps) for (const x of byPlayer.get(p) || []) blocked.push({ start: x.time - restFor(copy2, p, date), end: x.time + x.duration + restFor(copy2, p, plannedDate(copy2, x)) });
-      blocked.sort((a, b) => a.start - b.start || a.end - b.end);
-      let at = earliest;
-      for (const x of blocked) {
-        if (at + duration <= x.start) break;
-        if (at < x.end && x.start < at + duration) at = Math.ceil(x.end);
-      }
-      if (at < bestTime) {
-        bestTime = at;
-        bestCourt = court;
-      }
-    }
-    ensure(bestTime + duration <= base + (day?.end ?? 1440), (date || "") + " \u5F53\u65E5\u4E2D\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-    m.court = bestCourt;
-    m.time = bestTime - base;
-    m.duration = duration;
-    const position = { ...m, time: bestTime };
-    placed.push(position);
-    indexPlaced(position);
-    ready.add(m.id);
-    remaining.set(m.stageId, remaining.get(m.stageId) - 1);
-  }
-  validateSchedule(copy2);
-  if (numbering && !scheduleNumberingLocked(copy2)) {
-    applyScheduleNumbers(copy2);
-    validate(copy2);
-  }
-  Object.assign(t2, copy2);
-}
-function editSchedule(t2, id, patch) {
-  const copy2 = structuredClone(t2), m = copy2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u8A66\u5408\u306A\u3057");
-  ensure(canEditSchedule(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
-  ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
-  const originalNumber = m.number, originalLabel = m.displayNumber;
-  ensure(!copy2.scheduleNumbersLocked || (!Object.hasOwn(patch, "number") || patch.number === originalNumber) && (!Object.hasOwn(patch, "displayNumber") || patch.displayNumber === originalLabel), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  Object.assign(m, patch);
-  if (copy2.stages.some((s2) => s2.id === m.stageId && s2.exchange)) m.manualSchedule = !!(m.court || m.queueOrder);
-  if (Object.prototype.hasOwnProperty.call(patch, "number") && !Object.prototype.hasOwnProperty.call(patch, "displayNumber") && (originalLabel === void 0 || originalLabel.trim() === String(originalNumber))) m.displayNumber = String(m.number);
-  if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string", "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
-  if (typeof m.displayNumber === "string") m.displayNumber = m.displayNumber.trim();
-  ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(copy2, plannedDate(copy2, m)) && Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.duration <= 1440 && m.time + m.duration <= 1440, "\u30B3\u30FC\u30C8\u30FB\u6642\u9593\u304C\u4E0D\u6B63");
-  ensure(copy2.matches.every((x) => Number.isSafeInteger(x.number) && x.number > 0), "\u8A66\u5408\u756A\u53F7\u306F1\u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(new Set(copy2.matches.map((m2) => m2.number)).size === copy2.matches.length, "\u8A66\u5408\u756A\u53F7\u91CD\u8907");
-  ensure(copy2.matches.every((x) => x.displayNumber === void 0 || typeof x.displayNumber === "string" && x.displayNumber.trim().length > 0 && x.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(x.displayNumber)), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
-  ensure(new Set(copy2.matches.map((x) => x.displayNumber?.trim() || String(x.number))).size === copy2.matches.length, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
-  validateSchedule(copy2);
-  Object.assign(t2, copy2);
-}
-function candidates(t2, now = Date.now(), allowEarly = false) {
-  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), events2 = new Map(t2.events.map((e) => [e.id, e])), matches = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), memo = /* @__PURE__ */ new Map();
-  const players = (m, seen = /* @__PURE__ */ new Set()) => {
-    const cached = memo.get(m.id);
-    if (cached) return cached;
-    ensure(!seen.has(m.id), "\u4F9D\u5B58\u5FAA\u74B0");
-    seen.add(m.id);
-    const side = (id, dep) => id ? entries.get(id)?.players || [] : dep && matches.has(dep) ? players(matches.get(dep), new Set(seen)) : [];
-    const result2 = [.../* @__PURE__ */ new Set([...side(m.left, feeder(m, 0)), ...side(m.right, feeder(m, 1))])];
-    memo.set(m.id, result2);
-    return result2;
-  };
-  const today = localDay(now);
-  const workload = /* @__PURE__ */ new Map();
-  const busy2 = /* @__PURE__ */ new Set(), occupied = /* @__PURE__ */ new Set(), courtLast = /* @__PURE__ */ new Map(), last2 = /* @__PURE__ */ new Map(), stageDone = new Map(t2.stages.map((s2) => [s2.id, true]));
-  for (const m of t2.matches) {
-    if (["completed", "called", "playing"].includes(m.status)) players(m).forEach((p) => workload.set(p, (workload.get(p) || 0) + 1));
-    if (!finished(m)) stageDone.set(m.stageId, false);
-    if (["called", "playing"].includes(m.status)) {
-      occupied.add(m.court);
-      players(m).forEach((p) => busy2.add(p));
-    }
-    if (m.status === "completed" && m.finishedAt !== void 0 && Number.isSafeInteger(m.finishedAt) && actualEndAllowed(t2, m, today)) {
-      if (dayMinute(t2, m.finishedAt, today) !== void 0) courtLast.set(m.court, Math.max(courtLast.get(m.court) || 0, m.finishedAt));
-      if (m.startedAt === void 0 || !actualDateAllowed(t2, m.startedAt, today) || m.finishedAt >= m.startedAt) for (const p of players(m)) last2.set(p, Math.max(last2.get(p) || 0, m.finishedAt));
-    }
-  }
-  const day = dayConfig(t2, today);
-  const validClock = Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, today) : today === t2.date), minute2 = validClock ? new Date(now).getHours() * 60 + new Date(now).getMinutes() : void 0, free = Array.from({ length: calendarCourts(t2, today) }, (_2, i) => i + 1).filter((c) => !occupied.has(c)), safeFree = free.some((c) => (courtLast.get(c) || 0) <= now), fixed2 = t2.scheduleMode === "fixed";
-  return t2.matches.filter((m) => {
-    const stage = stages.get(m.stageId);
-    return m.status === "waiting" && m.left && m.right && m.deps.every((id) => matches.has(id) && finished(matches.get(id))) && stage && (!stage.source || stageDone.get(stage.source));
-  }).sort((a, b) => {
-    const exchangeA = stages.get(a.stageId)?.exchange, exchangeB = stages.get(b.stageId)?.exchange;
-    if (!!exchangeA !== !!exchangeB) return Number(!!exchangeB) - Number(!!exchangeA);
-    if (exchangeA && exchangeB) {
-      const explicit = (m) => !!m.manualSchedule || !!m.queueOrder;
-      const manual = Number(explicit(b)) - Number(explicit(a));
-      if (manual) return manual;
-      if (explicit(a) && explicit(b)) return (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
-      const load = (m) => players(m).map((p) => workload.get(p) || 0);
-      const aLoad = load(a), bLoad = load(b);
-      const readySince = (m) => Math.max(...[m.left, m.right].flatMap((id) => {
-        const entry = entries.get(id);
-        return entry.players.map((p) => last2.get(p) || entry.joinedAt || stages.get(m.stageId).exchange.created);
-      }));
-      const fairness = Math.max(...aLoad) - Math.max(...bLoad) || aLoad.reduce((n2, x) => n2 + x, 0) - bLoad.reduce((n2, x) => n2 + x, 0) || readySince(a) - readySince(b);
-      if (fairness) return fairness;
-    }
-    return a.time - b.time || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
-  }).map((m) => {
-    const ps = players(m), lastPlayed = Math.max(0, ...ps.map((p) => last2.get(p) || 0)), assigned = m.court > 0, reason2 = stages.get(m.stageId)?.exchange?.inactive.some((id) => id === m.left || id === m.right) ? "\u53C2\u52A0\u8005\u304C\u96E2\u8131\u6E08\u307F" : events2.get(m.eventId)?.type === "team" && !m.rubbers ? "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u3092\u5148\u306B\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044" : !validClock || plannedDate(t2, m) !== today ? "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : day && minute2 !== void 0 && (minute2 < day.start || minute2 + m.duration > day.end || day.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start)) ? "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059" : ps.some((p) => busy2.has(p)) ? "\u9078\u624B\u304C\u8A66\u5408\u4E2D" : lastPlayed > now ? "\u9078\u624B\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : ps.some((p) => last2.has(p) && now - last2.get(p) < restFor(t2, p, today) * 6e4) ? "\u4F11\u61A9\u4E0D\u8DB3" : stages.get(m.stageId)?.exchange?.end && minute2 !== void 0 && minute2 + m.duration > stages.get(m.stageId).exchange.end ? "\u7D42\u4E86\u4E88\u5B9A\u307E\u3067\u306B\u53CE\u307E\u308A\u307E\u305B\u3093" : fixed2 && (!Number.isInteger(m.court) || m.court < 1 || m.court > calendarCourts(t2, today)) ? "\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059" : (fixed2 || assigned) && occupied.has(m.court) ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : (fixed2 || assigned) && (courtLast.get(m.court) || 0) > now ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !fixed2 && free.length === 0 ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : !fixed2 && !safeFree ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !allowEarly && fixed2 && minute2 !== void 0 && m.time > minute2 ? "\u958B\u59CB\u4E88\u5B9A\u524D" : "";
-    const court = reason2 ? void 0 : assigned ? m.court : free.find((c) => (courtLast.get(c) || 0) <= now);
-    return { id: m.id, number: m.number, reason: reason2, court };
-  });
-}
-function callNext(t2, now = Date.now()) {
-  ensure(Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, localDay(now)) : localDay(now) === t2.date), "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  return atomicMutation(t2, (d) => {
-    const free = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).filter((c) => !d.matches.some((m) => m.court === c && ["called", "playing"].includes(m.status)));
-    const matches = new Map(d.matches.map((m) => [m.id, m]));
-    const players = (m) => possiblePlayers(d, m.id);
-    const busy2 = new Set(d.matches.filter((m) => ["called", "playing"].includes(m.status)).flatMap(players));
-    for (const c of candidates(d, now)) {
-      if (c.reason) continue;
-      const m = matches.get(c.id);
-      const ps = players(m);
-      if (ps.some((p) => busy2.has(p))) continue;
-      const safeCourt = (court2) => !d.matches.some((x) => x.id !== m.id && x.court === court2 && x.status === "completed" && x.finishedAt !== void 0 && Number.isFinite(x.finishedAt) && dayMinute(d, x.finishedAt, localDay(now)) !== void 0 && x.finishedAt > now);
-      const court = d.scheduleMode === "fixed" || m.court > 0 ? free.find((n2) => n2 === m.court && safeCourt(n2)) : free.find(safeCourt);
-      if (!court) continue;
-      m.court = court;
-      if (d.competitionDays) m.scheduledDate = localDay(now);
-      m.status = "called";
-      ps.forEach((p) => busy2.add(p));
-      free.splice(free.indexOf(court), 1);
-      if (!free.length) break;
-    }
-  });
-}
-function callSelected(t2, id, now = Date.now()) {
-  return atomicMutation(t2, (d) => {
-    const item = candidates(d, now, true).find((c) => c.id === id);
-    ensure(item, "\u672A\u78BA\u5B9A\u307E\u305F\u306F\u547C\u51FA\u3067\u304D\u306A\u3044\u8A66\u5408\u3067\u3059");
-    ensure(!item.reason, item.reason);
-    const match = d.matches.find((m) => m.id === id);
-    if (!match.court) {
-      const court = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).find((c) => !d.matches.some((m) => m.court === c && (["called", "playing"].includes(m.status) || m.status === "completed" && m.finishedAt !== void 0 && dayMinute(d, m.finishedAt, localDay(now)) !== void 0 && m.finishedAt > now)));
-      ensure(court, "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
-      match.court = court;
-    }
-    if (d.competitionDays) match.scheduledDate = localDay(now);
-    match.status = "called";
-  });
-}
-
-// src/rank-draw.ts
-function rankPositions(size) {
-  let order = [1, 2];
-  while (order.length < size) {
-    const complement = 2 * order.length + 1;
-    order = order.flatMap((rank, i) => i % 2 ? [complement - rank, rank] : [rank, complement - rank]);
-  }
-  return order;
-}
-function rankOrder(entries, random = Math.random, useRanks = true) {
-  const seats = Array(entries.length).fill(void 0);
-  const seen = /* @__PURE__ */ new Set(), ranks = /* @__PURE__ */ new Set();
-  for (const e of entries) {
-    if (e.seed) {
-      ensure(Number.isSafeInteger(e.seed) && e.seed >= 1 && e.seed <= entries.length && !seen.has(e.seed), "\u30B7\u30FC\u30C9\u756A\u53F7\u306E\u91CD\u8907\u307E\u305F\u306F\u7BC4\u56F2\u5916\u3067\u3059");
-      seen.add(e.seed);
-      seats[e.seed - 1] = e;
-    }
-    if (useRanks && e.rank !== void 0) {
-      ensure(Number.isSafeInteger(e.rank) && e.rank >= 1 && e.rank <= entries.length, "\u30E9\u30F3\u30AF\u306F\u53C2\u52A0\u4EBA\u6570\u4EE5\u5185\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-      ensure(!ranks.has(e.rank), "\u30E9\u30F3\u30AF\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059: " + e.rank);
-      ranks.add(e.rank);
-    }
-  }
-  const remaining = entries.filter((e) => !e.seed);
-  const ranked2 = useRanks ? remaining.filter((e) => e.rank !== void 0).sort((a, b) => a.rank - b.rank) : [];
-  const deferred = [];
-  for (const e of ranked2) {
-    if (seats[e.rank - 1]) deferred.push(e);
-    else seats[e.rank - 1] = e;
-  }
-  for (const e of deferred) seats[seats.findIndex((x) => !x)] = e;
-  const randomPool = remaining.filter((e) => !useRanks || e.rank === void 0);
-  for (let i = randomPool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [randomPool[i], randomPool[j]] = [randomPool[j], randomPool[i]];
-  }
-  let next = 0;
-  return seats.map((e) => e ?? randomPool[next++]);
-}
-
-// src/ranking-basis.ts
-function rankingSignature(t2, gid, rows) {
-  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid)), group = stage?.groups.find((g) => g.id === gid);
-  const ids = new Set(group?.entries || []);
-  return JSON.stringify({ stats: rows.map(({ id, played, wins, rate, gd, pd, rd }) => ({ id, played, wins, rate, gd, pd, rd })).sort((a, b) => a.id.localeCompare(b.id)), matches: t2.matches.filter((m) => (m.groupId === gid || m.stageId === stage?.source) && ids.has(m.left) && ids.has(m.right)).map((m) => ({ id: m.id, left: m.left, right: m.right, status: m.status, winner: m.winner, games: m.games, rubbers: m.rubbers })).sort((a, b) => a.id.localeCompare(b.id)) });
-}
-
-// src/engine.ts
-function addEvent(t2, name6, type, base = 21, wins = 2, deuce = true, cap = 30) {
-  ensure(name6.trim(), "\u7A2E\u76EE\u540D\u304C\u5FC5\u8981\u3067\u3059");
-  const e = { id: uid(), name: name6, type, rule: { base, wins, deuce, cap: deuce ? cap : base }, entries: [] };
-  t2.events.push(e);
-  return e;
-}
-function addEntry(t2, eid2, name6, club, players, seed = 0) {
-  const e = eventOf(t2, eid2);
-  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u53C2\u52A0\u8005\u8FFD\u52A0\u306F\u3067\u304D\u307E\u305B\u3093");
-  ensure(!e.entries.some((p2) => p2.players.length === players.length && p2.players.every((id) => players.includes(id))), "\u540C\u3058\u9078\u624B\u69CB\u6210\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
-  assertEntryEligibility(t2, e, players, name6);
-  const p = { id: uid(), name: name6, club, players, seed };
-  e.entries.push(p);
-  return p;
-}
-var shuffle = (a) => {
-  a = [...a];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-function ordered(entries, mode) {
-  return mode === "manual" ? [...entries] : mode === "seed" ? [...entries.filter((e) => e.seed > 0).sort((a, b) => a.seed - b.seed), ...shuffle(entries.filter((e) => !e.seed))] : shuffle(entries);
-}
-function newMatch(t2, s2, gid, left, right, round = 1, deps = []) {
-  ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
-  const m = { id: uid(), eventId: s2.eventId, stageId: s2.id, groupId: gid, number: (t2.matches.at(-1)?.number || 0) + 1, round, left, right, deps, games: [], winner: "", status: "waiting", court: 0, time: 0, duration: 20 };
-  t2.matches.push(m);
-  return m;
-}
-function drawInto(t2, eid2, kind, count = 1, mode = "seed", entries, source, name6, excludeClub = false) {
-  ensure(!excludeClub || kind === "league" && eventOf(t2, eid2).type !== "team", "\u540C\u30C1\u30FC\u30E0\u9664\u5916\u306F\u500B\u4EBA\u30EA\u30FC\u30B0\u304C\u5BFE\u8C61\u3067\u3059");
-  ensure(["league", "bracket"].includes(kind), "\u7D44\u5408\u305B\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  ensure(["manual", "seed", "random", "rank"].includes(mode), "\u632F\u308A\u5206\u3051\u65B9\u6CD5\u304C\u4E0D\u6B63\u3067\u3059");
-  const e = eventOf(t2, eid2);
-  const pool3 = entries ? entries.map((id) => {
-    const p = e.entries.find((p2) => p2.id === id);
-    ensure(p, "\u53C2\u52A0\u8005\u4E0D\u660E");
-    return p;
-  }) : e.entries;
-  ensure(pool3.length >= 2 && pool3.length <= 512, "\u7D44\u5408\u305B\u306F2\u301C512\u7D44\u3067\u3059");
-  ensure(new Set(pool3.map((p) => p.id)).size === pool3.length, "\u53C2\u52A0ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  ensure(pool3.every((p) => !p.players.some((id) => id.startsWith("TEAM-PENDING-"))), "\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u3092\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
-  const players = pool3.flatMap((p) => p.players);
-  assertEntryEligibility(t2, e, players);
-  ensure(new Set(players).size === players.length, "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u306E\u53C2\u52A0\u67A0\u306B\u3044\u307E\u3059");
-  ensure(!t2.stages.some((s3) => s3.eventId === eid2 && !source), "\u521D\u671F\u7D44\u5408\u305B\u306F\u4F5C\u6210\u6E08\u307F\u3067\u3059");
-  ensure(Number.isInteger(count) && count >= 1 && count <= Math.floor(pool3.length / 2), "\u5404\u30EA\u30FC\u30B02\u7D44\u4EE5\u4E0A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (source) ensure(t2.stages.some((s3) => s3.id === source && s3.eventId === eid2), "\u9032\u51FA\u5143\u30B9\u30C6\u30FC\u30B8\u304C\u4E0D\u6B63\u3067\u3059");
-  if (name6 !== void 0) ensure(typeof name6 === "string" && name6.trim() && name6.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
-  let planned = 0;
-  if (kind === "league" && !excludeClub) {
-    const q = Math.floor(pool3.length / count), r = pool3.length % count;
-    planned = r * (q + 1) * q / 2 + (count - r) * q * (q - 1) / 2;
-  } else if (kind === "bracket") {
-    for (let i = 0; i < count; i++) {
-      const n2 = Math.floor(pool3.length / count) + (i < pool3.length % count ? 1 : 0);
-      planned += n2 - 1;
-    }
-  }
-  ensure(t2.matches.length + planned <= 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059\u3002\u30EA\u30FC\u30B0\u3092\u5206\u5272\u3057\u3066\u304F\u3060\u3055\u3044");
-  const s2 = { id: uid(), eventId: eid2, kind, name: name6 || (source ? "\u6C7A\u52DD" : "\u4E88\u9078"), source, groups: [], ...excludeClub ? { excludeClub: true } : {} };
-  t2.stages.push(s2);
-  t2.matches.sort((a, b) => a.number - b.number);
-  const ps = kind === "bracket" && !source && ["rank", "seed"].includes(mode) ? rankOrder(pool3, Math.random, mode === "rank") : ordered(pool3, mode === "rank" ? "seed" : mode);
-  if (kind === "league") {
-    s2.groups = Array.from({ length: count }, (_2, i) => ({ id: uid(), name: `${s2.name} ${i + 1}\u7D44`, entries: [] }));
-    ps.forEach((p, i) => {
-      const row = Math.floor(i / count), col = i % count;
-      s2.groups[row % 2 ? count - 1 - col : col].entries.push(p.id);
-    });
-    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
-  } else {
-    s2.groups = Array.from({ length: count }, (_2, i) => ({ id: uid(), name: count === 1 ? s2.name : s2.name + " " + (i + 1) + "\u7D44", entries: [] }));
-    ps.forEach((p, i) => s2.groups[i % count].entries.push(p.id));
-    for (const g of s2.groups) {
-      let size = 2;
-      while (size < g.entries.length) size *= 2;
-      const slots = rankPositions(size).map((n2) => g.entries[n2 - 1] || "");
-      buildBracketGroup(t2, s2, g, slots);
-    }
-    propagate(t2, s2.id);
-    numberBracket(t2, s2.id);
-    if (mode === "rank") s2.rankDraw = true;
-  }
-  return s2;
-}
-function commitDraws(t2, draft) {
-  const stages = new Set(t2.stages.map((s2) => s2.id)), matches = new Map(t2.matches.map((m) => [m.id, m]));
-  t2.stages.push(...draft.stages.filter((s2) => !stages.has(s2.id)));
-  t2.matches = draft.matches.map((m) => matches.get(m.id) || m);
-}
-function draw(t2, eid2, kind, count = 1, mode = "seed", entries, source, name6, excludeClub = false) {
-  validate(t2);
-  assertNoPendingPairs(eventOf(t2, eid2));
-  const draft = structuredClone(t2), stage = drawInto(draft, eid2, kind, count, mode, entries, source, name6, excludeClub);
-  validate(draft);
-  commitDraws(t2, draft);
-  return t2.stages.find((s2) => s2.id === stage.id);
-}
-function numberBracket(t2, sid2) {
-  const matches = t2.matches.filter((m) => m.stageId === sid2).sort((a, b) => a.round - b.round || a.number - b.number);
-  let number = 0;
-  for (const m of matches) {
-    if (m.status === "bye") delete m.bracketNo;
-    else m.bracketNo = ++number;
-  }
-}
-function buildBracketGroup(t2, s2, g, slots) {
-  const old = t2.matches.filter((m) => m.groupId === g.id);
-  const byNode = new Map(old.map((m) => [m.node, m]));
-  const active = /* @__PURE__ */ new Map();
-  const make = [];
-  for (const [i, id] of slots.entries()) if (id) active.set(slots.length + i, { player: id });
-  for (let lane = slots.length / 2, round = 1; lane >= 1; lane /= 2, round++) {
-    for (let node = lane; node < lane * 2; node++) {
-      const a = active.get(node * 2), b = active.get(node * 2 + 1);
-      if (!a || !b) {
-        if (a || b) active.set(node, a || b);
-        continue;
-      }
-      const id = byNode.get(node)?.id ?? uid();
-      make.push({ node, round, left: a.player ?? "", right: b.player ?? "", feeds: [a.match ?? "", b.match ?? ""], id });
-      active.set(node, { match: id });
-    }
-  }
-  const newNodes = new Set(make.map((m) => m.node));
-  ensure(!old.some((m) => (m.court || m.displayNumber) && !newNodes.has(m.node)), "\u5272\u5F53\u6E08\u307F\u30FB\u63A1\u756A\u6E08\u307F\u306E\u67A0\u3092\u89E3\u9664\u3057\u3066\u304B\u3089\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044");
-  let last2 = t2.matches.reduce((max3, m) => Math.max(max3, m.number), 0);
-  t2.matches = t2.matches.filter((m) => m.groupId !== g.id);
-  for (const n2 of make) {
-    const m = byNode.get(n2.node);
-    const existing = m ? { ...m } : void 0;
-    if (existing) delete existing.rubbers;
-    t2.matches.push({
-      ...existing,
-      id: n2.id,
-      eventId: s2.eventId,
-      stageId: s2.id,
-      groupId: g.id,
-      number: m?.number ?? ++last2,
-      round: n2.round,
-      node: n2.node,
-      left: n2.left,
-      right: n2.right,
-      feeds: n2.feeds,
-      deps: n2.feeds.filter(Boolean),
-      games: [],
-      winner: "",
-      status: "waiting",
-      court: m?.court ?? 0,
-      time: m?.time ?? 0,
-      duration: m?.duration ?? 20
-    });
-  }
-  g.slots = [...slots];
-}
-function propagate(t2, sid2) {
-  const matches = t2.matches.filter((m) => m.stageId === sid2);
-  const byId = new Map(matches.map((m) => [m.id, m]));
-  for (const m of matches.sort((a, b) => a.round - b.round)) {
-    for (const side of [0, 1]) {
-      const id = feeder(m, side);
-      if (id) {
-        const d = byId.get(id);
-        m[side === 0 ? "left" : "right"] = finished(d) ? d.winner : "";
-      }
-    }
-    if (!m.feeds && (!m.deps.length || m.deps.every((id) => finished(byId.get(id)))) && !!m.left !== !!m.right) {
-      m.status = "bye";
-      m.winner = m.left || m.right;
-    }
-  }
-}
-function descendants(t2, id) {
-  const out = [];
-  const todo = [id];
-  while (todo.length) {
-    const at = todo.shift();
-    for (const m of t2.matches.filter((m2) => m2.deps.includes(at))) {
-      out.push(m);
-      todo.push(m.id);
-    }
-  }
-  return out;
-}
-function guardCorrection(t2, m, updateFinals = false) {
-  ensure(!descendants(t2, m.id).some((n2) => finished(n2) || protectedFixture(n2)), "\u52DD\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5F8C\u7D9A\u8A66\u5408\u3092\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u53D6\u6D88\u3057\u3066\u304B\u3089\u3001\u5143\u306E\u8A66\u5408\u3092\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (!updateFinals) ensure(!t2.stages.some((s2) => s2.source === m.stageId), "\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306E\u4E88\u9078\u8A02\u6B63\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-}
-function updateQualifications(t2, sourceId) {
-  const source = t2.stages.find((s2) => s2.id === sourceId);
-  const stages = t2.stages.filter((s2) => s2.source === sourceId);
-  let changed = false;
-  for (const stage of stages) {
-    const rule2 = stage.qualification;
-    ensure(rule2, "\u65E7\u7248\u306E\u6C7A\u52DD\u306F\u9032\u51FA\u6761\u4EF6\u3092\u518D\u8A08\u7B97\u3067\u304D\u307E\u305B\u3093\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-    const next = "slots" in rule2 ? rule2.slots.map((slot) => resolveFinalSlot(t2, slot)) : qualifiedGroups(t2, source).flatMap((rows, i) => {
-      if (rule2.place !== void 0) {
-        ensure(!rows.some((r) => r.tied), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-        return rows.filter((r) => r.rank === rule2.place).map((r) => r.id);
-      }
-      const count = rule2.counts[i];
-      ensure(!(rows[count] && rows[count - 1].rank === rows[count].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      return rows.slice(0, count).map((r) => r.id);
-    });
-    ensure(next.length === rule2.previous.length && next.every((id) => !!id) && new Set(next).size === next.length, "\u8A02\u6B63\u5F8C\u306E\u9032\u51FA\u8005\u306B\u6B20\u843D\u3084\u91CD\u8907\u304C\u3042\u308A\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u67A0\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-    if (next.every((id, i) => id === rule2.previous[i])) continue;
-    const matches = t2.matches.filter((n2) => n2.stageId === stage.id);
-    ensure(!stage.locked && !t2.stages.some((s2) => s2.source === stage.id) && matches.every((n2) => !protectedFixture(n2)), "\u6C7A\u52DD\u9032\u51FA\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-    changed = true;
-    const mapping = new Map(rule2.previous.map((id, i) => [id, next[i]]));
-    const replace = (id) => mapping.get(id) ?? id;
-    for (const g of stage.groups) {
-      g.entries = g.entries.map(replace);
-      if (g.slots) g.slots = g.slots.map(replace);
-    }
-    for (const m of matches) {
-      const left = replace(m.left), right = replace(m.right);
-      if (left !== m.left || right !== m.right) delete m.rubbers;
-      m.left = left;
-      m.right = right;
-      m.winner = replace(m.winner);
-    }
-    rule2.previous = next;
-  }
-  if (changed && t2.matches.some((m) => m.court > 0)) validateSchedule(t2);
-}
-function scoreInto(t2, id, games2, walkover = "") {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && m.left && m.right, "\u5BFE\u6226\u8005\u304C\u672A\u78BA\u5B9A\u3067\u3059");
-  ensure(walkover || eventOf(t2, m.eventId).type !== "team", "\u56E3\u4F53\u6226\u306F\u30AA\u30FC\u30C0\u30FC\u5185\u8A33\u304B\u3089\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const win = walkover ? (ensure([m.left, m.right].includes(walkover), "\u4E0D\u6226\u52DD\u8005\u304C\u4E0D\u6B63"), walkover) : m[result(games2, eventOf(t2, m.eventId).rule)];
-  const changed = m.status !== "completed" || m.winner !== win;
-  if (changed) {
-    guardCorrection(t2, m, true);
-    for (const d of descendants(t2, m.id)) delete d.rubbers;
-  }
-  delete m.decision;
-  delete m.termination;
-  delete m.retirementGames;
-  m.draw = false;
-  m.walkover = !!walkover;
-  m.finishedAt = m.status === "completed" && m.finishedAt !== void 0 ? m.finishedAt : Date.now();
-  if (walkover) m.rubbers = void 0;
-  m.games = walkover ? [] : games2;
-  m.winner = win;
-  m.status = "completed";
-  if (walkover) t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "walkover:" + id, revision: t2.revision + 1 });
-  propagate(t2, m.stageId);
-  if (changed) updateQualifications(t2, m.stageId);
-}
-function cancelInto(t2, id) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u8A66\u5408\u306A\u3057");
-  guardCorrection(t2, m);
-  ensure(m.status !== "bye", "BYE\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
-  delete m.decision;
-  delete m.termination;
-  delete m.retirementGames;
-  m.games = [];
-  m.draw = false;
-  m.walkover = false;
-  m.finishedAt = void 0;
-  m.startedAt = void 0;
-  m.winner = "";
-  m.status = "waiting";
-  m.rubbers = void 0;
-  for (const d of descendants(t2, id)) {
-    d.status = "waiting";
-    d.winner = "";
-    d.games = [];
-    delete d.rubbers;
-  }
-  propagate(t2, m.stageId);
-}
-function standings(t2, gid, applyRuling = true) {
-  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
-  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
-  const ids = s2.groups.find((g) => g.id === gid).entries;
-  const pair = (a, b) => [a, b].sort().join("|");
-  const ms = /* @__PURE__ */ new Map();
-  if (s2.source && t2.stages.find((p) => p.id === s2.source)?.kind === "league") t2.matches.filter((m) => m.stageId === s2.source && finished(m) && ids.includes(m.left) && ids.includes(m.right)).forEach((m) => {
-    const k = pair(m.left, m.right);
-    ensure(!ms.has(k), "\u4E88\u9078\u7D50\u679C\u304C\u91CD\u8907");
-    ms.set(k, m);
-  });
-  t2.matches.filter((m) => m.groupId === gid && finished(m)).forEach((m) => ms.set(pair(m.left, m.right), m));
-  const e = eventOf(t2, s2.eventId);
-  const criteria = e.type === "team" ? e.team?.ranking || ["rate", "rubber", "game", "point"] : ["rate", "game", "point"];
-  const rows = ids.map((id) => {
-    let played = 0, wins = 0, draws = 0, gf = 0, ga = 0, pf = 0, pa = 0, rd = 0;
-    for (const m of ms.values()) {
-      if (m.left !== id && m.right !== id) continue;
-      played++;
-      if (m.draw) draws++;
-      else if (m.winner === id) wins++;
-      const left = m.left === id;
-      const rs = (m.rubbers || []).filter((r) => r.winner);
-      rd += rs.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : -1), 0);
-      const games2 = e.type === "team" ? rs.flatMap((r) => r.games) : m.games;
-      for (const g of games2) {
-        const a = g[left ? 0 : 1], b = g[left ? 1 : 0];
-        pf += a;
-        pa += b;
-        a > b ? gf++ : ga++;
-      }
-    }
-    return { id, played, wins, draws, losses: played - wins - draws, gf, ga, pf, pa, rate: played ? (wins + draws * (e.team?.drawValue ?? 0.5)) / played : 0, gd: gf - ga, pd: pf - pa, rd, rank: 0, tied: false };
-  });
-  const value2 = (r, key4) => key4 === "rate" ? r.rate : key4 === "rubber" ? r.rd : key4 === "game" ? r.gd : r.pd;
-  const cmp = (a, b) => {
-    for (const k of criteria) {
-      const d = value2(b, k) - value2(a, k);
-      if (d) return d;
-    }
-    return 0;
-  };
-  rows.sort(cmp);
-  rows.forEach((r, i) => {
-    r.rank = i && !cmp(r, rows[i - 1]) ? rows[i - 1].rank : i + 1;
-    r.tied = rows.some((o) => o !== r && !cmp(r, o));
-  });
-  if (applyRuling) {
-    const basis = rankingSignature(t2, gid, rows);
-    const ruling = t2.rulings?.find((r) => r.groupId === gid && !r.cancelled && r.basis === basis);
-    if (ruling) {
-      rows.sort((a, b) => ruling.order.indexOf(a.id) - ruling.order.indexOf(b.id));
-      rows.forEach((r, i) => {
-        r.rank = i + 1;
-        r.tied = false;
-      });
-    }
-  }
-  return rows;
-}
-function qualifiedGroups(t2, s2) {
-  ensure(!s2.exchange, "\u4EA4\u6D41\u6226\u304B\u3089\u306E\u9032\u51FA\u306F\u3067\u304D\u307E\u305B\u3093");
-  const groups = s2.groups.map((g) => {
-    if (s2.kind === "league") {
-      const expected = g.entries.reduce((n2, id, i) => n2 + g.entries.slice(i + 1).filter((other) => !s2.excludeClub || opposing(entryOf(t2, id), entryOf(t2, other))).length, 0);
-      ensure(t2.matches.filter((m) => m.groupId === g.id).length === expected, "\u4E88\u9078\u306E\u8A66\u5408\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059");
-      return standings(t2, g.id);
-    }
-    const ms = t2.matches.filter((m) => m.groupId === g.id && m.status === "completed").sort((a, b) => b.round - a.round);
-    ensure(ms.length && ms.every((m) => m.winner), "\u52DD\u8005\u304C\u78BA\u5B9A\u3057\u3066\u3044\u307E\u305B\u3093");
-    const final = ms[0];
-    return [{ id: final.winner, rank: 1, tied: false }, ...ms.map((m) => ({ id: m.winner === m.left ? m.right : m.left, rank: 2 ** (final.round - m.round) + 1, tied: false }))];
-  });
-  return groups;
-}
-function promoteInto(t2, sid2, top, kind, byRank = false) {
-  ensure(["league", "bracket"].includes(kind) && typeof byRank === "boolean", "\u6C7A\u52DD\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2 && !s2.exchange, "\u6C7A\u52DD\u306E\u9032\u51FA\u5143\u306B\u4EA4\u6D41\u6226\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093");
-  ensure(!t2.stages.some((x) => x.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
-  ensure(s2.groups.length && t2.matches.filter((m) => m.stageId === sid2).every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-  const counts = Array.isArray(top) ? top : s2.groups.map(() => top);
-  ensure(counts.length === s2.groups.length && counts.every((n2) => Number.isInteger(n2) && n2 > 0), "\u9032\u51FA\u6570\u304C\u4E0D\u6B63");
-  const groups = qualifiedGroups(t2, s2);
-  for (const [i, r] of groups.entries()) {
-    const n2 = counts[i];
-    ensure(n2 <= r.length, "\u9032\u51FA\u4EBA\u6570\u304C\u591A\u3059\u304E\u307E\u3059");
-    ensure(byRank ? !r.some((x) => x.tied) : !(r[n2] && r[n2 - 1].rank === r[n2].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u81EA\u52D5\u9032\u51FA\u3092\u505C\u6B62\u3057\u307E\u3057\u305F");
-  }
-  const plans = byRank ? Array.from({ length: Math.max(...groups.map((r) => r.length)) }, (_2, i) => ({ ids: groups.flatMap((r) => r.filter((x) => x.rank === i + 1).map((x) => x.id)), kind: "league", name: `${i + 1}\u4F4D\u6C7A\u52DD`, mode: "manual", place: i + 1 })).filter((p) => p.ids.length >= 2) : [{ ids: groups.flatMap((r, i) => r.slice(0, counts[i]).map((x) => x.id)), kind, name: "\u6C7A\u52DD", mode: "seed" }];
-  ensure(plans.length, "\u751F\u6210\u3067\u304D\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
-  let additional = 0;
-  for (const p of plans) {
-    ensure(p.ids.length >= 2 && p.ids.length <= 512 && new Set(p.ids).size === p.ids.length, "\u6C7A\u52DD\u9032\u51FA\u8005\u6570\u30FB\u91CD\u8907\u304C\u4E0D\u6B63");
-    const players = p.ids.flatMap((id) => entryOf(t2, id).players);
-    ensure(new Set(players).size === players.length, "\u6C7A\u52DD\u3067\u540C\u4E00\u9078\u624B\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-    if (p.kind === "league") additional += p.ids.length * (p.ids.length - 1) / 2;
-    else additional += p.ids.length - 1;
-  }
-  ensure(t2.matches.length + additional <= 5e4, "\u6C7A\u52DD\u5168\u4F53\u306E\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
-  for (const p of plans) {
-    const stage = drawInto(t2, s2.eventId, p.kind, 1, p.mode, p.ids, sid2, p.name);
-    stage.qualification = { previous: p.ids, counts, place: p.place };
-  }
-}
-function promote(t2, sid2, top, kind, byRank = false) {
-  validate(t2);
-  const draft = structuredClone(t2);
-  promoteInto(draft, sid2, top, kind, byRank);
-  validate(draft);
-  commitDraws(t2, draft);
-}
-function moveEntryInto(t2, sid2, pid, target) {
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !t2.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))) && !t2.stages.some((x) => x.source === sid2), "\u958B\u59CB\u524D\u306E\u30EA\u30FC\u30B0\u3060\u3051\u8ABF\u6574\u3067\u304D\u307E\u3059");
-  const dst = s2.groups.find((g) => g.id === target);
-  ensure(dst, "\u79FB\u52D5\u5148\u306A\u3057");
-  const src2 = s2.groups.find((g) => g.entries.includes(pid));
-  ensure(src2 && src2.entries.length > 2 && src2 !== dst, "\u79FB\u52D5\u5143\u306F3\u7D44\u4EE5\u4E0A\u5FC5\u8981\u3067\u3059");
-  src2.entries = src2.entries.filter((x) => x !== pid);
-  dst.entries.push(pid);
-  t2.matches = t2.matches.filter((m) => m.stageId !== sid2).sort((a, b) => a.number - b.number);
-  for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
-}
-function teamOrderInto(t2, id, orders) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && m.left && m.right, "\u56E3\u4F53\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(!finished(m) && !["called", "playing"].includes(m.status) && !m.rubbers?.some((r) => r.games.length), "\u5F97\u70B9\u5165\u529B\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  const tr = eventOf(t2, m.eventId).team;
-  if (tr) ensure(orders.length === tr.rubbers, "\u898F\u5B9A\u306E\u5BFE\u6226\u672C\u6570\u3068\u7570\u306A\u308A\u307E\u3059");
-  for (const side of ["left", "right"]) {
-    const counts = /* @__PURE__ */ new Map();
-    orders.forEach((o, i) => {
-      if (tr) ensure(o[side].length === tr.orderSizes[i], "S/D\u306E\u9806\u756A\u304C\u7570\u306A\u308A\u307E\u3059");
-      for (const p of o[side]) {
-        ensure(p, i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        checkTeamEligibility(tr, p);
-        const count = (counts.get(p) || 0) + 1;
-        ensure(count <= (tr?.maxAppearances || 9), i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u30C1\u30FC\u30E0\u3067\u9078\u624B\u304C\u51FA\u5834\u56DE\u6570\u306E\u4E0A\u9650" + (tr?.maxAppearances || 9) + "\u672C\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-        counts.set(p, count);
-      }
-    });
-  }
-  ensure(orders.length >= 1 && orders.length <= 9 && (tr || orders.length % 2 === 1), "\u56E3\u4F53\u672C\u6570\u306F\u8A2D\u5B9A\u3057\u305F1\u301C9\u672C\u3067\u3059");
-  m.rubbers = orders.map((o) => {
-    ensure(o.left.length >= 1 && o.left.length <= 2 && o.left.length === o.right.length && new Set(o.left).size === o.left.length && new Set(o.right).size === o.right.length, "\u30AA\u30FC\u30C0\u30FC\u4EBA\u6570\u304C\u4E0D\u6B63");
-    ensure(o.left.every((p) => entryOf(t2, m.left).players.includes(p)) && o.right.every((p) => entryOf(t2, m.right).players.includes(p)), "\u767B\u9332\u9078\u624B\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
-    return { ...o, games: [], winner: "" };
-  });
-}
-function refreshTeam(t2, m, priorStatus) {
-  const tr = eventOf(t2, m.eventId).team, rs = m.rubbers;
-  const a = rs.filter((r) => r.winner === "left").length, b = rs.filter((r) => r.winner === "right").length;
-  const complete = rs.every((r) => r.winner), tie = complete && a === b, bracket = t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", pending = tie && bracket && tr?.tieBreak === "manual";
-  ensure(!tie || pending || tr?.allowDraw === true, "\u56E3\u4F53\u304C\u540C\u70B9\u3067\u3059\u3002\u5F15\u5206\u3051\u3092\u8A31\u53EF\u3059\u308B\u5927\u4F1A\u898F\u5B9A\u304B\u3001\u5225\u9014\u306E\u6C7A\u7740\u898F\u5B9A\u304C\u5FC5\u8981\u3067\u3059");
-  ensure(!tie || !bracket || pending, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306F\u5F15\u5206\u3051\u3067\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002\u5927\u4F1A\u898F\u5B9A\u306B\u5F93\u3063\u3066\u6C7A\u7740\u5F8C\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const won = (tr?.mode !== "all" || complete) && Math.max(a, b) > rs.length / 2, draw2 = tie && !pending, ended = won || draw2;
-  delete m.decision;
-  m.draw = draw2;
-  m.walkover = false;
-  m.winner = won ? a > b ? m.left : m.right : "";
-  m.status = ended ? "completed" : ["called", "playing"].includes(priorStatus) ? priorStatus : "waiting";
-  m.finishedAt = ended ? priorStatus === "completed" ? m.finishedAt : Date.now() : void 0;
-  propagate(t2, m.stageId);
-}
-function teamScoreInto(t2, id, index, games2) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index], "\u30AA\u30FC\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093");
-  guardCorrection(t2, m);
-  const priorStatus = m.status, w = result(games2, eventOf(t2, m.eventId).rule), tr = eventOf(t2, m.eventId).team;
-  ensure(tr?.mode !== "first" || !m.winner || m.rubbers[index].games.length, "\u5148\u53D6\u5236\u306E\u52DD\u6557\u306F\u78BA\u5B9A\u6E08\u307F\u3067\u3059");
-  m.rubbers[index].games = games2;
-  m.rubbers[index].winner = w;
-  refreshTeam(t2, m, priorStatus);
-}
-function teamCancelRubberInto(t2, id, index) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index]?.games.length, "\u53D6\u6D88\u3067\u304D\u308B\u5185\u8A33\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093");
-  guardCorrection(t2, m);
-  const priorStatus = m.status;
-  m.rubbers[index].games = [];
-  m.rubbers[index].winner = "";
-  refreshTeam(t2, m, priorStatus);
-}
-function compare(a, b) {
-  ensure(a.origin === b.origin, "\u5225\u5927\u4F1A\u3067\u3059\uFF08\u7531\u6765ID\u4E0D\u4E00\u81F4\uFF09");
-  const diff = [];
-  const check2 = (item, main, sub) => {
-    if (JSON.stringify(main) !== JSON.stringify(sub)) diff.push({ item, main, sub });
-  };
-  const progressSettings = (t2) => ({
-    courts: t2.courts,
-    rest: t2.restMinutes,
-    mode: t2.scheduleMode,
-    playerRest: [...t2.playerRest ?? []].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
-  });
-  const fixture2 = (t2, m) => m && {
-    number: m.number,
-    displayNumber: m.displayNumber,
-    left: m.left,
-    right: m.right,
-    winner: m.winner,
-    draw: m.draw || false,
-    decision: m.decision,
-    startedAt: m.startedAt,
-    finishedAt: m.finishedAt,
-    games: m.games,
-    termination: m.termination,
-    retirementGames: m.retirementGames,
-    status: m.status,
-    rubbers: m.rubbers,
-    scheduledDate: plannedDate(t2, m) ?? "",
-    court: m.court,
-    time: m.time,
-    duration: m.duration,
-    queueOrder: m.queueOrder,
-    manualSchedule: !!m.manualSchedule,
-    referee: m.referee ?? ""
-  };
-  check2("\u7DCF\u8A66\u5408\u6570", a.matches.length, b.matches.length);
-  check2("\u9032\u884C\u8A2D\u5B9A", progressSettings(a), progressSettings(b));
-  check2("\u958B\u50AC\u65E5\u7A0B", a.competitionDays ?? [], b.competitionDays ?? []);
-  check2("\u5165\u529B\u6E08\u307F\u8A66\u5408\u6570", a.matches.filter(finished).length, b.matches.filter(finished).length);
-  const byIdA = new Map(a.matches.map((m) => [m.id, m]));
-  const byIdB = new Map(b.matches.map((m) => [m.id, m]));
-  for (const id of /* @__PURE__ */ new Set([...byIdA.keys(), ...byIdB.keys()])) {
-    const x = byIdA.get(id), y = byIdB.get(id);
-    const label3 = x ? matchNumber(x, a) : matchNumber(y, b);
-    check2(`\u8A66\u5408 ${label3} / ${id}`, fixture2(a, x), fixture2(b, y));
-  }
-  check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
-  for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
-    for (const g of s2.groups) {
-      if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
-    }
-  }
-  return diff;
-}
-function terminateMatch(t2, id, winner, kind, played = []) {
-  return atomicMutation(t2, (d) => {
-    scoreInto(d, id, [], winner);
-    const m = d.matches.find((x) => x.id === id);
-    m.termination = kind;
-    if (played.length) m.retirementGames = structuredClone(played);
-  });
-}
-function score(t2, id, games2, walkover = "") {
-  return atomicMutation(t2, (d) => scoreInto(d, id, games2, walkover));
-}
-function cancel(t2, id) {
-  return atomicMutation(t2, (d) => cancelInto(d, id));
-}
-function teamScore(t2, id, index, games2) {
-  return atomicMutation(t2, (d) => teamScoreInto(d, id, index, games2));
-}
-function teamCancelRubber(t2, id, index) {
-  return atomicMutation(t2, (d) => teamCancelRubberInto(d, id, index));
-}
-function teamOrder(t2, id, orders) {
-  return atomicMutation(t2, (d) => teamOrderInto(d, id, orders));
-}
-function moveEntry(t2, sid2, pid, target) {
-  return atomicMutation(t2, (d) => moveEntryInto(d, sid2, pid, target));
-}
-function teamDecideInto(t2, id, winner, reason2) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && eventOf(t2, m.eventId).team?.tieBreak === "manual" && t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", "\u624B\u52D5\u6C7A\u7740\u3092\u8A2D\u5B9A\u3057\u305F\u56E3\u4F53\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  guardCorrection(t2, m);
-  ensure(typeof reason2 === "string" && reason2.trim() && reason2.length <= 1e3, "\u6C7A\u7740\u7406\u7531\u3068\u5927\u4F1A\u898F\u5B9A\u306E\u6839\u62E0\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\uFF081000\u6587\u5B57\u4EE5\u5185\uFF09");
-  ensure(winner === m.left || winner === m.right, "\u6C7A\u7740\u52DD\u8005\u304C\u5BFE\u6226\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
-  const rs = m.rubbers;
-  ensure(rs && rs.length > 0 && rs.every((r) => r.winner) && rs.filter((r) => r.winner === "left").length === rs.filter((r) => r.winner === "right").length, "\u5168\u672C\u304C\u540C\u70B9\u3067\u7D42\u4E86\u3057\u305F\u56E3\u4F53\u8A66\u5408\u306E\u307F\u6C7A\u7740\u3092\u5165\u529B\u3067\u304D\u307E\u3059");
-  const before = structuredClone(m), at = (/* @__PURE__ */ new Date()).toISOString();
-  m.decision = { winner, reason: reason2.trim(), at, basis: JSON.stringify(rs) };
-  m.draw = false;
-  m.walkover = false;
-  m.winner = winner;
-  m.finishedAt = m.status === "completed" ? m.finishedAt : Date.now();
-  m.status = "completed";
-  propagate(t2, m.stageId);
-  (t2.corrections ??= []).push({ at, matchId: id, reason: "\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), before, after: structuredClone(m) });
-  t2.history.push({ at, op: uid(), action: "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), revision: t2.revision + 1 });
-}
-function teamDecide(t2, id, winner, reason2) {
-  return atomicMutation(t2, (d) => teamDecideInto(d, id, winner, reason2));
-}
-function swapEntries(t2, sid2, first, second) {
-  return atomicMutation(t2, (d) => {
-    const s2 = d.stages.find((x) => x.id === sid2);
-    ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !d.stages.some((x) => x.source === sid2), "\u7DE8\u96C6\u3067\u304D\u308B\u4E88\u9078\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
-    ensure(!d.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))), "\u8A66\u5408\u958B\u59CB\u5F8C\u306F\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093");
-    const a = s2.groups.find((g) => g.entries.includes(first)), b = s2.groups.find((g) => g.entries.includes(second));
-    ensure(a && b && first !== second, "\u4EA4\u63DB\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
-    const ai = a.entries.indexOf(first), bi = b.entries.indexOf(second);
-    a.entries[ai] = second;
-    b.entries[bi] = first;
-    d.matches = d.matches.filter((m) => m.stageId !== sid2);
-    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(d, g.entries[i]), entryOf(d, g.entries[j]))) newMatch(d, s2, g.id, g.entries[i], g.entries[j]);
-  });
-}
-function removeEntry(t2, eid2, id) {
-  return atomicMutation(t2, (d) => {
-    const e = eventOf(d, eid2);
-    ensure(!d.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u524A\u9664\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u5148\u306B\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(e.entries.some((p) => p.id === id), "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-    e.entries = e.entries.filter((p) => p.id !== id);
-  });
-}
-function promoteMatchSlots(t2, sid2, slots, name6 = "\u6C7A\u52DD\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8") {
-  return atomicMutation(t2, (d) => {
-    const source = d.stages.find((s2) => s2.id === sid2);
-    ensure(source?.kind === "bracket", "\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(!d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
-    ensure(slots.length >= 2 && slots.length <= 512, "\u6C7A\u52DD\u306E\u53C2\u52A0\u8005\u67A0\u306F2\u301C512\u3067\u3059");
-    const matches = new Map(d.matches.filter((m) => m.stageId === sid2).map((m) => [m.id, m]));
-    ensure([...matches.values()].every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-    const refs = /* @__PURE__ */ new Set();
-    const ids = slots.map(({ matchId, side }) => {
-      ensure(side === "winner" || side === "loser", "\u9032\u51FA\u6761\u4EF6\u304C\u4E0D\u6B63");
-      ensure(!refs.has(matchId + side), "\u540C\u4E00\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      refs.add(matchId + side);
-      const m = matches.get(matchId);
-      ensure(m?.status === "completed" && m.winner && m.left && m.right, "\u9032\u51FA\u5143\u306E\u5BFE\u6226\u7D50\u679C\u304C\u672A\u78BA\u5B9A\u3067\u3059");
-      return side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
-    });
-    ensure(new Set(ids).size === ids.length, "\u540C\u3058\u9078\u624B\u30FB\u30C1\u30FC\u30E0\u304C\u6C7A\u52DD\u306B\u91CD\u8907\u3057\u307E\u3059");
-    let size = 2;
-    while (size < ids.length) size *= 2;
-    const positions = rankPositions(size).map((n2) => n2 - 1);
-    const order = Array(ids.length);
-    positions.filter((i) => i < ids.length).forEach((i, slot) => order[i] = ids[slot]);
-    const stage = drawInto(d, source.eventId, "bracket", 1, "manual", order, sid2, name6);
-    stage.qualification = { previous: ids, slots: structuredClone(slots) };
-    return stage.id;
-  });
-}
-function saveFinalSlots(t2, sid2, slots) {
-  return atomicMutation(t2, (d) => {
-    const stage = d.stages.find((s2) => s2.id === sid2);
-    ensure(stage?.kind === "bracket" && !d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u751F\u6210\u524D\u306E\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    stage.finalSlots = slots.map((slot) => ({ ...slot }));
-  });
-}
-function resolveFinalSlot(t2, slot) {
-  const m = t2.matches.find((m2) => m2.id === slot.matchId);
-  if (!m || m.status !== "completed" || !m.winner) return void 0;
-  return slot.side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
-}
-
-// src/distribution-results.ts
-var resultPair = (a, b) => JSON.stringify([a, b].sort());
-function resultLines(m, id, e) {
-  if (id !== m.left && id !== m.right) throw Error("\u5BFE\u6226\u9078\u624B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-  if (m.status !== "completed") return ["\u672A\u78BA\u5B9A"];
-  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
-  const termination = terminationName(m);
-  if (m.termination || m.walkover) {
-    const status2 = m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover || m.termination === "walkover" ? "\u4E0D\u6226" : termination;
-    return [marker, status2, ...(m.retirementGames ?? []).map((g) => (left ? g : [g[1], g[0]]).join("-"))];
-  }
-  if (e.type === "team") {
-    const rubbers = m.rubbers ?? [], a = rubbers.filter((r) => r.winner === (left ? "left" : "right")).length, b = rubbers.filter((r) => r.winner === (left ? "right" : "left")).length;
-    return [marker, a + "-" + b, ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
-  }
-  return [marker, ...m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")), ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
-}
-function leagueResultProjection(t2, e, s2, g) {
-  const ids = g.entries, own = /* @__PURE__ */ new Map(), prior = /* @__PURE__ */ new Map(), members = new Set(ids);
-  const valid = (m) => m.status !== "bye" && members.has(m.left) && members.has(m.right) && m.left !== m.right;
-  if (s2.source && t2.stages.find((x) => x.id === s2.source)?.kind === "league") {
-    for (const m of t2.matches) if (m.stageId === s2.source && valid(m) && finished(m)) prior.set(resultPair(m.left, m.right), m);
-  }
-  for (const m of t2.matches) if (m.stageId === s2.id && m.groupId === g.id && valid(m)) own.set(resultPair(m.left, m.right), m);
-  const pairs = /* @__PURE__ */ new Map();
-  const entries = new Map(e.entries.map((x) => [x.id, x]));
-  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-    const a = ids[i], b = ids[j], key4 = resultPair(a, b), m = own.get(key4), p = prior.get(key4), excluded = !!(s2.excludeClub && entries.has(a) && entries.has(b) && !opposing(entries.get(a), entries.get(b)));
-    const result2 = m && finished(m) ? m : p;
-    pairs.set(key4, { result: result2, pending: m && !finished(m) ? m : void 0, carried: !!result2 && result2 === p, excluded: !m && !p && excluded });
-  }
-  const complete = [...pairs.values()].every((p) => p.excluded || !!p.result && !p.pending) && [...pairs.values()].some((p) => !!p.result);
-  const ranked2 = !s2.exchange || !!s2.exchange.ranked;
-  const ranks = new Map(ranked2 ? standings(t2, g.id).map((r) => [r.id, r]) : []);
-  return { pairs, complete, ranked: ranked2, ranks };
-}
-
-// src/distribution-layout.ts
-function paper(o) {
-  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
-}
-function lines(s2, size, width, measure) {
-  const result2 = [];
-  let line = "";
-  for (const c of s2) {
-    if (c === "\n" || line && measure(line + c, size) > width) {
-      result2.push(line);
-      line = "";
-    }
-    if (c !== "\n") line += c;
-  }
-  result2.push(line);
-  return result2;
-}
-function label(r, x, y, values2, size) {
-  for (const value2 of values2) {
-    r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
-    y += size + 2;
-  }
-}
-function rule(r, x, y, x2, y2, red = false) {
-  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
-}
-function report(id, eventId, stageId) {
-  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
-}
-
-// src/distribution-league.ts
-function entrant(t2, e, a, grades, right = false) {
-  const person = (name6, grade) => {
-    const digit = grades && grade?.normalize("NFKC").trim().match(/^(?:小学校|小学|小|中学校|中学|中|高等学校|高校|高)?\s*([1-6])(?:\s*年生?)?$/)?.[1];
-    const mark = digit ? "\u2460\u2461\u2462\u2463\u2464\u2465"[Number(digit) - 1] : "";
-    return right ? name6 + mark : mark + name6;
-  };
-  const members = a.players.map((id) => t2.roster?.find((p) => p.id === id));
-  if (e.type === "doubles" && members.length === 2 && members.every((p) => p)) {
-    const shared = members[0].club === members[1].club;
-    return { names: members.map((p) => person(p.name, p.grade) + (!shared && p.club ? "(" + p.club + ")" : "")), club: shared ? members[0].club || a.club : "" };
-  }
-  if (e.type === "doubles") {
-    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
-    if (pair.length === 2 && pair.every(Boolean)) return { names: pair.map((n2, i) => person(members[i]?.name || n2, members[i]?.grade)), club: a.club };
-  }
-  return { names: [person(a.name, e.type === "singles" ? a.grade || members[0]?.grade : void 0)], club: a.club };
-}
-function opponentHeadings(t2, e, ids) {
-  const entries = new Map(e.entries.map((a) => [a.id, a]));
-  const full = ids.map((id) => {
-    const a = entries.get(id);
-    if (!a) return ["\u672A\u78BA\u5B9A"];
-    if (e.type === "team") return [a.name];
-    if (e.type === "singles") return [a.name];
-    const members = a.players.map((id2) => t2.roster?.find((p) => p.id === id2));
-    if (members.length === 2 && members.every((p) => p)) return members.map((p) => p.name);
-    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
-    return pair.length === 2 && pair.every(Boolean) ? pair : [a.name];
-  });
-  const short = full.map((names) => e.type === "team" ? names : names.map((n2) => {
-    const parts2 = n2.trim().split(/\s+/u);
-    return parts2.length === 2 ? parts2[0] : n2;
-  }));
-  const key4 = (a) => a.map((n2) => n2.normalize("NFKC").replace(/\s/g, "")).join("\uFF0F");
-  const collision = (list, i) => list.some((v2, j) => j !== i && key4(v2) === key4(list[i]));
-  const expanded = short.map((v2, i) => collision(short, i) ? full[i] : v2);
-  const numbered = expanded.map((v2, i) => collision(expanded, i));
-  return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
-}
-function readableLabel(text2, width, measure, base = 9, min2 = 8) {
-  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
-  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
-  const rows = [];
-  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
-  for (const paragraph of text2.split("\n")) {
-    let rest = paragraph;
-    while (rest) {
-      const chars3 = [...rest];
-      let fit = 0;
-      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
-      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      if (fit === chars3.length) {
-        rows.push(rest);
-        break;
-      }
-      let cut = fit;
-      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
-        cut = j;
-        break;
-      }
-      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
-      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
-      rows.push(chars3.slice(0, cut).join(""));
-      rest = chars3.slice(cut).join("");
-    }
-  }
-  return { rows: rows.length ? rows : [""], size: min2 };
-}
-function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
-  const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
-  if (!ids.length) return [];
-  const headings2 = opponentHeadings(t2, e, ids);
-  const labels = ids.map((id, i) => {
-    const a = entries.get(id);
-    const v2 = a ? entrant(t2, e, a, grades) : { names: ["\u672A\u78BA\u5B9A"], club: "" };
-    return { ...v2, names: v2.names.map((n2, j) => j === 0 ? headings2[i].reference + n2 : n2) };
-  });
-  const fit = (text2, span) => readableLabel(text2, span, measure);
-  const stack = (names, span) => {
-    const items = names.map((n2) => fit(n2, span)), size = Math.min(...items.map((v2) => v2.size));
-    return { size, rows: names.flatMap((n2) => readableLabel(n2, span, measure, size, size).rows) };
-  };
-  function cellLabel(index, width) {
-    const v2 = labels[index], club = v2.club ? "(" + v2.club + ")" : "", span = width - 6;
-    if (v2.names.length === 1) {
-      const n2 = v2.names[0];
-      if (!club || measure(n2 + club, 8) <= span) return [{ x: 0, ...fit(n2 + club, span) }];
-      return [{ x: 0, ...stack([n2, club], span) }];
-    }
-    if (!club) return [{ x: 0, ...stack(v2.names, span) }];
-    const nameNeed2 = Math.max(...v2.names.map((n2) => measure(n2, 8)));
-    const clubWidth = Math.min(width * 0.45, measure(club, 9) + 2, width - nameNeed2 - 9);
-    if (clubWidth < Math.min(measure(club, 8), measure("\uFF08\u6240\u5C5E", 8))) return [{ x: 0, ...stack([...v2.names, club], span) }];
-    return [{ x: 0, ...stack(v2.names, width - clubWidth - 7) }, { x: width - clubWidth - 6, ...fit(club, clubWidth) }];
-  }
-  function headerLabel(index, width) {
-    return [{ x: 0, ...stack(headings2[index].names, width - 6) }];
-  }
-  const partHeight = (p) => p.rows.length * (p.size + 2);
-  function drawParts(r, parts2, x, y, height, width, center = false) {
-    for (const p of parts2) {
-      const top = y + (height - partHeight(p)) / 2;
-      if (center) {
-        p.rows.forEach((v2, i) => label(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
-      } else label(r, x + 3 + p.x, top, p.rows, p.size);
-    }
-  }
-  const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
-  const key4 = (a, b) => JSON.stringify([a, b].sort());
-  const numbers = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) if (m.groupId === g.id && m.status !== "bye") {
-    const k = key4(m.left, m.right);
-    numbers.set(k, [numbers.get(k), String(matchNumber(m, t2))].filter(Boolean).join(" / "));
-  }
-  if (s2.source) {
-    const members = new Set(ids);
-    for (const m of t2.matches) if (m.stageId === s2.source && finished(m) && members.has(m.left) && members.has(m.right)) {
-      const k = key4(m.left, m.right);
-      if (!numbers.has(k)) numbers.set(k, String(matchNumber(m, t2)) + "\uFF08\u4E88\u9078\uFF09");
-    }
-  }
-  const projection = results ? leagueResultProjection(t2, e, s2, g) : void 0;
-  const titleParts = [e.name, s2.name + " \uFF0F " + g.name, ...projection ? [projection.ranked ? projection.complete ? "\u7D50\u679C" : "\u66AB\u5B9A\u7D50\u679C" : "\u4EA4\u6D41\u6226\u7D50\u679C\uFF08\u9806\u4F4D\u306A\u3057\uFF09"] : []];
-  const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
-  const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
-  const summary = results ? [35, 33] : [26, 22], summaryW = summary[0] + summary[1];
-  const minCell = results ? Math.max(42, e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29) : e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29;
-  const half = (w - 10) / 2;
-  const preferredName = Math.min(e.type === "team" ? 160 : 145, Math.max(84, nameNeed + 6));
-  const halfCell = e.type === "team" ? Math.max(minCell, Math.min(76, headerNeed + 6)) : minCell;
-  const halfName = e.type === "team" ? Math.min(preferredName, 120) : 84;
-  const canHalf = ids.length * halfCell + halfName + summaryW <= half;
-  const target = canHalf ? half : w;
-  const nameW = Math.min(preferredName, Math.max(84, target - summaryW - ids.length * minCell));
-  const preferredCell = Math.min(e.type === "team" ? 112 : 74, Math.max(minCell, headerNeed + 6, 36));
-  const cell = Math.max(minCell, Math.min(preferredCell, (target - nameW - summaryW) / ids.length));
-  const count = Math.max(1, Math.floor((target - nameW - summaryW + 1e-5) / cell)), out = [];
-  for (let c = 0; c < ids.length; c += count) {
-    const cols = ids.slice(c, c + count), widths = [nameW, ...cols.map(() => cell), ...summary], width = widths.reduce((a, b) => a + b, 0);
-    const title3 = { x: 0, ...stack(titleParts, nameW - 6) };
-    const heads = cols.map((_2, j) => headerLabel(c + j, cell));
-    const stats = ["\u52DD\u6557", "\u9806\u4F4D"].map((v2, i) => ({ x: 0, ...fit(v2, summary[i] - 6) }));
-    const headH = Math.max(22, partHeight(title3) + 6, ...heads.flat().map((p) => partHeight(p) + 6), ...stats.map((p) => partHeight(p) + 6));
-    let start = 0;
-    while (start < ids.length) {
-      const r = report(JSON.stringify([s2.id, g.id, c, start]), e.id, s2.id);
-      r.groupId = g.id;
-      r.width = width;
-      r.columnWidths = widths;
-      let x = 0, y = 0;
-      rule(r, 0, y, width, y);
-      drawParts(r, [title3], 0, y, headH, nameW, true);
-      x += nameW;
-      heads.forEach((parts2) => {
-        drawParts(r, parts2, x, y, headH, cell, true);
-        x += cell;
-      });
-      stats.forEach((p, i) => {
-        drawParts(r, [p], x, y, headH, summary[i], true);
-        x += summary[i];
-      });
-      y += headH;
-      rule(r, 0, y, width, y);
-      let row = start;
-      for (; row < ids.length; row++) {
-        const nums = cols.map((other, j) => {
-          if (!projection) return lines(numbers.get(key4(ids[row], ids[c + j])) || "", 7, cell - 6, measure);
-          const pair = projection.pairs.get(key4(ids[row], other)), m = pair?.result ?? pair?.pending;
-          return m ? lines(String(matchNumber(m, t2)), 7, cell - 6, measure) : [];
-        });
-        const reserve = Math.max(20, 10 * (e.team?.rubbers ?? 2 * e.rule.wins - 1));
-        const scores = cols.map((other, j) => {
-          if (!projection || row === c + j) return [];
-          const pair = projection.pairs.get(key4(ids[row], other));
-          const values2 = pair?.result ? [...resultLines(pair.result, ids[row], e), ...pair.carried ? ["\u4E88\u9078"] : [], ...pair.pending ? ["\u518D\u8A66\u5408\u672A\u78BA\u5B9A"] : []] : [pair?.excluded ? "\u5BFE\u8C61\u5916" : pair?.pending ? "\u672A\u78BA\u5B9A" : "\u672A\u8A2D\u5B9A"];
-          return values2.flatMap((v2) => lines(v2, 8, cell - 6, measure));
-        });
-        const rank = projection?.ranks.get(ids[row]);
-        const win = rank ? [rank.wins + "\u52DD", rank.losses + "\u6557", ...rank.draws ? [rank.draws + "\u5206"] : []] : [];
-        const rankText = rank ? [String(rank.rank), ...!projection.complete ? ["\u66AB\u5B9A"] : rank.tied ? ["\u88C1\u5B9A\u5F85\u3061"] : []] : [];
-        const winRows = win.flatMap((v2) => lines(v2, 8, summary[0] - 6, measure)), rankRows = rankText.flatMap((v2) => lines(v2, 8, summary[1] - 6, measure));
-        const rh = Math.max(cellHeight(row, nameW), Math.max(...nums.map((v2, j) => v2.length * 9 + Math.max(reserve, scores[j].length * 10) + 5)), Math.max(winRows.length, rankRows.length) * 10 + 8);
-        if (y + rh > h) {
-          if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-          break;
-        }
-        r.rowHeight = Math.max(r.rowHeight, rh);
-        drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
-        cols.forEach((_2, j) => {
-          const left = nameW + j * cell;
-          if (row === c + j) rule(r, left, y, left + cell, y + rh);
-          else if (projection) {
-            const no = nums[j];
-            if (no.length) label(r, left + 3, y + 1, no, 7);
-            label(r, left + 3, y + no.length * 9 + 2, scores[j], 8);
-          } else if (!numbers.has(key4(ids[row], ids[c + j]))) {
-            label(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
-          } else {
-            label(r, left + 3, y + 1, nums[j], 7);
-            r.resultAreas.push({ x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 });
-          }
-        });
-        if (projection) {
-          const x2 = nameW + cols.length * cell;
-          drawParts(r, [{ x: 0, rows: winRows, size: 8 }], x2, y, rh, summary[0], true);
-          drawParts(r, [{ x: 0, rows: rankRows, size: 8 }], x2 + summary[0], y, rh, summary[1], true);
-        }
-        y += rh;
-        rule(r, 0, y, width, y);
-      }
-      x = 0;
-      for (const v2 of widths) {
-        rule(r, x, 0, x, y);
-        x += v2;
-      }
-      rule(r, x, 0, x, y);
-      r.height = y;
-      out.push(r);
-      start = row;
-    }
-  }
-  return out;
-}
-
 // src/bracket-layout.ts
 function bracketLayout(t2, matches, results = true, resultNumbers = false) {
   const segments = [], captions = [];
@@ -80813,67 +81589,6 @@ function printableBrackets(t2, matches, results, resultNumbers = false, fits) {
   return pages;
 }
 
-// src/distribution-bracket-results.ts
-function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w, h, measure) {
-  const entries = new Map(e.entries.map((a) => [a.id, a]));
-  const name6 = (id) => {
-    const a = entries.get(id);
-    if (!a) return "\u672A\u78BA\u5B9A";
-    const v2 = entrant(t2, e, a, grades);
-    return [...v2.names, ...v2.club ? ["(" + v2.club + ")"] : []].join("\n");
-  };
-  const widths = [w * 0.13, w * 0.25, w * 0.25, w * 0.19, w * 0.18], heads = ["\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u56E3\u4F53", "\u53F3\u9078\u624B\u30FB\u56E3\u4F53", "\u5F97\u70B9\uFF08\u5DE6-\u53F3\uFF09", "\u7D50\u679C"];
-  const head2 = lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000\u8A66\u5408\u7D50\u679C\u4E00\u89A7", 11, w - 4, measure);
-  const rows = [...matches].sort((a, b) => a.round - b.round || a.number - b.number).map((m) => {
-    const score2 = m.status === "bye" ? ["\u521D\u6226\u514D\u9664"] : m.status === "completed" && m.left && m.right ? resultLines(m, m.left, e).slice(1) : ["\u672A\u78BA\u5B9A"];
-    const winner = m.status === "bye" ? "\u521D\u6226\u514D\u9664" : m.status !== "completed" ? "\u672A\u78BA\u5B9A" : m.draw ? "\u5F15\u5206\u3051" : m.winner ? "\u52DD\u8005\uFF1A" + name6(m.winner) : "\u52DD\u8005\u672A\u78BA\u5B9A";
-    return [String(matchNumber(m, t2)), name6(m.left), name6(m.right), score2.join("\n"), winner];
-  });
-  const result2 = [];
-  let index = 0;
-  while (index < rows.length) {
-    const r = report(JSON.stringify([s2.id, groupId ?? null, "result-detail", index]), e.id, s2.id);
-    r.groupId = groupId;
-    r.width = w;
-    r.columnWidths = widths;
-    r.fontSize = 8;
-    r.dedicated = true;
-    label(r, 2, 0, head2, 11);
-    const start = head2.length * 13 + 8;
-    let y = start;
-    const writeRow = (values2, header = false) => {
-      const cells = values2.map((v2, i) => readableLabel(v2, widths[i] - 8, measure, 8, 8).rows);
-      const rh = Math.max(24, ...cells.map((v2) => v2.length * 10 + 8));
-      if (y + rh > h) {
-        if (header) throw Error("\u7D50\u679C\u4E00\u89A7\u306E\u898B\u51FA\u3057\u304C\u53CE\u307E\u308A\u307E\u305B\u3093");
-        return false;
-      }
-      let x2 = 0;
-      rule(r, 0, y, w, y);
-      for (const [i, c] of cells.entries()) {
-        label(r, x2 + 4, y + 4, c, 8);
-        x2 += widths[i];
-      }
-      y += rh;
-      return true;
-    };
-    writeRow(heads, true);
-    const first = index;
-    while (index < rows.length && writeRow(rows[index])) index++;
-    if (index === first) throw Error("\u8A66\u5408\u7D50\u679C\u4E00\u89A7\u306E1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
-    rule(r, 0, y, w, y);
-    let x = 0;
-    for (const width of widths) {
-      rule(r, x, start, x, y);
-      x += width;
-    }
-    rule(r, w, start, w, y);
-    r.height = y;
-    result2.push(r);
-  }
-  return result2;
-}
-
 // src/distribution-bracket.ts
 function bracketReports(t2, e, s2, grades, w, h, measure, results = false) {
   const matches = t2.matches.filter((m) => m.stageId === s2.id).map((m) => results ? { ...m } : { ...m, left: feeder(m, 0) ? "" : m.left, right: feeder(m, 1) ? "" : m.right });
@@ -80948,15 +81663,31 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
       if (a.kind === "player") {
         const { right, single, nw, names, clubs } = playerLines(a), x = right ? w - edge + 4 : 2, y = Y(a.y);
         if (single) {
-          for (const [i2, text2] of names.entries()) label(r, right ? x : edge - 4 - measure(text2, 9), y - names.length * 11 / 2 + i2 * 11, [text2], 9);
+          const top2 = y - names.length * 11 / 2;
+          const excelTextArea = { x, y: top2, width: edge - 6, height: names.length * 11, align: right ? "left" : "right" };
+          for (const [i2, text2] of names.entries()) {
+            r.marks.push({ kind: "text", x: right ? x : edge - 4 - measure(text2, 9), y: top2 + i2 * 11 + 9, text: text2, size: 9, excelTextArea });
+          }
         } else {
-          label(r, x, y - names.length * 11 / 2, names, 9);
-          label(r, x + nw + 2, y - clubs.length * 11 / 2, clubs, 9);
+          for (const part of [{ x, values: names, width: nw }, { x: x + nw + 2, values: clubs, width: edge - nw - 8 }]) {
+            const top2 = y - part.values.length * 11 / 2;
+            const excelTextArea = { x: part.x, y: top2, width: part.width, height: part.values.length * 11, align: "left" };
+            part.values.forEach((text2, i2) => r.marks.push({ kind: "text", x: part.x, y: top2 + i2 * 11 + 9, text: text2, size: 9, excelTextArea }));
+          }
         }
       } else {
         if (results && a.kind === "count") continue;
         const x = X2(a.x), y = Y(a.y + (results && a.kind === "score" && a.align !== "middle" ? 8 * Math.max(0, a.lines.length - 1) : 0)), value2 = results && a.match ? String(matchNumber(a.match, t2)) : a.lines.join(" "), tw = measure(value2, 8);
-        label(r, x - (a.align === "middle" ? tw / 2 : a.align === "end" ? tw : 0), y - 8, [value2], 8);
+        const left = x - (a.align === "middle" ? tw / 2 : a.align === "end" ? tw : 0);
+        const right = Math.min(w, left + tw + 5);
+        r.marks.push({
+          kind: "text",
+          x: left,
+          y,
+          text: value2,
+          size: 8,
+          excelTextArea: { x: left, y: y - 9, width: right - left, height: 11, align: "left" }
+        });
         if (!results) r.resultAreas.push({ x: x - 18, y: y + 2, width: 36, height: 22 });
       }
     }
@@ -81003,7 +81734,13 @@ async function distribution(t2, eventId, o, grades, fontBytes, results = false) 
     if (eventId && s2.eventId !== eventId) continue;
     const e = t2.events.find((v2) => v2.id === s2.eventId);
     if (!e) continue;
-    if (s2.kind === "league") for (const g of s2.groups) reports.push(...leagueReports(t2, e, s2, g, grades, w, height - top - 24, measure, results));
+    if (s2.kind === "league") for (const g of s2.groups) {
+      reports.push(...leagueReports(t2, e, s2, g, grades, w, height - top - 24, measure, results));
+      if (results && e.type === "team") {
+        const matches = t2.matches.filter((m) => m.stageId === s2.id && m.groupId === g.id && m.rubbers?.some((rubber) => rubber.games.length));
+        if (matches.length) reports.push(...bracketResultDetails(t2, e, s2, g.id, g.name, matches, grades, w, height - top - 24, measure));
+      }
+    }
     else reports.push(...bracketReports(t2, e, s2, grades, w, height - top - 24, measure, results));
   }
   const sheets2 = paginate(reports, o, top);
@@ -81030,340 +81767,6 @@ async function distribution(t2, eventId, o, grades, fontBytes, results = false) 
     previews.push('<svg role="img" aria-label="' + sheet.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + width + " " + height + '">' + svg.join("") + "</svg>");
   }
   return { previews, bytes: await pdf.save(), sheets: sheets2, reports, top };
-}
-
-// src/distribution-editor.ts
-var mmToPt = (mm) => mm * 72 / 25.4;
-var ptToMm = (pt) => pt * 25.4 / 72;
-var eps = 1e-6;
-var finite = (...ns) => ns.every(Number.isFinite);
-var copy = structuredClone;
-var assert = (ok, msg) => {
-  if (!ok) throw Error(msg);
-};
-var verticalScale = (a) => a.scaleY ?? a.scale;
-var fontScale = (a) => Math.min(a.scale, verticalScale(a));
-function validateLayout(layout, items) {
-  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
-  if (byId.size !== items.length) errors.push("duplicate source item");
-  if (!layout.pages.length) errors.push("no pages");
-  for (const [index, p] of layout.pages.entries()) {
-    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
-      errors.push("invalid page " + index);
-      continue;
-    }
-    const bottom = p.height - 24 - mmToPt(p.blankMm);
-    if (bottom <= p.top) errors.push("no printable space " + index);
-    for (const a of p.items) {
-      const source = byId.get(a.id);
-      if (!source) {
-        errors.push("unknown item " + a.id);
-        continue;
-      }
-      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
-      seen.add(a.id);
-      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
-        errors.push("invalid geometry " + a.id);
-        continue;
-      }
-      const w = source.width * a.scale, h = source.height * verticalScale(a);
-      if (a.x < 24 - eps || a.y < p.top - eps || a.x + w > p.width - 24 + eps || a.y + h > bottom + eps) errors.push("outside printable bounds " + a.id);
-      if (source.bodyPt * fontScale(a) < 8 - eps || source.numberPt * fontScale(a) < 7 - eps) errors.push("font too small " + a.id);
-      if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps)) errors.push("result area too small " + a.id);
-    }
-    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
-      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
-      if (!sa || !sb) continue;
-      if (a.x < b.x + sb.width * b.scale - eps && b.x < a.x + sa.width * a.scale - eps && a.y < b.y + sb.height * verticalScale(b) - eps && b.y < a.y + sa.height * verticalScale(a) - eps) errors.push("overlap " + a.id + " " + b.id);
-    }
-  }
-  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
-  return errors;
-}
-function clampPlacement(p, x, y, w, h) {
-  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
-  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps || bottom < p.top - eps) return void 0;
-  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
-}
-function createEditor(initial, items) {
-  const source = copy(items), original = copy(initial), past = [], future = [];
-  let current = copy(original);
-  const check2 = (next) => validateLayout(next, source);
-  const commit = (next) => {
-    const errors = check2(next);
-    if (errors.length) return { ok: false, errors };
-    past.push(copy(current));
-    if (past.length > 100) past.shift();
-    current = copy(next);
-    future.length = 0;
-    return { ok: true, errors: [] };
-  };
-  const apply3 = (fn) => {
-    const next = copy(current);
-    fn(next);
-    return commit(next);
-  };
-  const locate = (state, id) => {
-    for (const [index, p] of state.pages.entries()) {
-      const item = p.items.find((a) => a.id === id);
-      if (item) return { item, index, p };
-    }
-    throw Error("unknown item " + id);
-  };
-  return {
-    state: () => copy(current),
-    errors: () => check2(current),
-    // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
-        p.items = p.items.filter((a) => a.id !== id);
-        const scale2 = mmToPt(widthMm) / s2.width, sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
-        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
-        const { scaleY: _2, ...rest } = item;
-        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps ? { scaleY: sy2 } : {} });
-        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
-      });
-    },
-    move(id, page2, xMm, yMm) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p } = locate(next, id);
-        p.items = p.items.filter((a) => a.id !== id);
-        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
-      });
-    },
-    moveClamped(id, page2, x, y, removeEmpty = false) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
-        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
-        assert(pos, "outside printable bounds " + id);
-        p.items = p.items.filter((a) => a.id !== id);
-        target.items.push({ ...item, ...pos });
-        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
-      });
-    },
-    arrange(ids, action, dx = 0, dy = 0, destination) {
-      return apply3((next) => {
-        const unique = [...new Set(ids)];
-        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        const boxes = unique.map((id) => {
-          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
-          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
-        });
-        const page2 = boxes[0].index;
-        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
-        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
-        const horizontal = ["left", "right", "center", "space-x"].includes(action);
-        const pos = horizontal ? "x" : "y", dimension = horizontal ? "w" : "h";
-        if (action === "move") {
-          const target = next.pages[destination ?? page2];
-          assert(target, "unknown page");
-          for (const b of boxes) {
-            b.item.x += dx;
-            b.item.y += dy;
-          }
-          const start = next.pages[page2];
-          if (target !== start) {
-            start.items = start.items.filter((i) => !unique.includes(i.id));
-            target.items.push(...boxes.map((b) => b.item));
-          }
-        } else if (action === "space-x" || action === "space-y") {
-          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-          const start = horizontal ? left : top, end = horizontal ? right : bottom;
-          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
-          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
-          let cursor = start;
-          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
-            b.item[pos] = cursor;
-            cursor += b[dimension] + gap;
-          }
-        } else {
-          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
-          const start = horizontal ? left : top, end = horizontal ? right : bottom;
-          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
-        }
-      });
-    },
-    movePage(from, to) {
-      return apply3((next) => {
-        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
-        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
-      });
-    },
-    insertPage(template, at) {
-      return apply3((next) => {
-        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
-        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
-      });
-    },
-    resize(id, widthMm) {
-      return apply3((next) => {
-        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
-        item.scale = mmToPt(widthMm) / s2.width;
-        delete item.scaleY;
-      });
-    },
-    blank(page2, mm) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        next.pages[page2].blankMm = mm;
-      });
-    },
-    addPage(templateIndex = 0) {
-      return apply3((next) => {
-        assert(next.pages[templateIndex], "unknown page");
-        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
-      });
-    },
-    removePage(page2) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        assert(!next.pages[page2].items.length, "page is not empty");
-        next.pages.splice(page2, 1);
-      });
-    },
-    undo() {
-      if (!past.length) return false;
-      future.push(copy(current));
-      current = past.pop();
-      return true;
-    },
-    redo() {
-      if (!future.length) return false;
-      past.push(copy(current));
-      current = future.pop();
-      return true;
-    },
-    reset() {
-      return commit(original);
-    },
-    restore(layout) {
-      return commit(layout);
-    }
-  };
-}
-function placeItems(page2, remaining, byId, existing = []) {
-  const placed = [...existing];
-  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
-  for (const item of remaining) {
-    const source = byId.get(item.id);
-    const w = source.width * item.scale, h = source.height * verticalScale(item);
-    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
-    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
-    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
-    const last2 = placed.at(-1);
-    let position;
-    for (const y of ys) {
-      if (y + h > bottom + eps) break;
-      if (existing.length && last2 && y < last2.y - eps) continue;
-      for (const x of xs) {
-        if (x + w > page2.width - 24 + eps) break;
-        if (existing.length && last2 && Math.abs(y - last2.y) < eps && x < last2.x - eps) continue;
-        if (boxes.every((b) => x + w + gap <= b.x + eps || b.right + gap <= x + eps || y + h + gap <= b.y + eps || b.bottom + gap <= y + eps)) {
-          position = { x, y };
-          break;
-        }
-      }
-      if (position) break;
-    }
-    if (!position) return void 0;
-    placed.push({ ...item, ...position });
-  }
-  return placed;
-}
-function compactEditorLayout(layout, sources) {
-  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
-  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
-  return validateLayout(result2, sources).length ? layout : result2;
-}
-function aggregateEditorLayout(layout, sources) {
-  if (validateLayout(layout, sources).length) return layout;
-  const result2 = copy(layout);
-  const byId = new Map(sources.map((s2) => [s2.id, s2]));
-  const series = (page2) => {
-    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
-    return first && page2.items.every(({ id }) => {
-      const source = byId.get(id);
-      return !source.dedicated && source.series === first;
-    }) ? first : void 0;
-  };
-  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
-  const pages = [];
-  for (const page2 of result2.pages) {
-    const target = pages.at(-1), key4 = series(page2);
-    const merged = target && key4 && key4 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
-    if (target && merged) target.items = merged;
-    else pages.push(page2);
-  }
-  return validateLayout({ pages }, sources).length ? layout : { pages };
-}
-
-// src/distribution-editor-adapter.ts
-var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
-function drawEditorInput(reports, sheets2, top) {
-  const items = reports.map((r) => {
-    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
-    return {
-      id: r.id,
-      series: JSON.stringify([r.eventId, r.stageId]),
-      dedicated: r.dedicated,
-      width: r.width,
-      height: r.height,
-      numberPt: min(sizes, r.fontSize),
-      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
-      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
-      marks: structuredClone(r.marks),
-      resultAreas: structuredClone(r.resultAreas)
-    };
-  });
-  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
-}
-function timetableEditorInput(plan2, previews) {
-  const items = [], pages = [];
-  for (const [i, p] of plan2.pages.entries()) {
-    const top = p.top - 18, id = "timetable-page-" + p.number;
-    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
-    const last2 = p.rows.at(-1);
-    if (!last2) throw Error("empty timetable page");
-    items.push({ id, width: p.width - 48, height: last2.y + last2.height - top, bodyPt: 8, numberPt: 8, marks: marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top })), day: p.day, section: p.section });
-    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
-  }
-  return { items, layout: { pages } };
-}
-function transformMarks(item, placement) {
-  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
-  return item.marks.map((m) => {
-    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
-    if (m.kind === "text") return { ...m, ...base, size: m.size * sf };
-    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
-    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
-  });
-}
-function compactTimetableLayout(input4) {
-  const layout = structuredClone(input4.layout), byId = new Map(input4.items.map((i) => [i.id, i]));
-  for (let i = 1; i < layout.pages.length; ) {
-    const target = layout.pages[i - 1], source = layout.pages[i];
-    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
-    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
-    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
-      i++;
-      continue;
-    }
-    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
-    const candidate = structuredClone(layout);
-    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
-    candidate.pages.splice(i, 1);
-    if (validateLayout(candidate, input4.items).length) {
-      i++;
-      continue;
-    }
-    layout.pages = candidate.pages;
-  }
-  return layout;
 }
 
 // src/distribution-editor-output.ts
@@ -81489,11 +81892,11 @@ function distributionLayoutContext(t2, kind, scope, eventId) {
 }
 
 // src/distribution-editor-ui.ts
-function openDistributionEditor(title3, input4, font, save, context3, initialLayout) {
+function openDistributionEditor(title3, input4, font, save, context3, initialLayout, excelTitle = title3) {
   const editor = createEditor(initialLayout ?? input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
   const panel = document.createElement("dialog");
   panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
   const field = (id) => panel.querySelector("#" + id);
   const select4 = (id) => field(id), number = (id) => {
     const raw = field(id).value;
@@ -81612,11 +82015,11 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     }
     let guideX, guideY;
     if (field("de-snap").checked) {
-      const horizontal = snap(x, d.width, gx, 6 / Math.hypot(matrix.a, matrix.b)), vertical = snap(y, d.height, gy, 6 / Math.hypot(matrix.c, matrix.d));
-      x = horizontal.value;
-      y = vertical.value;
-      guideX = horizontal.guide;
-      guideY = vertical.guide;
+      const horizontal2 = snap(x, d.width, gx, 6 / Math.hypot(matrix.a, matrix.b)), vertical2 = snap(y, d.height, gy, 6 / Math.hypot(matrix.c, matrix.d));
+      x = horizontal2.value;
+      y = vertical2.value;
+      guideX = horizontal2.guide;
+      guideY = vertical2.guide;
     }
     const pos = clampPlacement(p, x, y, d.width, d.height);
     if (!pos) {
@@ -81654,7 +82057,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     scrollFrame = 0;
     const d = drag;
     if (!d || d.resize !== "move" || closed) return;
-    const box = panel.getBoundingClientRect(), top = Math.max(0, box.top), bottom = Math.min(window.innerHeight, box.bottom), zone = 72;
+    const box2 = panel.getBoundingClientRect(), top = Math.max(0, box2.top), bottom = Math.min(window.innerHeight, box2.bottom), zone = 72;
     const delta = d.clientY < top + zone ? -Math.min(22, Math.max(0, (top + zone - d.clientY) / 3)) : d.clientY > bottom - zone ? Math.min(22, Math.max(0, (d.clientY - bottom + zone) / 3)) : 0;
     if (delta) {
       const before = panel.scrollTop;
@@ -81713,20 +82116,20 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       if (!p) return;
       const overlay = document.createElementNS(ns, "g");
       overlay.setAttribute("data-editor-overlay", "");
-      const box = (x, y, w, h, fill3, stroke2) => {
+      const box2 = (x, y, w, h, fill3, stroke2) => {
         const r = document.createElementNS(ns, "rect");
         for (const [k, v2] of Object.entries({ x, y, width: w, height: h, fill: fill3, stroke: stroke2, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" })) r.setAttribute(k, String(v2));
         return r;
       };
       if (p.blankMm > 0) {
-        const b = box(24, p.height - 24 - mmToPt(p.blankMm), p.width - 48, mmToPt(p.blankMm), "#dbeafe55", "#7294b8");
+        const b = box2(24, p.height - 24 - mmToPt(p.blankMm), p.width - 48, mmToPt(p.blankMm), "#dbeafe55", "#7294b8");
         b.setAttribute("stroke-dasharray", "4 3");
         b.setAttribute("pointer-events", "none");
         overlay.append(b);
       }
       for (const a of p.items) {
         const source = byId.get(a.id), w = source.width * a.scale, h = source.height * verticalScale(a), selected2 = select4("de-item").value === a.id;
-        const frame = box(a.x, a.y, w, h, "transparent", groups().includes(a.id) ? "#b45309" : selected2 ? "#1565c0" : "#78909c");
+        const frame = box2(a.x, a.y, w, h, "transparent", groups().includes(a.id) ? "#b45309" : selected2 ? "#1565c0" : "#78909c");
         frame.setAttribute("data-editor-item", a.id);
         frame.style.touchAction = "none";
         frame.style.cursor = "move";
@@ -81737,7 +82140,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
           if (!point) return;
           select4("de-item").value = a.id;
           selectItem();
-          const ghost = box(a.x, a.y, w, h, "#90caf955", "#1565c0");
+          const ghost = box2(a.x, a.y, w, h, "#90caf955", "#1565c0");
           ghost.setAttribute("pointer-events", "none");
           overlay.append(ghost);
           drag = { id: a.id, page: page2, svg, pointer: e.pointerId, touch, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost, clientX: e.clientX, clientY: e.clientY, targetPage: page2, targetX: a.x, targetY: a.y, valid: true };
@@ -81763,7 +82166,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
           }, { passive: false });
         };
         bindDrag(frame, "move");
-        const handle = box(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
+        const handle = box2(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
         handle.setAttribute("data-editor-resize", a.id);
         handle.style.touchAction = "none";
         handle.style.cursor = "nwse-resize";
@@ -81771,7 +82174,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
         bindDrag(handle, "both");
         for (const axis of ["x", "y"]) {
           const hw = Math.min(14, w / 3), hh = Math.min(14, h / 3);
-          const grip = box(axis === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
+          const grip = box2(axis === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
           grip.setAttribute("data-editor-resize-" + axis, a.id);
           grip.style.touchAction = "none";
           grip.style.cursor = axis === "x" ? "ew-resize" : "ns-resize";
@@ -82077,6 +82480,15 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       save(out);
     }
   });
+  field("de-save-xlsx").onclick = async () => {
+    if (busy2 || closed || editor.errors().length) return;
+    lock(true);
+    try {
+      await saveDistributionExcel(excelTitle, input4, editor.state(), status2, () => !closed && panel.open);
+    } finally {
+      if (!closed) lock(false);
+    }
+  };
   panel.addEventListener("close", () => {
     closed = true;
     stopScroll();
@@ -82346,65 +82758,6 @@ async function confirmWithHelp(message) {
 }
 function promptWithHelp(message, initial = "") {
   return askWithHelp(message, initial);
-}
-
-// src/display.ts
-var matchStateName = {
-  waiting: "\u5F85\u6A5F",
-  called: "\u547C\u51FA\u6E08",
-  playing: "\u8A66\u5408\u4E2D",
-  completed: "\u7D42\u4E86",
-  bye: "\u521D\u6226\u514D\u9664"
-};
-function playerDirectory(t2) {
-  const people = /* @__PURE__ */ new Map();
-  for (const p of t2.roster ?? []) if (p.id !== p.name || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(p.id)) people.set(p.id, p);
-  for (const e of t2.events) for (const entry of e.entries) {
-    if (e.type === "team") continue;
-    const names = entry.name.split(/[／/]/).map((name6) => name6.trim());
-    entry.players.forEach((id, i) => {
-      if (!people.has(id) && (entry.players.length === 1 || names.length === entry.players.length))
-        people.set(id, { id, name: names[i], club: entry.club });
-    });
-  }
-  return people;
-}
-function playerText(directory, id, teamPlayers = []) {
-  const player = directory.get(id);
-  if (player) return player.name;
-  if (id.startsWith("TEAM-PENDING-")) return "\u9078\u624B\u672A\u767B\u9332";
-  if (/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(id))
-    return teamPlayers.includes(id) ? "\u6C0F\u540D\u672A\u767B\u9332\uFF08\u767B\u9332\u9806 " + (teamPlayers.indexOf(id) + 1) + "\uFF09" : "\u6C0F\u540D\u672A\u767B\u9332";
-  return id || "\u672A\u9078\u629E";
-}
-function playerMatchRows(t2) {
-  const directory = playerDirectory(t2), rows = /* @__PURE__ */ new Map();
-  const events2 = new Map(t2.events.map((e) => [e.id, e])), entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
-  for (const m of t2.matches) {
-    if (m.status === "bye") continue;
-    for (const side of ["left", "right"]) {
-      const entry = entries.get(m[side]), event = events2.get(m.eventId);
-      if (!entry || !event) continue;
-      const team = event.type === "team";
-      const ids = team ? [...new Set(m.rubbers?.flatMap((r) => r[side]) ?? [])] : entry.players;
-      for (const id of ids) {
-        const p = directory.get(id);
-        const row = rows.get(id) ?? { name: playerText(directory, id, entry.players), club: p?.club || entry.club || (team ? entry.name : ""), numbers: /* @__PURE__ */ new Set() };
-        row.numbers.add(String(matchNumber(m, t2)) + (team ? "\uFF08\u78BA\u5B9A\u30AA\u30FC\u30C0\u30FC\uFF09" : ""));
-        rows.set(id, row);
-      }
-    }
-  }
-  return [...rows.values()].map((row) => [row.name, row.club, [...row.numbers].join(" / ")]);
-}
-function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
-  return (m.rubbers ?? []).map((r, i) => [
-    i + 1 + "\u672C\u76EE " + (r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"),
-    r.left.map((id) => playerText(directory, id, entryOf(t2, m.left)?.players)).join(" \uFF0F "),
-    r.right.map((id) => playerText(directory, id, entryOf(t2, m.right)?.players)).join(" \uFF0F "),
-    r.games.map((g) => g.join("-")).join("/"),
-    r.winner ? entryOf(t2, r.winner === "left" ? m.left : m.right)?.name || (r.winner === "left" ? "\u5DE6\u5074" : "\u53F3\u5074") : "\u672A\u78BA\u5B9A"
-  ]);
 }
 
 // src/reports.ts
@@ -109353,7 +109706,7 @@ var utils2 = {
 var version2 = XLSX.version;
 
 // src/io.ts
-var import_exceljs = __toESM(require_exceljs_min(), 1);
+var import_exceljs2 = __toESM(require_exceljs_min(), 1);
 
 // node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
@@ -109927,7 +110280,7 @@ function download(blob, name6) {
   setTimeout(() => URL.revokeObjectURL(url), 6e4);
 }
 async function workbookBytes(t2) {
-  const wb = new import_exceljs.default.Workbook();
+  const wb = new import_exceljs2.default.Workbook();
   const directory = playerDirectory(t2);
   const add = (name6, rows) => {
     const ws = wb.addWorksheet(name6, { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:1" } });
@@ -109988,7 +110341,7 @@ async function readSheets(buffer2, name6, encoding = "utf-8") {
   }
   ensure(/\.xlsx$/i.test(name6), "CSV / .xlsx / OLE .xls\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   inspectZip(buffer2, 25 * 1024 * 1024, 2e3);
-  const wb = new import_exceljs.default.Workbook();
+  const wb = new import_exceljs2.default.Workbook();
   await wb.xlsx.load(buffer2);
   ensure(wb.worksheets.length > 0 && wb.worksheets.length <= 100, "\u30B7\u30FC\u30C8\u6570\u304C\u4E0D\u6B63\u3067\u3059");
   return wb.worksheets.map((ws) => {
@@ -109998,7 +110351,7 @@ async function readSheets(buffer2, name6, encoding = "utf-8") {
       const row = ws.getRow(r), values2 = [];
       for (let c = 1; c <= ws.columnCount; c++) {
         const cell = row.getCell(c), source = cell.isMerged ? cell.master : cell;
-        ensure(source.type !== import_exceljs.default.ValueType.Formula, "\u6570\u5F0F\u3092\u5024\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
+        ensure(source.type !== import_exceljs2.default.ValueType.Formula, "\u6570\u5F0F\u3092\u5024\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
         values2.push(source.text);
       }
       rows.push(values2);
@@ -110454,7 +110807,7 @@ function tournamentImportPlan(t2, rows, ids, club, associate) {
   return { changes: [...changes2.values()], skipped };
 }
 function newSession(name6, courts, rounds, participants, mode) {
-  const empty = create2("\u7DF4\u7FD2");
+  const empty = create("\u7DF4\u7FD2");
   const p = { id: uid(), kind: "session", name: name6.trim() || "\u7DF4\u7FD2 " + empty.date, created: (/* @__PURE__ */ new Date()).toISOString(), courts, rounds, mode, rule: { base: 21, cap: 30, wins: 1, deuce: true }, members: structuredClone(participants), matches: [] };
   addSessionRounds(p, rounds);
   return p;
@@ -110463,7 +110816,7 @@ function addSessionRounds(p, count) {
   ensure(Number.isInteger(p.courts) && p.courts >= 1 && p.courts <= 64 && Number.isInteger(count) && count >= 1 && count <= 50, "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64\u3001\u5DE1\u6570\u306F1\u301C50\u3067\u3059");
   const active = p.members.filter((x) => !x.inactive);
   ensure(active.length >= 4 && active.length <= 200, "\u7DF4\u7FD2\u306B\u306F4\u301C200\u540D\u306E\u53C2\u52A0\u8005\u304C\u5FC5\u8981\u3067\u3059");
-  const empty = create2("\u7DF4\u7FD2"), start = Math.max(0, ...p.matches.map((m) => m.round));
+  const empty = create("\u7DF4\u7FD2"), start = Math.max(0, ...p.matches.map((m) => m.round));
   if (p.mode === "rotation") {
     const practice = generatePractice(empty, active.map((x) => x.id), p.courts, count);
     const actual = new Map(practice.members.map((member, i) => [member.id, active[i].id]));
@@ -110492,7 +110845,7 @@ function addSessionRounds(p, count) {
 }
 function validateSession(p) {
   ensure(p.name.trim() && p.name.length <= 120 && Number.isFinite(Date.parse(p.created)) && ["rotation", "teams"].includes(p.mode) && Number.isInteger(p.courts) && p.courts >= 1 && p.courts <= 64 && Number.isInteger(p.rounds) && p.rounds >= 1 && p.rounds <= 50 && p.matches.every((m) => Number.isInteger(m.court) && m.court >= 1 && m.court <= p.courts && Number.isInteger(m.round) && m.round >= 1), "\u7DF4\u7FD2\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
-  const t2 = create2("\u7DF4\u7FD2\u306E\u691C\u67FB");
+  const t2 = create("\u7DF4\u7FD2\u306E\u691C\u67FB");
   t2.practice = [p];
   validate(t2);
   const courts = /* @__PURE__ */ new Set(), players = /* @__PURE__ */ new Set();
@@ -111304,14 +111657,14 @@ function commitTeamBatch(t2, teamId, text2, duplicateAccepted = false) {
 }
 
 // src/application-xlsx.ts
-var import_exceljs2 = __toESM(require_exceljs_min(), 1);
+var import_exceljs3 = __toESM(require_exceljs_min(), 1);
 var events = (t2) => t2.events;
 var code2 = (e) => e.code ?? "ID-" + e.id;
 var format2 = "BDMT-APPLICATION-1";
 var fixed = (t2) => ["\u6240\u5C5E\u30C1\u30FC\u30E0", "\u9078\u624B\u9806\u4F4D", "\u6C0F\u540D", "\u3075\u308A\u304C\u306A", "\u6027\u5225", ...t2.applicationFields === "age" ? ["\u5E74\u9F62"] : t2.applicationFields === "grade" ? ["\u5B66\u5E74"] : [], "\u53C2\u52A0\u8005ID\uFF08\u518D\u63D0\u51FA\u7528\u30FB\u4EFB\u610F\uFF09"];
 async function applicationWorkbook(t2) {
   ensure(fixed(t2).length + events(t2).length <= 200, "\u7533\u8FBC\u66F8\u306F\u5408\u8A08200\u5217\u4EE5\u5185\u3067\u3059");
-  const wb = new import_exceljs2.default.Workbook(), ws = wb.addWorksheet("\u53C2\u52A0\u7533\u8FBC"), meta = wb.addWorksheet("\u5927\u4F1A\u60C5\u5831");
+  const wb = new import_exceljs3.default.Workbook(), ws = wb.addWorksheet("\u53C2\u52A0\u7533\u8FBC"), meta = wb.addWorksheet("\u5927\u4F1A\u60C5\u5831");
   ws.addRow([...fixed(t2), ...events(t2).map(code2)]);
   ws.views = [{ state: "frozen", ySplit: 1 }];
   ws.getRow(1).font = { bold: true };
@@ -111654,9 +112007,9 @@ async function generateReportPdf(t2, fontBytes, selection) {
         fresh();
         heading((t2.events.find((e) => e.id === stage.eventId)?.name ?? "") + " " + group.name + " " + title3);
         const scale2 = (width - 32) / layout.width, small = layout.captions.filter((c) => c.kind === "player").length <= 8;
-        const vertical = Math.min(small ? 2.15 : Math.max(scale2 * 1.5, 1.04), (y - 39) / layout.height);
-        const x0 = (width - layout.width * scale2) / 2, top = small ? y - Math.min(54, Math.max(0, (y - 40 - layout.height * vertical) / 5)) : y;
-        const xx = (x) => x0 + x * scale2, yy = (v2) => top - v2 * vertical;
+        const vertical2 = Math.min(small ? 2.15 : Math.max(scale2 * 1.5, 1.04), (y - 39) / layout.height);
+        const x0 = (width - layout.width * scale2) / 2, top = small ? y - Math.min(54, Math.max(0, (y - 40 - layout.height * vertical2) / 5)) : y;
+        const xx = (x) => x0 + x * scale2, yy = (v2) => top - v2 * vertical2;
         for (const p of [...layout.segments].sort((a, b) => Number(a.red) - Number(b.red))) {
           page2.drawLine({ start: { x: xx(p.x1), y: yy(p.y1) }, end: { x: xx(p.x2), y: yy(p.y2) }, thickness: p.red ? 1.45 : 0.6, color: p.red ? rgb(0.75, 0.065, 0.14) : rgb(0, 0, 0) });
         }
@@ -112256,9 +112609,9 @@ function stageForms(t2, stages, limit = Infinity, open) {
 }
 
 // src/forms-xlsx.ts
-var import_exceljs3 = __toESM(require_exceljs_min(), 1);
+var import_exceljs4 = __toESM(require_exceljs_min(), 1);
 async function formsWorkbook(t2) {
-  const book = new import_exceljs3.default.Workbook();
+  const book = new import_exceljs4.default.Workbook();
   const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
   const usedNames = /* @__PURE__ */ new Set();
   const sheet = (name6) => {
@@ -112654,7 +113007,7 @@ function migratePractices(rows, tournaments, rules = {}) {
       let host = tournaments.find((t2) => t2.origin === tid), separate = false;
       if (tid) ensure(host, "\u7DF4\u7FD2\u306E\u5927\u4F1AID\u53C2\u7167\u304C\u4E0D\u6B63\uFF1A" + sid2);
       else {
-        host = create2(("\u7DF4\u7FD2\u5C65\u6B74\uFF1A" + name6).slice(0, 120));
+        host = create(("\u7DF4\u7FD2\u5C65\u6B74\uFF1A" + name6).slice(0, 120));
         host.origin = "gas-practice-" + sid2;
         separate = true;
         const date = text(s2, "\u4F5C\u6210\u65E5\u6642").slice(0, 10);
@@ -112853,7 +113206,7 @@ function migrateGas(input4, options2 = {}) {
   const players = rows("\u9078\u624B\u30DE\u30B9\u30BF\u30FC");
   for (const tour of rows("\u5927\u4F1A\u30DE\u30B9\u30BF\u30FC")) {
     try {
-      const t2 = create2(str(tour, "\u5927\u4F1A\u540D"));
+      const t2 = create(str(tour, "\u5927\u4F1A\u540D"));
       const tid = str(tour, "\u5927\u4F1AID");
       t2.origin = tid;
       t2.organizer = str(tour, "\u4E3B\u50AC\u8005");
@@ -113551,7 +113904,7 @@ function registrationPanel(t2) {
 }
 async function render() {
   const token = ++epoch;
-  $2("nav").innerHTML = [["home", "\u5927\u4F1A\u4E00\u89A7"], ["manage", "\u767B\u9332\u30FB\u8A2D\u5B9A"], ["draw", "\u7D44\u5408\u305B"], ["matches", "\u5F97\u70B9\u30FB\u9032\u884C"], ["results", "\u9806\u4F4D\u30FB\u5E33\u7968"], ["practice", "\u7DF4\u7FD2"], ["tools", "\u904B\u55B6\u8A2D\u5B9A"], ["backup", "\u4FDD\u5B58\u30FB\u5FA9\u65E7"], ["help", "\u4F7F\u3044\u65B9"]].map(([p, n2]) => button4(n2, "nav", `data-page="${p}" class="${page === p ? "selected" : ""}"`)).join("");
+  $2("nav").innerHTML = [["home", "\u5927\u4F1A\u4E00\u89A7"], ["manage", "\u767B\u9332\u30FB\u8A2D\u5B9A"], ["draw", "\u7D44\u5408\u305B"], ["matches", "\u5F97\u70B9\u30FB\u9032\u884C"], ["results", "\u9806\u4F4D\u30FB\u5E33\u7968"], ["practice", "\u7DF4\u7FD2"], ["tools", "\u904B\u55B6\u8A2D\u5B9A"], ["backup", "\u4FDD\u5B58\u30FB\u5FA9\u65E7"], ["help", "\u4F7F\u3044\u65B9"]].map(([p, n2]) => button4(n2, "nav", `data-page="${p}" class="${page === p ? "selected" : ""}" ${busy || saving ? "disabled" : ""}`)).join("");
   if (page === "home") {
     const list = await db.list();
     if (token !== epoch) return;
@@ -113836,7 +114189,10 @@ async function mutate(action, fn) {
     await persistRetry();
   } finally {
     saving = false;
-    if (!busy) $2("main").inert = false;
+    if (!busy) {
+      $2("main").inert = false;
+      $2("nav").querySelectorAll("button").forEach((button5) => button5.disabled = false);
+    }
   }
 }
 async function persistRetry() {
@@ -114356,7 +114712,7 @@ async function act(action, b) {
       await render();
       break;
     case "create": {
-      const n2 = create2(val2("newName"));
+      const n2 = create(val2("newName"));
       t = await db.save(n2, 0, uid(), "\u65B0\u898F\u4F5C\u6210");
       page = "manage";
       await render();
@@ -115013,7 +115369,7 @@ async function act(action, b) {
       const output = initial.pages.length < input4.layout.pages.length ? await renderEditedDistribution(editorTitle, initial, input4.items, font) : data2;
       const panel = document.createElement("dialog");
       panel.className = "player-picker";
-      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB</h2><p>" + output.previews.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button><div class="picker-options">' + output.previews.map((p) => p.svg).join("") + "</div>";
+      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB</h2><p>" + output.previews.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button> <button type="button" data-distribution-xlsx>Excel\u3092\u51FA\u529B</button><p data-distribution-xlsx-status role="status"></p><div class="picker-options">' + output.previews.map((p) => p.svg).join("") + "</div>";
       const buttons = panel.querySelectorAll("button");
       buttons[0].onclick = () => {
         panel.close();
@@ -115023,8 +115379,9 @@ async function act(action, b) {
       const layoutContext = distributionLayoutContext(t, "time", [val2("distributionTimeEvent"), val2("distributionTimeDate"), val2("distributionTimePaper"), val2("distributionTimeClock"), val2("distributionTimeBlank"), val2("distributionTimeGroups"), val2("distributionTimeHelpers")], val2("distributionTimeEvent"));
       buttons[2].onclick = () => {
         panel.close();
-        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext, initial);
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext, initial, editorTitle + "-\u7DE8\u96C6\u6E08\u307F");
       };
+      bindDistributionExcel(panel, editorTitle, () => input4, initial);
       panel.addEventListener("close", () => panel.remove(), { once: true });
       document.body.append(panel);
       panel.showModal();
@@ -115035,7 +115392,7 @@ async function act(action, b) {
       const data2 = await distribution(t, val2("distributionEvent"), val2("distributionPaper") === "landscape" ? "landscape" : "portrait", val2("distributionGrades") === "on", font);
       const panel = document.createElement("dialog");
       panel.className = "player-picker";
-      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u5BFE\u6226\u8868</h2><p>" + data2.sheets.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button><div class="picker-options">' + data2.previews.join("") + "</div>";
+      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u5BFE\u6226\u8868</h2><p>" + data2.sheets.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button> <button type="button" data-distribution-xlsx>Excel\u3092\u51FA\u529B</button><p data-distribution-xlsx-status role="status"></p><div class="picker-options">' + data2.previews.join("") + "</div>";
       const buttons = panel.querySelectorAll("button");
       buttons[0].onclick = () => {
         panel.close();
@@ -115047,8 +115404,9 @@ async function act(action, b) {
       buttons[2].onclick = () => {
         const input4 = drawEditorInput(data2.reports, data2.sheets, data2.top);
         panel.close();
-        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u8868-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext);
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u8868-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext, void 0, editorTitle + "\u3000\u914D\u5E03\u7528\u5BFE\u6226\u8868-\u7DE8\u96C6\u6E08\u307F");
       };
+      bindDistributionExcel(panel, editorTitle + "\u3000\u914D\u5E03\u7528\u5BFE\u6226\u8868", () => drawEditorInput(data2.reports, data2.sheets, data2.top));
       panel.addEventListener("close", () => panel.remove(), { once: true });
       document.body.append(panel);
       panel.showModal();
@@ -115059,7 +115417,7 @@ async function act(action, b) {
       const data2 = await distribution(t, val2("distributionResultEvent"), val2("distributionResultPaper") === "landscape" ? "landscape" : "portrait", val2("distributionResultGrades") === "on", font, true);
       const panel = document.createElement("dialog");
       panel.className = "player-picker";
-      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C</h2><p>" + data2.sheets.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button><div class="picker-options">' + data2.previews.join("") + "</div>";
+      panel.innerHTML = "<h2>\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C</h2><p>" + data2.sheets.length + ' \u30DA\u30FC\u30B8</p><button type="button">PDF\u3092\u4FDD\u5B58</button> <button type="button">\u9589\u3058\u308B</button> <button type="button">\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</button> <button type="button" data-distribution-xlsx>Excel\u3092\u51FA\u529B</button><p data-distribution-xlsx-status role="status"></p><div class="picker-options">' + data2.previews.join("") + "</div>";
       const buttons = panel.querySelectorAll("button");
       buttons[0].onclick = () => {
         panel.close();
@@ -115071,8 +115429,9 @@ async function act(action, b) {
       buttons[2].onclick = () => {
         const input4 = drawEditorInput(data2.reports, data2.sheets, data2.top);
         panel.close();
-        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext);
+        openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext, void 0, editorTitle + "-\u7DE8\u96C6\u6E08\u307F");
       };
+      bindDistributionExcel(panel, editorTitle, () => drawEditorInput(data2.reports, data2.sheets, data2.top));
       panel.addEventListener("close", () => panel.remove(), { once: true });
       document.body.append(panel);
       panel.showModal();
@@ -115221,6 +115580,7 @@ document.addEventListener("change", async (e) => {
     } finally {
       busy = false;
       $2("main").inert = false;
+      $2("nav").querySelectorAll("button").forEach((button5) => button5.disabled = saving);
     }
   } else captureDraft();
 });
