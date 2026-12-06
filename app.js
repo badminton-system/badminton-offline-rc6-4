@@ -30741,10 +30741,220 @@ function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, set
   return { width: targetWidth, height, naturalHeight, nameWidth, columnWidths: widths, marks, resultAreas: areas(source.resultAreas), excelScoreAreas: areas(source.excelScoreAreas), rowBounds: rows.map(({ top, bottom }) => ({ top, bottom })) };
 }
 
+// src/distribution-bracket-fit.ts
+var eps2 = 1e-6;
+function buildBracketFit(width, height, edge, top, marks, areas, measure) {
+  const texts = marks.flatMap((m, index) => m.kind === "text" ? [{ index, x: m.x, y: m.y, size: m.size, width: measure(m.text, m.size), excelWidth: [...m.text].reduce((n2, c) => n2 + (/^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * m.size, 0), number: m.matchNumber ?? (m.y >= top && m.size === 8), area: m.excelTextArea, align: m.excelTextArea?.align }] : []);
+  return { width, height, edge, top, texts, areas: structuredClone(areas), segments: marks.filter((m) => m.kind === "line") };
+}
+function axis(total, spans, breaks) {
+  const e = [...new Set([0, total, ...breaks, ...spans.flatMap((s2) => [s2.a, s2.b])].filter((v2) => v2 >= -eps2 && v2 <= total + eps2).map((v2) => Math.abs(v2 - total) < eps2 ? total : Math.abs(v2) < eps2 ? 0 : Math.max(0, Math.min(total, Math.round(v2 * 1e6) / 1e6))))].sort((a, b) => a - b);
+  const lengths2 = e.slice(1).map((v2, i) => v2 - e[i]), min2 = lengths2.map((v2) => Math.min(v2, 0.35));
+  for (const s2 of spans) {
+    const size = s2.b - s2.a;
+    if (size <= eps2) continue;
+    const required = Math.min(size, s2.need);
+    for (let i = 0; i < lengths2.length; i++) if (e[i] >= s2.a - eps2 && e[i + 1] <= s2.b + eps2) min2[i] = Math.max(min2[i], required * lengths2[i] / size);
+  }
+  return { total, e, lengths: lengths2, min: min2, minimum: min2.reduce((a, b) => a + b, 0) };
+}
+function metrics(data2, settings, fraction = 1) {
+  const floor = fontMinimums(settings), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
+  const factor = (t2) => t2.number ? number : Math.max(floor.body / t2.size, body);
+  const xs = [], ys = [];
+  for (const t2 of data2.texts) {
+    const sf = factor(t2), a = t2.area;
+    if (a) {
+      xs.push({ a: a.x, b: a.x + a.width, need: Math.max(t2.width * sf + 4, (t2.excelWidth * sf + 3) / 0.86) });
+      ys.push({ a: a.y, b: a.y + a.height, need: Math.max(1, t2.size * sf + 2) });
+    } else {
+      xs.push({ a: t2.x, b: Math.min(data2.width, t2.x + t2.width + 4), need: t2.width * sf + 4 });
+      ys.push({ a: Math.max(0, t2.y - t2.size), b: Math.min(data2.height, t2.y + 2), need: t2.size * sf + 2 });
+    }
+  }
+  const groups = /* @__PURE__ */ new Map();
+  for (const t2 of data2.texts) if (t2.area) {
+    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
+    const list = groups.get(k) ?? [];
+    list.push(t2);
+    groups.set(k, list);
+  }
+  for (const list of groups.values()) {
+    const a = list[0].area;
+    ys.push({ a: a.y, b: a.y + a.height, need: list.reduce((n2, t2) => n2 + t2.size * factor(t2) + 2, 0) });
+  }
+  for (const a of data2.areas) {
+    xs.push({ a: a.x, b: a.x + a.width, need: Math.min(a.width, 28.35) });
+    ys.push({ a: a.y, b: a.y + a.height, need: Math.min(a.height, 11.34) });
+  }
+  for (const l of data2.segments) {
+    if (Math.abs(l.y - l.y2) < eps2 && Math.abs(l.x - l.x2) > eps2) xs.push({ a: Math.min(l.x, l.x2), b: Math.max(l.x, l.x2), need: Math.min(8, Math.abs(l.x - l.x2)) });
+    if (Math.abs(l.x - l.x2) < eps2 && Math.abs(l.y - l.y2) > eps2) ys.push({ a: Math.min(l.y, l.y2), b: Math.max(l.y, l.y2), need: Math.min(8, Math.abs(l.y - l.y2)) });
+  }
+  for (const side of [0, 1]) {
+    const players = [...groups.values()].filter((g) => side === 0 ? g[0].area.x < data2.edge : g[0].area.x >= data2.width - data2.edge).map((g) => g[0].area).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < players.length; i++) {
+      const a = players[i - 1], b = players[i], end = a.y + a.height;
+      if (b.y > end + eps2) ys.push({ a: end, b: b.y, need: Math.min(3, b.y - end) });
+    }
+  }
+  return { x: axis(data2.width, xs, [data2.edge, data2.width - data2.edge]), y: axis(data2.height, ys, [data2.top]), factor, floor };
+}
+function allocate(a, target) {
+  if (!Number.isFinite(target) || target < a.minimum - eps2) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const spare = a.total - a.minimum;
+  const next = [0];
+  a.lengths.forEach((v2, i) => next.push(next.at(-1) + (target >= a.total ? v2 * target / a.total : spare > eps2 ? a.min[i] + (v2 - a.min[i]) * (target - a.minimum) / spare : v2)));
+  return (v2) => {
+    if (v2 <= 0) return v2;
+    if (v2 >= a.total - eps2) return target + (v2 - a.total);
+    const i = a.e.findIndex((x, j) => j < a.lengths.length && v2 >= x - eps2 && v2 < a.e[j + 1] - eps2);
+    if (i < 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+    return next[i] + (v2 - a.e[i]) * (next[i + 1] - next[i]) / a.lengths[i];
+  };
+}
+function bracketFitLimits(data2, settings) {
+  const m = metrics(data2, settings, 0);
+  return { width: m.x.minimum, height: m.y.minimum };
+}
+function bracketFitGeometry(data2, width, height, settings) {
+  const valid = (m2) => width >= m2.x.minimum - eps2 && height >= m2.y.minimum - eps2;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let m = metrics(data2, settings, 1);
+  if (!valid(m)) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) {
+      const mid2 = (lo + hi) / 2;
+      if (valid(metrics(data2, settings, mid2))) lo = mid2;
+      else hi = mid2;
+    }
+    m = metrics(data2, settings, lo);
+  }
+  return { x: allocate(m.x, width), y: allocate(m.y, height), factor: m.factor, floor: m.floor };
+}
+function resizeBracket(data2, marks, width, height, settings) {
+  const g = bracketFitGeometry(data2, width, height, settings), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
+  const area = (a) => ({ ...a, x: g.x(a.x), y: g.y(a.y), width: g.x(a.x + a.width) - g.x(a.x), height: g.y(a.y + a.height) - g.y(a.y) });
+  const groups = /* @__PURE__ */ new Map();
+  for (const t2 of data2.texts) if (t2.area) {
+    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
+    const list = groups.get(k) ?? [];
+    list.push(t2);
+    groups.set(k, list);
+  }
+  const baselines = /* @__PURE__ */ new Map();
+  for (const list of groups.values()) {
+    list.sort((a2, b) => a2.y - b.y);
+    const a = area(list[0].area), heights = list.map((t2) => t2.size * g.factor(t2)), block = heights.reduce((n2, h) => n2 + h + 2, 0);
+    let y = a.y + (a.height - block) / 2;
+    for (const [i, t2] of list.entries()) {
+      baselines.set(t2.index, y + heights[i]);
+      y += heights[i] + 2;
+    }
+  }
+  const out = marks.map((m, i) => {
+    if (m.kind === "line") return { ...m, x: g.x(m.x), y: g.y(m.y), x2: g.x(m.x2), y2: g.y(m.y2) };
+    const t2 = byIndex.get(i);
+    const sf = g.factor(t2), size = m.size * sf, a = m.excelTextArea;
+    const mapped = a ? area(a) : void 0;
+    const spare = mapped ? mapped.width - t2.width * sf : 0;
+    const x = mapped ? a.align === "right" ? mapped.x + Math.max(0, spare - Math.min(2, spare / 2)) : a.align === "center" ? mapped.x + spare / 2 : mapped.x + Math.min(2, Math.max(0, spare / 2)) : g.x(m.x);
+    return { ...m, x, y: baselines.get(i) ?? g.y(m.y), size, minimumFontPt: t2.number ? g.floor.number : g.floor.body, ...mapped ? { excelTextArea: mapped } : {} };
+  });
+  return { marks: out, resultAreas: data2.areas.map(area) };
+}
+
+// src/distribution-timetable-fit.ts
+var eps3 = 1e-6;
+function buildTimetableFit(width, height, marks) {
+  const cells = marks.filter((m) => m.kind === "rect").map((m) => ({ x: m.x, y: m.y, width: m.width, height: m.height, labels: [] }));
+  const top = Math.min(...cells.map((c) => c.y));
+  if (!cells.length || !Number.isFinite(top)) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u30BB\u30EB\u304C\u3042\u308A\u307E\u305B\u3093");
+  const caption = { x: 0, y: 0, width, height: top, labels: [], caption: true };
+  cells.unshift(caption);
+  for (const [index, m] of marks.entries()) if (m.kind === "text") {
+    const y = m.y - m.size / 2;
+    const c = cells.find((c2) => m.x >= c2.x - eps3 && m.x < c2.x + c2.width - eps3 && y >= c2.y - eps3 && y < c2.y + c2.height - eps3);
+    if (!c || !Number.isFinite(m.textWidth) || m.textWidth < 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u8A08\u6E2C\u304C\u4E0D\u6B63\u3067\u3059");
+    const excelWidth = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
+    c.labels.push({ index, size: m.size, width: m.textWidth, excelWidth, number: !!m.matchNumber });
+  }
+  return { width, height, cells };
+}
+function constraints(data2, factors, axis2) {
+  const total = axis2 === "x" ? data2.width : data2.height;
+  const start = (c) => axis2 === "x" ? c.x : c.y, span = (c) => axis2 === "x" ? c.width : c.height;
+  const edges = [.../* @__PURE__ */ new Set([0, total, ...data2.cells.flatMap((c) => [start(c), start(c) + span(c)]).map((v2) => Math.abs(v2 - total) < eps3 ? total : Math.abs(v2) < eps3 ? 0 : Math.round(v2 * 1e6) / 1e6)])].sort((a, b) => a - b);
+  const original = edges.slice(1).map((v2, i) => v2 - edges[i]), minimum = original.map((v2) => Math.min(v2, axis2 === "x" ? 8 : 6));
+  const factor = (l) => l.number ? factors.number : Math.max(factors.body, 8 * factors.body / l.size);
+  for (const c of data2.cells) {
+    const from = start(c), to = from + span(c), labels = c.labels;
+    const need = axis2 === "x" ? Math.max(c.caption ? 0 : 12, ...labels.map((l) => Math.max(l.width * factor(l) + 6, (l.excelWidth * factor(l) + 3) / 0.86))) : Math.max(c.caption ? 0 : 12, labels.reduce((n2, l) => n2 + l.size * factor(l) * 1.32, 0) + 6);
+    const required = Math.min(span(c), need);
+    for (let i = 0; i < original.length; i++) if (edges[i] >= from - eps3 && edges[i + 1] <= to + eps3) {
+      minimum[i] = Math.max(minimum[i], required * original[i] / span(c));
+    }
+  }
+  return { edges, original, minimum, min: minimum.reduce((a, b) => a + b, 0), total };
+}
+function timetableFitLimits(data2, settings) {
+  const floor = fontMinimums(settings), factors = { body: floor.body / 8, number: floor.number / 8 };
+  return { width: constraints(data2, factors, "x").min, height: constraints(data2, factors, "y").min };
+}
+function allocate2(c, target) {
+  if (!Number.isFinite(target) || target < c.min - eps3) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const capacity = c.total - c.min;
+  const widths = c.original.map((v2, i) => target >= c.total ? v2 * target / c.total : capacity > eps3 ? c.minimum[i] + (v2 - c.minimum[i]) * (target - c.min) / capacity : v2);
+  const next = [0];
+  for (const w of widths) next.push(next.at(-1) + w);
+  return (v2) => {
+    if (Math.abs(v2 - c.total) < eps3) return target;
+    const i = c.edges.findIndex((e, j) => j < c.original.length && v2 >= e - eps3 && v2 < c.edges[j + 1] - eps3);
+    if (i < 0) throw Error("\u30BB\u30EB\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+    return next[i] + (v2 - c.edges[i]) * widths[i] / c.original[i];
+  };
+}
+function timetableFitGeometry(data2, width, height, settings) {
+  const floor = fontMinimums(settings), fits = (n2) => {
+    const factors = { body: floor.body / 8 + (1 - floor.body / 8) * n2, number: floor.number / 8 + (1 - floor.number / 8) * n2 };
+    return { factors, x: constraints(data2, factors, "x"), y: constraints(data2, factors, "y") };
+  };
+  const valid = (g2) => width >= g2.x.min - eps3 && height >= g2.y.min - eps3;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(fits(0))) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let g = fits(1);
+  if (!valid(g)) {
+    let low = 0, high = 1;
+    for (let i = 0; i < 32; i++) {
+      const mid2 = (low + high) / 2;
+      if (valid(fits(mid2))) low = mid2;
+      else high = mid2;
+    }
+    g = fits(low);
+  }
+  return { x: allocate2(g.x, width), y: allocate2(g.y, height), factors: g.factors, floor };
+}
+function resizeTimetable(data2, marks, width, height, settings) {
+  const g = timetableFitGeometry(data2, width, height, settings);
+  const labels = /* @__PURE__ */ new Map();
+  for (const c of data2.cells) {
+    const left = g.x(c.x), right = g.x(c.x + c.width), top = g.y(c.y), bottom = g.y(c.y + c.height);
+    const ordered2 = [...c.labels].sort((a, b) => marks[a.index].y - marks[b.index].y);
+    const sizes = ordered2.map((l) => l.size * (l.number ? g.factors.number : g.factors.body));
+    const block = sizes.reduce((n2, s2) => n2 + s2 + 2, 0);
+    let cursor = top + (bottom - top - block) / 2;
+    for (const [i, l] of ordered2.entries()) {
+      const size = sizes[i], factor = l.number ? g.factors.number : g.factors.body;
+      labels.set(l.index, { x: c.caption ? left + Math.min(3, (right - left - l.width * factor) / 2) : left + (right - left - l.width * factor) / 2, y: cursor + size, size, minimumFontPt: l.number ? g.floor.number : g.floor.body });
+      cursor += size + 2;
+    }
+  }
+  return marks.map((m, i) => m.kind === "rect" ? { ...m, x: g.x(m.x), y: g.y(m.y), width: g.x(m.x + m.width) - g.x(m.x), height: g.y(m.y + m.height) - g.y(m.y) } : { ...m, ...labels.get(i) });
+}
+
 // src/distribution-editor.ts
 var mmToPt = (mm) => mm * 72 / 25.4;
 var ptToMm = (pt) => pt * 25.4 / 72;
-var eps2 = 1e-6;
+var eps4 = 1e-6;
 var finite = (...ns) => ns.every(Number.isFinite);
 var copy = structuredClone;
 var assert = (ok, msg) => {
@@ -30780,28 +30990,48 @@ function validateLayout(layout, items) {
         continue;
       }
       const floor = fontMinimums(a.fontMinimums), w = source.width * a.scale, h = source.height * verticalScale(a);
-      if (a.x < 24 - eps2 || a.y < p.top - eps2 || a.x + w > p.width - 24 + eps2 || a.y + h > bottom + eps2) errors.push("outside printable bounds " + a.id);
-      if (a.leagueWrap !== void 0) {
-        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps2)) errors.push("result area too small " + a.id);
+      if (a.x < 24 - eps4 || a.y < p.top - eps4 || a.x + w > p.width - 24 + eps4 || a.y + h > bottom + eps4) errors.push("outside printable bounds " + a.id);
+      if (a.bracketFit !== void 0) {
+        if (a.bracketFit !== true || !source.bracketFit || a.timetableFit !== void 0 || a.leagueWrap !== void 0) {
+          errors.push("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          bracketFitGeometry(source.bracketFit, w, h, a.fontMinimums);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else if (a.timetableFit !== void 0) {
+        if (a.timetableFit !== true || !source.timetableFit || a.leagueWrap !== void 0) {
+          errors.push("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          timetableFitGeometry(source.timetableFit, w, h, a.fontMinimums);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else if (a.leagueWrap !== void 0) {
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
         if (!source.leagueReflow || !["auto", "separate"].includes(a.leagueWrap)) {
           errors.push("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
           continue;
         }
         try {
           const minHeight = leagueNaturalHeight({ width: source.width, height: source.height, leagueReflow: source.leagueReflow }, w, a.leagueWrap, a.fontMinimums);
-          if (h < minHeight - eps2) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
+          if (h < minHeight - eps4) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
         } catch (e) {
           errors.push(String(e) + " " + a.id);
         }
       } else {
-        if (source.bodyPt * fontScale(a) < floor.body - eps2 || source.numberPt * fontScale(a) < floor.number - eps2) errors.push("font too small " + a.id);
-        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps2)) errors.push("result area too small " + a.id);
+        if (source.bodyPt * fontScale(a) < floor.body - eps4 || source.numberPt * fontScale(a) < floor.number - eps4) errors.push("font too small " + a.id);
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
       }
     }
     for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
       const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
       if (!sa || !sb) continue;
-      if (a.x < b.x + sb.width * b.scale - eps2 && b.x < a.x + sa.width * a.scale - eps2 && a.y < b.y + sb.height * verticalScale(b) - eps2 && b.y < a.y + sa.height * verticalScale(a) - eps2) errors.push("overlap " + a.id + " " + b.id);
+      if (a.x < b.x + sb.width * b.scale - eps4 && b.x < a.x + sa.width * a.scale - eps4 && a.y < b.y + sb.height * verticalScale(b) - eps4 && b.y < a.y + sa.height * verticalScale(a) - eps4) errors.push("overlap " + a.id + " " + b.id);
     }
   }
   for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
@@ -30809,7 +31039,7 @@ function validateLayout(layout, items) {
 }
 function clampPlacement(p, x, y, w, h) {
   const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
-  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps2 || bottom < p.top - eps2) return void 0;
+  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps4 || bottom < p.top - eps4) return void 0;
   return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
 }
 function createEditor(initial, items) {
@@ -30841,7 +31071,7 @@ function createEditor(initial, items) {
     state: () => copy(current),
     errors: () => check2(current),
     // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings) {
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings, timetableFit, bracketFit) {
       return apply3((next) => {
         assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
         const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
@@ -30855,8 +31085,8 @@ function createEditor(initial, items) {
         }
         assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
         const selected2 = fontMinimums(settings ?? item.fontMinimums);
-        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, ...rest } = item;
-        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps2 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...selected2.body !== 8 || selected2.number !== 7 ? { fontMinimums: { ...selected2 } } : {} });
+        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, timetableFit: _oldFit, bracketFit: _oldBracket, ...rest } = item;
+        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps4 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...timetableFit ? { timetableFit } : {}, ...bracketFit ? { bracketFit } : {}, ...selected2.body !== 8 || selected2.number !== 7 ? { fontMinimums: { ...selected2 } } : {} });
         if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
       });
     },
@@ -30940,6 +31170,8 @@ function createEditor(initial, items) {
         item.scale = mmToPt(widthMm) / s2.width;
         delete item.scaleY;
         delete item.leagueWrap;
+        delete item.timetableFit;
+        delete item.bracketFit;
       });
     },
     blank(page2, mm) {
@@ -30993,12 +31225,12 @@ function placeItems(page2, remaining, byId, existing = []) {
     const last2 = placed.at(-1);
     let position;
     for (const y of ys) {
-      if (y + h > bottom + eps2) break;
-      if (existing.length && last2 && y < last2.y - eps2) continue;
+      if (y + h > bottom + eps4) break;
+      if (existing.length && last2 && y < last2.y - eps4) continue;
       for (const x of xs) {
-        if (x + w > page2.width - 24 + eps2) break;
-        if (existing.length && last2 && Math.abs(y - last2.y) < eps2 && x < last2.x - eps2) continue;
-        if (boxes.every((b) => x + w + gap <= b.x + eps2 || b.right + gap <= x + eps2 || y + h + gap <= b.y + eps2 || b.bottom + gap <= y + eps2)) {
+        if (x + w > page2.width - 24 + eps4) break;
+        if (existing.length && last2 && Math.abs(y - last2.y) < eps4 && x < last2.x - eps4) continue;
+        if (boxes.every((b) => x + w + gap <= b.x + eps4 || b.right + gap <= x + eps4 || y + h + gap <= b.y + eps4 || b.bottom + gap <= y + eps4)) {
           position = { x, y };
           break;
         }
@@ -31054,7 +31286,8 @@ function drawEditorInput(reports, sheets2, top) {
       marks: structuredClone(r.marks),
       resultAreas: structuredClone(r.resultAreas),
       excelScoreAreas: structuredClone(r.excelScoreAreas),
-      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {}
+      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {},
+      ...r.bracketFit ? { bracketFit: structuredClone(r.bracketFit) } : {}
     };
   });
   return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
@@ -31066,7 +31299,9 @@ function timetableEditorInput(plan2, previews) {
     const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
     const last2 = p.rows.at(-1);
     if (!last2) throw Error("empty timetable page");
-    items.push({ id, width: p.width - 48, height: last2.y + last2.height - top, bodyPt: 8, numberPt: 8, marks: marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top })), day: p.day, section: p.section });
+    const local = marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top }));
+    const width = p.width - 48, height = last2.y + last2.height - top;
+    items.push({ id, width, height, bodyPt: 8, numberPt: 8, marks: local, timetableFit: buildTimetableFit(width, height, local), day: p.day, section: p.section });
     pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
   }
   return { items, layout: { pages } };
@@ -31077,10 +31312,22 @@ function reflowed(item, placement) {
   return reflowLeagueTable({ width: item.width, height: item.height, leagueReflow: item.leagueReflow, marks: item.marks, resultAreas: item.resultAreas, excelScoreAreas: item.excelScoreAreas }, item.width * placement.scale, placement.leagueWrap, item.height * verticalScale(placement), placement.fontMinimums);
 }
 function transformAreas(item, placement, kind) {
+  if (placement.bracketFit && item.bracketFit && item.width !== void 0 && item.height !== void 0) {
+    const b = resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums);
+    return (kind === "resultAreas" ? b.resultAreas : []).map((a) => ({ ...a, x: a.x + placement.x, y: a.y + placement.y }));
+  }
   const r = reflowed(item, placement), s2 = r ? 1 : placement.scale, sy2 = r ? 1 : verticalScale(placement);
   return ((r ? r[kind] : item[kind]) ?? []).map((a) => ({ x: placement.x + a.x * s2, y: placement.y + a.y * sy2, width: a.width * s2, height: a.height * sy2 }));
 }
 function transformMarks(item, placement) {
+  if (placement.bracketFit) {
+    if (!item.bracketFit || item.width === void 0 || item.height === void 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+    return transformMarks({ marks: resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums).marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  }
+  if (placement.timetableFit) {
+    if (!item.timetableFit || item.width === void 0 || item.height === void 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+    return transformMarks({ marks: resizeTimetable(item.timetableFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums) }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  }
   const r = reflowed(item, placement);
   if (r) return transformMarks({ marks: r.marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
   const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
@@ -33894,14 +34141,14 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
       const edges = [0];
       for (const v2 of widths) edges.push(edges.at(-1) + v2);
       const minimum = widths.map((v2, i) => i === 0 ? Math.min(v2, 48) : Math.min(v2, i <= cols.length ? 72 * 10 / 25.4 : 19));
-      const metrics = minimum.map((floor) => ({ floor, pdfBody: 0, excelBody: 0, pdfNumber: 0, excelNumber: 0 }));
+      const metrics2 = minimum.map((floor) => ({ floor, pdfBody: 0, excelBody: 0, pdfNumber: 0, excelNumber: 0 }));
       for (const m of r.marks) if (m.kind === "text") {
         for (const char of m.text) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
         const i = edges.findIndex((left, j) => j < widths.length && m.x >= left - 1e-6 && m.x < edges[j + 1] - 1e-6);
         if (i <= 0) continue;
         const actual = measure(m.text, m.size);
         const excel = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
-        const metric = metrics[i];
+        const metric = metrics2[i];
         if (m.size < 8) {
           metric.pdfNumber = Math.max(metric.pdfNumber, actual);
           metric.excelNumber = Math.max(metric.excelNumber, excel);
@@ -33915,7 +34162,7 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
       const opponentMin = Math.max(...minimum.slice(1, cols.length + 1));
       for (let j = 1; j <= cols.length; j++) minimum[j] = Math.min(widths[j], opponentMin);
       r.leagueReflow.minimumWidths = minimum;
-      r.leagueReflow.columnMetrics = metrics;
+      r.leagueReflow.columnMetrics = metrics2;
       r.leagueReflow.opponentCount = cols.length;
       out.push(r);
       start = row;
@@ -76651,11 +76898,11 @@ var GlyphVariationProcessor = /* @__PURE__ */ (function() {
   _proto.normalizeCoords = function normalizeCoords(coords) {
     var normalized = [];
     for (var i = 0; i < this.font.fvar.axis.length; i++) {
-      var axis = this.font.fvar.axis[i];
-      if (coords[i] < axis.defaultValue) {
-        normalized.push((coords[i] - axis.defaultValue + Number.EPSILON) / (axis.defaultValue - axis.minValue + Number.EPSILON));
+      var axis2 = this.font.fvar.axis[i];
+      if (coords[i] < axis2.defaultValue) {
+        normalized.push((coords[i] - axis2.defaultValue + Number.EPSILON) / (axis2.defaultValue - axis2.minValue + Number.EPSILON));
       } else {
-        normalized.push((coords[i] - axis.defaultValue + Number.EPSILON) / (axis.maxValue - axis.defaultValue + Number.EPSILON));
+        normalized.push((coords[i] - axis2.defaultValue + Number.EPSILON) / (axis2.maxValue - axis2.defaultValue + Number.EPSILON));
       }
     }
     if (this.font.avar) {
@@ -76971,23 +77218,23 @@ var GlyphVariationProcessor = /* @__PURE__ */ (function() {
       var regionIndex = varData.regionIndexes[master];
       var axes = itemStore.variationRegionList.variationRegions[regionIndex];
       for (var j = 0; j < axes.length; j++) {
-        var axis = axes[j];
+        var axis2 = axes[j];
         var axisScalar = void 0;
-        if (axis.startCoord > axis.peakCoord || axis.peakCoord > axis.endCoord) {
+        if (axis2.startCoord > axis2.peakCoord || axis2.peakCoord > axis2.endCoord) {
           axisScalar = 1;
-        } else if (axis.startCoord < 0 && axis.endCoord > 0 && axis.peakCoord !== 0) {
+        } else if (axis2.startCoord < 0 && axis2.endCoord > 0 && axis2.peakCoord !== 0) {
           axisScalar = 1;
-        } else if (axis.peakCoord === 0) {
+        } else if (axis2.peakCoord === 0) {
           axisScalar = 1;
-        } else if (normalizedCoords[j] < axis.startCoord || normalizedCoords[j] > axis.endCoord) {
+        } else if (normalizedCoords[j] < axis2.startCoord || normalizedCoords[j] > axis2.endCoord) {
           axisScalar = 0;
         } else {
-          if (normalizedCoords[j] === axis.peakCoord) {
+          if (normalizedCoords[j] === axis2.peakCoord) {
             axisScalar = 1;
-          } else if (normalizedCoords[j] < axis.peakCoord) {
-            axisScalar = (normalizedCoords[j] - axis.startCoord + Number.EPSILON) / (axis.peakCoord - axis.startCoord + Number.EPSILON);
+          } else if (normalizedCoords[j] < axis2.peakCoord) {
+            axisScalar = (normalizedCoords[j] - axis2.startCoord + Number.EPSILON) / (axis2.peakCoord - axis2.startCoord + Number.EPSILON);
           } else {
-            axisScalar = (axis.endCoord - normalizedCoords[j] + Number.EPSILON) / (axis.endCoord - axis.peakCoord + Number.EPSILON);
+            axisScalar = (axis2.endCoord - normalizedCoords[j] + Number.EPSILON) / (axis2.endCoord - axis2.peakCoord + Number.EPSILON);
           }
         }
         scalar *= axisScalar;
@@ -77784,12 +78031,12 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
     if (typeof settings !== "object") {
       throw new Error("Variation settings must be either a variation name or settings object.");
     }
-    var coords = this.fvar.axis.map(function(axis, i) {
-      var axisTag = axis.axisTag.trim();
+    var coords = this.fvar.axis.map(function(axis2, i) {
+      var axisTag = axis2.axisTag.trim();
       if (axisTag in settings) {
-        return Math.max(axis.minValue, Math.min(axis.maxValue, settings[axisTag]));
+        return Math.max(axis2.minValue, Math.min(axis2.maxValue, settings[axisTag]));
       } else {
-        return axis.defaultValue;
+        return axis2.defaultValue;
       }
     });
     var stream2 = new restructure.DecodeStream(this.stream.buffer);
@@ -77987,12 +78234,12 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
         return res;
       }
       for (var _iterator = _createForOfIteratorHelperLoose$q(this.fvar.axis), _step; !(_step = _iterator()).done; ) {
-        var axis = _step.value;
-        res[axis.axisTag.trim()] = {
-          name: axis.name.en,
-          min: axis.minValue,
-          "default": axis.defaultValue,
-          max: axis.maxValue
+        var axis2 = _step.value;
+        res[axis2.axisTag.trim()] = {
+          name: axis2.name.en,
+          min: axis2.minValue,
+          "default": axis2.defaultValue,
+          max: axis2.maxValue
         };
       }
       return res;
@@ -78015,8 +78262,8 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
         var instance = _step2.value;
         var settings = {};
         for (var i = 0; i < this.fvar.axis.length; i++) {
-          var axis = this.fvar.axis[i];
-          settings[axis.axisTag.trim()] = instance.coord[i];
+          var axis2 = this.fvar.axis[i];
+          settings[axis2.axisTag.trim()] = instance.coord[i];
         }
         res[instance.name.en] = settings;
       }
@@ -78033,8 +78280,8 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
         return null;
       }
       if (!variationCoords) {
-        variationCoords = this.fvar.axis.map(function(axis) {
-          return axis.defaultValue;
+        variationCoords = this.fvar.axis.map(function(axis2) {
+          return axis2.defaultValue;
         });
       }
       return new GlyphVariationProcessor(this, variationCoords);
@@ -82119,11 +82366,13 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
           y,
           text: value2,
           size: 8,
+          matchNumber: true,
           excelTextArea: { x: left, y: y - 9, width: right - left, height: 11, align: "left" }
         });
         if (!results) r.resultAreas.push({ x: x - 18, y: y + 2, width: 36, height: 22 });
       }
     }
+    r.bracketFit = buildBracketFit(r.width, r.height, edge, top, r.marks, r.resultAreas, measure);
     return r;
   });
   return reports;
@@ -82262,7 +82511,7 @@ function shape(value2, input4) {
     if (!input4.layout.pages.some((a) => a.width === p.width && a.height === p.height && a.top === p.top)) return false;
     count += p.items.length;
     if (count > input4.items.length) return false;
-    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY) || a.leagueWrap !== void 0 && a.leagueWrap !== "auto" && a.leagueWrap !== "separate" || a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) return false;
+    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY) || a.leagueWrap !== void 0 && a.leagueWrap !== "auto" && a.leagueWrap !== "separate" || a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums) || a.timetableFit !== void 0 && a.timetableFit !== true || a.bracketFit !== void 0 && a.bracketFit !== true) return false;
   }
   return count === input4.items.length;
 }
@@ -82332,7 +82581,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   const editor = createEditor(initialLayout ?? input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
   const panel = document.createElement("dialog");
   panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><div id="de-league-options" hidden><label for="de-league-wrap">\u30EA\u30FC\u30B0\u8868\u306E\u5E45\u8ABF\u6574\u65B9\u5F0F</label><select id="de-league-wrap"><option value="auto">\u81EA\u52D5\u6539\u884C\uFF08\u6C0F\u540D\u30FB\u6240\u5C5E\uFF09</option><option value="separate">\u6C0F\u540D\u30FB\u6240\u5C5E\u3092\u5E38\u306B\u5225\u884C</option><option value="legacy">\u5F93\u6765\u306E\u7E2E\u5C0F</option></select><p id="de-league-limit"></p><p>\u81EA\u52D5\u6539\u884C\u3067\u306F\u6587\u5B57\u30B5\u30A4\u30BA\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\u3057\u3001\u5217\u5E45\u3068\u9AD8\u3055\u3092\u81EA\u52D5\u8ABF\u6574\u3057\u307E\u3059\u3002\u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\u3059\u308B\u5834\u5408\u306F\u5F93\u6765\u65B9\u5F0F\u306B\u306A\u308A\u307E\u3059\u3002</p></div><details id="de-font-options"><summary>\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\uFF08\u8A73\u7D30\u8A2D\u5B9A\uFF09</summary><label for="de-min-body">\u672C\u6587\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-body" type="number" min="5" max="8" step="0.5" value="8"><label for="de-min-number">\u8A66\u5408\u756A\u53F7\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-number" type="number" min="5" max="7" step="0.5" value="7"><p>\u521D\u671F\u5024\u306F8pt\u30FB7pt\u3002\u5C0F\u3055\u306A\u5024\u306F\u5370\u5237\u6642\u306B\u8AAD\u307F\u3065\u3089\u304F\u306A\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u6539\u884C\u3067\u306F\u5FC5\u8981\u6642\u306E\u307F\u7E2E\u5C0F\u3057\u307E\u3059\u3002</p></details><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><div id="de-league-options" hidden><label for="de-league-wrap">\u30EA\u30FC\u30B0\u8868\u306E\u5E45\u8ABF\u6574\u65B9\u5F0F</label><select id="de-league-wrap"><option value="auto">\u81EA\u52D5\u6539\u884C\uFF08\u6C0F\u540D\u30FB\u6240\u5C5E\uFF09</option><option value="separate">\u6C0F\u540D\u30FB\u6240\u5C5E\u3092\u5E38\u306B\u5225\u884C</option><option value="legacy">\u5F93\u6765\u306E\u7E2E\u5C0F</option></select><p id="de-league-limit"></p><p>\u81EA\u52D5\u6539\u884C\u3067\u306F\u6587\u5B57\u30B5\u30A4\u30BA\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\u3057\u3001\u5217\u5E45\u3068\u9AD8\u3055\u3092\u81EA\u52D5\u8ABF\u6574\u3057\u307E\u3059\u3002\u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\u3059\u308B\u5834\u5408\u306F\u5F93\u6765\u65B9\u5F0F\u306B\u306A\u308A\u307E\u3059\u3002</p></div><div id="de-timetable-options" hidden><label><input type="checkbox" id="de-timetable-fit" checked> \u6587\u5B57\u3092\u7DAD\u6301\u3057\u3066\u30BB\u30EB\u4F59\u767D\u304B\u3089\u7E2E\u5C0F\uFF08\u63A8\u5968\uFF09</label><p id="de-timetable-limit"></p></div><div id="de-bracket-options" hidden><label><input type="checkbox" id="de-bracket-fit" checked> \u6587\u5B57\u3092\u7DAD\u6301\u3057\u3066\u5BFE\u6226\u56F3\u306E\u4F59\u767D\u304B\u3089\u7E2E\u5C0F\uFF08\u63A8\u5968\uFF09</label><p id="de-bracket-limit"></p></div><details id="de-font-options"><summary>\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\uFF08\u8A73\u7D30\u8A2D\u5B9A\uFF09</summary><label for="de-min-body">\u672C\u6587\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-body" type="number" min="5" max="8" step="0.5" value="8"><label for="de-min-number">\u8A66\u5408\u756A\u53F7\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-number" type="number" min="5" max="7" step="0.5" value="7"><p>\u521D\u671F\u5024\u306F8pt\u30FB7pt\u3002\u5C0F\u3055\u306A\u5024\u306F\u5370\u5237\u6642\u306B\u8AAD\u307F\u3065\u3089\u304F\u306A\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u6539\u884C\u3067\u306F\u5FC5\u8981\u6642\u306E\u307F\u7E2E\u5C0F\u3057\u307E\u3059\u3002</p></details><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
   const field = (id) => panel.querySelector("#" + id);
   const select4 = (id) => field(id), number = (id) => {
     const raw = field(id).value;
@@ -82363,6 +82612,8 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   let layoutStore;
   const layoutStatus = field("de-layout-status");
   const ratio = field("de-ratio");
+  const bracketMode = (id) => byId.get(id)?.bracketFit && field("de-bracket-fit").checked ? true : void 0;
+  const timetableMode = (id) => byId.get(id)?.timetableFit && field("de-timetable-fit").checked ? true : void 0;
   const wrapMode = (id) => {
     const mode = select4("de-league-wrap").value;
     return byId.get(id)?.leagueReflow && !ratio.checked && (mode === "auto" || mode === "separate") ? mode : void 0;
@@ -82398,6 +82649,20 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       setNumber("de-min-body", floor.body);
       setNumber("de-min-number", floor.number);
       field("de-league-options").hidden = !item.leagueReflow;
+      field("de-timetable-options").hidden = !item.timetableFit;
+      field("de-bracket-options").hidden = !item.bracketFit;
+      if (item.bracketFit) {
+        field("de-bracket-fit").checked = !!a.bracketFit || Math.abs(a.scale - 1) < 1e-6 && Math.abs(verticalScale(a) - 1) < 1e-6;
+        if (previousSelection !== id) ratio.checked = false;
+        const l = bracketFitLimits(item.bracketFit, floor);
+        field("de-bracket-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
+      if (item.timetableFit) {
+        field("de-timetable-fit").checked = !!a.timetableFit || Math.abs(a.scale - 1) < 1e-6 && Math.abs(verticalScale(a) - 1) < 1e-6;
+        if (previousSelection !== id) ratio.checked = false;
+        const l = timetableFitLimits(item.timetableFit, floor);
+        field("de-timetable-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
       if (item.leagueReflow) {
         select4("de-league-wrap").value = a.leagueWrap ?? (Math.abs(a.scale - 1) > 1e-6 || Math.abs(verticalScale(a) - 1) > 1e-6 ? "legacy" : "auto");
         if (previousSelection !== id || a.leagueWrap) ratio.checked = false;
@@ -82645,14 +82910,14 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
         handle.style.cursor = "nwse-resize";
         overlay.append(handle);
         bindDrag(handle, "both");
-        for (const axis of ["x", "y"]) {
+        for (const axis2 of ["x", "y"]) {
           const hw = Math.min(14, w / 3), hh = Math.min(14, h / 3);
-          const grip = box2(axis === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
-          grip.setAttribute("data-editor-resize-" + axis, a.id);
+          const grip = box2(axis2 === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis2 === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
+          grip.setAttribute("data-editor-resize-" + axis2, a.id);
           grip.style.touchAction = "none";
-          grip.style.cursor = axis === "x" ? "ew-resize" : "ns-resize";
+          grip.style.cursor = axis2 === "x" ? "ew-resize" : "ns-resize";
           overlay.append(grip);
-          bindDrag(grip, axis);
+          bindDrag(grip, axis2);
         }
       }
       svg.style.flexShrink = "0";
@@ -82711,7 +82976,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
             return;
           }
           const size = dragSize(d, dx, dy);
-          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), size.mode && d.resize === "x" ? void 0 : ptToMm(size.h), false, size.mode, selectedFloor()));
+          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), size.mode && d.resize === "x" ? void 0 : ptToMm(size.h), false, size.mode, selectedFloor(), timetableMode(d.id), bracketMode(d.id)));
         }
         if (!busy2) decorate();
       };
@@ -82795,9 +83060,9 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     const id = select4("de-item").value, mode = wrapMode(id);
     const current = editor.state().pages.flatMap((p) => p.items).find((a) => a.id === id);
     if (!widthExplicit && !heightExplicit && !modeExplicit) {
-      return editor.transform(id, Number(select4("de-page").value), exactNumber("de-x"), exactNumber("de-y"), ptToMm(byId.get(id).width * current.scale), ptToMm(byId.get(id).height * verticalScale(current)), field("de-auto-remove").checked, current.leagueWrap, current.fontMinimums);
+      return editor.transform(id, Number(select4("de-page").value), exactNumber("de-x"), exactNumber("de-y"), ptToMm(byId.get(id).width * current.scale), ptToMm(byId.get(id).height * verticalScale(current)), field("de-auto-remove").checked, current.leagueWrap, current.fontMinimums, current.timetableFit, current.bracketFit);
     }
-    return editor.transform(id, Number(select4("de-page").value), exactNumber("de-x"), exactNumber("de-y"), exactNumber("de-width"), ratio.checked || mode && !heightExplicit ? void 0 : exactNumber("de-height"), field("de-auto-remove").checked, mode, selectedFloor());
+    return editor.transform(id, Number(select4("de-page").value), exactNumber("de-x"), exactNumber("de-y"), exactNumber("de-width"), ratio.checked || mode && !heightExplicit ? void 0 : exactNumber("de-height"), field("de-auto-remove").checked, mode, selectedFloor(), timetableMode(id), bracketMode(id));
   }));
   const syncWidth = () => {
     const id = select4("de-item").value, mode = wrapMode(id), item = byId.get(id);
@@ -82823,11 +83088,25 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     modeExplicit = true;
     syncWidth();
   };
+  field("de-timetable-fit").onchange = () => {
+    modeExplicit = true;
+  };
+  field("de-bracket-fit").onchange = () => {
+    modeExplicit = true;
+  };
   for (const id of ["de-min-body", "de-min-number"]) field(id).oninput = () => {
     modeExplicit = true;
     try {
       const item = byId.get(select4("de-item").value);
       const floor = selectedFloor();
+      if (item?.bracketFit) {
+        const l = bracketFitLimits(item.bracketFit, floor);
+        field("de-bracket-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
+      if (item?.timetableFit) {
+        const l = timetableFitLimits(item.timetableFit, floor);
+        field("de-timetable-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
       if (item?.leagueReflow) field("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, floor)).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
       syncWidth();
     } catch {
@@ -83034,7 +83313,7 @@ function parseCourtLabels(raw, max3) {
 function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", eventId = "", showTime = true, courtGroups = {}, refereeHelpers = {} } = {}, measure) {
   if (!["portrait", "landscape"].includes(orientation) || !Number.isFinite(blankMm) || blankMm < 0 || blankMm > 100) throw Error("invalid page settings");
   const p = paper(orientation), margin = 24, top = 58, head2 = 24, gap = 4, blank = blankMm * 72 / 25.4, bottom = p.height - margin - blank;
-  const width = p.width - 2 * margin, axis = showTime ? 42 : 30, minimum = 34, font = 8;
+  const width = p.width - 2 * margin, axis2 = showTime ? 42 : 30, minimum = 34, font = 8;
   if (bottom - top - head2 < font + 8) throw Error("insufficient printable space");
   const dates = /* @__PURE__ */ new Map(), pages = [];
   const fixtures = scheduleOrder(t2).filter((m) => (!date || plannedDate(t2, m) === date) && (!eventId || m.eventId === eventId));
@@ -83055,7 +83334,7 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
     const startY = top + head2 + extraHeaders.reduce((s2, r) => s2 + r.height, 0);
     let page2 = newPage(day, section2, courts, extraHeaders), y = startY;
     for (const row of rows) {
-      const cells = row.cells.map((m, j) => m ? { ...project(m, day, section2), x: margin + (section2 === "assigned" ? axis : 0) + j * cellWidth, width: cellWidth, lines: wrap2(String(matchNumber(m, t2)), cellWidth - 2 * gap), font } : null);
+      const cells = row.cells.map((m, j) => m ? { ...project(m, day, section2), x: margin + (section2 === "assigned" ? axis2 : 0) + j * cellWidth, width: cellWidth, lines: wrap2(String(matchNumber(m, t2)), cellWidth - 2 * gap), font } : null);
       const height = row.height ?? Math.max(22, ...cells.filter((c) => c !== null).map((c) => c.lines.length * (font + 2) + 2 * gap));
       if (height > bottom - startY) throw Error("row exceeds printable page");
       if (y + height > bottom) {
@@ -83067,7 +83346,7 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
     }
   }
   for (const [day, { assigned, unassigned }] of dates) {
-    const n2 = calendarCourts(t2, day), max3 = Math.max(1, Math.floor((width - axis) / minimum));
+    const n2 = calendarCourts(t2, day), max3 = Math.max(1, Math.floor((width - axis2) / minimum));
     if (assigned.some((m) => m.court < 1 || m.court > n2)) throw Error("court outside day configuration");
     const byTime = /* @__PURE__ */ new Map(), rows = [];
     for (const m of assigned) {
@@ -83083,7 +83362,7 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
     }
     const panels = Array.from({ length: Math.ceil(n2 / max3) }, (_2, k) => {
       const start = k * max3, count = Math.min(max3, n2 - start);
-      return { start, courts: Array.from({ length: count }, (_3, j) => start + j + 1), cellWidth: (width - axis) / count };
+      return { start, courts: Array.from({ length: count }, (_3, j) => start + j + 1), cellWidth: (width - axis2) / count };
     });
     const aligned = rows.map((r, rowKey) => ({ ...r, rowKey, height: Math.max(22, ...panels.flatMap((p2) => r.cells.slice(p2.start, p2.start + p2.courts.length).filter((m) => m !== null).map((m) => wrap2(String(matchNumber(m, t2)), p2.cellWidth - 2 * gap).length * (font + 2) + 2 * gap))) }));
     const bands = [{ label: "\u7A2E\u76EE\u533A\u5206", values: courtGroups, merge: true }, { label: "\u5BE9\u5224\u88DC\u52A9", values: refereeHelpers, merge: false }].filter((b) => Array.from({ length: n2 }, (_2, i) => b.values[i + 1]).some(Boolean));
@@ -83091,13 +83370,13 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
     const panelHeaders = panels.map(() => []);
     for (const band of bands) {
       const cellsByPanel = panels.map((panel) => {
-        const cells = [{ x: margin, width: axis, lines: wrap2(band.label, axis - 4), size: font }];
+        const cells = [{ x: margin, width: axis2, lines: wrap2(band.label, axis2 - 4), size: font }];
         for (let j = 0; j < panel.courts.length; ) {
           const value2 = band.values[panel.courts[j]] ?? "";
           let k = j + 1;
           if (band.merge && value2) while (k < panel.courts.length && (band.values[panel.courts[k]] ?? "") === value2) k++;
           const span = (k - j) * panel.cellWidth;
-          cells.push({ x: margin + axis + j * panel.cellWidth, width: span, lines: wrap2(value2, span - 2 * gap), size: font });
+          cells.push({ x: margin + axis2 + j * panel.cellWidth, width: span, lines: wrap2(value2, span - 2 * gap), size: font });
           j = k;
         }
         return cells;
@@ -83129,34 +83408,34 @@ async function distributionTimetable(t2, options2, fontBytes) {
   for (const p of plan2.pages) {
     const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
     const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    const text2 = (s2, x, y, size, centerWidth = 0) => {
+    const text2 = (s2, x, y, size, centerWidth = 0, matchNumber2 = false) => {
       if (centerWidth) x += (centerWidth - measure(s2, size)) / 2;
       if (!s2) return;
       if (x < 23.99 || x + measure(s2, size) > p.width - 23.99 || y - size < 0 || y > p.height) throw Error("text outside page: " + s2);
       page2.drawText(s2, { x, y: p.height - y, size, font, color: rgb(0.12, 0.12, 0.12) });
       svg.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="#222">' + esc2(s2) + "</text>");
-      marks.push({ kind: "text", text: s2, x, y, size });
+      marks.push({ kind: "text", text: s2, x, y, size, textWidth: measure(s2, size), ...matchNumber2 ? { matchNumber: true } : {} });
     };
     const rect = (x, y, width2, height, head2 = false) => {
       page2.drawRectangle({ x, y: p.height - y - height, width: width2, height, borderWidth: 0.5, borderColor: rgb(0.25, 0.25, 0.25), ...head2 ? { color: rgb(0.94, 0.94, 0.94) } : {} });
       svg.push('<rect x="' + x + '" y="' + y + '" width="' + width2 + '" height="' + height + '" fill="' + (head2 ? "#eee" : "none") + '" stroke="#444" stroke-width=".5"/>');
       marks.push({ kind: "rect", x, y, width: width2, height, head: head2 });
     };
-    const width = p.width - 48, axis = options2.showTime === false ? 30 : 42, assigned = p.section === "assigned";
+    const width = p.width - 48, axis2 = options2.showTime === false ? 30 : 42, assigned = p.section === "assigned";
     const title3 = t2.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
     const titleLines = lines(title3, 12, width, measure);
     if (titleLines.length > 2) throw Error("\u5927\u4F1A\u540D\u304C\u9577\u3059\u304E\u307E\u3059");
     titleLines.forEach((v2, i) => text2(v2, 24, 17 + i * 14, 12));
     text2(p.day + "\u3000" + (assigned ? plan2.approximateTime ? "\u6D41\u3057\u8FBC\u307F\uFF08\u6642\u523B\u306F\u76EE\u5B89\uFF09" : "\u56FA\u5B9A\u6642\u523B" : "\u30B3\u30FC\u30C8\u672A\u5272\u5F53"), 24, 49, 9);
     const cols = assigned ? p.courts.length : Math.max(...p.rows.map((r) => r.cells.length));
-    const cellWidth = assigned ? (width - axis) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
+    const cellWidth = assigned ? (width - axis2) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
     if (assigned) {
-      rect(24, p.top, axis, 24, true);
-      text2(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis);
+      rect(24, p.top, axis2, 24, true);
+      text2(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis2);
     }
     const count = assigned ? cols : Math.round(width / cellWidth);
     for (let c = 0; c < count; c++) {
-      const x = 24 + (assigned ? axis : 0) + c * cellWidth;
+      const x = 24 + (assigned ? axis2 : 0) + c * cellWidth;
       rect(x, p.top, cellWidth, 24, true);
       if (assigned) text2(String(p.courts[c]) + "\u30B3\u30FC\u30C8", x, p.top + 16, 8, cellWidth);
       else if (c === 0) text2("\u8A66\u5408\u756A\u53F7", x, p.top + 16, 8, cellWidth);
@@ -83167,13 +83446,13 @@ async function distributionTimetable(t2, options2, fontBytes) {
     }
     for (const row of p.rows) {
       if (assigned) {
-        rect(24, row.y, axis, row.height);
-        text2(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis);
+        rect(24, row.y, axis2, row.height);
+        text2(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis2);
       }
       for (let c = 0; c < count; c++) {
-        const x = 24 + (assigned ? axis : 0) + c * cellWidth, m = row.cells[c];
+        const x = 24 + (assigned ? axis2 : 0) + c * cellWidth, m = row.cells[c];
         rect(x, row.y, cellWidth, row.height);
-        if (m) m.lines.forEach((v2, i) => text2(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth));
+        if (m) m.lines.forEach((v2, i) => text2(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth, true));
       }
     }
     text2(p.number + " / " + plan2.pages.length, 24, p.height - 9, 8);
@@ -111995,7 +112274,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const unassigned = part.fixtures.filter((m) => !m.court).length;
     const columns = dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2);
     const multi = dates.length > 1;
-    const margin = 16, span = w - 2 * margin, axis = opts2.time === false ? multi ? 48 : 25 : multi ? 57 : 36, cell = (span - axis) / columns;
+    const margin = 16, span = w - 2 * margin, axis2 = opts2.time === false ? multi ? 48 : 25 : multi ? 57 : 36, cell = (span - axis2) / columns;
     const pad2 = Math.min(1.6, cell * 0.09), inner = cell - 2 * pad2;
     const sourceRows = timetableRows(t2, part.fixtures, columns);
     const assignedRows = sourceRows.filter((r) => r.time !== void 0);
@@ -112066,10 +112345,10 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     page2 = pdf.addPage([w, h]);
     write4(t2.name + "\u3000\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", margin, h - 19, 13, span);
     write4(part.title + (dates.length === 1 ? "\u3000" + dates[0] : ""), margin, h - 34, 9, span);
-    const linesX = Array.from({ length: columns + 1 }, (_2, i) => margin + axis + i * cell);
+    const linesX = Array.from({ length: columns + 1 }, (_2, i) => margin + axis2 + i * cell);
     const rule2 = (y3) => page2.drawLine({ start: { x: margin, y: y3 }, end: { x: w - margin, y: y3 }, color: border, thickness: 0.28 });
     page2.drawRectangle({ x: margin, y: top - 15, width: span, height: 15, color: shade });
-    write4(opts2.time === false ? multi ? "\u958B\u50AC\u65E5" : "\u9806" : "\u6642\u523B", margin + 2, top - 11, 8, axis - 4);
+    write4(opts2.time === false ? multi ? "\u958B\u50AC\u65E5" : "\u9806" : "\u6642\u523B", margin + 2, top - 11, 8, axis2 - 4);
     for (const [j, x] of linesX.slice(0, -1).entries()) write4(j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
     let y2 = top - 15;
     rule2(top);
@@ -112083,7 +112362,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
         rule2(y2);
       }
       const startLabel = opts2.time === false ? multi ? r.date : r.time === void 0 ? "\u672A\u5272\u5F53" : String(i + 1) : (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
-      write4(startLabel, margin + 1, y2 - numbers, Math.min(8, numbers), axis - 2);
+      write4(startLabel, margin + 1, y2 - numbers, Math.min(8, numbers), axis2 - 2);
       for (const [j, item] of fittedCells[i].entries()) {
         if (!item) continue;
         const x = linesX[j] + pad2;
