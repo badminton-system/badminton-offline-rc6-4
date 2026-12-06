@@ -46,6 +46,7 @@ button.rc5-num{background:#fff;border:1px solid #94a3b8;min-height:44px;white-sp
 .paper-number{color:#737373}.paper-count{font-size:18px;font-weight:600}
 .bracket-canvas .normal-path{stroke:#111;stroke-width:1.35}.bracket-canvas .win-path{stroke:#f00000;stroke-width:3.5}
 @media print{.paper-caption button{display:inline!important}}
+.fixture-time{display:block;font-size:.75em;line-height:1.2}
 .compact-courts .fixture-cell.waiting{background:#fff}
 .compact-courts .fixture-cell.called,.compact-courts .fixture-cell.done{background:#d5d9de}
 .paper-number.waiting{color:#111}.paper-number.called{color:#b00024}.paper-score.done{color:#0046ac}

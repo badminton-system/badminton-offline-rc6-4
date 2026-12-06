@@ -30343,6 +30343,7 @@ var require_jszip_min = __commonJS({
 });
 
 // src/model.ts
+var orderedMatchPlayers = (m) => m.rubbers?.length ? m.rubbers.flatMap((r) => [...r.left, ...r.right]) : void 0;
 var uid = () => crypto.randomUUID();
 function ensure(ok, msg) {
   if (!ok) throw Error(msg);
@@ -30395,8 +30396,16 @@ function validate(t2) {
   const ref = (v2) => typeof v2 === "string" && v2.length > 0 && v2.length <= 120;
   const ranges = (rs) => Array.isArray(rs) && rs.length <= 1e3 && rs.every((r) => r && (!r.eventId || ref(r.eventId)) && (r.kind === "all" || r.kind === "finals" || (r.kind === "round" || r.kind === "after-round") && integer(r.value, 1, 32) || (r.kind === "best" || r.kind === "after-best") && [2, 4, 8, 16, 32, 64, 128, 256].includes(r.value) || (r.kind === "stage" || r.kind === "through-stage" || r.kind === "through-match") && ref(r.id) || r.kind === "matches" && Array.isArray(r.ids) && r.ids.length <= 5e4 && r.ids.every(ref) && new Set(r.ids).size === r.ids.length));
   if (t2.competitionDays !== void 0) ensure(Array.isArray(t2.competitionDays) && t2.competitionDays.length > 0 && t2.competitionDays.length <= 31 && new Set(t2.competitionDays.map((d) => d.date)).size === t2.competitionDays.length && t2.competitionDays.every((d, i) => d && isDate2(d.date) && (!i || t2.competitionDays[i - 1].date < d.date) && integer(d.start, 0, 1439) && integer(d.end, d.start + 1, 1440) && integer(d.courts, 1, 64) && integer(d.rest, 0, 120) && ranges(d.ranges) && (d.breaks === void 0 || Array.isArray(d.breaks) && d.breaks.length <= 12 && d.breaks.every((b, i2) => b && integer(b.start, d.start, d.end - 1) && integer(b.end, b.start + 1, d.end) && (!i2 || d.breaks[i2 - 1].end <= b.start)))), "\u958B\u50AC\u65E5\u8A2D\u5B9A\u304C\u4E0D\u6B63");
-  const settings = t2.schedulePdf;
-  if (settings !== void 0) ensure(settings && ["simple", "standard", "detail", "custom"].includes(settings.preset) && (settings.referee === void 0 || typeof settings.referee === "boolean") && (settings.autoPages === void 0 || typeof settings.autoPages === "boolean") && [settings.landscape, settings.names, settings.clubs, settings.status, settings.time, settings.score].every((v2) => typeof v2 === "boolean") && (settings.date === "" || isDate2(settings.date)) && (settings.eventId === "" || ref(settings.eventId)), "\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+  const closures = t2.courtClosures;
+  if (closures !== void 0) {
+    ensure(Array.isArray(closures) && closures.length <= 500, "\u30B3\u30FC\u30C8\u505C\u6B62\u306F500\u4EF6\u4EE5\u5185\u3067\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    for (const item of closures) {
+      const day = t2.competitionDays?.find((d) => d.date === item?.date);
+      ensure(item && (t2.competitionDays?.length ? !!day : item.date === t2.date) && Number.isInteger(item.court) && item.court >= 1 && item.court <= (day?.courts ?? t2.courts) && Number.isInteger(item.start) && Number.isInteger(item.end) && item.start >= 0 && item.start < item.end && item.end <= 1440, "\u30B3\u30FC\u30C8\u505C\u6B62\u6642\u9593\u30FB\u958B\u50AC\u65E5\u30FB\u30B3\u30FC\u30C8\u756A\u53F7\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    }
+  }
+  const settings2 = t2.schedulePdf;
+  if (settings2 !== void 0) ensure(settings2 && ["simple", "standard", "detail", "custom"].includes(settings2.preset) && (settings2.referee === void 0 || typeof settings2.referee === "boolean") && (settings2.autoPages === void 0 || typeof settings2.autoPages === "boolean") && (settings2.layout === void 0 || settings2.layout === "court" || settings2.layout === "time") && [settings2.landscape, settings2.names, settings2.clubs, settings2.status, settings2.time, settings2.score].every((v2) => typeof v2 === "boolean") && (settings2.date === "" || isDate2(settings2.date)) && (settings2.eventId === "" || ref(settings2.eventId)), "\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u304C\u4E0D\u6B63");
   const split = t2.printSplit;
   if (split !== void 0) ensure(split && (["one", "days", "events", "stages", "rounds"].includes(split.kind) || split.kind === "boundaries" && Array.isArray(split.ids) && split.ids.length <= 499 && split.ids.every(ref) || split.kind === "times" && Array.isArray(split.starts) && split.starts.length <= 499 && split.starts.every((b) => b && isDate2(b.date) && integer(b.time, 0, 1439)) && new Set(split.starts.map((b) => b.date + "/" + b.time)).size === split.starts.length || split.kind === "ranges" && Array.isArray(split.pages) && split.pages.length <= 499 && split.pages.every((q) => q && typeof q.title === "string" && q.title.length <= 120 && ranges(q.ranges))), "PDF\u5206\u5272\u8A2D\u5B9A\u304C\u4E0D\u6B63");
   const courtLimit = Math.max(t2.courts, ...(t2.competitionDays ?? []).map((d) => d.courts));
@@ -30523,6 +30532,8 @@ function validate(t2) {
     }
     ensure(m.draw === void 0 || typeof m.draw === "boolean", "\u5F15\u5206\u3051\u5F62\u5F0F\u304C\u4E0D\u6B63");
     if (m.draw) ensure(m.status === "completed" && e.type === "team" && s2.kind === "league", "\u5F15\u5206\u3051\u72B6\u614B\u304C\u4E0D\u6B63");
+    if (m.courtBeforeCall !== void 0) ensure(Number.isInteger(m.courtBeforeCall) && m.courtBeforeCall >= 0 && m.courtBeforeCall <= 64, "\u547C\u51FA\u524D\u306E\u30B3\u30FC\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
+    if (m.calledAt !== void 0) ensure(Number.isSafeInteger(m.calledAt) && m.calledAt >= 0, "\u547C\u51FA\u65E5\u6642\u304C\u4E0D\u6B63");
     if (m.startedAt !== void 0) ensure(typeof m.startedAt === "number" && Number.isFinite(m.startedAt) && m.startedAt >= 0, "\u958B\u59CB\u65E5\u6642\u304C\u4E0D\u6B63");
     if (m.finishedAt !== void 0) ensure(typeof m.finishedAt === "number" && Number.isFinite(m.finishedAt) && m.finishedAt >= 0 && (m.startedAt === void 0 || m.finishedAt >= m.startedAt), "\u7D42\u4E86\u65E5\u6642\u304C\u4E0D\u6B63\u307E\u305F\u306F\u958B\u59CB\u524D\u3067\u3059");
     if (s2.kind === "league") ensure(s2.groups.find((g) => g.id === m.groupId).entries.includes(m.left) && s2.groups.find((g) => g.id === m.groupId).entries.includes(m.right), "\u8A66\u5408\u306E\u30EA\u30FC\u30B0\u6240\u5C5E\u304C\u4E0D\u6B63");
@@ -30629,7 +30640,7 @@ function validate(t2) {
   active.forEach((m) => {
     ensure(m.left && m.right && m.court > 0 && !courts.has(m.court), "\u30B3\u30FC\u30C8\u91CD\u8907");
     courts.add(m.court);
-    for (const id of [m.left, m.right].flatMap((id2) => entryIndex.get(id2).players)) {
+    for (const id of new Set(orderedMatchPlayers(m) ?? [m.left, m.right].flatMap((id2) => entryIndex.get(id2).players))) {
       ensure(!busy2.has(id), "\u540C\u4E00\u9078\u624B\u306E\u8A66\u5408\u304C\u91CD\u8907");
       busy2.add(id);
     }
@@ -72588,15 +72599,15 @@ var TTFGlyph = /* @__PURE__ */ (function(_Glyph) {
     var cbox = new BBox(glyph2.xMin, glyph2.yMin, glyph2.xMax, glyph2.yMax);
     return Object.freeze(cbox);
   };
-  _proto2._parseGlyphCoord = function _parseGlyphCoord(stream2, prev, _short, same) {
+  _proto2._parseGlyphCoord = function _parseGlyphCoord(stream2, prev, _short, same2) {
     if (_short) {
       var val3 = stream2.readUInt8();
-      if (!same) {
+      if (!same2) {
         val3 = -val3;
       }
       val3 += prev;
     } else {
-      if (same) {
+      if (same2) {
         var val3 = prev;
       } else {
         var val3 = prev + stream2.readInt16BE();
@@ -74055,7 +74066,7 @@ var TTFGlyphEncoder = /* @__PURE__ */ (function() {
     var xPoints = [];
     var yPoints = [];
     var flags2 = [];
-    var same = 0;
+    var same2 = 0;
     var lastX = 0, lastY = 0, lastFlag = 0;
     var pointCount = 0;
     for (var i = 0; i < path.commands.length; i++) {
@@ -74079,13 +74090,13 @@ var TTFGlyphEncoder = /* @__PURE__ */ (function() {
         }
         flag3 = this._encodePoint(x, lastX, xPoints, flag3, X_SHORT_VECTOR$1, SAME_X$1);
         flag3 = this._encodePoint(y, lastY, yPoints, flag3, Y_SHORT_VECTOR$1, SAME_Y$1);
-        if (flag3 === lastFlag && same < 255) {
+        if (flag3 === lastFlag && same2 < 255) {
           flags2[flags2.length - 1] |= REPEAT$1;
-          same++;
+          same2++;
         } else {
-          if (same > 0) {
-            flags2.push(same);
-            same = 0;
+          if (same2 > 0) {
+            flags2.push(same2);
+            same2 = 0;
           }
           flags2.push(flag3);
           lastFlag = flag3;
@@ -74649,20 +74660,20 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
     }
     return new TTFSubset(this);
   };
-  _proto.getVariation = function getVariation(settings) {
+  _proto.getVariation = function getVariation(settings2) {
     if (!(this.directory.tables.fvar && (this.directory.tables.gvar && this.directory.tables.glyf || this.directory.tables.CFF2))) {
       throw new Error("Variations require a font with the fvar, gvar and glyf, or CFF2 tables.");
     }
-    if (typeof settings === "string") {
-      settings = this.namedVariations[settings];
+    if (typeof settings2 === "string") {
+      settings2 = this.namedVariations[settings2];
     }
-    if (typeof settings !== "object") {
+    if (typeof settings2 !== "object") {
       throw new Error("Variation settings must be either a variation name or settings object.");
     }
     var coords = this.fvar.axis.map(function(axis2, i) {
       var axisTag = axis2.axisTag.trim();
-      if (axisTag in settings) {
-        return Math.max(axis2.minValue, Math.min(axis2.maxValue, settings[axisTag]));
+      if (axisTag in settings2) {
+        return Math.max(axis2.minValue, Math.min(axis2.maxValue, settings2[axisTag]));
       } else {
         return axis2.defaultValue;
       }
@@ -74888,12 +74899,12 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
       }
       for (var _iterator2 = _createForOfIteratorHelperLoose$q(this.fvar.instance), _step2; !(_step2 = _iterator2()).done; ) {
         var instance = _step2.value;
-        var settings = {};
+        var settings2 = {};
         for (var i = 0; i < this.fvar.axis.length; i++) {
           var axis2 = this.fvar.axis[i];
-          settings[axis2.axisTag.trim()] = instance.coord[i];
+          settings2[axis2.axisTag.trim()] = instance.coord[i];
         }
-        res[instance.name.en] = settings;
+        res[instance.name.en] = settings2;
       }
       return res;
     }
@@ -78736,6 +78747,237 @@ fontkit.registerFormat(TrueTypeCollection);
 fontkit.registerFormat(DFont);
 var fontkit_es_default = fontkit;
 
+// src/atomic.ts
+function reconcile(target, source) {
+  if (Array.isArray(source)) {
+    const old = Array.isArray(target) ? target : [];
+    const byId = new Map(old.filter((v2) => v2 && typeof v2 === "object" && "id" in v2).map((v2) => [v2.id, v2]));
+    const next = source.map((v2, i) => reconcile(v2 && typeof v2 === "object" && "id" in v2 ? byId.get(v2.id) : old[i], v2));
+    old.splice(0, old.length, ...next);
+    return old;
+  }
+  if (source && typeof source === "object") {
+    const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
+    const row = source;
+    for (const key5 of Object.keys(out)) if (!Object.hasOwn(row, key5)) delete out[key5];
+    for (const [key5, value2] of Object.entries(row)) Object.defineProperty(out, key5, { value: reconcile(Object.hasOwn(out, key5) ? out[key5] : void 0, value2), writable: true, enumerable: true, configurable: true });
+    return out;
+  }
+  return source;
+}
+function atomicMutation(t2, work) {
+  validate(t2);
+  const draft = structuredClone(t2), result2 = work(draft);
+  validate(draft);
+  reconcile(t2, draft);
+  invalidateMatchNumbers(t2);
+  return result2;
+}
+
+// src/calendar.ts
+var closureAt = (t2, date, court, start, end) => t2.courtClosures?.some((c) => c.date === date && c.court === court && start < c.end && end > c.start) ?? false;
+var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
+var dayOffset = (s2) => Date.parse(s2) / 6e4;
+var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
+function rangeMatches(t2, m, r) {
+  if (r.eventId && m.eventId !== r.eventId) return false;
+  if (r.kind === "all") return true;
+  if (r.kind === "matches") return r.ids.includes(m.id);
+  const stage = t2.stages.find((s2) => s2.id === m.stageId);
+  if (r.kind === "finals") return !!stage?.source;
+  if (r.kind === "stage") return m.stageId === r.id;
+  if (r.kind === "through-stage") {
+    const stop = t2.stages.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
+  }
+  if (r.kind === "through-match") {
+    const stop = t2.matches.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
+  }
+  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
+  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
+    const g = stage.groups.find((g2) => g2.id === m.groupId);
+    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
+    const limit = Math.log2(size) - Math.log2(r.value);
+    return r.kind === "best" ? m.round <= limit : m.round > limit;
+  }
+  return false;
+}
+function rangeProblems(t2, r) {
+  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
+  return "";
+}
+function plannedDate(t2, m) {
+  if (!t2.competitionDays?.length) return t2.date;
+  if (m.scheduledDate) return m.scheduledDate;
+  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
+}
+var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
+var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
+var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
+var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
+function moveFixture(t2, id, date) {
+  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
+}
+function moveFixtureInto(t2, id, date) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
+  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  m.scheduledDate = date;
+  m.dateOverride = true;
+  m.court = 0;
+  m.time = 0;
+  m.manualSchedule = false;
+  validateDayOrder(t2);
+}
+function configureCalendar(t2, days2) {
+  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
+}
+function configureCalendarInto(t2, days2) {
+  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
+  t2.competitionDays = sorted.length ? sorted : void 0;
+  for (const m of t2.matches) {
+    const old = previous.get(m.id);
+    if (protectedFixture(m)) {
+      if (sorted.length) {
+        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+        m.scheduledDate = old;
+      } else {
+        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+    } else {
+      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      const current = plannedDate(t2, m), day = dayConfig(t2, current);
+      if (m.manualSchedule && m.court && day) {
+        ensure(
+          m.time >= day.start && m.time + m.duration <= day.end && !day.breaks?.some((b) => m.time < b.end && m.time + m.duration > b.start),
+          "\u56FA\u5B9A\u6E08\u307F\u8A66\u5408 " + matchNumber(m, t2) + " \u304C " + day.date + " / " + m.court + "\u30B3\u30FC\u30C8\u306E\u5229\u7528\u6642\u9593\u307E\u305F\u306F\u4F11\u5834\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059"
+        );
+      }
+      if (old !== current || m.court > calendarCourts(t2, current)) {
+        ensure(!m.manualSchedule || !m.court, "\u56FA\u5B9A\u6E08\u307F\u306E\u4E88\u5B9A\u306F\u8A66\u5408\u8A73\u7D30\u304B\u3089\u89E3\u9664\u3059\u308B\u304B\u3001\u958B\u50AC\u65E5\u3092\u660E\u793A\u7684\u306B\u79FB\u52D5\u3057\u3066\u304F\u3060\u3055\u3044");
+        m.court = 0;
+        m.time = 0;
+        m.manualSchedule = false;
+      }
+    }
+  }
+  validateDayOrder(t2);
+}
+function validateDayOrder(t2) {
+  if (!t2.competitionDays) return;
+  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const matchStages = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const date = dates.get(m.id);
+    if (m.status === "bye" || !date) continue;
+    for (const id of m.deps) {
+      const dependency = dates.get(id);
+      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
+    }
+    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
+  }
+  for (const s2 of t2.stages.filter((s3) => s3.source)) {
+    const source = matchStages.get(s2.source);
+    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+  }
+}
+function scheduleOrder(t2, fixtures = t2.matches) {
+  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
+}
+function timetableRows(t2, fixtures = t2.matches, columns = t2.courts, layout = "time") {
+  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
+  const courtCounts = /* @__PURE__ */ new Map();
+  for (const m of scheduleOrder(t2, fixtures)) {
+    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+    if (!m.court) {
+      const list2 = waiting.get(date) ?? [];
+      list2.push(m);
+      waiting.set(date, list2);
+      continue;
+    }
+    if (layout === "court") {
+      const key6 = `${date} ${m.court}`;
+      const order = courtCounts.get(key6) ?? 0;
+      courtCounts.set(key6, order + 1);
+      const rows2 = byTime.get(date) ?? [];
+      if (!byTime.has(date)) byTime.set(date, rows2);
+      rows2[order] ??= { date, order: order + 1, cells: Array.from({ length: columns }) };
+      rows2[order].cells[m.court - 1] = m;
+      continue;
+    }
+    const key5 = date + " " + m.time, rows = byTime.get(key5) ?? [];
+    let row = rows.find((r) => !r.cells[m.court - 1]);
+    if (!row) {
+      row = { date, time: m.time, cells: Array.from({ length: columns }) };
+      rows.push(row);
+      byTime.set(key5, rows);
+    }
+    row.cells[m.court - 1] = m;
+  }
+  for (const rows of byTime.values()) output.push(...rows);
+  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
+    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
+    output.push({ date, cells });
+  }
+  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.order ?? a.time ?? Number.MAX_SAFE_INTEGER) - (b.order ?? b.time ?? Number.MAX_SAFE_INTEGER));
+}
+function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
+  const pages = [];
+  const add = (title3, fixtures) => {
+    if (fixtures.length) pages.push({ title: title3, fixtures });
+  };
+  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
+  else if (split.kind === "boundaries") {
+    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
+    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
+    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
+    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
+  } else if (split.kind === "times") {
+    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
+    const locate = (m) => {
+      const date = plannedDate(t2, m);
+      let index = 0;
+      if (date && m.court) {
+        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
+      }
+      return index;
+    };
+    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
+  } else if (split.kind === "ranges") {
+    for (const pg of split.pages) {
+      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
+      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
+    }
+    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
+    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
+  } else {
+    const groups = /* @__PURE__ */ new Map();
+    for (const m of all) {
+      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
+      const [key5, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
+      const g = groups.get(key5) ?? { title: title3, fixtures: [] };
+      g.fixtures.push(m);
+      groups.set(key5, g);
+    }
+    pages.push(...groups.values());
+  }
+  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
+  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
+  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
+  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
+}
+
 // src/display.ts
 var matchStateName = {
   waiting: "\u5F85\u6A5F",
@@ -78795,6 +79037,28 @@ function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
   ]);
   if (m.decision?.games) rows.push(["\u4EE3\u8868\u6226", "", "", m.decision.games.map((g) => g.join("-")).join("/"), entryOf(t2, m.decision.winner)?.name ?? ""]);
   return rows;
+}
+var playerScheduleHeaders = ["\u9078\u624B\u540D", "\u6240\u5C5E", "\u958B\u50AC\u65E5", "\u8A66\u5408\u756A\u53F7", "\u30B3\u30FC\u30C8", "\u76EE\u5B89\u6642\u523B", "\u72B6\u614B"];
+function playerSchedule(t2, playerId = "", date = "") {
+  const directory = playerDirectory(t2), entryIndex = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e])), teamEvents = new Set(t2.events.filter((e) => e.type === "team").map((e) => e.id));
+  return scheduleOrder(t2).flatMap((m) => {
+    const day = plannedDate(t2, m);
+    if (date && day !== date) return [];
+    return ["left", "right"].flatMap((side) => {
+      const entry = entryIndex.get(m[side]);
+      if (!entry) return [];
+      const ids = teamEvents.has(m.eventId) ? [...new Set(m.rubbers?.flatMap((order) => order[side]) ?? [])] : entry.players;
+      return ids.filter((id) => !playerId || id === playerId).map((id) => [
+        playerText(directory, id, entry.players),
+        directory.get(id)?.club || entry.club,
+        day ?? "\u65E5\u7A0B\u672A\u6307\u5B9A",
+        String(matchNumber(m, t2)),
+        m.court ? m.court + "\u30B3\u30FC\u30C8" : "\u672A\u5272\u5F53",
+        m.court ? clockText(m.time) : "",
+        matchStateName[m.status]
+      ]);
+    });
+  });
 }
 
 // src/distribution-layout.ts
@@ -78997,33 +79261,6 @@ async function orderSheetWorkbook(pages) {
     sheet.pageSetup.printArea = "A1:" + sheet.getCell(18, 4 * (span + 1) - 1).address;
   }
   return book.xlsx.writeBuffer();
-}
-
-// src/atomic.ts
-function reconcile(target, source) {
-  if (Array.isArray(source)) {
-    const old = Array.isArray(target) ? target : [];
-    const byId = new Map(old.filter((v2) => v2 && typeof v2 === "object" && "id" in v2).map((v2) => [v2.id, v2]));
-    const next = source.map((v2, i) => reconcile(v2 && typeof v2 === "object" && "id" in v2 ? byId.get(v2.id) : old[i], v2));
-    old.splice(0, old.length, ...next);
-    return old;
-  }
-  if (source && typeof source === "object") {
-    const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
-    const row = source;
-    for (const key5 of Object.keys(out)) if (!Object.hasOwn(row, key5)) delete out[key5];
-    for (const [key5, value2] of Object.entries(row)) Object.defineProperty(out, key5, { value: reconcile(Object.hasOwn(out, key5) ? out[key5] : void 0, value2), writable: true, enumerable: true, configurable: true });
-    return out;
-  }
-  return source;
-}
-function atomicMutation(t2, work) {
-  validate(t2);
-  const draft = structuredClone(t2), result2 = work(draft);
-  validate(draft);
-  reconcile(t2, draft);
-  invalidateMatchNumbers(t2);
-  return result2;
 }
 
 // src/roster.ts
@@ -79483,198 +79720,34 @@ function releaseExchangeBooking(t2, id) {
   });
 }
 
-// src/calendar.ts
-var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
-var dayOffset = (s2) => Date.parse(s2) / 6e4;
-var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
-function rangeMatches(t2, m, r) {
-  if (r.eventId && m.eventId !== r.eventId) return false;
-  if (r.kind === "all") return true;
-  if (r.kind === "matches") return r.ids.includes(m.id);
-  const stage = t2.stages.find((s2) => s2.id === m.stageId);
-  if (r.kind === "finals") return !!stage?.source;
-  if (r.kind === "stage") return m.stageId === r.id;
-  if (r.kind === "through-stage") {
-    const stop = t2.stages.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
-  }
-  if (r.kind === "through-match") {
-    const stop = t2.matches.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
-  }
-  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
-  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
-    const g = stage.groups.find((g2) => g2.id === m.groupId);
-    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
-    const limit = Math.log2(size) - Math.log2(r.value);
-    return r.kind === "best" ? m.round <= limit : m.round > limit;
-  }
-  return false;
-}
-function rangeProblems(t2, r) {
-  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
-  return "";
-}
-function plannedDate(t2, m) {
-  if (!t2.competitionDays?.length) return t2.date;
-  if (m.scheduledDate) return m.scheduledDate;
-  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
-}
-var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
-var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
-var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
-var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
-function moveFixture(t2, id, date) {
-  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
-}
-function moveFixtureInto(t2, id, date) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
-  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  m.scheduledDate = date;
-  m.dateOverride = true;
-  m.court = 0;
-  m.time = 0;
-  m.manualSchedule = false;
-  validateDayOrder(t2);
-}
-function configureCalendar(t2, days2) {
-  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
-}
-function configureCalendarInto(t2, days2) {
-  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
-  t2.competitionDays = sorted.length ? sorted : void 0;
-  for (const m of t2.matches) {
-    const old = previous.get(m.id);
-    if (protectedFixture(m)) {
-      if (sorted.length) {
-        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-        m.scheduledDate = old;
-      } else {
-        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-    } else {
-      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
-        m.court = 0;
-        m.time = 0;
-        m.manualSchedule = false;
-      }
-    }
-  }
-  validateDayOrder(t2);
-}
-function validateDayOrder(t2) {
-  if (!t2.competitionDays) return;
-  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const matchStages = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) {
-    const date = dates.get(m.id);
-    if (m.status === "bye" || !date) continue;
-    for (const id of m.deps) {
-      const dependency = dates.get(id);
-      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
-    }
-    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
-  }
-  for (const s2 of t2.stages.filter((s3) => s3.source)) {
-    const source = matchStages.get(s2.source);
-    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-  }
-}
-function scheduleOrder(t2, fixtures = t2.matches) {
-  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
-}
-function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
-  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
-  for (const m of scheduleOrder(t2, fixtures)) {
-    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
-    if (!m.court) {
-      const list2 = waiting.get(date) ?? [];
-      list2.push(m);
-      waiting.set(date, list2);
-      continue;
-    }
-    const key5 = date + " " + m.time, rows = byTime.get(key5) ?? [];
-    let row = rows.find((r) => !r.cells[m.court - 1]);
-    if (!row) {
-      row = { date, time: m.time, cells: Array.from({ length: columns }) };
-      rows.push(row);
-      byTime.set(key5, rows);
-    }
-    row.cells[m.court - 1] = m;
-  }
-  for (const rows of byTime.values()) output.push(...rows);
-  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
-    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
-    output.push({ date, cells });
-  }
-  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
-}
-function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
-  const pages = [];
-  const add = (title3, fixtures) => {
-    if (fixtures.length) pages.push({ title: title3, fixtures });
-  };
-  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
-  else if (split.kind === "boundaries") {
-    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
-    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
-    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
-    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
-  } else if (split.kind === "times") {
-    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
-    const locate = (m) => {
-      const date = plannedDate(t2, m);
-      let index = 0;
-      if (date && m.court) {
-        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
-      }
-      return index;
-    };
-    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
-  } else if (split.kind === "ranges") {
-    for (const pg of split.pages) {
-      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
-      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
-    }
-    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
-    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
-  } else {
-    const groups = /* @__PURE__ */ new Map();
-    for (const m of all) {
-      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
-      const [key5, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
-      const g = groups.get(key5) ?? { title: title3, fixtures: [] };
-      g.fixtures.push(m);
-      groups.set(key5, g);
-    }
-    pages.push(...groups.values());
-  }
-  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
-  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
-  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
-  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
-}
-
 // src/planning.ts
-function possiblePlayers(t2, id, seen = /* @__PURE__ */ new Set()) {
-  ensure(!seen.has(id), "\u4F9D\u5B58\u5FAA\u74B0");
-  seen.add(id);
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u4F9D\u5B58\u8A66\u5408\u306A\u3057");
-  const p = (side, i) => m[side] ? entryOf(t2, m[side]).players : feeder(m, i) ? possiblePlayers(t2, feeder(m, i), new Set(seen)) : [];
-  return [.../* @__PURE__ */ new Set([...p("left", 0), ...p("right", 1)])];
+function schedulingPlayers(t2) {
+  const matches = new Map(t2.matches.map((m) => [m.id, m]));
+  const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e.players]));
+  const cache2 = /* @__PURE__ */ new Map();
+  function resolve(id, rosterOnly = false, seen = /* @__PURE__ */ new Set()) {
+    const key5 = (rosterOnly ? "r:" : "m:") + id;
+    const cached = cache2.get(key5);
+    if (cached) return cached;
+    const m = matches.get(id);
+    ensure(m && !seen.has(id), "\u8A66\u5408\u306E\u4F9D\u5B58\u95A2\u4FC2\u304C\u4E0D\u6B63\u3067\u3059");
+    const side = (entry, index) => {
+      if (entry) return entries.get(entry) ?? [];
+      const predecessor = feeder(m, index);
+      return predecessor ? resolve(predecessor, true, /* @__PURE__ */ new Set([...seen, id])) : [];
+    };
+    const players = (rosterOnly ? void 0 : orderedMatchPlayers(m)) ?? [...side(m.left, 0), ...side(m.right, 1)];
+    const unique = [...new Set(players)];
+    cache2.set(key5, unique);
+    return unique;
+  }
+  return (id) => resolve(id);
+}
+function setCourtClosures(t2, closures) {
+  return atomicMutation(t2, (d) => {
+    d.courtClosures = structuredClone(closures);
+    validate(d);
+  });
 }
 var localDay = (epoch2) => {
   const d = new Date(epoch2);
@@ -79701,6 +79774,11 @@ function relativeMinute(t2, epoch2, date) {
 }
 function reservation(t2, m, now) {
   const date = plannedDate(t2, m);
+  const called = dayMinute(t2, m.calledAt, date);
+  if (m.status === "called") {
+    const start2 = called ?? m.time, current = relativeMinute(t2, now, date);
+    return { ...m, time: start2, duration: m.duration + Math.max(0, (current ?? start2) - start2) };
+  }
   const start = dayMinute(t2, m.startedAt, date);
   if (start === void 0) return m;
   let end = m.status === "completed" ? relativeMinute(t2, m.finishedAt, date) : void 0;
@@ -79717,6 +79795,23 @@ var absolute = (t2, m, now) => {
   const slot = reservation(t2, m, now);
   return { ...slot, time: slot.time + offset(t2, m) };
 };
+function completedWithoutStartEnds(t2, players) {
+  const anchors = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    if (m.status !== "completed" || m.startedAt !== void 0 || !Number.isSafeInteger(m.finishedAt)) continue;
+    const date = plannedDate(t2, m);
+    if (!actualEndAllowed(t2, m, date)) continue;
+    const minute2 = relativeMinute(t2, m.finishedAt, date);
+    if (minute2 === void 0) continue;
+    const end = minute2 + offset(t2, m);
+    for (const id of players(m.id)) {
+      const list2 = anchors.get(id) ?? [];
+      list2.push(end);
+      anchors.set(id, list2);
+    }
+  }
+  return anchors;
+}
 function progressStatus(t2, now = Date.now()) {
   return t2.matches.map((m) => {
     const date = plannedDate(t2, m), minute2 = dayMinute(t2, now, date);
@@ -79732,6 +79827,10 @@ function startMatch(t2, id, now = Date.now()) {
     const date = m && plannedDate(d, m);
     ensure(m && m.status === "called" && m.court >= 1 && m.court <= calendarCourts(d, date) && m.left && m.right, "\u547C\u51FA\u6E08\u307F\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u6E08\u307F\u306E\u8A66\u5408\u3060\u3051\u958B\u59CB\u3067\u304D\u307E\u3059");
     ensure(Number.isSafeInteger(now) && now >= 0 && localDay(now) === date, "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u958B\u59CB\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    const minute2 = dayMinute(d, now, date), hours = dayConfig(d, date);
+    ensure(!hours || minute2 >= hours.start && minute2 + m.duration <= hours.end && !hours.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start), "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059");
+    ensure(!closureAt(d, date, m.court, minute2, minute2 + m.duration), "\u30B3\u30FC\u30C8\u306E\u4F7F\u7528\u505C\u6B62\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059");
+    ensure(m.calledAt === void 0 || now >= m.calledAt, "\u7AEF\u672B\u6642\u8A08\u304C\u547C\u51FA\u65E5\u6642\u3088\u308A\u524D\u3067\u3059");
     ensure(m.deps.every((id2) => {
       const dep = d.matches.find((x) => x.id === id2);
       return !!dep && finished(dep);
@@ -79739,22 +79838,28 @@ function startMatch(t2, id, now = Date.now()) {
     const stage = d.stages.find((s2) => s2.id === m.stageId);
     ensure(stage, "\u8A66\u5408\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
     ensure(!stage.source || d.matches.filter((x) => x.stageId === stage.source).every(finished), "\u4E88\u9078\u304C\u672A\u5B8C\u4E86\u3067\u3059");
-    const players = new Set(possiblePlayers(d, id));
+    const resolve = schedulingPlayers(d), players = new Set(resolve(id));
     for (const other of d.matches) {
       if (other.id === id) continue;
       if (other.status === "completed" && other.court === m.court && other.finishedAt !== void 0 && dayMinute(d, other.finishedAt, date) !== void 0) ensure(now >= other.finishedAt, "\u7AEF\u672B\u6642\u8A08\u304C\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u65E5\u6642\u3088\u308A\u524D\u3067\u3059");
       if (["called", "playing"].includes(other.status)) {
         ensure(other.court !== m.court, "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059");
-        ensure(!possiblePlayers(d, other.id).some((p) => players.has(p)), "\u9078\u624B\u304C\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u3067\u3059");
+        ensure(!resolve(other.id).some((p) => players.has(p)), "\u9078\u624B\u304C\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u3067\u3059");
       }
-      if (other.status === "completed" && other.finishedAt !== void 0 && Number.isSafeInteger(other.finishedAt) && actualEndAllowed(d, other, date) && (other.startedAt === void 0 || !actualDateAllowed(d, other.startedAt, date) || other.finishedAt >= other.startedAt) && possiblePlayers(d, other.id).some((p) => players.has(p) && now - other.finishedAt < restFor(d, p, date) * 6e4)) throw Error("\u4F11\u61A9\u4E0D\u8DB3\u3067\u3059");
+      if (other.status === "completed" && other.finishedAt !== void 0 && Number.isSafeInteger(other.finishedAt) && actualEndAllowed(d, other, date) && (other.startedAt === void 0 || !actualDateAllowed(d, other.startedAt, date) || other.finishedAt >= other.startedAt) && resolve(other.id).some((p) => players.has(p) && now - other.finishedAt < restFor(d, p, date) * 6e4)) throw Error("\u4F11\u61A9\u4E0D\u8DB3\u3067\u3059");
     }
     m.status = "playing";
     m.startedAt = now;
     m.finishedAt = void 0;
   });
 }
-function validateSchedule(t2) {
+function validateSchedule(t2, now) {
+  const playerIds = schedulingPlayers(t2), byId = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), byStage = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const group = byStage.get(m.stageId) ?? [];
+    group.push(m);
+    byStage.set(m.stageId, group);
+  }
   for (const m of t2.matches) {
     const date = plannedDate(t2, m), day = dayConfig(t2, date);
     ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(t2, date), "\u30B3\u30FC\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
@@ -79767,8 +79872,17 @@ function validateSchedule(t2) {
       }
     }
   }
-  const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m));
+  const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m, now));
   const end = new Map(slots.map((m) => [m.id, m.time + m.duration]));
+  const stageEnd = /* @__PURE__ */ new Map();
+  for (const [id, group] of byStage) {
+    let latest = 0;
+    for (const m of group) {
+      if (m.status === "bye" || m.status === "completed" && !m.court) continue;
+      latest = Math.max(latest, end.get(m.id) ?? Infinity);
+    }
+    stageEnd.set(id, latest);
+  }
   const courts = /* @__PURE__ */ new Map(), players = /* @__PURE__ */ new Map();
   for (const m of slots) {
     const local = m.time - offset(t2, m), date = plannedDate(t2, m);
@@ -79778,16 +79892,16 @@ function validateSchedule(t2) {
     ensure(!cs.some(overlaps2), "\u4E88\u5B9A\u306E\u30B3\u30FC\u30C8\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
     cs.push(m);
     courts.set(m.court, cs);
-    for (const p of possiblePlayers(t2, m.id)) {
+    for (const p of playerIds(m.id)) {
       const ps = players.get(p) || [];
       ensure(!ps.some((x) => m.time < x.time + x.duration + restFor(t2, p, plannedDate(t2, x)) && x.time < m.time + m.duration + restFor(t2, p, date)), "\u9078\u624B\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u4E88\u5B9A\u307E\u305F\u306F\u4F11\u61A9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
       ps.push(m);
       players.set(p, ps);
     }
-    const s2 = t2.stages.find((s3) => s3.id === m.stageId);
-    const deps = [...m.deps, ...t2.matches.filter((x) => x.stageId === s2.source && x.status !== "bye").map((x) => x.id)];
-    for (const id of deps) {
-      const dep = t2.matches.find((x) => x.id === id);
+    const s2 = stages.get(m.stageId);
+    if (s2.source) ensure((stageEnd.get(s2.source) ?? Infinity) <= m.time, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u7D42\u4E86\u524D\u3067\u3059");
+    for (const id of m.deps) {
+      const dep = byId.get(id);
       ensure(dep, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u8A66\u5408\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
       if (dep.status !== "bye" && !(dep.status === "completed" && dep.court === 0)) ensure(end.has(id) && end.get(id) <= m.time, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u7D42\u4E86\u524D\u3067\u3059");
     }
@@ -79868,27 +79982,42 @@ function leagueScheduleOrder(t2) {
   }
   return order;
 }
-function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false) {
+function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false, options2 = {}) {
   ensure(Number.isInteger(start) && start >= 0 && start < 1440 && Number.isInteger(duration) && duration > 0 && duration <= 600 && Number.isInteger(gap) && gap >= 0 && gap <= 120 && Number.isInteger(rest) && rest >= 0 && rest <= 120 && ["fixed", "flow"].includes(mode), "\u4E88\u5B9A\u6761\u4EF6\u304C\u4E0D\u6B63");
   const copy2 = structuredClone(t2);
   copy2.restMinutes = rest;
   copy2.scheduleMode = mode;
   const today = localDay(now);
+  if (options2.date) ensure(options2.date === (copy2.competitionDays?.length ? dayConfig(copy2, options2.date)?.date : copy2.date), "\u5BFE\u8C61\u958B\u50AC\u65E5\u304C\u3042\u308A\u307E\u305B\u3093");
+  if (options2.fromNow && options2.date) ensure(options2.date >= today, "\u904E\u53BB\u306E\u958B\u50AC\u65E5\u306F\u518D\u8A08\u753B\u3067\u304D\u307E\u305B\u3093");
   for (const d of copy2.competitionDays ?? []) for (const r of d.ranges) ensure(!rangeProblems(copy2, r), rangeProblems(copy2, r));
   if (copy2.competitionDays) for (const m of copy2.matches) {
     if (m.status === "bye") continue;
     const date = plannedDate(copy2, m);
     ensure(date, "\u958B\u50AC\u65E5\u304C\u672A\u6307\u5B9A\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u3059");
-    m.scheduledDate = date;
+    if (!options2.fromNow && !options2.date) m.scheduledDate = date;
   }
   ensure(!copy2.matches.some((m) => ["called", "playing"].includes(m.status) && !m.court), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059");
-  const placed = copy2.matches.filter((m) => (m.status !== "waiting" || (partialProgress(m) || m.manualSchedule)) && m.status !== "bye" && m.court > 0).map((m) => absolute(copy2, m, now));
-  const ready = new Set(copy2.matches.filter((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule && m.court > 0).map((m) => m.id));
-  copy2.matches.filter((m) => m.status === "bye").forEach((m) => ready.add(m.id));
-  const playerMap = new Map(copy2.matches.map((m) => [m.id, new Set(possiblePlayers(copy2, m.id))]));
-  const actualNow = copy2.matches.some((x) => dayMinute(copy2, x.startedAt, today) !== void 0) ? dayMinute(copy2, now, today) : void 0;
   const unavailable = new Map(copy2.stages.filter((s2) => s2.exchange).map((s2) => [s2.id, new Set(s2.exchange.inactive)]));
-  const pending = copy2.matches.filter((m) => m.status === "waiting" && !partialProgress(m) && !(m.manualSchedule && m.court > 0) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id)));
+  const pending = copy2.matches.filter((m) => {
+    const date = plannedDate(copy2, m);
+    return canEditSchedule(m) && (!m.manualSchedule || !m.court) && (!options2.date || options2.date === date) && (!options2.fromNow || !!date && date >= today) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id));
+  });
+  const pendingIds = new Set(pending.map((m) => m.id));
+  const retained = copy2.matches.filter((m) => !pendingIds.has(m.id));
+  const placed = retained.filter((m) => m.status !== "bye" && m.court > 0).map((m) => absolute(copy2, m, now));
+  const ready = new Set(retained.filter((m) => m.court > 0 || m.status !== "waiting" || partialProgress(m)).map((m) => m.id));
+  const resolve = schedulingPlayers(copy2), playerMap = new Map(copy2.matches.map((m) => [m.id, resolve(m.id)]));
+  const actualNow = options2.fromNow || copy2.matches.some((x) => dayMinute(copy2, x.startedAt ?? x.calledAt, today) !== void 0) ? dayMinute(copy2, now, today) : void 0;
+  const dates = new Map(copy2.matches.map((m) => [m.id, plannedDate(copy2, m)]));
+  const matchesById = new Map(copy2.matches.map((m) => [m.id, m]));
+  const actualEnds = options2.fromNow ? completedWithoutStartEnds(copy2, resolve) : /* @__PURE__ */ new Map();
+  const stagesWithFixtures = /* @__PURE__ */ new Map();
+  for (const m of copy2.matches) {
+    const list2 = stagesWithFixtures.get(m.stageId) ?? [];
+    list2.push(m);
+    stagesWithFixtures.set(m.stageId, list2);
+  }
   const leagueOrder = leagueScheduleOrder(copy2);
   const rank = (m) => m.queueOrder ?? leagueOrder.get(m.id) ?? m.number;
   const weights = new Map(copy2.events.map((e) => [e.id, e.schedulePriority ?? e.entries.length]));
@@ -79899,10 +80028,22 @@ function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numberin
   for (const m of pending) remaining.set(m.stageId, (remaining.get(m.stageId) || 0) + 1);
   for (const m of pending) m.court = 0;
   const byCourt = /* @__PURE__ */ new Map(), byPlayer = /* @__PURE__ */ new Map();
+  const courtWork = /* @__PURE__ */ new Map();
+  const placedById = /* @__PURE__ */ new Map();
+  const teams = new Map(copy2.events.flatMap((e) => e.entries).map((e) => [e.id, e.registrationTeamId || e.club.trim().normalize("NFKC").toLowerCase()]));
+  const recent = /* @__PURE__ */ new Map();
+  const teamKeys = (m) => [teams.get(m.left), teams.get(m.right)].filter(Boolean);
+  const burden = (m) => {
+    const neighbors = recent.get(dates.get(m.id) ?? "") ?? [], ids = playerMap.get(m.id), clubs = teamKeys(m);
+    return neighbors.reduce((sum2, other) => sum2 + ids.filter((id) => playerMap.get(other.id).includes(id)).length * 2 + clubs.filter((club) => teamKeys(other).includes(club)).length, 0);
+  };
   const indexPlaced = (m) => {
     const cs = byCourt.get(m.court) || [];
     cs.push(m);
     byCourt.set(m.court, cs);
+    placedById.set(m.id, m);
+    const key5 = `${dates.get(m.id)} ${m.court}`, load = courtWork.get(key5) ?? { minutes: 0, count: 0 };
+    courtWork.set(key5, { minutes: load.minutes + m.duration, count: load.count + 1 });
     for (const p of playerMap.get(m.id)) {
       const ps = byPlayer.get(p) || [];
       ps.push(m);
@@ -79916,36 +80057,45 @@ function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numberin
       const stage2 = stages.get(m2.stageId);
       if (!m2.deps.every((id) => ready.has(id)) || stage2.source && remaining.get(stage2.source)) continue;
       const best = pending[index];
-      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && rank(m2) < rank(best))) index = i;
+      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && (mode === "flow" && m2.groupId !== best.groupId && m2.queueOrder === void 0 && best.queueOrder === void 0 && burden(m2) !== burden(best) ? burden(m2) < burden(best) : rank(m2) < rank(best)))) index = i;
     }
     ensure(index >= 0, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u95A2\u4FC2\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093");
-    const m = pending.splice(index, 1)[0], stage = copy2.stages.find((s2) => s2.id === m.stageId);
-    const deps = [...m.deps, ...copy2.matches.filter((x) => x.stageId === stage.source).map((x) => x.id)];
-    const date = plannedDate(copy2, m), day = dayConfig(copy2, date), base = offset(copy2, m), open = (day?.start ?? start) + base;
+    const m = pending.splice(index, 1)[0], stage = stages.get(m.stageId);
+    const deps = [...m.deps, ...(stage.source ? stagesWithFixtures.get(stage.source) ?? [] : []).map((x) => x.id)];
+    const date = dates.get(m.id), day = dayConfig(copy2, date), base = offset(copy2, m), open = (day?.start ?? start) + base;
     const earliest = Math.ceil(Math.max(open, date === today && actualNow !== void 0 ? base + actualNow : open, ...deps.map((id) => {
-      const n2 = copy2.matches.find((m2) => m2.id === id);
+      const n2 = matchesById.get(id);
       if (copy2.competitionDays && n2.status !== "bye") ensure(plannedDate(copy2, n2) <= date, "\u4F9D\u5B58\u5143\u3088\u308A\u524D\u306E\u958B\u50AC\u65E5\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
       if (n2.status === "bye" || n2.status === "completed" && n2.court === 0) return open;
-      const slot = placed.find((p) => p.id === id);
+      if (options2.fromNow && n2.status === "completed" && n2.startedAt === void 0 && actualEndAllowed(copy2, n2, dates.get(id))) return (relativeMinute(copy2, n2.finishedAt, dates.get(id)) ?? 0) + offset(copy2, n2);
+      const slot = placedById.get(id);
       ensure(slot, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u4E88\u5B9A\u304C\u672A\u5272\u5F53\u3067\u3059");
       return slot.time + slot.duration;
     })));
     assigned.set(m.eventId, (assigned.get(m.eventId) || 0) + 1);
     const ps = playerMap.get(m.id);
-    let bestTime = Infinity, bestCourt = 0;
+    let bestTime = Infinity, bestCourt = 0, bestLoad = Infinity, bestCount = Infinity;
     for (let court = 1; court <= calendarCourts(copy2, date); court++) {
       const blocked = (day?.breaks ?? []).map((b) => ({ start: base + b.start, end: base + b.end }));
+      for (const closure of copy2.courtClosures ?? []) if (closure.date === date && closure.court === court) blocked.push({ start: base + closure.start, end: base + closure.end });
       for (const x of byCourt.get(court) || []) blocked.push({ start: x.time - gap, end: x.time + x.duration + gap });
-      for (const p of ps) for (const x of byPlayer.get(p) || []) blocked.push({ start: x.time - restFor(copy2, p, date), end: x.time + x.duration + restFor(copy2, p, plannedDate(copy2, x)) });
+      for (const p of ps) {
+        const rest2 = restFor(copy2, p, date);
+        for (const x of byPlayer.get(p) || []) blocked.push({ start: x.time - rest2, end: x.time + x.duration + restFor(copy2, p, dates.get(x.id)) });
+        for (const end of actualEnds.get(p) ?? []) blocked.push({ start: end, end: end + rest2 });
+      }
       blocked.sort((a, b) => a.start - b.start || a.end - b.end);
       let at = earliest;
       for (const x of blocked) {
         if (at + duration <= x.start) break;
         if (at < x.end && x.start < at + duration) at = Math.ceil(x.end);
       }
-      if (at < bestTime) {
+      const load = courtWork.get(`${date} ${court}`) ?? { minutes: 0, count: 0 };
+      if (at < bestTime || mode === "flow" && at === bestTime && (load.minutes < bestLoad || load.minutes === bestLoad && load.count < bestCount)) {
         bestTime = at;
         bestCourt = court;
+        bestLoad = load.minutes;
+        bestCount = load.count;
       }
     }
     ensure(bestTime + duration <= base + (day?.end ?? 1440), (date || "") + " \u5F53\u65E5\u4E2D\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
@@ -79953,12 +80103,13 @@ function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numberin
     m.time = bestTime - base;
     m.duration = duration;
     const position = { ...m, time: bestTime };
-    placed.push(position);
     indexPlaced(position);
+    const neighbors = recent.get(date ?? "") ?? [];
+    recent.set(date ?? "", [...neighbors.slice(-1), m]);
     ready.add(m.id);
     remaining.set(m.stageId, remaining.get(m.stageId) - 1);
   }
-  validateSchedule(copy2);
+  validateSchedule(copy2, now);
   if (numbering && !scheduleNumberingLocked(copy2)) {
     applyScheduleNumbers(copy2);
     validate(copy2);
@@ -79969,11 +80120,19 @@ function editSchedule(t2, id, patch) {
   const copy2 = structuredClone(t2), m = copy2.matches.find((m2) => m2.id === id);
   ensure(m, "\u8A66\u5408\u306A\u3057");
   ensure(canEditSchedule(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
-  ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
+  ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder", "manualSchedule"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
   const originalNumber = m.number, originalLabel = m.displayNumber;
   ensure(!copy2.scheduleNumbersLocked || (!Object.hasOwn(patch, "number") || patch.number === originalNumber) && (!Object.hasOwn(patch, "displayNumber") || patch.displayNumber === originalLabel), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  const changedSlot = ["court", "time", "duration"].some((key5) => Object.hasOwn(patch, key5) && patch[key5] !== m[key5]);
+  const wasFixed = m.manualSchedule;
   Object.assign(m, patch);
-  if (copy2.stages.some((s2) => s2.id === m.stageId && s2.exchange)) m.manualSchedule = !!(m.court || m.queueOrder);
+  if (patch.manualSchedule === void 0) {
+    if (copy2.stages.some((s2) => s2.id === m.stageId && s2.exchange)) m.manualSchedule = !!(m.court || m.queueOrder);
+    else if (changedSlot) m.manualSchedule = !!m.court;
+    else if (wasFixed === void 0) delete m.manualSchedule;
+    else m.manualSchedule = wasFixed;
+  }
+  if (m.manualSchedule && m.court && changedSlot) ensure(!closureAt(copy2, plannedDate(copy2, m), m.court, m.time, m.time + m.duration), "\u30B3\u30FC\u30C8\u306E\u4F7F\u7528\u505C\u6B62\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059");
   if (Object.prototype.hasOwnProperty.call(patch, "number") && !Object.prototype.hasOwnProperty.call(patch, "displayNumber") && (originalLabel === void 0 || originalLabel.trim() === String(originalNumber))) m.displayNumber = String(m.number);
   if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string", "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
   if (typeof m.displayNumber === "string") m.displayNumber = m.displayNumber.trim();
@@ -79986,17 +80145,8 @@ function editSchedule(t2, id, patch) {
   Object.assign(t2, copy2);
 }
 function candidates(t2, now = Date.now(), allowEarly = false) {
-  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), events2 = new Map(t2.events.map((e) => [e.id, e])), matches = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), memo = /* @__PURE__ */ new Map();
-  const players = (m, seen = /* @__PURE__ */ new Set()) => {
-    const cached = memo.get(m.id);
-    if (cached) return cached;
-    ensure(!seen.has(m.id), "\u4F9D\u5B58\u5FAA\u74B0");
-    seen.add(m.id);
-    const side = (id, dep) => id ? entries.get(id)?.players || [] : dep && matches.has(dep) ? players(matches.get(dep), new Set(seen)) : [];
-    const result2 = [.../* @__PURE__ */ new Set([...side(m.left, feeder(m, 0)), ...side(m.right, feeder(m, 1))])];
-    memo.set(m.id, result2);
-    return result2;
-  };
+  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), events2 = new Map(t2.events.map((e) => [e.id, e])), matches = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2]));
+  const resolve = schedulingPlayers(t2), players = (m) => resolve(m.id);
   const today = localDay(now);
   const workload = /* @__PURE__ */ new Map();
   const busy2 = /* @__PURE__ */ new Set(), occupied = /* @__PURE__ */ new Set(), courtLast = /* @__PURE__ */ new Map(), last2 = /* @__PURE__ */ new Map(), stageDone = new Map(t2.stages.map((s2) => [s2.id, true]));
@@ -80013,7 +80163,7 @@ function candidates(t2, now = Date.now(), allowEarly = false) {
     }
   }
   const day = dayConfig(t2, today);
-  const validClock = Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, today) : today === t2.date), minute2 = validClock ? new Date(now).getHours() * 60 + new Date(now).getMinutes() : void 0, free = Array.from({ length: calendarCourts(t2, today) }, (_2, i) => i + 1).filter((c) => !occupied.has(c)), safeFree = free.some((c) => (courtLast.get(c) || 0) <= now), fixed2 = t2.scheduleMode === "fixed";
+  const validClock = Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, today) : today === t2.date), minute2 = validClock ? new Date(now).getHours() * 60 + new Date(now).getMinutes() : void 0, free = Array.from({ length: calendarCourts(t2, today) }, (_2, i) => i + 1).filter((c) => !occupied.has(c)), fixed2 = t2.scheduleMode === "fixed";
   return t2.matches.filter((m) => {
     const stage = stages.get(m.stageId);
     return m.status === "waiting" && m.left && m.right && m.deps.every((id) => matches.has(id) && finished(matches.get(id))) && stage && (!stage.source || stageDone.get(stage.source));
@@ -80036,17 +80186,29 @@ function candidates(t2, now = Date.now(), allowEarly = false) {
     }
     return a.time - b.time || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
   }).map((m) => {
-    const ps = players(m), lastPlayed = Math.max(0, ...ps.map((p) => last2.get(p) || 0)), assigned = m.court > 0, reason2 = stages.get(m.stageId)?.exchange?.inactive.some((id) => id === m.left || id === m.right) ? "\u53C2\u52A0\u8005\u304C\u96E2\u8131\u6E08\u307F" : events2.get(m.eventId)?.type === "team" && !m.rubbers ? "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u3092\u5148\u306B\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044" : !validClock || plannedDate(t2, m) !== today ? "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : day && minute2 !== void 0 && (minute2 < day.start || minute2 + m.duration > day.end || day.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start)) ? "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059" : ps.some((p) => busy2.has(p)) ? "\u9078\u624B\u304C\u8A66\u5408\u4E2D" : lastPlayed > now ? "\u9078\u624B\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : ps.some((p) => last2.has(p) && now - last2.get(p) < restFor(t2, p, today) * 6e4) ? "\u4F11\u61A9\u4E0D\u8DB3" : stages.get(m.stageId)?.exchange?.end && minute2 !== void 0 && minute2 + m.duration > stages.get(m.stageId).exchange.end ? "\u7D42\u4E86\u4E88\u5B9A\u307E\u3067\u306B\u53CE\u307E\u308A\u307E\u305B\u3093" : fixed2 && (!Number.isInteger(m.court) || m.court < 1 || m.court > calendarCourts(t2, today)) ? "\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059" : (fixed2 || assigned) && occupied.has(m.court) ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : (fixed2 || assigned) && (courtLast.get(m.court) || 0) > now ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !fixed2 && free.length === 0 ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : !fixed2 && !safeFree ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !allowEarly && fixed2 && minute2 !== void 0 && m.time > minute2 ? "\u958B\u59CB\u4E88\u5B9A\u524D" : "";
-    const court = reason2 ? void 0 : assigned ? m.court : free.find((c) => (courtLast.get(c) || 0) <= now);
-    return { id: m.id, number: m.number, reason: reason2, court };
+    const ps = players(m), lastPlayed = Math.max(0, ...ps.map((p) => last2.get(p) || 0)), assigned = m.court > 0, pinned = fixed2 || !!m.manualSchedule;
+    const open = (court2) => minute2 !== void 0 && !closureAt(t2, today, court2, minute2, minute2 + m.duration);
+    const eligible2 = free.filter((c) => open(c) && (courtLast.get(c) || 0) <= now);
+    const court = eligible2.includes(m.court) ? m.court : pinned ? void 0 : eligible2[0];
+    const reason2 = stages.get(m.stageId)?.exchange?.inactive.some((id) => id === m.left || id === m.right) ? "\u53C2\u52A0\u8005\u304C\u96E2\u8131\u6E08\u307F" : events2.get(m.eventId)?.type === "team" && !m.rubbers ? "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u3092\u5148\u306B\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044" : !validClock || plannedDate(t2, m) !== today ? "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : day && minute2 !== void 0 && (minute2 < day.start || minute2 + m.duration > day.end || day.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start)) ? "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059" : ps.some((p) => busy2.has(p)) ? "\u9078\u624B\u304C\u8A66\u5408\u4E2D" : lastPlayed > now ? "\u9078\u624B\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : ps.some((p) => last2.has(p) && now - last2.get(p) < restFor(t2, p, today) * 6e4) ? "\u4F11\u61A9\u4E0D\u8DB3" : stages.get(m.stageId)?.exchange?.end && minute2 !== void 0 && minute2 + m.duration > stages.get(m.stageId).exchange.end ? "\u7D42\u4E86\u4E88\u5B9A\u307E\u3067\u306B\u53CE\u307E\u308A\u307E\u305B\u3093" : fixed2 && (!Number.isInteger(m.court) || m.court < 1 || m.court > calendarCourts(t2, today)) ? "\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059" : pinned && assigned && !open(m.court) ? "\u30B3\u30FC\u30C8\u306E\u4F7F\u7528\u505C\u6B62\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059" : !court ? pinned && occupied.has(m.court) || !free.length ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : (pinned ? (courtLast.get(m.court) || 0) > now : free.filter(open).length > 0 && free.filter(open).every((c) => (courtLast.get(c) || 0) > now)) ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093" : !allowEarly && fixed2 && minute2 !== void 0 && m.time > minute2 ? "\u958B\u59CB\u4E88\u5B9A\u524D" : "";
+    return { id: m.id, number: m.number, reason: reason2, court: reason2 ? void 0 : court };
   });
+}
+function markCalled(t2, m, court, now) {
+  if (m.court === court) delete m.courtBeforeCall;
+  else m.courtBeforeCall = m.court;
+  m.court = court;
+  if (t2.competitionDays) m.scheduledDate = localDay(now);
+  m.status = "called";
+  m.calledAt = now;
 }
 function callNext(t2, now = Date.now()) {
   ensure(Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, localDay(now)) : localDay(now) === t2.date), "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
   return atomicMutation(t2, (d) => {
     const free = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).filter((c) => !d.matches.some((m) => m.court === c && ["called", "playing"].includes(m.status)));
     const matches = new Map(d.matches.map((m) => [m.id, m]));
-    const players = (m) => possiblePlayers(d, m.id);
+    const resolve = schedulingPlayers(d), players = (m) => resolve(m.id);
+    const today = localDay(now), minute2 = dayMinute(d, now, today);
     const busy2 = new Set(d.matches.filter((m) => ["called", "playing"].includes(m.status)).flatMap(players));
     for (const c of candidates(d, now)) {
       if (c.reason) continue;
@@ -80054,11 +80216,10 @@ function callNext(t2, now = Date.now()) {
       const ps = players(m);
       if (ps.some((p) => busy2.has(p))) continue;
       const safeCourt = (court2) => !d.matches.some((x) => x.id !== m.id && x.court === court2 && x.status === "completed" && x.finishedAt !== void 0 && Number.isFinite(x.finishedAt) && dayMinute(d, x.finishedAt, localDay(now)) !== void 0 && x.finishedAt > now);
-      const court = d.scheduleMode === "fixed" || m.court > 0 ? free.find((n2) => n2 === m.court && safeCourt(n2)) : free.find(safeCourt);
+      const open = (court2) => safeCourt(court2) && !closureAt(d, today, court2, minute2, minute2 + m.duration);
+      const court = free.includes(m.court) && open(m.court) ? m.court : d.scheduleMode === "fixed" || m.manualSchedule ? void 0 : free.find(open);
       if (!court) continue;
-      m.court = court;
-      if (d.competitionDays) m.scheduledDate = localDay(now);
-      m.status = "called";
+      markCalled(d, m, court, now);
       ps.forEach((p) => busy2.add(p));
       free.splice(free.indexOf(court), 1);
       if (!free.length) break;
@@ -80071,13 +80232,28 @@ function callSelected(t2, id, now = Date.now()) {
     ensure(item, "\u672A\u78BA\u5B9A\u307E\u305F\u306F\u547C\u51FA\u3067\u304D\u306A\u3044\u8A66\u5408\u3067\u3059");
     ensure(!item.reason, item.reason);
     const match = d.matches.find((m) => m.id === id);
-    if (!match.court) {
-      const court = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).find((c) => !d.matches.some((m) => m.court === c && (["called", "playing"].includes(m.status) || m.status === "completed" && m.finishedAt !== void 0 && dayMinute(d, m.finishedAt, localDay(now)) !== void 0 && m.finishedAt > now)));
-      ensure(court, "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
-      match.court = court;
+    ensure(item.court, "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+    markCalled(d, match, item.court, now);
+  });
+}
+function releaseCall(t2, id) {
+  return atomicMutation(t2, (d) => {
+    const m = d.matches.find((match) => match.id === id);
+    ensure(m?.status === "called" && m.startedAt === void 0 && !m.rubbers?.some((r) => r.games.length), "\u958B\u59CB\u524D\u306E\u547C\u51FA\u3060\u3051\u53D6\u308A\u6D88\u305B\u307E\u3059");
+    m.status = "waiting";
+    delete m.calledAt;
+    if (m.courtBeforeCall !== void 0) {
+      m.court = m.courtBeforeCall;
+      delete m.courtBeforeCall;
+      if (m.court) {
+        try {
+          validateSchedule(d);
+        } catch {
+          m.court = 0;
+          m.time = 0;
+        }
+      }
     }
-    if (d.competitionDays) match.scheduledDate = localDay(now);
-    match.status = "called";
   });
 }
 
@@ -81326,12 +81502,12 @@ function columnGeometry(source, bodyFactor = 1, numberFactor = 1) {
   if (original.length !== minimum.length || Math.abs(original[0] - data2.nameWidth) > eps || Math.abs(original.reduce((a, b) => a + b, 0) - source.width) > eps) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
   return { original, minimum };
 }
-function leagueMinimumWidth(source, settings) {
-  const floor = fontMinimums(settings);
+function leagueMinimumWidth(source, settings2) {
+  const floor = fontMinimums(settings2);
   return columnGeometry({ ...source, height: 0 }, floor.body / 8, floor.number / 7).minimum.reduce((a, b) => a + b, 0);
 }
-function chooseFontFactors(source, target, settings) {
-  const floor = fontMinimums(settings), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
+function chooseFontFactors(source, target, settings2) {
+  const floor = fontMinimums(settings2), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
   if (target >= sum2(1) - eps) return { body: 1, number: 1 };
   let low = 0, high = 1;
   for (let i = 0; i < 32; i++) {
@@ -81341,18 +81517,18 @@ function chooseFontFactors(source, target, settings) {
   }
   return { body: floor.body / 8 + (1 - floor.body / 8) * low, number: floor.number / 7 + (1 - floor.number / 7) * low };
 }
-function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings) {
+function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings2) {
   const { leagueReflow: data2 } = source;
   if (mode !== "auto" && mode !== "separate") throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings2) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
   if (!data2.rows.length || data2.rows[0].top !== 0 || Math.abs(data2.rows.at(-1).bottom - source.height) > eps || data2.rows.some((r, i) => r.bottom <= r.top || i > 0 && Math.abs(r.top - data2.rows[i - 1].bottom) > eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u884C\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  const factors = chooseFontFactors(source, targetWidth, settings);
+  const factors = chooseFontFactors(source, targetWidth, settings2);
   const { original, minimum } = columnGeometry(source, factors.body, factors.number), widths = allocateLeagueWidth(original, minimum, targetWidth), nameWidth = widths[0];
   const edges = (ws) => ws.reduce((a, v2) => [...a, a.at(-1) + v2], [0]);
   const oldEdges = edges(original), newEdges = edges(widths);
   const measure = (text3, size) => [...text3].reduce((n2, c) => n2 + (c === "\n" ? 0 : Math.max((data2.glyphWidths[c] ?? 1.2) * 1.04, /^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * size), 0);
   const rows = data2.rows.map((row) => {
-    const wrapped = wrapLeagueIdentity(row.names, row.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings).body);
+    const wrapped = wrapLeagueIdentity(row.names, row.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings2).body);
     return { old: row, wrapped, minHeight: Math.max(row.bottom - row.top, Math.max(wrapped.height + 8, wrapped.rows.length * wrapped.size * 1.32 + 4)), top: 0, bottom: 0 };
   });
   const naturalHeight = rows.reduce((n2, r) => n2 + r.minHeight, 0);
@@ -81366,11 +81542,11 @@ function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settin
   }
   return { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors };
 }
-function leagueNaturalHeight(source, targetWidth, mode = "auto", settings) {
-  return leagueGeometry(source, targetWidth, mode, void 0, settings).naturalHeight;
+function leagueNaturalHeight(source, targetWidth, mode = "auto", settings2) {
+  return leagueGeometry(source, targetWidth, mode, void 0, settings2).naturalHeight;
 }
-function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings) {
-  const { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings);
+function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings2) {
+  const { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings2);
   const data2 = source.leagueReflow;
   const findRow = (y) => rows.find((r) => y >= r.old.top - eps && y < r.old.bottom - eps) ?? rows.at(-1);
   const mapY = (y) => {
@@ -81397,13 +81573,13 @@ function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, set
       if (mark.x < data2.nameWidth - eps) continue;
       const row = findRow(mark.y - mark.size / 2), area = mark.excelTextArea;
       const size = mark.size * (mark.size < 8 ? factors.number : factors.body);
-      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings).number : fontMinimums(settings).body, x: textX({ ...mark, size }), y: mark.y + row.top - row.old.top, ...area ? { excelTextArea: { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y: mapY(area.y), height: mapY(area.y + area.height) - mapY(area.y) } } : {} });
+      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings2).number : fontMinimums(settings2).body, x: textX({ ...mark, size }), y: mark.y + row.top - row.old.top, ...area ? { excelTextArea: { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y: mapY(area.y), height: mapY(area.y + area.height) - mapY(area.y) } } : {} });
     } else marks.push({ ...mark, x: moveX(mark.x), x2: moveX(mark.x2), y: mapY(mark.y), y2: mapY(mark.y2) });
   }
   for (const row of rows) {
     const { rows: wrapped, size, height: labelHeight } = row.wrapped;
     const top = row.top + (row.bottom - row.top - labelHeight) / 2;
-    wrapped.forEach((text3, i) => marks.push({ kind: "text", text: text3, size, minimumFontPt: fontMinimums(settings).body, x: row.old.header ? (nameWidth - measure(text3, size)) / 2 : 3, y: top + i * (size + 2) + size }));
+    wrapped.forEach((text3, i) => marks.push({ kind: "text", text: text3, size, minimumFontPt: fontMinimums(settings2).body, x: row.old.header ? (nameWidth - measure(text3, size)) / 2 : 3, y: top + i * (size + 2) + size }));
   }
   const areas = (list2) => list2?.map((area) => {
     const row = findRow(area.y), y = area.y + row.top - row.old.top;
@@ -81429,8 +81605,8 @@ function axis(total, spans, breaks) {
   }
   return { total, e, lengths: lengths2, min: min2, minimum: min2.reduce((a, b) => a + b, 0) };
 }
-function metrics(data2, settings, fraction = 1) {
-  const floor = fontMinimums(settings), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
+function metrics(data2, settings2, fraction = 1) {
+  const floor = fontMinimums(settings2), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
   const factor = (t2) => t2.number ? number : Math.max(floor.body / t2.size, body);
   const xs = [], ys = [];
   for (const t2 of data2.texts) {
@@ -81484,27 +81660,27 @@ function allocate(a, target) {
     return next[i] + (v2 - a.e[i]) * (next[i + 1] - next[i]) / a.lengths[i];
   };
 }
-function bracketFitLimits(data2, settings) {
-  const m = metrics(data2, settings, 0);
+function bracketFitLimits(data2, settings2) {
+  const m = metrics(data2, settings2, 0);
   return { width: m.x.minimum, height: m.y.minimum };
 }
-function bracketFitGeometry(data2, width, height, settings) {
+function bracketFitGeometry(data2, width, height, settings2) {
   const valid = (m2) => width >= m2.x.minimum - eps2 && height >= m2.y.minimum - eps2;
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  let m = metrics(data2, settings, 1);
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings2, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let m = metrics(data2, settings2, 1);
   if (!valid(m)) {
     let lo = 0, hi = 1;
     for (let i = 0; i < 32; i++) {
       const mid2 = (lo + hi) / 2;
-      if (valid(metrics(data2, settings, mid2))) lo = mid2;
+      if (valid(metrics(data2, settings2, mid2))) lo = mid2;
       else hi = mid2;
     }
-    m = metrics(data2, settings, lo);
+    m = metrics(data2, settings2, lo);
   }
   return { x: allocate(m.x, width), y: allocate(m.y, height), factor: m.factor, floor: m.floor };
 }
-function resizeBracket(data2, marks, width, height, settings) {
-  const g = bracketFitGeometry(data2, width, height, settings), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
+function resizeBracket(data2, marks, width, height, settings2) {
+  const g = bracketFitGeometry(data2, width, height, settings2), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
   const area = (a) => ({ ...a, x: g.x(a.x), y: g.y(a.y), width: g.x(a.x + a.width) - g.x(a.x), height: g.y(a.y + a.height) - g.y(a.y) });
   const groups = /* @__PURE__ */ new Map();
   for (const t2 of data2.texts) if (t2.area) {
@@ -81568,8 +81744,8 @@ function constraints(data2, factors, axis2) {
   }
   return { edges, original, minimum, min: minimum.reduce((a, b) => a + b, 0), total };
 }
-function timetableFitLimits(data2, settings) {
-  const floor = fontMinimums(settings), factors = { body: floor.body / 8, number: floor.number / 8 };
+function timetableFitLimits(data2, settings2) {
+  const floor = fontMinimums(settings2), factors = { body: floor.body / 8, number: floor.number / 8 };
   return { width: constraints(data2, factors, "x").min, height: constraints(data2, factors, "y").min };
 }
 function allocate2(c, target) {
@@ -81585,8 +81761,8 @@ function allocate2(c, target) {
     return next[i] + (v2 - c.edges[i]) * widths[i] / c.original[i];
   };
 }
-function timetableFitGeometry(data2, width, height, settings) {
-  const floor = fontMinimums(settings), fits = (n2) => {
+function timetableFitGeometry(data2, width, height, settings2) {
+  const floor = fontMinimums(settings2), fits = (n2) => {
     const factors = { body: floor.body / 8 + (1 - floor.body / 8) * n2, number: floor.number / 8 + (1 - floor.number / 8) * n2 };
     return { factors, x: constraints(data2, factors, "x"), y: constraints(data2, factors, "y") };
   };
@@ -81604,8 +81780,8 @@ function timetableFitGeometry(data2, width, height, settings) {
   }
   return { x: allocate2(g.x, width), y: allocate2(g.y, height), factors: g.factors, floor };
 }
-function resizeTimetable(data2, marks, width, height, settings) {
-  const g = timetableFitGeometry(data2, width, height, settings);
+function resizeTimetable(data2, marks, width, height, settings2) {
+  const g = timetableFitGeometry(data2, width, height, settings2);
   const labels = /* @__PURE__ */ new Map();
   for (const c of data2.cells) {
     const left = g.x(c.x), right = g.x(c.x + c.width), top = g.y(c.y), bottom = g.y(c.y + c.height);
@@ -81742,7 +81918,7 @@ function createEditor(initial, items) {
     state: () => copy(current),
     errors: () => check2(current),
     // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings, timetableFit, bracketFit) {
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings2, timetableFit, bracketFit) {
       return apply3((next) => {
         assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
         const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
@@ -81751,11 +81927,11 @@ function createEditor(initial, items) {
         let sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
         if (leagueWrap) {
           assert(s2.leagueReflow, "\u30EA\u30FC\u30B0\u8868\u4EE5\u5916\u306F\u81EA\u52D5\u6539\u884C\u3067\u304D\u307E\u305B\u3093");
-          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings ?? item.fontMinimums);
+          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings2 ?? item.fontMinimums);
           if (heightMm === void 0) sy2 = natural / s2.height;
         }
         assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
-        const selected2 = fontMinimums(settings ?? item.fontMinimums);
+        const selected2 = fontMinimums(settings2 ?? item.fontMinimums);
         const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, timetableFit: _oldFit, bracketFit: _oldBracket, ...rest } = item;
         next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps4 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...timetableFit ? { timetableFit } : {}, ...bracketFit ? { bracketFit } : {}, ...selected2.body !== 8 || selected2.number !== 7 ? { fontMinimums: { ...selected2 } } : {} });
         if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
@@ -83880,10 +84056,11 @@ function parseCourtLabels(raw, max3) {
   }
   return out;
 }
-function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", eventId = "", showTime = true, courtGroups = {}, refereeHelpers = {} } = {}, measure) {
+function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", eventId = "", showTime = true, layout = "time", courtGroups = {}, refereeHelpers = {} } = {}, measure) {
   if (!["portrait", "landscape"].includes(orientation) || !Number.isFinite(blankMm) || blankMm < 0 || blankMm > 100) throw Error("invalid page settings");
   const p = paper(orientation), margin = 24, top = 58, head2 = 24, gap = 4, blank = blankMm * 72 / 25.4, bottom = p.height - margin - blank;
-  const width = p.width - 2 * margin, axis2 = showTime ? 42 : 30, minimum = 34, font = 8;
+  const width = p.width - 2 * margin, axis2 = showTime && layout === "time" ? 42 : 30, minimum = 34, font = 8;
+  const cellTime = layout === "court" && showTime;
   if (bottom - top - head2 < font + 8) throw Error("insufficient printable space");
   const dates = /* @__PURE__ */ new Map(), pages = [];
   const fixtures = scheduleOrder(t2).filter((m) => (!date || plannedDate(t2, m) === date) && (!eventId || m.eventId === eventId));
@@ -83918,23 +84095,12 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
   for (const [day, { assigned, unassigned }] of dates) {
     const n2 = calendarCourts(t2, day), max3 = Math.max(1, Math.floor((width - axis2) / minimum));
     if (assigned.some((m) => m.court < 1 || m.court > n2)) throw Error("court outside day configuration");
-    const byTime = /* @__PURE__ */ new Map(), rows = [];
-    for (const m of assigned) {
-      const group = byTime.get(m.time) ?? [];
-      let row = group.find((r) => !r.cells[m.court - 1]);
-      if (!row) {
-        row = { time: m.time, cells: Array(n2).fill(null) };
-        group.push(row);
-        rows.push(row);
-        byTime.set(m.time, group);
-      }
-      row.cells[m.court - 1] = m;
-    }
+    const rows = timetableRows(t2, assigned, n2, layout).map(({ time: time2, cells }) => ({ time: time2 ?? null, cells: cells.map((m) => m ?? null) }));
     const panels = Array.from({ length: Math.ceil(n2 / max3) }, (_2, k) => {
       const start = k * max3, count2 = Math.min(max3, n2 - start);
       return { start, courts: Array.from({ length: count2 }, (_3, j) => start + j + 1), cellWidth: (width - axis2) / count2 };
     });
-    const aligned = rows.map((r, rowKey) => ({ ...r, rowKey, height: Math.max(22, ...panels.flatMap((p2) => r.cells.slice(p2.start, p2.start + p2.courts.length).filter((m) => m !== null).map((m) => wrap2(String(matchNumber(m, t2)), p2.cellWidth - 2 * gap).length * (font + 2) + 2 * gap))) }));
+    const aligned = rows.map((r, rowKey) => ({ ...r, rowKey, height: Math.max(22, ...panels.flatMap((p2) => r.cells.slice(p2.start, p2.start + p2.courts.length).filter((m) => m !== null).map((m) => (wrap2(String(matchNumber(m, t2)), p2.cellWidth - 2 * gap).length + Number(cellTime)) * (font + 2) + 2 * gap))) }));
     const bands = [{ label: "\u7A2E\u76EE\u533A\u5206", values: courtGroups, merge: true }, { label: "\u5BE9\u5224\u88DC\u52A9", values: refereeHelpers, merge: false }].filter((b) => Array.from({ length: n2 }, (_2, i) => b.values[i + 1]).some(Boolean));
     let bandY = top + head2;
     const panelHeaders = panels.map(() => []);
@@ -83964,7 +84130,7 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
       addRows(day, "unassigned", [], rows2, width / count2);
     }
   }
-  return { pages, mode: t2.scheduleMode ?? "flow", approximateTime: t2.scheduleMode !== "fixed", fixtures: pages.flatMap((p2) => p2.rows.flatMap((r) => r.cells.filter((c) => c !== null))) };
+  return { pages, layout, mode: t2.scheduleMode ?? "flow", approximateTime: t2.scheduleMode !== "fixed", fixtures: pages.flatMap((p2) => p2.rows.flatMap((r) => r.cells.filter((c) => c !== null))) };
 }
 
 // src/distribution-timetable-output.ts
@@ -83991,7 +84157,10 @@ async function distributionTimetable(t2, options2, fontBytes) {
       svg.push('<rect x="' + x + '" y="' + y + '" width="' + width2 + '" height="' + height + '" fill="' + (head2 ? "#eee" : "none") + '" stroke="#444" stroke-width=".5"/>');
       marks.push({ kind: "rect", x, y, width: width2, height, head: head2 });
     };
-    const width = p.width - 48, axis2 = options2.showTime === false ? 30 : 42, assigned = p.section === "assigned";
+    const width = p.width - 48, assigned = p.section === "assigned";
+    const timeAxis = plan2.layout === "time" && options2.showTime !== false;
+    const cellTime = plan2.layout === "court" && options2.showTime !== false;
+    const axis2 = timeAxis ? 42 : 30;
     const title3 = t2.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
     const titleLines = lines(title3, 12, width, measure);
     if (titleLines.length > 2) throw Error("\u5927\u4F1A\u540D\u304C\u9577\u3059\u304E\u307E\u3059");
@@ -84001,7 +84170,7 @@ async function distributionTimetable(t2, options2, fontBytes) {
     const cellWidth = assigned ? (width - axis2) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
     if (assigned) {
       rect(24, p.top, axis2, 24, true);
-      text3(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis2);
+      text3(timeAxis ? "\u6642\u523B" : "\u9806", 24, p.top + 16, 8, axis2);
     }
     const count2 = assigned ? cols : Math.round(width / cellWidth);
     for (let c = 0; c < count2; c++) {
@@ -84017,12 +84186,18 @@ async function distributionTimetable(t2, options2, fontBytes) {
     for (const row of p.rows) {
       if (assigned) {
         rect(24, row.y, axis2, row.height);
-        text3(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis2);
+        text3(timeAxis ? row.timeLabel : String((row.rowKey ?? 0) + 1), 24, row.y + (row.height + 8) / 2, 8, axis2);
       }
       for (let c = 0; c < count2; c++) {
         const x = 24 + (assigned ? axis2 : 0) + c * cellWidth, m = row.cells[c];
         rect(x, row.y, cellWidth, row.height);
-        if (m) m.lines.forEach((v2, i) => text3(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth, true));
+        if (m) {
+          const clock2 = cellTime && m.time !== null ? clockText(m.time) : "";
+          const leading = m.font + 2;
+          const top = row.y + (row.height - (m.lines.length + Number(!!clock2)) * leading) / 2;
+          m.lines.forEach((v2, i) => text3(v2, x, top + m.font + i * leading, m.font, cellWidth, true));
+          if (clock2) text3(clock2, x, top + m.font + m.lines.length * leading, m.font, cellWidth);
+        }
       }
     }
     text3(p.number + " / " + plan2.pages.length, 24, p.height - 9, 8);
@@ -84038,7 +84213,7 @@ function openManual() {
   const panel = document.createElement("dialog");
   panel.className = "manual-dialog";
   panel.setAttribute("aria-label", "\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB");
-  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.9.0</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
+  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.11.0</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
   panel.querySelector("button").addEventListener("click", () => panel.close());
   panel.addEventListener("close", () => {
     panel.remove();
@@ -112497,8 +112672,8 @@ async function communityAction(c, action, id) {
           const refresh = () => {
             const destination = value("cm-destination"), list2 = people.filter((x) => x.clubId === destination), ids = selected("#cm-from-people input", panel);
             panel.querySelector("#cm-link-choices").innerHTML = participants.filter((p) => ids.includes(p.id)).map((p) => {
-              const same = list2.filter((x) => normalizeName(x.name) === normalizeName(p.name));
-              return same.length ? `<label>${escapeHtml(p.name)} \u306E\u7167\u5408\u5148<select data-link-source="${escapeHtml(p.id)}">${opts([{ id: "", name: "\u5225\u306E\u9078\u624B\u3068\u3057\u3066\u8FFD\u52A0" }, ...same.map((x) => ({ ...x, name: displayPerson(x) }))])}</select></label>` : "";
+              const same2 = list2.filter((x) => normalizeName(x.name) === normalizeName(p.name));
+              return same2.length ? `<label>${escapeHtml(p.name)} \u306E\u7167\u5408\u5148<select data-link-source="${escapeHtml(p.id)}">${opts([{ id: "", name: "\u5225\u306E\u9078\u624B\u3068\u3057\u3066\u8FFD\u52A0" }, ...same2.map((x) => ({ ...x, name: displayPerson(x) }))])}</select></label>` : "";
             }).join("");
           };
           panel.addEventListener("change", (e) => {
@@ -112578,9 +112753,9 @@ async function communityAction(c, action, id) {
       const file = get2("cm-backup-file")?.files?.[0];
       ensure(file && file.size <= 30 * 1024 * 1024, "\u5FA9\u5143\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       const rows = await communityDecode(await file.arrayBuffer(), file.name.endsWith(".bdmtx") ? value("cm-password") : "");
-      const map = new Map(before.map((r) => [r.id, r])), added = rows.filter((r) => !map.has(r.id)), same = rows.filter((r) => JSON.stringify(map.get(r.id)) === JSON.stringify(r));
-      const conflict = rows.length - added.length - same.length;
-      dialog(c, "\u5171\u901A\u540D\u7C3F\u30FB\u7DF4\u7FD2\u306E\u5FA9\u5143\u30D7\u30EC\u30D3\u30E5\u30FC", `<p>\u65B0\u898F ${added.length}\u4EF6\u3001\u540C\u4E00 ${same.length}\u4EF6\u3001\u65E2\u5B58\u3068\u7570\u306A\u308BID ${conflict}\u4EF6\u3002</p><p>\u65E2\u5B58\u30C7\u30FC\u30BF\u306F\u4FDD\u6301\u3057\u3001\u65B0\u898FID\u306E\u307F\u8FFD\u52A0\u3057\u307E\u3059\u3002\u540C\u4E00ID\u3067\u5185\u5BB9\u304C\u7570\u306A\u308B\u5834\u5408\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002</p>`, async () => {
+      const map = new Map(before.map((r) => [r.id, r])), added = rows.filter((r) => !map.has(r.id)), same2 = rows.filter((r) => JSON.stringify(map.get(r.id)) === JSON.stringify(r));
+      const conflict = rows.length - added.length - same2.length;
+      dialog(c, "\u5171\u901A\u540D\u7C3F\u30FB\u7DF4\u7FD2\u306E\u5FA9\u5143\u30D7\u30EC\u30D3\u30E5\u30FC", `<p>\u65B0\u898F ${added.length}\u4EF6\u3001\u540C\u4E00 ${same2.length}\u4EF6\u3001\u65E2\u5B58\u3068\u7570\u306A\u308BID ${conflict}\u4EF6\u3002</p><p>\u65E2\u5B58\u30C7\u30FC\u30BF\u306F\u4FDD\u6301\u3057\u3001\u65B0\u898FID\u306E\u307F\u8FFD\u52A0\u3057\u307E\u3059\u3002\u540C\u4E00ID\u3067\u5185\u5BB9\u304C\u7570\u306A\u308B\u5834\u5408\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002</p>`, async () => {
         ensure(!conflict, "\u7570\u306A\u308B\u5185\u5BB9\u306E\u540C\u4E00ID\u304C\u3042\u308A\u307E\u3059");
         await put(added);
       });
@@ -112824,12 +112999,14 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     }
     return;
   }
+  const courtLayout = opts2.layout === "court";
+  const timeAxis = opts2.time !== false && !courtLayout;
   const previews = [];
   const parts2 = splitTimetable(t2, opts2.split, all);
   const pages = opts2.autoPages && (!opts2.split || opts2.split.kind === "one" || opts2.split.kind === "days") ? parts2.flatMap((part) => {
     const columns = part.fixtures.reduce((max3, m) => Math.max(max3, calendarCourts(t2, plannedDate(t2, m))), 1);
-    const rows = timetableRows(t2, part.fixtures, columns);
-    const details = Number(!!opts2.names) * 2 + Number(!!opts2.clubs) * 2 + Number(!!opts2.status) + Number(!!opts2.score) + Number(!!opts2.referee);
+    const rows = timetableRows(t2, part.fixtures, columns, opts2.layout);
+    const details = Number(courtLayout && opts2.time !== false) + Number(!!opts2.names) * 2 + Number(!!opts2.clubs) * 2 + Number(!!opts2.status) + Number(!!opts2.score) + Number(!!opts2.referee);
     const capacity = Math.floor((h - 105) / (13 + Math.ceil(columns / 6) * 8 * details));
     return rows.length <= capacity ? [part] : Array.from({ length: Math.ceil(rows.length / capacity) }, (_2, i) => ({
       title: part.title + "\u3000" + (i + 1) + " / " + Math.ceil(rows.length / capacity),
@@ -112850,14 +113027,14 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const unassigned = part.fixtures.filter((m) => !m.court).length;
     const columns = dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2);
     const multi = dates.length > 1;
-    const margin = 16, span = w - 2 * margin, axis2 = opts2.time === false ? multi ? 48 : 25 : multi ? 57 : 36, cell = (span - axis2) / columns;
+    const margin = 16, span = w - 2 * margin, axis2 = timeAxis ? multi ? 57 : 36 : multi ? 48 : 25, cell = (span - axis2) / columns;
     const pad2 = Math.min(1.6, cell * 0.09), inner = cell - 2 * pad2;
-    const sourceRows = timetableRows(t2, part.fixtures, columns);
-    const assignedRows = sourceRows.filter((r) => r.time !== void 0);
-    const rows = [...assignedRows, ...sourceRows.filter((r) => r.time === void 0)];
+    const sourceRows = timetableRows(t2, part.fixtures, columns, opts2.layout);
+    const assignedRows = sourceRows.filter((r) => r.order !== void 0 || r.time !== void 0);
+    const rows = [...assignedRows, ...sourceRows.filter((r) => r.order === void 0 && r.time === void 0)];
     const unassignedHeader = unassigned ? 16 : 0;
     const top = h - 45, bottom = 28;
-    const hasDetails = !!(opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
+    const hasDetails = !!(courtLayout && opts2.time !== false || opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
     const wrapTo = (text3, size, limit = inner) => {
       const result2 = [];
       let line = "";
@@ -112871,7 +113048,12 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
       if (line) result2.push(line);
       return result2;
     };
-    const fields = rows.map((r) => r.cells.map((m) => m ? detail(m).map((item) => clean(item.text)) : void 0));
+    const fields = rows.map((r) => r.cells.map((m) => {
+      if (!m) return void 0;
+      const values2 = detail(m).map((item) => clean(item.text));
+      if (courtLayout && opts2.time !== false && m.court) values2.push(clockText(m.time));
+      return values2;
+    }));
     const clubIndex = 1 + (opts2.names ? 2 : 0), clubCounts = /* @__PURE__ */ new Map(), key5 = /* @__PURE__ */ new Map();
     if (opts2.clubs) {
       for (const row2 of fields) for (const item of row2) if (item)
@@ -112924,7 +113106,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const linesX = Array.from({ length: columns + 1 }, (_2, i) => margin + axis2 + i * cell);
     const rule2 = (y3) => page2.drawLine({ start: { x: margin, y: y3 }, end: { x: w - margin, y: y3 }, color: border, thickness: 0.28 });
     page2.drawRectangle({ x: margin, y: top - 15, width: span, height: 15, color: shade });
-    write4(opts2.time === false ? multi ? "\u958B\u50AC\u65E5" : "\u9806" : "\u6642\u523B", margin + 2, top - 11, 8, axis2 - 4);
+    write4(timeAxis ? "\u6642\u523B" : multi ? "\u958B\u50AC\u65E5" : "\u9806", margin + 2, top - 11, 8, axis2 - 4);
     for (const [j, x] of linesX.slice(0, -1).entries()) write4(j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
     let y2 = top - 15;
     rule2(top);
@@ -112937,7 +113119,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
         y2 -= unassignedHeader;
         rule2(y2);
       }
-      const startLabel = opts2.time === false ? multi ? r.date : r.time === void 0 ? "\u672A\u5272\u5F53" : String(i + 1) : (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
+      const startLabel = r.order !== void 0 ? (multi ? r.date + " " : "") + r.order : !timeAxis ? multi ? r.date : r.time === void 0 ? "\u672A\u5272\u5F53" : String(i + 1) : (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
       write4(startLabel, margin + 1, y2 - numbers, Math.min(8, numbers), axis2 - 2);
       for (const [j, item] of fittedCells[i].entries()) {
         if (!item) continue;
@@ -113418,7 +113600,11 @@ async function generateReportPdf(t2, fontBytes, selection) {
   };
   if (selection) {
     const { kind, eventId, court } = selection;
-    if (kind === "draw" || kind === "bracket") {
+    if (kind === "player-schedule") {
+      heading("\u9078\u624B\u5225\u8A66\u5408\u4E88\u5B9A\u8868");
+      const rows = playerSchedule(t2, selection.playerId, selection.schedule?.date);
+      table10(playerScheduleHeaders, rows.length ? rows : [["\u5BFE\u8C61\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093"]], [1.6, 1.1, 1.2, 1, 0.85, 0.75, 0.7]);
+    } else if (kind === "draw" || kind === "bracket") {
       const stages = t2.stages.filter((s2) => s2.kind === "bracket" && s2.eventId === eventId);
       ensure(stages.length, "\u5BFE\u8C61\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
       for (const stage of stages) diagram(stage, kind === "bracket");
@@ -113785,26 +113971,26 @@ var clock = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m 
 var maxCourts = (t2, date) => date ? calendarCourts(t2, date) : timetableCourts(t2);
 var virtualHeight = 52;
 var windowRows = 56;
-var visibleRows = (t2, date) => timetableRows(t2, date ? t2.matches.filter((m) => plannedDate(t2, m) === date) : t2.matches, maxCourts(t2, date));
-function timetableWindow(t2, rows, columns, progress, first, count2, virtual) {
+var visibleRows = (t2, layout, date) => timetableRows(t2, date ? t2.matches.filter((m) => plannedDate(t2, m) === date) : t2.matches, maxCourts(t2, date), layout);
+function timetableWindow(t2, rows, columns, progress, first, count2, virtual, showTime) {
   const last2 = Math.min(first + count2, rows.length);
   const spacer = (n2) => n2 ? '<tr aria-hidden="true"><td class="virtual-gap" colspan="' + (columns + 1) + '" style="height:' + n2 * virtualHeight + 'px"></td></tr>' : "";
   let html = virtual ? spacer(first) : "";
   for (let i = first; i < last2; i++) {
     const row = rows[i];
-    const time2 = (t2.competitionDays ? row.date + " " : "") + (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time));
-    html += '<tr aria-rowindex="' + (i + 2) + '"><th>' + escapeHtml(time2) + "</th>" + row.cells.map((m) => m ? '<td class="fixture-cell ' + (progress ? stateClass(m) : "waiting") + '"><button data-act="matchEdit" data-id="' + escapeHtml(m.id) + '" title="' + escapeHtml((m.court ? "\u5272\u5F53\u6E08 " : "\u4EEE\u914D\u7F6E ") + clock(m.time) + " " + matchStateName[m.status]) + '">' + escapeHtml(label3(m, t2)) + (m.court ? "" : '<sup aria-label="\u672A\u5272\u5F53">\u2020</sup>') + "</button></td>" : "<td></td>").join("") + "</tr>";
+    const time2 = (t2.competitionDays ? row.date + " " : "") + (row.order ?? (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time)));
+    html += '<tr aria-rowindex="' + (i + 2) + '"><th>' + escapeHtml(time2) + "</th>" + row.cells.map((m) => m ? '<td class="fixture-cell ' + (progress ? stateClass(m) : "waiting") + '"><button data-act="matchEdit" data-id="' + escapeHtml(m.id) + '" title="' + escapeHtml((m.court ? "\u5272\u5F53\u6E08 " : "\u4EEE\u914D\u7F6E ") + clock(m.time) + " " + matchStateName[m.status]) + '">' + escapeHtml(label3(m, t2)) + (m.court ? "" : '<sup aria-label="\u672A\u5272\u5F53">\u2020</sup>') + "</button>" + (showTime && row.order && m.court ? '<small class="fixture-time">' + clockText(m.time) + "</small>" : "") + "</td>" : "<td></td>").join("") + "</tr>";
   }
   return html + (virtual ? spacer(rows.length - last2) : "");
 }
-function timetable(t2, progress, date) {
-  const rows = visibleRows(t2, date), columns = maxCourts(t2, date), virtual = rows.length > 100;
-  return '<div class="table compact-courts' + (virtual ? " virtual-courts" : "") + '" tabindex="0" aria-label="\u5168\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u5225\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB"><table aria-rowcount="' + (rows.length + 1) + '"><thead><tr><th>\u958B\u59CB\u4E88\u5B9A</th>' + Array.from({ length: columns }, (_2, i) => "<th>" + (i + 1) + "\u30B3\u30FC\u30C8</th>").join("") + "</tr></thead><tbody>" + timetableWindow(t2, rows, columns, progress, 0, virtual ? windowRows : rows.length, virtual) + "</tbody></table></div>";
+function timetable(t2, progress, date, layout = "time", showTime = false) {
+  const rows = visibleRows(t2, layout, date), columns = maxCourts(t2, date), virtual = rows.length > 100;
+  return '<div class="table compact-courts' + (virtual ? " virtual-courts" : "") + '" tabindex="0" aria-label="\u5168\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u5225\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB"><table aria-rowcount="' + (rows.length + 1) + '"><thead><tr><th>' + (layout === "court" ? "\u9806" : "\u958B\u59CB\u4E88\u5B9A") + "</th>" + Array.from({ length: columns }, (_2, i) => "<th>" + (i + 1) + "\u30B3\u30FC\u30C8</th>").join("") + "</tr></thead><tbody>" + timetableWindow(t2, rows, columns, progress, 0, virtual ? windowRows : rows.length, virtual, showTime) + "</tbody></table></div>";
 }
-function mountVirtualTimetable(host, t2, progress, date) {
+function mountVirtualTimetable(host, t2, progress, date, layout = "time", showTime = false) {
   const scroller = host.querySelector(".virtual-courts");
   if (!scroller) return;
-  const rows = visibleRows(t2, date), columns = maxCourts(t2, date), body = scroller.querySelector("tbody");
+  const rows = visibleRows(t2, layout, date), columns = maxCourts(t2, date), body = scroller.querySelector("tbody");
   let first = 0, frame;
   scroller.addEventListener("scroll", () => {
     if (frame !== void 0) return;
@@ -113813,7 +113999,7 @@ function mountVirtualTimetable(host, t2, progress, date) {
       const next = Math.max(0, Math.min(rows.length - windowRows, Math.floor(scroller.scrollTop / virtualHeight) - 12));
       if (next !== first) {
         first = next;
-        body.innerHTML = timetableWindow(t2, rows, columns, progress, first, windowRows, true);
+        body.innerHTML = timetableWindow(t2, rows, columns, progress, first, windowRows, true, showTime);
       }
     });
   }, { passive: true });
@@ -113843,7 +114029,7 @@ function stageForms(t2, stages, limit = Infinity, open) {
 
 // src/forms-xlsx.ts
 var import_exceljs5 = __toESM(require_exceljs_min(), 1);
-async function formsWorkbook(t2) {
+async function formsWorkbook(t2, layout = "time", showTime = false, includePlayerSchedule = false) {
   const book = new import_exceljs5.default.Workbook();
   const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
   const usedNames = /* @__PURE__ */ new Set();
@@ -113899,9 +114085,9 @@ async function formsWorkbook(t2) {
           ws2.views = [{ showGridLines: false }];
           ws2.pageSetup.printTitlesRow = "1:2";
           ws2.pageSetup.fitToHeight = 1;
-          const layout = page2.layout;
+          const layout2 = page2.layout;
           const col = (x) => Math.round(x / 20) + 2, row = (y) => Math.round(y / 12) + 4;
-          for (const p of [...layout.segments].sort((a, b) => Number(a.red) - Number(b.red))) {
+          for (const p of [...layout2.segments].sort((a, b) => Number(a.red) - Number(b.red))) {
             const border2 = { style: p.red ? "medium" : "thin", color: { argb: p.red ? "FFC31329" : "FF000000" } };
             if (p.y1 === p.y2) {
               for (let c = Math.min(col(p.x1), col(p.x2)) + 1; c <= Math.max(col(p.x1), col(p.x2)); c++) {
@@ -113915,7 +114101,7 @@ async function formsWorkbook(t2) {
               }
             }
           }
-          for (const p of layout.captions) {
+          for (const p of layout2.captions) {
             const x = col(p.x), y = row(p.y), player = p.kind === "player";
             const column = p.align === "start" ? x + 1 : x;
             for (const [i, value2] of p.lines.entries()) {
@@ -113938,10 +114124,10 @@ async function formsWorkbook(t2) {
   }
   const ws = sheet("\u30B3\u30FC\u30C8\u5225\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB");
   const columns = timetableCourts(t2);
-  grid2(ws, ["\u958B\u59CB\u4E88\u5B9A", ...Array.from({ length: columns }, (_2, i) => i + 1 + "\u30B3\u30FC\u30C8")]);
-  timetableRows(t2, t2.matches, columns).forEach((row, i) => {
+  grid2(ws, [layout === "court" ? "\u9806" : "\u958B\u59CB\u4E88\u5B9A", ...Array.from({ length: columns }, (_2, i) => i + 1 + "\u30B3\u30FC\u30C8")]);
+  timetableRows(t2, t2.matches, columns, layout).forEach((row, i) => {
     const r = row.cells;
-    grid2(ws, [(t2.competitionDays ? row.date + " " : "") + (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time)), ...r.map((m) => m ? label3(m, t2) : "")]);
+    grid2(ws, [(t2.competitionDays ? row.date + " " : "") + (row.order ?? (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time))), ...r.map((m) => m ? label3(m, t2) + (layout === "court" && showTime && m.court ? "\n" + clockText(m.time) : "") : "")]);
     r.forEach((m, j) => {
       if (m) {
         const cell = ws.getCell(i + 3, j + 2);
@@ -113957,6 +114143,13 @@ async function formsWorkbook(t2) {
   ws.pageSetup.printTitlesRow = "1:2";
   ws.pageSetup.printArea = "A1:" + ws.getCell(ws.rowCount, ws.columnCount).address;
   if (index === 0) ws.addRow(["\u7D44\u5408\u305B\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u5F8C\u306B\u8A66\u5408\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002"]);
+  if (includePlayerSchedule) {
+    const individual = sheet("\u9078\u624B\u5225\u8A66\u5408\u4E88\u5B9A\u8868");
+    grid2(individual, playerScheduleHeaders);
+    for (const values2 of playerSchedule(t2)) grid2(individual, values2);
+    individual.pageSetup.printTitlesRow = "1:2";
+    individual.pageSetup.printArea = "A1:" + individual.getCell(individual.rowCount, individual.columnCount).address;
+  }
   return book;
 }
 
@@ -113979,9 +114172,9 @@ async function readHistory(text3) {
   ensure(file && file.format === "bdmt-history-v1" && typeof file.tournamentId === "string" && file.current?.id === file.tournamentId && Array.isArray(file.snapshots) && file.snapshots.length <= 20, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u5F62\u5F0F\u4E0D\u6B63");
   ensure(Number.isSafeInteger(file.current.revision) && file.current.revision >= 1, "\u4E16\u4EE3\u306E\u66F4\u65B0\u756A\u53F7\u4E0D\u6B63");
   const revisions = /* @__PURE__ */ new Set([file.current.revision]);
-  for (const snapshot of file.snapshots) {
-    ensure(snapshot && snapshot.tournamentId === file.tournamentId && snapshot.id === file.tournamentId + ":" + snapshot.revision && Number.isSafeInteger(snapshot.revision) && snapshot.revision >= 1 && snapshot.revision < file.current.revision && !revisions.has(snapshot.revision), "\u4E16\u4EE3\u306E\u7BA1\u7406\u60C5\u5831\u30FB\u66F4\u65B0\u756A\u53F7\u91CD\u8907\u307E\u305F\u306F\u4E0D\u6B63");
-    revisions.add(snapshot.revision);
+  for (const snapshot2 of file.snapshots) {
+    ensure(snapshot2 && snapshot2.tournamentId === file.tournamentId && snapshot2.id === file.tournamentId + ":" + snapshot2.revision && Number.isSafeInteger(snapshot2.revision) && snapshot2.revision >= 1 && snapshot2.revision < file.current.revision && !revisions.has(snapshot2.revision), "\u4E16\u4EE3\u306E\u7BA1\u7406\u60C5\u5831\u30FB\u66F4\u65B0\u756A\u53F7\u91CD\u8907\u307E\u305F\u306F\u4E0D\u6B63");
+    revisions.add(snapshot2.revision);
   }
   for (const env2 of [file.current, ...file.snapshots]) {
     ensure(typeof env2.json === "string" && await hash(env2.json) === env2.hash, "\u4E16\u4EE3\u306ESHA\u4E0D\u4E00\u81F4");
@@ -114449,9 +114642,9 @@ function migrateGas(input4, options2 = {}) {
       t2.venue = str(tour, "\u4F1A\u5834");
       t2.category = str(tour, "\u5927\u4F1A\u533A\u5206");
       t2.state = str(tour, "\u5927\u4F1A\u72B6\u614B");
-      const settings = properties["v3settings_" + tid];
-      t2.courts = settings?.courts || 8;
-      t2.restMinutes = (settings?.restMs || 0) / 6e4;
+      const settings2 = properties["v3settings_" + tid];
+      t2.courts = settings2?.courts || 8;
+      t2.restMinutes = (settings2?.restMs || 0) / 6e4;
       const es = rows("\u7A2E\u76EE\u30DE\u30B9\u30BF\u30FC").filter((e) => str(e, "\u5927\u4F1AID") === tid);
       for (const raw of es) {
         const eid2 = str(raw, "\u7A2E\u76EEID");
@@ -114931,6 +115124,49 @@ async function advancedAction(c, act2, b) {
   }
 }
 
+// src/schedule-review.ts
+var snapshot = (m) => ({ court: m.court, time: m.time, duration: m.duration, scheduledDate: m.scheduledDate });
+var settings = (t2) => ({ scheduleMode: t2.scheduleMode, restMinutes: t2.restMinutes });
+var same = (a, b) => a.court === b.court && a.time === b.time && a.duration === b.duration && a.scheduledDate === b.scheduledDate;
+function createSchedulePreview(t2, start, duration, gap, mode, rest, date, now = Date.now()) {
+  const revised = structuredClone(t2);
+  replan(revised, start, duration, gap, mode, rest, now, false, { fromNow: true, date });
+  const matches = new Map(t2.matches.map((m) => [m.id, m]));
+  const updates = revised.matches.flatMap((m) => {
+    const old = matches.get(m.id);
+    const before = snapshot(old), after = snapshot(m);
+    return same(before, after) ? [] : [{ id: m.id, before, after }];
+  });
+  return { id: t2.id, revision: t2.revision, updates, before: settings(t2), after: settings(revised), generatedAt: now };
+}
+function applySchedulePreview(t2, preview, undo = false, now = Date.now()) {
+  ensure(t2.id === preview.id && t2.revision === preview.revision + Number(undo), "\u5927\u4F1A\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u6700\u65B0\u306E\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  const result2 = structuredClone(t2), matches = new Map(result2.matches.map((m) => [m.id, m]));
+  const today = new Date(now), day = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+  const at = today.getHours() * 60 + today.getMinutes();
+  for (const row of preview.updates) {
+    const m = matches.get(row.id), expected = undo ? row.after : row.before, target = undo ? row.before : row.after;
+    ensure(m && canEditSchedule(m) && (!m.manualSchedule || !m.court) && same(snapshot(m), expected), "\u56FA\u5B9A\u307E\u305F\u306F\u5909\u66F4\u3055\u308C\u305F\u8A66\u5408\u3092\u518D\u8A08\u753B\u3067\u304D\u307E\u305B\u3093");
+    Object.assign(m, target);
+    if (target.scheduledDate === void 0) delete m.scheduledDate;
+    ensure(undo || !target.court || plannedDate(result2, m) !== day || target.time >= at, "\u4E88\u5B9A\u6642\u523B\u3092\u904E\u304E\u307E\u3057\u305F\u3002\u518D\u8A08\u753B\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+  }
+  const updated = undo ? preview.before : preview.after;
+  for (const key5 of ["scheduleMode", "restMinutes"]) if (updated[key5] === void 0) delete result2[key5];
+  Object.assign(result2, Object.fromEntries(Object.entries(updated).filter(([, value2]) => value2 !== void 0)));
+  validate(result2);
+  validateSchedule(result2, undo ? void 0 : now);
+  Object.assign(t2, result2);
+}
+function parseCourtClosures(raw) {
+  return raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const [date, court, start, end, extra] = line.split("|").map((value2) => value2.trim());
+    ensure(date && court && start && end && extra === void 0 && validDay(date) && /^\d+$/.test(court), "\u30B3\u30FC\u30C8\u505C\u6B62\u306F\u300C\u65E5\u4ED8 | \u30B3\u30FC\u30C8\u756A\u53F7 | \u958B\u59CB | \u7D42\u4E86\u300D\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    return { date, court: Number(court), start: minute(start), end: minute(end, true) };
+  });
+}
+var formatCourtClosures = (closures = []) => closures.map((c) => [c.date, c.court, clockText(c.start), clockText(c.end)].join(" | ")).join("\n");
+
 // src/app.ts
 var $2 = (id) => document.getElementById(id);
 var esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -114952,6 +115188,10 @@ function rememberMatches() {
 var expandedRegistration = /* @__PURE__ */ new Set();
 var scheduleDay = "";
 var calendarTour = "";
+var previousSchedule;
+var timetableLayout = "court";
+var timetableShowTime = false;
+var timetableLayouts = [{ id: "court", name: "\u30B3\u30FC\u30C8\u3054\u3068\u306B\u4E0A\u8A70\u3081" }, { id: "time", name: "\u6642\u523B\u306B\u5408\u308F\u305B\u308B" }];
 var registrationTeam = "";
 var registrationPlayer = "";
 var registrationPage = 0;
@@ -115398,11 +115638,15 @@ async function render() {
     if (!t.competitionDays?.some((d) => d.date === scheduleDay)) scheduleDay = "";
     const progress = new Map(progressStatus(t).map((p) => [p.id, p]));
     const complete = t.matches.filter((m) => m.status === "completed").length, total = t.matches.filter((m) => m.status !== "bye").length;
-    html = section("\u5927\u4F1A\u306E\u9032\u884C", `<div class="stats"><div><b>${complete}</b>\u7D42\u4E86</div><div><b>${total - complete}</b>\u672A\u7D42\u4E86</div></div><div class="row">${input3("\u958B\u59CB\u6642\u523B", "start", "09:00", "time")}${input3("\u4E88\u5B9A\u6642\u9593\uFF08\u5206\uFF09", "duration", 20, "number")}${input3("\u9593\u9694\uFF08\u5206\uFF09", "gap", 0, "number") + input3("\u5FC5\u8981\u4F11\u61A9\uFF08\u5206\uFF09", "rest", t.restMinutes || 0, "number") + select3("\u9032\u884C\u65B9\u5F0F", "scheduleMode", [{ id: "flow", name: "\u6D41\u3057\u8FBC\u307F" }, { id: "fixed", name: "\u56FA\u5B9A\u6642\u523B" }], t.scheduleMode || "flow")}</div><div class="actions">${button4("\u4E88\u5B9A\u8868\u3092\u81EA\u52D5\u4F5C\u6210", "schedule") + (!scheduleNumberingLocked(t) ? button4("\u73FE\u5728\u306E\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A", "renumberSchedule") : "")}${button4("\u7A7A\u304D\u30B3\u30FC\u30C8\u3078\u81EA\u52D5\u547C\u51FA", "flow")}</div><p class="muted">\u30B3\u30FC\u30C8\u672A\u8A18\u9332\u306E\u7D42\u4E86\u8A66\u5408\u306F\u7D50\u679C\u3092\u4FDD\u3063\u305F\u5C65\u6B74\u3068\u3057\u3066\u6271\u3044\u3001\u4ECA\u5F8C\u306E\u4E88\u5B9A\u3078\u518D\u914D\u7F6E\u3057\u307E\u305B\u3093\u3002\u4E88\u5B9A\u8868\u306F\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u91CD\u8907\u3082\u56DE\u907F\u3057\u307E\u3059\u3002\u81EA\u52D5\u547C\u51FA\u306F\u73FE\u5728\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u9078\u624B\u3068\u30B3\u30FC\u30C8\u3092\u4FDD\u8B77\u3057\u307E\u3059\u3002</p>`);
+    html = section("\u5927\u4F1A\u306E\u9032\u884C", `<div class="stats"><div><b>${complete}</b>\u7D42\u4E86</div><div><b>${total - complete}</b>\u672A\u7D42\u4E86</div></div><div class="row">${input3("\u958B\u59CB\u6642\u523B", "start", "09:00", "time")}${input3("\u4E88\u5B9A\u6642\u9593\uFF08\u5206\uFF09", "duration", 20, "number")}${input3("\u9593\u9694\uFF08\u5206\uFF09", "gap", 0, "number") + input3("\u5FC5\u8981\u4F11\u61A9\uFF08\u5206\uFF09", "rest", t.restMinutes || 0, "number") + select3("\u9032\u884C\u65B9\u5F0F", "scheduleMode", [{ id: "flow", name: "\u6D41\u3057\u8FBC\u307F" }, { id: "fixed", name: "\u56FA\u5B9A\u6642\u523B" }], t.scheduleMode || "flow")}</div><div class="actions">${!scheduleNumberingLocked(t) ? button4("\u4E88\u5B9A\u8868\u3092\u81EA\u52D5\u4F5C\u6210", "schedule") + button4("\u73FE\u5728\u306E\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A", "renumberSchedule") : ""}${button4("\u7A7A\u304D\u30B3\u30FC\u30C8\u3078\u81EA\u52D5\u547C\u51FA", "flow")}</div><p class="muted">\u30B3\u30FC\u30C8\u672A\u8A18\u9332\u306E\u7D42\u4E86\u8A66\u5408\u306F\u7D50\u679C\u3092\u4FDD\u3063\u305F\u5C65\u6B74\u3068\u3057\u3066\u6271\u3044\u3001\u4ECA\u5F8C\u306E\u4E88\u5B9A\u3078\u518D\u914D\u7F6E\u3057\u307E\u305B\u3093\u3002\u4E88\u5B9A\u8868\u306F\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u91CD\u8907\u3082\u56DE\u907F\u3057\u307E\u3059\u3002\u81EA\u52D5\u547C\u51FA\u306F\u73FE\u5728\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u9078\u624B\u3068\u30B3\u30FC\u30C8\u3092\u4FDD\u8B77\u3057\u307E\u3059\u3002</p>`);
+    html += section("\u9045\u5EF6\u30FB\u30B3\u30FC\u30C8\u505C\u6B62", `<details><summary>\u30B3\u30FC\u30C8\u306E\u4F7F\u7528\u505C\u6B62\u3092\u8A2D\u5B9A</summary>
+ <p>1\u884C\u306B\u300C\u65E5\u4ED8 | \u30B3\u30FC\u30C8\u756A\u53F7 | \u958B\u59CB | \u7D42\u4E86\u300D\u3092\u5165\u529B\u3057\u307E\u3059\u3002\u7A7A\u6B04\u3067\u4FDD\u5B58\u3059\u308B\u3068\u5168\u4EF6\u3092\u89E3\u9664\u3057\u307E\u3059\u3002</p>
+ <label for="courtClosures">\u30B3\u30FC\u30C8\u4F7F\u7528\u505C\u6B62</label><textarea id="courtClosures" rows="3" placeholder="${esc(t.date + " | 2 | 13:00 | 14:30")}">${esc(formatCourtClosures(t.courtClosures))}</textarea>
+ ${button4("\u4F7F\u7528\u505C\u6B62\u3092\u4FDD\u5B58", "courtClosuresSave")}</details>` + select3("\u518D\u8A08\u753B\u3059\u308B\u958B\u50AC\u65E5", "replanDay", [{ id: "", name: "\u4ECA\u65E5\u4EE5\u964D\u306E\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))], scheduleDay) + button4("\u672A\u958B\u59CB\u8A66\u5408\u306E\u518D\u8A08\u753B\u3092\u78BA\u8A8D", "previewReplan") + (previousSchedule?.id === t.id && previousSchedule.revision + 1 === t.revision ? button4("\u76F4\u524D\u306E\u518D\u8A08\u753B\u3092\u53D6\u308A\u6D88\u3059", "undoReplan") : ""));
     html += section("\u30B3\u30FC\u30C8\u5225\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", calendarPanel(t) + (t.competitionDays?.length ? select3("\u8868\u793A\u3059\u308B\u958B\u50AC\u65E5", "scheduleDay", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...t.competitionDays.map((d, i) => ({ id: d.date, name: i + 1 + "\u65E5\u76EE " + d.date }))], scheduleDay) + table9(["\u958B\u50AC\u65E5", "\u8A66\u5408\u6570", "\u7D42\u4E86", "\u6B8B\u308A"], [...t.competitionDays.map((d) => ({ date: d.date, items: t.matches.filter((m) => m.status !== "bye" && plannedDate(t, m) === d.date) })), { date: "\u65E5\u7A0B\u672A\u6307\u5B9A", items: t.matches.filter((m) => m.status !== "bye" && !plannedDate(t, m)) }].filter((d) => d.items.length || d.date !== "\u65E5\u7A0B\u672A\u6307\u5B9A").map((d) => {
       const done3 = d.items.filter(finished).length;
       return [d.date, d.items.length, done3, d.items.length - done3];
-    })) : "") + button4("\u4E88\u5B9A\u8868", "plannedView") + button4("\u9032\u884C\u72B6\u6CC1", "progressView") + timetable(t, showProgress, scheduleDay || void 0) + "<p>\u300C\u2020\u300D\u306F\u672A\u5272\u5F53\u306E\u4EEE\u8868\u793A\u3067\u3059\u3002\u8A66\u5408\u756A\u53F7\u304B\u3089\u5BFE\u6226\u8A73\u7D30\u30FB\u5B9F\u969B\u306E\u5272\u5F53\u3092\u64CD\u4F5C\u3067\u304D\u307E\u3059\u3002</p>");
+    })) : "") + button4("\u4E88\u5B9A\u8868", "plannedView") + button4("\u9032\u884C\u72B6\u6CC1", "progressView") + select3("\u8868\u793A\u65B9\u6CD5", "timetableLayout", timetableLayouts, timetableLayout) + (timetableLayout === "court" ? `<label><input type="checkbox" id="timetableShowTime" ${timetableShowTime ? "checked" : ""}> \u76EE\u5B89\u6642\u523B\u3092\u8868\u793A</label>` : "") + timetable(t, showProgress, scheduleDay || void 0, timetableLayout, timetableShowTime) + "<p>\u300C\u2020\u300D\u306F\u672A\u5272\u5F53\u306E\u4EEE\u8868\u793A\u3067\u3059\u3002\u8A66\u5408\u756A\u53F7\u304B\u3089\u5BFE\u6226\u8A73\u7D30\u30FB\u5B9F\u969B\u306E\u5272\u5F53\u3092\u64CD\u4F5C\u3067\u304D\u307E\u3059\u3002</p>");
     if (boardEvent !== "all" && !t.events.some((e) => e.id === boardEvent)) boardEvent = "all";
     const boardEvents = t.events.filter((e) => boardEvent === "all" || e.id === boardEvent);
     html += section("\u5BFE\u6226\u8868", select3("\u5BFE\u6226\u8868\u306E\u7A2E\u76EE", "boardEvent", [{ id: "all", name: "\u5168\u7A2E\u76EE" }, ...t.events.map((e) => ({ id: e.id, name: e.code ? e.code + "\u3000" + e.name : e.name }))], boardEvent) + boardEvents.map((e) => '<section class="event-board"><h3>' + esc(e.name) + "</h3>" + stageForms(t, t.stages.filter((s2) => s2.eventId === e.id), allBoards ? Infinity : 12, boardOpen) + "</section>").join("") + (!allBoards && boardEvents.some((e) => t.stages.filter((s2) => s2.eventId === e.id).reduce((n2, s2) => n2 + s2.groups.length, 0) > 12) ? button4("\u5BFE\u6226\u8868\u3092\u5168\u4EF6\u8868\u793A", "boardExpand") : ""));
@@ -115459,12 +115703,16 @@ async function render() {
   }
   if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u8868", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionDraw"));
   if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u7D50\u679C", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionResultEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionResultPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionResultGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionResultDraw"));
-  if (page === "results") html += section("\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionTimeEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u5BFE\u8C61\u65E5", "distributionTimeDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? []).map((d) => ({ id: d.date, name: d.date }))]) + select3("\u7528\u7D19", "distributionTimePaper", [{ id: "landscape", name: "A4\u6A2A" }, { id: "portrait", name: "A4\u7E26" }], "landscape") + select3("\u6642\u523B\u8868\u793A", "distributionTimeClock", [{ id: "on", name: "\u6642\u523B\u3092\u8868\u793A\uFF08\u6D41\u3057\u8FBC\u307F\u306F\u76EE\u5B89\uFF09" }, { id: "off", name: "\u9806\u756A\u306E\u307F" }]) + select3("\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8868\u306E\u914D\u7F6E", "distributionTimeCompact", [{ id: "on", name: "\u540C\u65E5\u306E\u7A7A\u304D\u306B\u307E\u3068\u3081\u308B\uFF08\u63A8\u5968\uFF09" }, { id: "off", name: "\u5225\u30DA\u30FC\u30B8\u306B\u3059\u308B" }], "on") + input3("\u4E0B\u90E8\u306B\u78BA\u4FDD\u3059\u308B\u7A7A\u767D\uFF08mm\u30FB0\u301C100\uFF09", "distributionTimeBlank", 0, "number") + '<label for="distributionTimeGroups">\u7A2E\u76EE\u533A\u5206\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeGroups" rows="3" placeholder="1-4=\u7537\u5B501\u90E8&#10;5-8=\u5973\u5B501\u90E8"></textarea><label for="distributionTimeHelpers">\u5BE9\u5224\u88DC\u52A9\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeHelpers" rows="3" placeholder="1=\u5317\u30AF\u30E9\u30D6&#10;2-4=\u5357\u30AF\u30E9\u30D6"></textarea><p class="muted">\u898B\u51FA\u3057\u306F\u5165\u529B\u3057\u305F\u5168\u5BFE\u8C61\u65E5\u306B\u5171\u901A\u3067\u8868\u793A\u3059\u308B\u5370\u5237\u7528\u306E\u6CE8\u8A18\u3067\u3059\u3002\u5B9F\u969B\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u30FB\u5BE9\u5224\u62C5\u5F53\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\u306F\u72EC\u7ACB\u3057\u305F\u8868\u3068\u3057\u3066\u8868\u793A\u3057\u307E\u3059\u3002\u7A7A\u304D\u306B\u307E\u3068\u3081\u308B\u8A2D\u5B9A\u3067\u306F\u3001\u540C\u65E5\u306E\u76F4\u524D\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u8868\u306E\u4E0B\u306B\u53CE\u307E\u308B\u5834\u5408\u306E\u307F\u540C\u4E00\u30DA\u30FC\u30B8\u306B\u914D\u7F6E\u3057\u307E\u3059\u3002</p>' + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionTimeDraw"));
+  if (page === "results") html += section("\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionTimeEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u5BFE\u8C61\u65E5", "distributionTimeDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? []).map((d) => ({ id: d.date, name: d.date }))]) + select3("\u7528\u7D19", "distributionTimePaper", [{ id: "landscape", name: "A4\u6A2A" }, { id: "portrait", name: "A4\u7E26" }], "landscape") + select3("\u914D\u7F6E\u65B9\u6CD5", "distributionTimeLayout", timetableLayouts) + select3("\u6642\u523B\u8868\u793A", "distributionTimeClock", [{ id: "off", name: "\u9806\u756A\u306E\u307F" }, { id: "on", name: "\u76EE\u5B89\u6642\u523B\u3092\u8868\u793A" }]) + select3("\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8868\u306E\u914D\u7F6E", "distributionTimeCompact", [{ id: "on", name: "\u540C\u65E5\u306E\u7A7A\u304D\u306B\u307E\u3068\u3081\u308B\uFF08\u63A8\u5968\uFF09" }, { id: "off", name: "\u5225\u30DA\u30FC\u30B8\u306B\u3059\u308B" }], "on") + input3("\u4E0B\u90E8\u306B\u78BA\u4FDD\u3059\u308B\u7A7A\u767D\uFF08mm\u30FB0\u301C100\uFF09", "distributionTimeBlank", 0, "number") + '<label for="distributionTimeGroups">\u7A2E\u76EE\u533A\u5206\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeGroups" rows="3" placeholder="1-4=\u7537\u5B501\u90E8&#10;5-8=\u5973\u5B501\u90E8"></textarea><label for="distributionTimeHelpers">\u5BE9\u5224\u88DC\u52A9\uFF08\u4EFB\u610F\u30FB1\u884C\u306B\u3064\u304D1\u533A\u5206\uFF09</label><textarea id="distributionTimeHelpers" rows="3" placeholder="1=\u5317\u30AF\u30E9\u30D6&#10;2-4=\u5357\u30AF\u30E9\u30D6"></textarea><p class="muted">\u898B\u51FA\u3057\u306F\u5165\u529B\u3057\u305F\u5168\u5BFE\u8C61\u65E5\u306B\u5171\u901A\u3067\u8868\u793A\u3059\u308B\u5370\u5237\u7528\u306E\u6CE8\u8A18\u3067\u3059\u3002\u5B9F\u969B\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u30FB\u5BE9\u5224\u62C5\u5F53\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\u306F\u72EC\u7ACB\u3057\u305F\u8868\u3068\u3057\u3066\u8868\u793A\u3057\u307E\u3059\u3002\u7A7A\u304D\u306B\u307E\u3068\u3081\u308B\u8A2D\u5B9A\u3067\u306F\u3001\u540C\u65E5\u306E\u76F4\u524D\u306E\u30B3\u30FC\u30C8\u5272\u5F53\u8868\u306E\u4E0B\u306B\u53CE\u307E\u308B\u5834\u5408\u306E\u307F\u540C\u4E00\u30DA\u30FC\u30B8\u306B\u914D\u7F6E\u3057\u307E\u3059\u3002</p>' + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionTimeDraw"));
+  if (page === "results") {
+    const players = [...playerDirectory(t).values()].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+    html += section("\u9078\u624B\u5225\u8A66\u5408\u4E88\u5B9A\u8868", select3("\u9078\u624B", "playerScheduleId", [{ id: "", name: "\u5168\u9078\u624B" }, ...players.map((p) => ({ id: p.id, name: p.name + (p.club ? "\uFF08" + p.club + "\uFF09" : "") }))]) + select3("\u958B\u50AC\u65E5", "playerScheduleDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))]) + "<p>\u56E3\u4F53\u6226\u306F\u30AA\u30FC\u30C0\u30FC\u78BA\u5B9A\u6E08\u307F\u306E\u9078\u624B\u3092\u8868\u793A\u3057\u307E\u3059\u3002</p>" + button4("\u9078\u624B\u5225\u4E88\u5B9A\u3092\u78BA\u8A8D", "viewPlayerSchedule") + button4("\u9078\u624B\u5225\u4E88\u5B9A\u3092PDF\u51FA\u529B", "playerSchedulePdf") + '<div id="playerScheduleRows"></div>');
+  }
   if (page === "results") {
     const prefs = t.schedulePdf;
     html += section(
       "\u500B\u5225PDF\u51FA\u529B",
-      select3("\u5E33\u7968", "pdfKind", [{ id: "draw", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D44\u5408\u305B" }, { id: "bracket", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D50\u679C" }, { id: "results", name: "\u9078\u629E\u7A2E\u76EE\u306E\u8A66\u5408\u7D50\u679C\u4E00\u89A7" }, { id: "team-league", name: "\u9078\u629E\u7A2E\u76EE\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" }, { id: "all-courts", name: "\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB" }, { id: "court", name: "\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868" }]) + select3("\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868\u306E\u30B3\u30FC\u30C8", "pdfCourt", [...Array.from({ length: timetableCourts(t) }, (_2, i) => ({ id: String(i + 1), name: i + 1 + "\u30B3\u30FC\u30C8" })), { id: "0", name: "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u306E\u307F" }]) + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19", "pdfOrientation", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }], prefs?.landscape ? "landscape" : "portrait") + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5185\u5BB9", "pdfPreset", [{ id: "simple", name: "\u7C21\u6613\u7248 \xB7 \u8A66\u5408\u756A\u53F7\u3068\u6642\u523B" }, { id: "standard", name: "\u6A19\u6E96\u7248 \xB7 \u9078\u624B\u540D\u3082\u8868\u793A" }, { id: "detail", name: "\u8A73\u7D30\u7248 \xB7 \u9078\u624B\u540D\u30FB\u6240\u5C5E\u30FB\u9032\u884C\u72B6\u614B" }, { id: "custom", name: "\u30AB\u30B9\u30BF\u30E0" }], prefs?.preset ?? "simple") + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u958B\u50AC\u65E5", "pdfDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))], prefs?.date) + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7A2E\u76EE", "pdfEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], prefs?.eventId) + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5206\u5272", "pdfSplit", [
+      select3("\u5E33\u7968", "pdfKind", [{ id: "draw", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D44\u5408\u305B" }, { id: "bracket", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D50\u679C" }, { id: "results", name: "\u9078\u629E\u7A2E\u76EE\u306E\u8A66\u5408\u7D50\u679C\u4E00\u89A7" }, { id: "team-league", name: "\u9078\u629E\u7A2E\u76EE\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" }, { id: "all-courts", name: "\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB" }, { id: "court", name: "\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868" }]) + select3("\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868\u306E\u30B3\u30FC\u30C8", "pdfCourt", [...Array.from({ length: timetableCourts(t) }, (_2, i) => ({ id: String(i + 1), name: i + 1 + "\u30B3\u30FC\u30C8" })), { id: "0", name: "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u306E\u307F" }]) + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19", "pdfOrientation", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }], prefs?.landscape ? "landscape" : "portrait") + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5185\u5BB9", "pdfPreset", [{ id: "simple", name: "\u7C21\u6613\u7248 \xB7 \u8A66\u5408\u756A\u53F7\u3068\u6642\u523B" }, { id: "standard", name: "\u6A19\u6E96\u7248 \xB7 \u9078\u624B\u540D\u3082\u8868\u793A" }, { id: "detail", name: "\u8A73\u7D30\u7248 \xB7 \u9078\u624B\u540D\u30FB\u6240\u5C5E\u30FB\u9032\u884C\u72B6\u614B" }, { id: "custom", name: "\u30AB\u30B9\u30BF\u30E0" }], prefs?.preset ?? "simple") + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u914D\u7F6E", "pdfScheduleLayout", timetableLayouts, prefs?.layout ?? "court") + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u958B\u50AC\u65E5", "pdfDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))], prefs?.date) + select3("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7A2E\u76EE", "pdfEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], prefs?.eventId) + select3("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5206\u5272", "pdfSplit", [
         { id: "one", name: "\u5168\u65E5\u7A0B\u30921\u30DA\u30FC\u30B8" },
         { id: "days", name: "\u958B\u50AC\u65E5\u3054\u3068" },
         { id: "boundaries", name: "\u8A66\u5408\u756A\u53F7\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
@@ -115504,7 +115752,7 @@ async function render() {
     html = section("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7", `<p>\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8\u306F\u76F4\u8FD120\u4E16\u4EE3\u3067\u3059\u3002\u7AEF\u672B\u6545\u969C\u30FB\u30D6\u30E9\u30A6\u30B6\u30C7\u30FC\u30BF\u6D88\u53BB\u306B\u306F\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002</p><div class="actions">${button4("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210", "export") + button4("\u65E7\u7248\u5411\u3051ZIP\u3092\u4F5C\u6210", "export", "data-legacy")}${button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")}${button4("\u4FDD\u5B58\u9818\u57DF\u306E\u72B6\u614B", "storageInfo")}${button4("\u4FDD\u5B58\u3092\u518D\u8A66\u884C", "retry", retryForCurrentTournament() ? "" : "disabled data-fixed-disabled")}</div><div id="downloadArea"></div><p id="storageInfo"></p>`) + section("\u5FA9\u5143\u30FB\u30E1\u30A4\u30F3\u30B5\u30D6\u7167\u5408", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream"><div class="actions">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}${button4("\u73FE\u5728\u306E\u5927\u4F1A\u3068\u7167\u5408", "compare")}</div><div id="comparison"></div>`) + section("\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8", '<ul class="snapshot-list">' + snapshots.map((s2) => `<li><strong>${esc(t.name)}</strong><span>\u66F4\u65B0 ${s2.revision}\u3000${esc(new Date(s2.savedAt).toLocaleString("ja-JP"))}</span>${button4("\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "snapshot", `data-id="${esc(s2.id)}"`)}</li>`).join("") + "</ul>") + section("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u306E\u6551\u51FA", button4("\u524A\u9664\u6E08\u307F\u4E00\u89A7\u3092\u8868\u793A", "trash") + '<div id="trashList"></div>');
   }
   $2("main").innerHTML = heading + html;
-  if (page === "matches") mountVirtualTimetable($2("main"), t, showProgress, scheduleDay || void 0);
+  if (page === "matches") mountVirtualTimetable($2("main"), t, showProgress, scheduleDay || void 0, timetableLayout, timetableShowTime);
   mountCommunity($2("main"));
   mountBracketZoom($2("main"), bracketViews);
   if (page === "matches") {
@@ -115644,6 +115892,7 @@ function readSchedulePdf() {
     status: checked("pdfStatus"),
     referee: checked("pdfReferee"),
     score: checked("pdfScore"),
+    layout: val2("pdfScheduleLayout") === "time" ? "time" : "court",
     autoPages: checked("pdfAutoPages"),
     time: checked("pdfTime"),
     date: val2("pdfDate"),
@@ -116081,8 +116330,18 @@ async function act(action, b) {
       showProgress = action === "progressView";
       await render();
       break;
+    case "viewPlayerSchedule": {
+      const rows = playerSchedule(t, val2("playerScheduleId"), val2("playerScheduleDate"));
+      $2("playerScheduleRows").innerHTML = "<p>" + rows.length + "\u4EF6" + (rows.length > 100 ? "\uFF08\u5148\u982D100\u4EF6\u3092\u8868\u793A\uFF09" : "") + "</p>" + table9(playerScheduleHeaders, rows.slice(0, 100).map((row) => row.map(esc)));
+      break;
+    }
+    case "playerSchedulePdf": {
+      const bytes = await generateReportPdf(t, await loadPdfFont(), { kind: "player-schedule", playerId: val2("playerScheduleId"), schedule: { date: val2("playerScheduleDate") } });
+      offerPdf(bytes, "\u9078\u624B\u5225\u8A66\u5408\u4E88\u5B9A\u8868.pdf");
+      break;
+    }
     case "formsXlsx": {
-      const book = await formsWorkbook(t);
+      const book = await formsWorkbook(t, timetableLayout, timetableShowTime, true);
       const bytes = await book.xlsx.writeBuffer();
       download(new Blob([new Uint8Array(bytes)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "\u5927\u4F1A\u5E33\u7968.xlsx");
       break;
@@ -116495,12 +116754,62 @@ async function act(action, b) {
       break;
     }
     case "schedule":
-      if (!scheduleNumberingLocked(t) && t.matches.some((m) => m.displayNumber) && !await confirmWithHelp("\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A\u3057\u3001\u624B\u52D5\u8868\u793A\u756A\u53F7\u3082\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
+      ensure(!scheduleNumberingLocked(t), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u300C\u672A\u958B\u59CB\u8A66\u5408\u306E\u518D\u8A08\u753B\u3092\u78BA\u8A8D\u300D\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044");
+      if (t.matches.some((m) => m.displayNumber) && !await confirmWithHelp("\u4E88\u5B9A\u9806\u3067\u518D\u63A1\u756A\u3057\u3001\u624B\u52D5\u8868\u793A\u756A\u53F7\u3082\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F")) break;
       await mutate("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u4F5C\u6210", (c) => {
         const [h, m] = val2("start").split(":").map(Number);
         replan(c, h * 60 + m, num("duration"), num("gap"), val2("scheduleMode"), num("rest"), Date.now(), true);
       });
       break;
+    case "courtClosuresSave": {
+      const closures = parseCourtClosures(val2("courtClosures"));
+      await mutate("\u30B3\u30FC\u30C8\u4F7F\u7528\u505C\u6B62\u3092\u4FDD\u5B58", (c) => setCourtClosures(c, closures));
+      break;
+    }
+    case "previewReplan": {
+      const [h, m] = val2("start").split(":").map(Number);
+      const preview = createSchedulePreview(t, h * 60 + m, num("duration"), num("gap"), t.scheduleMode ?? "flow", t.restMinutes ?? 0, val2("replanDay") || void 0);
+      if (!preview.updates.length) {
+        notice("\u5909\u66F4\u3059\u308B\u8A66\u5408\u306F\u3042\u308A\u307E\u305B\u3093");
+        break;
+      }
+      const fixtures = new Map(t.matches.map((m2) => [m2.id, m2]));
+      const slot = (m2) => m2.court ? m2.court + "\u30B3\u30FC\u30C8 " + String(Math.floor(m2.time / 60)).padStart(2, "0") + ":" + String(m2.time % 60).padStart(2, "0") : "\u672A\u5272\u5F53";
+      const previewPanel = document.createElement("dialog");
+      previewPanel.className = "player-picker schedule-picker";
+      const gridRows = preview.updates.map((row) => [esc(label3(fixtures.get(row.id), t)), esc(plannedDate(t, fixtures.get(row.id))), esc(slot(row.before)), esc(slot(row.after))]);
+      previewPanel.innerHTML = '<form method="dialog"><h2>\u672A\u958B\u59CB\u8A66\u5408\u306E\u518D\u8A08\u753B</h2><p>' + preview.updates.length + "\u8A66\u5408\u306E\u4E88\u5B9A\u304C\u5909\u308F\u308A\u307E\u3059\u3002</p>" + (gridRows.length > 100 ? select3("\u78BA\u8A8D\u30DA\u30FC\u30B8", "replanPreviewPage", Array.from({ length: Math.ceil(gridRows.length / 100) }, (_2, i) => ({ id: String(i), name: i * 100 + 1 + "\u301C" + Math.min(gridRows.length, (i + 1) * 100) + "\u4EF6" }))) : "") + '<div data-replan-rows></div><div class="actions"><button value="cancel">\u623B\u308B</button><button value="apply" data-apply-replan>\u518D\u8A08\u753B\u3092\u9069\u7528</button></div></form>';
+      const rows = previewPanel.querySelector("[data-replan-rows]");
+      const renderRows = (page2 = 0) => {
+        rows.innerHTML = table9(["\u8A66\u5408\u756A\u53F7", "\u958B\u50AC\u65E5", "\u5909\u66F4\u524D", "\u5909\u66F4\u5F8C"], gridRows.slice(page2 * 100, (page2 + 1) * 100));
+      };
+      renderRows();
+      previewPanel.querySelector("#replanPreviewPage")?.addEventListener("change", (event) => renderRows(Number(event.currentTarget.value)));
+      document.body.append(previewPanel);
+      previewPanel.addEventListener("close", async () => {
+        const apply3 = previewPanel.returnValue === "apply";
+        previewPanel.remove();
+        if (!apply3) return;
+        try {
+          await mutate("\u672A\u958B\u59CB\u8A66\u5408\u306E\u518D\u8A08\u753B", (c) => applySchedulePreview(c, preview));
+          previousSchedule = preview;
+          await render();
+        } catch (error2) {
+          notice(String(error2), true);
+        }
+      }, { once: true });
+      showHelpableDialog(previewPanel);
+      break;
+    }
+    case "undoReplan": {
+      const preview = previousSchedule;
+      ensure(preview, "\u53D6\u308A\u6D88\u305B\u308B\u518D\u8A08\u753B\u304C\u3042\u308A\u307E\u305B\u3093");
+      if (!await confirmWithHelp("\u76F4\u524D\u306E\u518D\u8A08\u753B\u3092\u53D6\u308A\u6D88\u3057\u3066\u3001\u8A66\u5408\u4E88\u5B9A\u3092\u5143\u306B\u623B\u3057\u307E\u3059\u304B\uFF1F")) break;
+      await mutate("\u76F4\u524D\u306E\u518D\u8A08\u753B\u3092\u53D6\u308A\u6D88\u3059", (c) => applySchedulePreview(c, preview, true));
+      previousSchedule = void 0;
+      await render();
+      break;
+    }
     case "flow":
       await mutate("\u30B3\u30FC\u30C8\u81EA\u52D5\u547C\u51FA", callNext);
       break;
@@ -116512,10 +116821,10 @@ async function act(action, b) {
       const panel = document.createElement("dialog");
       panel.className = "player-picker schedule-picker";
       const opts2 = Array.from({ length: calendarCourts(t, plannedDate(t, m)) }, (_2, i) => `<option value="${i + 1}" ${m.court === i + 1 ? "selected" : ""}>${i + 1}\u30B3\u30FC\u30C8</option>`).join("");
-      panel.innerHTML = `<form method="dialog"><h2>${esc(label3(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label3(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><fieldset><legend>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\uFF08\u4EFB\u610F\uFF09</legend><p>\u8A66\u5408\u3054\u3068\u306B\u767B\u9332\u3067\u304D\u307E\u3059\u3002\u672A\u767B\u9332\u3067\u3082\u8A66\u5408\u9032\u884C\u306B\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002</p>${["left", "right"].map((side) => {
+      panel.innerHTML = `<form method="dialog"><h2>${esc(label3(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label3(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label><input name="manualSchedule" type="checkbox" ${m.manualSchedule ? "checked" : ""}> \u30B3\u30FC\u30C8\u30FB\u6642\u523B\u3092\u56FA\u5B9A\u3059\u308B</label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><fieldset><legend>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\uFF08\u4EFB\u610F\uFF09</legend><p>\u8A66\u5408\u3054\u3068\u306B\u767B\u9332\u3067\u304D\u307E\u3059\u3002\u672A\u767B\u9332\u3067\u3082\u8A66\u5408\u9032\u884C\u306B\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002</p>${["left", "right"].map((side) => {
         const staff = matchStaffFor(m, side, lookupEntry(m[side]));
         return `<fieldset><legend>${m[side] ? name5(m[side]) : "\u5BFE\u6226\u8005\u672A\u78BA\u5B9A"}</legend><label>\u76E3\u7763\u540D<input name="${side}Manager" type="text" maxlength="80" value="${esc(staff.manager)}" ${m[side] ? "" : "disabled"}></label><label>\u30B3\u30FC\u30C1\u540D<input name="${side}Coach" type="text" maxlength="80" value="${esc(staff.coach)}" ${m[side] ? "" : "disabled"}></label></fieldset>`;
-      }).join("")}<button type="button" data-save-staff ${m.status === "bye" || !m.left && !m.right ? "disabled" : ""}>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3060\u3051\u4FDD\u5B58</button><p data-staff-feedback role="status" aria-live="polite"></p></fieldset><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
+      }).join("")}<button type="button" data-save-staff ${m.status === "bye" || !m.left && !m.right ? "disabled" : ""}>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3060\u3051\u4FDD\u5B58</button><p data-staff-feedback role="status" aria-live="polite"></p></fieldset><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button><button type="button" data-release-call>\u547C\u51FA\u3092\u53D6\u308A\u6D88\u3059</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
       document.body.append(panel);
       panel.querySelector("[data-score]").addEventListener("click", async () => {
         panel.close();
@@ -116584,6 +116893,15 @@ async function act(action, b) {
           notice(String(e), true);
         }
       });
+      panel.querySelector("[data-release-call]")?.addEventListener("click", async () => {
+        if (!await confirmWithHelp("\u547C\u51FA\u3092\u53D6\u308A\u6D88\u3057\u3066\u5F85\u6A5F\u306B\u623B\u3057\u307E\u3059\u304B\uFF1F")) return;
+        panel.close();
+        try {
+          await mutate("\u8A66\u5408\u306E\u547C\u51FA\u3092\u53D6\u6D88", (c) => releaseCall(c, m.id));
+        } catch (error2) {
+          notice(String(error2), true);
+        }
+      });
       panel.querySelector("[data-unpin]")?.addEventListener("click", async () => {
         if (!await confirmWithHelp("\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u30FB\u6642\u523B\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
         panel.close();
@@ -116608,8 +116926,11 @@ async function act(action, b) {
           ensure(displayNumber.length > 0 && displayNumber.length <= 48, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
           ensure(Number.isInteger(order) && order > 0 && Number.isInteger(court) && court >= 0 && Number.isInteger(duration) && duration > 0, "\u6570\u5024\u304C\u4E0D\u6B63\u3067\u3059");
           const effectiveLabel = displayNumber === label3(m, t) ? m.displayNumber : displayNumber;
+          const slotChanged = court !== m.court || hh * 60 + mm !== m.time || duration !== m.duration;
+          const fixed2 = data2.has("manualSchedule");
+          const manualSchedule = fixed2 !== !!m.manualSchedule ? fixed2 : slotChanged && court > 0 ? true : void 0;
           await mutate("\u8A66\u5408\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8\u7DE8\u96C6", (c) => {
-            editSchedule(c, m.id, { queueOrder: order, displayNumber: effectiveLabel, court, time: hh * 60 + mm, duration });
+            editSchedule(c, m.id, { queueOrder: order === m.number && m.queueOrder === void 0 ? void 0 : order, displayNumber: effectiveLabel, court, time: hh * 60 + mm, duration, manualSchedule });
             setMatchReferee(c, m.id, String(data2.get("referee") ?? ""));
           });
         } catch (err2) {
@@ -116911,7 +117232,8 @@ async function act(action, b) {
       const blankText = val2("distributionTimeBlank"), blankMm = Number(blankText);
       ensure(blankText.trim() !== "" && Number.isFinite(blankMm) && blankMm >= 0 && blankMm <= 100, "\u4E0B\u90E8\u7A7A\u767D\u306F0\u301C100mm\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
       const font = await loadPdfFont();
-      const data2 = await distributionTimetable(t, { eventId: val2("distributionTimeEvent"), date: val2("distributionTimeDate"), orientation: val2("distributionTimePaper") === "portrait" ? "portrait" : "landscape", showTime: val2("distributionTimeClock") === "on", blankMm, courtGroups: parseCourtLabels(val2("distributionTimeGroups"), timetableCourts(t)), refereeHelpers: parseCourtLabels(val2("distributionTimeHelpers"), timetableCourts(t)) }, font);
+      const timeLayout = val2("distributionTimeLayout") === "time" ? "time" : "court";
+      const data2 = await distributionTimetable(t, { eventId: val2("distributionTimeEvent"), date: val2("distributionTimeDate"), orientation: val2("distributionTimePaper") === "portrait" ? "portrait" : "landscape", showTime: val2("distributionTimeClock") === "on", layout: timeLayout, blankMm, courtGroups: parseCourtLabels(val2("distributionTimeGroups"), timetableCourts(t)), refereeHelpers: parseCourtLabels(val2("distributionTimeHelpers"), timetableCourts(t)) }, font);
       const editorTitle = t.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", input4 = timetableEditorInput(data2.plan, data2.previews);
       const initial = val2("distributionTimeCompact") === "on" ? compactTimetableLayout(input4) : input4.layout;
       const output = initial.pages.length < input4.layout.pages.length ? await renderEditedDistribution(editorTitle, initial, input4.items, font) : data2;
@@ -116924,7 +117246,7 @@ async function act(action, b) {
         offerPdf(output.bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB.pdf");
       };
       buttons[1].onclick = () => panel.close();
-      const layoutContext = distributionLayoutContext(t, "time", [val2("distributionTimeEvent"), val2("distributionTimeDate"), val2("distributionTimePaper"), val2("distributionTimeClock"), val2("distributionTimeBlank"), val2("distributionTimeGroups"), val2("distributionTimeHelpers")], val2("distributionTimeEvent"));
+      const layoutContext = distributionLayoutContext(t, "time", [val2("distributionTimeEvent"), val2("distributionTimeDate"), val2("distributionTimePaper"), val2("distributionTimeClock"), val2("distributionTimeBlank"), val2("distributionTimeGroups"), val2("distributionTimeHelpers"), ...timeLayout === "court" ? [timeLayout] : []], val2("distributionTimeEvent"));
       buttons[2].onclick = () => {
         panel.close();
         openDistributionEditor(editorTitle, input4, font, (bytes) => offerPdf(bytes, "\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB-\u7DE8\u96C6\u6E08\u307F.pdf"), layoutContext, initial, editorTitle + "-\u7DE8\u96C6\u6E08\u307F");
@@ -117115,6 +117437,16 @@ document.addEventListener("change", async (e) => {
   syncChosenGame(e);
   updateScorePreview();
   if (el.id === "importFile") document.getElementById("comparison")?.replaceChildren();
+  if (el.id === "timetableLayout") {
+    timetableLayout = el.value === "time" ? "time" : "court";
+    await render();
+    return;
+  }
+  if (el.id === "timetableShowTime") {
+    timetableShowTime = el.checked;
+    await render();
+    return;
+  }
   if (el.id === "scheduleDay") {
     scheduleDay = el.value;
     await render();
