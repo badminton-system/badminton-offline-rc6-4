@@ -30342,6 +30342,218 @@ var require_jszip_min = __commonJS({
   }
 });
 
+// src/pwa-update.ts
+var buildOf = (value2) => {
+  const b = value2;
+  if (!b || typeof b.version !== "string" || !/^1\.0\.0-rc\.\d+(?:\.\d+)*$/.test(b.version) || typeof b.assets !== "string" || !/^[a-f0-9]{16}$/.test(b.assets)) throw Error("\u66F4\u65B0\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059");
+  return { version: b.version, assets: b.assets };
+};
+var label = (b) => b.version.replace("1.0.0-rc.", "RC") + " (" + b.assets.slice(0, 8) + ")";
+function ask(worker, message, timeout = 15e3) {
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    const finish = () => {
+      clearTimeout(timer);
+      channel.port1.close();
+    };
+    const timer = setTimeout(() => {
+      finish();
+      reject(Error("\u66F4\u65B0\u78BA\u8A8D\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F"));
+    }, timeout);
+    channel.port1.onmessage = (e) => {
+      finish();
+      resolve(e.data);
+    };
+    channel.port1.onmessageerror = () => {
+      finish();
+      reject(Error("\u66F4\u65B0\u60C5\u5831\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093"));
+    };
+    try {
+      worker.postMessage(message, [channel.port2]);
+    } catch (e) {
+      finish();
+      reject(e);
+    }
+  });
+}
+async function metadata(network2 = false) {
+  const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 1e4);
+  try {
+    const r = await fetch("./build.json" + (network2 ? "?bdmt-update=1" : ""), { cache: "no-store", signal: abort.signal });
+    if (!r.ok) throw Error("\u516C\u958B\u60C5\u5831\u53D6\u5F97\u5931\u6557");
+    return buildOf(await r.json());
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function mountPwaUpdate(reg, prepare) {
+  const element = (id) => document.getElementById(id);
+  const panel = element("pwa-update"), summary = element("pwa-summary"), status2 = element("pwa-status");
+  const current = element("pwa-current"), latest = element("pwa-latest"), checkButton = element("pwa-check"), applyButton = element("pwa-apply");
+  const version3 = panel.dataset.release, service = navigator.serviceWorker;
+  let loaded, waiting;
+  let checking = false, applying = false, reconnectPending = false, lastCheck = 0, sequence = 0;
+  const note = (s2) => {
+    status2.textContent = s2;
+  };
+  const display = () => {
+    applyButton.hidden = !waiting;
+    applyButton.disabled = applying;
+    summary.textContent = waiting ? "\u30B7\u30B9\u30C6\u30E0\u66F4\u65B0 \xB7 \u66F4\u65B0\u6E96\u5099\u5B8C\u4E86" : "\u30B7\u30B9\u30C6\u30E0\u66F4\u65B0 \xB7 " + version3.replace("1.0.0-rc.", "RC");
+  };
+  async function refresh() {
+    if (applying) return;
+    const ticket = ++sequence, worker = reg.waiting;
+    if (!worker) {
+      waiting = void 0;
+      display();
+      if (reg.installing) note("\u66F4\u65B0\u30C7\u30FC\u30BF\u3092\u53D6\u5F97\u30FB\u691C\u8A3C\u4E2D\u2026");
+      return;
+    }
+    try {
+      const r = await ask(worker, "UPDATE_INFO");
+      if (ticket !== sequence || applying || reg.waiting !== worker) return;
+      if (!r.ok) throw Error(r.error || "\u66F4\u65B0\u60C5\u5831\u53D6\u5F97\u5931\u6557");
+      waiting = { worker, build: buildOf(r.build) };
+      latest.textContent = "\u66F4\u65B0\u6E96\u5099\u6E08\u307F\uFF1A" + label(waiting.build);
+      note("\u66F4\u65B0\u30C7\u30FC\u30BF\u53D6\u5F97\u6E08\u307F\u3002\u5927\u4F1A\u4E00\u89A7\u306B\u623B\u3063\u3066\u66F4\u65B0\u3067\u304D\u307E\u3059\u3002");
+      display();
+    } catch (e) {
+      if (ticket === sequence && !applying) {
+        waiting = void 0;
+        display();
+        note("\u66F4\u65B0\u6E96\u5099\u78BA\u8A8D\u5931\u6557\uFF1A" + String(e) + "\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      }
+    }
+  }
+  const watched = /* @__PURE__ */ new WeakSet();
+  function watch(worker) {
+    if (!worker || watched.has(worker)) return;
+    watched.add(worker);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "redundant" && !reg.waiting && !reg.installing) note("\u66F4\u65B0\u306E\u53D6\u5F97\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      void refresh();
+    });
+  }
+  reg.addEventListener("updatefound", () => {
+    watch(reg.installing);
+    if (!applying) note("\u66F4\u65B0\u30C7\u30FC\u30BF\u3092\u53D6\u5F97\u30FB\u691C\u8A3C\u4E2D\u2026");
+  });
+  watch(reg.installing);
+  watch(reg.waiting);
+  async function check2(manual = false) {
+    if (checking || applying || !manual && Date.now() - lastCheck < 3e4) return;
+    checking = true;
+    lastCheck = Date.now();
+    checkButton.disabled = true;
+    try {
+      if (!navigator.onLine) {
+        note("\u30AA\u30D5\u30E9\u30A4\u30F3\uFF1A\u6700\u65B0\u7248\u306F\u672A\u78BA\u8A8D\u3067\u3059\u3002");
+        await refresh();
+        return;
+      }
+      note("\u6700\u65B0\u7248\u3092\u78BA\u8A8D\u4E2D\u2026");
+      let remote;
+      try {
+        remote = await metadata(true);
+        latest.textContent = "\u516C\u958B\u6700\u65B0\u7248\uFF1A" + label(remote);
+      } catch {
+        latest.textContent = "\u516C\u958B\u6700\u65B0\u7248\uFF1A\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093";
+        note("\u516C\u958B\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002\u901A\u4FE1\u5FA9\u5E30\u5F8C\u306B\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+        await refresh();
+        return;
+      }
+      await reg.update();
+      watch(reg.installing);
+      watch(reg.waiting);
+      if (!reg.waiting && !reg.installing) {
+        note(!remote ? "\u516C\u958B\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : loaded && remote.assets === loaded.assets ? "\u73FE\u5728\u306E\u7248\u306F\u6700\u65B0\u3067\u3059\u3002" : "\u516C\u958B\u60C5\u5831\u304C\u7570\u306A\u308A\u307E\u3059\u3002\u66F4\u65B0\u30C7\u30FC\u30BF\u304C\u6E96\u5099\u3055\u308C\u308B\u307E\u3067\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      }
+      await refresh();
+    } catch (e) {
+      note("\u66F4\u65B0\u78BA\u8A8D\u5931\u6557\uFF1A" + String(e) + "\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002");
+      await refresh();
+    } finally {
+      checking = false;
+      checkButton.disabled = false;
+      if (reconnectPending && !applying) {
+        reconnectPending = false;
+        void check2(true);
+      }
+    }
+  }
+  checkButton.onclick = () => void check2(true);
+  applyButton.onclick = async () => {
+    if (applying || !waiting) return;
+    const target = waiting;
+    applying = true;
+    checkButton.disabled = true;
+    applyButton.disabled = true;
+    let unlock;
+    let changed, timer;
+    try {
+      unlock = await prepare();
+      if (!unlock) return;
+      if (reg.waiting !== target.worker) throw Error("\u66F4\u65B0\u5BFE\u8C61\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+      note("\u914D\u5E03\u8CC7\u7523\u3092\u518D\u691C\u8A3C\u3057\u3001\u66F4\u65B0\u3092\u9069\u7528\u4E2D\u2026");
+      const activation = new Promise((resolve, reject) => {
+        changed = () => {
+          if (service.controller === target.worker || target.worker.state === "activated" && service.controller?.scriptURL === target.worker.scriptURL) resolve();
+        };
+        service.addEventListener("controllerchange", changed);
+        timer = setTimeout(() => reject(Error("\u5207\u66FF\u78BA\u8A8D\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F\u3002\u5927\u4F1A\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u305B\u305A\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044")), 45e3);
+      });
+      void activation.catch(() => {
+      });
+      const r = await ask(target.worker, { type: "ACTIVATE_VERIFIED", assets: target.build.assets }, 4e4);
+      if (!r.ok || buildOf(r.build).assets !== target.build.assets) throw Error(r.error || "\u66F4\u65B0\u306E\u9069\u7528\u306B\u5931\u6557\u3057\u307E\u3057\u305F");
+      changed?.();
+      await activation;
+      const controller = service.controller;
+      if (!controller) throw Error("\u66F4\u65B0\u5F8C\u306E\u5236\u5FA1\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093");
+      const active = await ask(controller, "UPDATE_INFO");
+      if (!active.ok || buildOf(active.build).assets !== target.build.assets) throw Error("\u66F4\u65B0\u5F8C\u306E\u7248\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      location.reload();
+    } catch (e) {
+      note("\u66F4\u65B0\u3092\u5B8C\u4E86\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(e) + "\u3002\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u305B\u305A\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+    } finally {
+      if (changed) service.removeEventListener("controllerchange", changed);
+      if (timer) clearTimeout(timer);
+      unlock?.();
+      applying = false;
+      checkButton.disabled = false;
+      applyButton.disabled = false;
+      if (reconnectPending && !checking) {
+        reconnectPending = false;
+        void check2(true);
+      }
+    }
+  };
+  service.addEventListener("controllerchange", () => {
+    if (!applying) void refresh();
+  });
+  window.addEventListener("online", () => {
+    if (checking || applying) reconnectPending = true;
+    else void check2(true);
+  });
+  window.addEventListener("pageshow", () => void check2());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void check2();
+  });
+  void (async () => {
+    try {
+      const b = await metadata();
+      if (b.version === version3) {
+        loaded = b;
+        current.textContent = "\u73FE\u5728\uFF1A" + label(b);
+      }
+    } catch {
+    }
+    await refresh();
+    await check2();
+  })();
+}
+
 // src/distribution-xlsx.ts
 var import_exceljs = __toESM(require_exceljs_min(), 1);
 
@@ -31590,13 +31802,13 @@ function eligible(e, p) {
     e.name + " \u306E\u53C2\u52A0\u8CC7\u683C\u3092\u6E80\u305F\u3057\u307E\u305B\u3093\uFF1A" + p.name
   );
 }
-function assertEntryEligibility(t2, e, players, label3) {
+function assertEntryEligibility(t2, e, players, label4) {
   const { gender, grade, minAge, maxAge } = e.entryEligibility ?? {};
   if (!gender && !grade && minAge === void 0 && maxAge === void 0) return;
   const roster = new Map(collectRoster(t2).players.map((player) => [player.id, player]));
   for (const id of new Set(players)) {
     if (e.type === "team" && id.startsWith("TEAM-PENDING-")) continue;
-    eligible(e, roster.get(id) ?? { id, name: label3 ?? id, club: "" });
+    eligible(e, roster.get(id) ?? { id, name: label4 ?? id, club: "" });
   }
 }
 function editable(t2, id) {
@@ -33069,8 +33281,8 @@ function compare(a, b) {
   const byIdB = new Map(b.matches.map((m) => [m.id, m]));
   for (const id of /* @__PURE__ */ new Set([...byIdA.keys(), ...byIdB.keys()])) {
     const x = byIdA.get(id), y = byIdB.get(id);
-    const label3 = x ? matchNumber(x, a) : matchNumber(y, b);
-    check2(`\u8A66\u5408 ${label3} / ${id}`, fixture2(a, x), fixture2(b, y));
+    const label4 = x ? matchNumber(x, a) : matchNumber(y, b);
+    check2(`\u8A66\u5408 ${label4} / ${id}`, fixture2(a, x), fixture2(b, y));
   }
   check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
   for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
@@ -33248,7 +33460,7 @@ function lines(s2, size, width, measure) {
   result2.push(line);
   return result2;
 }
-function label(r, x, y, values2, size) {
+function label2(r, x, y, values2, size) {
   for (const value2 of values2) {
     r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
     y += size + 2;
@@ -33365,8 +33577,8 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
     for (const p of parts2) {
       const top = y + (height - partHeight(p)) / 2;
       if (center) {
-        p.rows.forEach((v2, i) => label(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
-      } else label(r, x + 3 + p.x, top, p.rows, p.size);
+        p.rows.forEach((v2, i) => label2(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
+      } else label2(r, x + 3 + p.x, top, p.rows, p.size);
     }
   }
   const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
@@ -33456,14 +33668,14 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
           else if (projection) {
             const no = nums[j], top = y + no.length * 9 + 2;
             if (no.length) {
-              label(r, left + 3, y + 1, no, 7);
+              label2(r, left + 3, y + 1, no, 7);
               (r.excelScoreAreas ??= []).push({ x: left, y: top, width: cell, height: y + rh - top });
             }
-            label(r, left + 3, top, scores[j], 8);
+            label2(r, left + 3, top, scores[j], 8);
           } else if (!numbers.has(key4(ids[row], ids[c + j]))) {
-            label(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
+            label2(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
           } else {
-            label(r, left + 3, y + 1, nums[j], 7);
+            label2(r, left + 3, y + 1, nums[j], 7);
             const area = { x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 };
             r.resultAreas.push(area);
             (r.excelScoreAreas ??= []).push(area);
@@ -33529,7 +33741,7 @@ function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w,
     r.columnWidths = widths;
     r.fontSize = 8;
     r.dedicated = true;
-    label(r, 2, 0, head2, 11);
+    label2(r, 2, 0, head2, 11);
     const start = head2.length * 13 + 8;
     let y = start;
     const writeRow = (values2, header = false) => {
@@ -33542,7 +33754,7 @@ function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w,
       let x2 = 0;
       rule(r, 0, y, w, y);
       for (const [i, c] of cells.entries()) {
-        label(r, x2 + 4, y + 4, c, 8);
+        label2(r, x2 + 4, y + 4, c, 8);
         x2 += widths[i];
       }
       y += rh;
@@ -81606,9 +81818,9 @@ function bracketReports(t2, e, s2, grades, w, h, measure, results = false) {
     if (slots.length) {
       const r = report(JSON.stringify([s2.id, "qualification"]), e.id, s2.id);
       const text2 = lines(e.name + " \uFF0F \u6C7A\u52DD\u9032\u51FA\u6761\u4EF6\uFF08\u7D44\u5408\u305B\u672A\u78BA\u5B9A\uFF09", 11, w - 6, measure);
-      label(r, 2, 0, text2, 11);
+      label2(r, 2, 0, text2, 11);
       const values2 = lines(slots.join("\u3001"), 9, w - 6, measure);
-      label(r, 2, text2.length * 13 + 4, values2, 9);
+      label2(r, 2, text2.length * 13 + 4, values2, 9);
       r.width = w;
       r.height = text2.length * 13 + 8 + values2.length * 11;
       reports.push(r);
@@ -81649,7 +81861,7 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
   const reports = parts2.map(({ title: title3, layout }, i) => {
     const r = report(JSON.stringify([s2.id, groupId ?? null, i]), e.id, s2.id), head2 = heading(title3), top = head2.length * 13 + 8;
     r.groupId = groupId;
-    label(r, 2, 0, head2, 11);
+    label2(r, 2, 0, head2, 11);
     const inner = layout.width - 400;
     const scale2 = (w - 2 * edge) / inner;
     const X2 = (v2) => edge + (v2 - 200) * scale2;
@@ -81906,10 +82118,10 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   const setNumber = (id, value2) => {
     field(id).value = String(Number(value2.toFixed(8)));
   };
-  const addOption = (s2, value2, label3) => {
+  const addOption = (s2, value2, label4) => {
     const option = document.createElement("option");
     option.value = value2;
-    option.textContent = label3;
+    option.textContent = label4;
     s2.append(option);
   };
   let busy2 = false, closed = false, bytes;
@@ -91137,8 +91349,8 @@ var DIF = /* @__PURE__ */ (function() {
         continue;
       }
       if (R < 0) continue;
-      var metadata = records[ri].trim().split(",");
-      var type = metadata[0], value2 = metadata[1];
+      var metadata2 = records[ri].trim().split(",");
+      var type = metadata2[0], value2 = metadata2[1];
       ++ri;
       var data2 = records[ri] || "";
       while ((data2.match(/["]/g) || []).length & 1 && ri < records.length - 1) data2 += "\n" + records[++ri];
@@ -110923,15 +111135,15 @@ function practiceEntrants(rows, selected2) {
 var tournamentPeople = (t2) => registrationView(t2).players;
 
 // src/community-ui.ts
-var button = (label3, action, id = "") => `<button type="button" data-act="cm${action}"${id ? ' data-id="' + escapeHtml(id) + '"' : ""}>${escapeHtml(label3)}</button>`;
-var input = (label3, id, value2 = "", type = "text") => `<label>${escapeHtml(label3)}<input id="${id}" type="${type}" value="${escapeHtml(value2)}"></label>`;
+var button = (label4, action, id = "") => `<button type="button" data-act="cm${action}"${id ? ' data-id="' + escapeHtml(id) + '"' : ""}>${escapeHtml(label4)}</button>`;
+var input = (label4, id, value2 = "", type = "text") => `<label>${escapeHtml(label4)}<input id="${id}" type="${type}" value="${escapeHtml(value2)}"></label>`;
 var opts = (rows, selected2 = "") => rows.map((r) => `<option value="${escapeHtml(r.id)}"${r.id === selected2 ? " selected" : ""}>${escapeHtml(r.name)}</option>`).join("");
-var select = (label3, id, rows, current = "") => `<label>${escapeHtml(label3)}<select id="${id}">${opts(rows, current)}</select></label>`;
+var select = (label4, id, rows, current = "") => `<label>${escapeHtml(label4)}<select id="${id}">${opts(rows, current)}</select></label>`;
 var check = (key4, name6, on2 = false) => `<label class="cm-check"><input type="checkbox" value="${escapeHtml(key4)}"${on2 ? " checked" : ""}> ${escapeHtml(name6)}</label>`;
 var get = (id) => document.getElementById(id);
 var value = (id) => get(id)?.value ?? "";
 var selected = (selector, scope = document) => [...scope.querySelectorAll(selector)].filter((x) => x.checked).map((x) => x.value);
-var title2 = (label3, html) => '<section class="card cm-panel"><h2>' + escapeHtml(label3) + "</h2>" + html + "</section>";
+var title2 = (label4, html) => '<section class="card cm-panel"><h2>' + escapeHtml(label4) + "</h2>" + html + "</section>";
 var displayPerson = (p) => [p.name, p.kana, p.grade].filter(Boolean).join(" \xB7 ");
 var search = "";
 var preferredClub = "";
@@ -111275,16 +111487,16 @@ function parseRanges(t2, value2) {
 function formatRanges(t2, ranges) {
   return ranges.map((r) => {
     const base = eventCode(t2, r.eventId) + ":" + r.kind;
-    const label3 = (id) => {
+    const label4 = (id) => {
       const m = t2.matches.find((m2) => m2.id === id);
       return m ? String(matchNumber(m, t2)) : "\u524A\u9664\u6E08\u307F\u306E\u8A66\u5408";
     };
-    if ("ids" in r) return base + ":" + r.ids.map(label3).join(",");
+    if ("ids" in r) return base + ":" + r.ids.map(label4).join(",");
     if (r.kind === "stage" || r.kind === "through-stage") {
       const offset2 = t2.stages.filter((s2) => !r.eventId || s2.eventId === r.eventId).findIndex((s2) => s2.id === r.id);
       return base + ":" + (offset2 < 0 ? "\u524A\u9664\u6E08\u307F\u306E\u30B9\u30C6\u30FC\u30B8" : offset2 + 1);
     }
-    if (r.kind === "through-match") return base + ":" + label3(r.id);
+    if (r.kind === "through-match") return base + ":" + label4(r.id);
     if ("value" in r) return base + ":" + r.value;
     return base;
   }).join("; ");
@@ -112524,7 +112736,7 @@ function redrawUnranked(t2, sid2, random = Math.random) {
 }
 
 // src/tournament-forms.ts
-var label2 = (m, t2) => String(matchNumber(m, t2));
+var label3 = (m, t2) => String(matchNumber(m, t2));
 var stateClass = (m) => finished(m) ? "done" : m.status === "called" || m.status === "playing" ? "called" : "waiting";
 function leagueForm(t2, gid) {
   const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
@@ -112560,7 +112772,7 @@ function timetableWindow(t2, rows, columns, progress, first, count, virtual) {
   for (let i = first; i < last2; i++) {
     const row = rows[i];
     const time2 = (t2.competitionDays ? row.date + " " : "") + (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time));
-    html += '<tr aria-rowindex="' + (i + 2) + '"><th>' + escapeHtml(time2) + "</th>" + row.cells.map((m) => m ? '<td class="fixture-cell ' + (progress ? stateClass(m) : "waiting") + '"><button data-act="matchEdit" data-id="' + escapeHtml(m.id) + '" title="' + escapeHtml((m.court ? "\u5272\u5F53\u6E08 " : "\u4EEE\u914D\u7F6E ") + clock(m.time) + " " + matchStateName[m.status]) + '">' + escapeHtml(label2(m, t2)) + (m.court ? "" : '<sup aria-label="\u672A\u5272\u5F53">\u2020</sup>') + "</button></td>" : "<td></td>").join("") + "</tr>";
+    html += '<tr aria-rowindex="' + (i + 2) + '"><th>' + escapeHtml(time2) + "</th>" + row.cells.map((m) => m ? '<td class="fixture-cell ' + (progress ? stateClass(m) : "waiting") + '"><button data-act="matchEdit" data-id="' + escapeHtml(m.id) + '" title="' + escapeHtml((m.court ? "\u5272\u5F53\u6E08 " : "\u4EEE\u914D\u7F6E ") + clock(m.time) + " " + matchStateName[m.status]) + '">' + escapeHtml(label3(m, t2)) + (m.court ? "" : '<sup aria-label="\u672A\u5272\u5F53">\u2020</sup>') + "</button></td>" : "<td></td>").join("") + "</tr>";
   }
   return html + (virtual ? spacer(rows.length - last2) : "");
 }
@@ -112588,7 +112800,7 @@ function mountVirtualTimetable(host, t2, progress, date) {
 var button2 = (m, content) => '<button class="match-link ' + stateClass(m) + '" data-act="formScore" data-id="' + escapeHtml(m.id) + '">' + content + "</button>";
 function leagueTable(t2, gid) {
   const form = leagueForm(t2, gid);
-  return '<div class="table"><table class="league-form"><thead><tr>' + form.headers.map((h) => "<th>" + escapeHtml(h) + "</th>").join("") + "</tr></thead><tbody>" + form.rows.map((r) => "<tr><th>" + escapeHtml(r.name) + "</th>" + r.cells.map((c) => "<td>" + (c.match ? button2(c.match, escapeHtml(label2(c.match, t2))) : "") + "<div>" + escapeHtml(c.text) + "</div></td>").join("") + r.stats.map((v2) => "<td>" + escapeHtml(v2) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+  return '<div class="table"><table class="league-form"><thead><tr>' + form.headers.map((h) => "<th>" + escapeHtml(h) + "</th>").join("") + "</tr></thead><tbody>" + form.rows.map((r) => "<tr><th>" + escapeHtml(r.name) + "</th>" + r.cells.map((c) => "<td>" + (c.match ? button2(c.match, escapeHtml(label3(c.match, t2))) : "") + "<div>" + escapeHtml(c.text) + "</div></td>").join("") + r.stats.map((v2) => "<td>" + escapeHtml(v2) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
 }
 function bracketTable(t2, matches) {
   const { width, height, segments, captions } = bracketLayout(t2, matches);
@@ -112659,7 +112871,7 @@ async function formsWorkbook(t2) {
         if (s2.kind === "league") {
           const form = leagueForm(t2, g.id);
           grid2(ws2, results ? form.headers : form.headers.slice(0, g.entries.length + 1));
-          for (const r of form.rows) grid2(ws2, [r.name, ...r.cells.map((c) => [c.match ? label2(c.match, t2) : "", results ? c.text : ""].filter(Boolean).join("\n")), ...results ? r.stats : []]);
+          for (const r of form.rows) grid2(ws2, [r.name, ...r.cells.map((c) => [c.match ? label3(c.match, t2) : "", results ? c.text : ""].filter(Boolean).join("\n")), ...results ? r.stats : []]);
           ws2.pageSetup.printTitlesRow = "1:2";
           for (let r = 37; r <= ws2.rowCount; r += 35) ws2.getRow(r).addPageBreak();
         } else {
@@ -112708,7 +112920,7 @@ async function formsWorkbook(t2) {
   grid2(ws, ["\u958B\u59CB\u4E88\u5B9A", ...Array.from({ length: columns }, (_2, i) => i + 1 + "\u30B3\u30FC\u30C8")]);
   timetableRows(t2, t2.matches, columns).forEach((row, i) => {
     const r = row.cells;
-    grid2(ws, [(t2.competitionDays ? row.date + " " : "") + (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time)), ...r.map((m) => m ? label2(m, t2) : "")]);
+    grid2(ws, [(t2.competitionDays ? row.date + " " : "") + (row.time === void 0 ? "\u672A\u5272\u5F53" : clockText(row.time)), ...r.map((m) => m ? label3(m, t2) : "")]);
     r.forEach((m, j) => {
       if (m) {
         const cell = ws.getCell(i + 3, j + 2);
@@ -113314,10 +113526,10 @@ function migrateGas(input4, options2 = {}) {
 // src/advanced-ui.ts
 var v = (id) => document.getElementById(id)?.value || "";
 var n = (id) => Number(v(id));
-var button3 = (label3, act2, extra = "") => `<button data-act="${act2}" ${extra}>${escapeHtml(label3)}</button>`;
-var input2 = (label3, id, value2 = "", type = "text") => `<label>${escapeHtml(label3)}<input id="${id}" type="${type}" value="${escapeHtml(value2)}"></label>`;
-var select2 = (label3, id, rows, value2 = "") => `<label>${escapeHtml(label3)}<select id="${id}">${rows.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === value2 ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}</select></label>`;
-var sec = (label3, body) => `<details class="advanced"><summary>${escapeHtml(label3)}</summary>${body}</details>`;
+var button3 = (label4, act2, extra = "") => `<button data-act="${act2}" ${extra}>${escapeHtml(label4)}</button>`;
+var input2 = (label4, id, value2 = "", type = "text") => `<label>${escapeHtml(label4)}<input id="${id}" type="${type}" value="${escapeHtml(value2)}"></label>`;
+var select2 = (label4, id, rows, value2 = "") => `<label>${escapeHtml(label4)}<select id="${id}">${rows.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === value2 ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}</select></label>`;
+var sec = (label4, body) => `<details class="advanced"><summary>${escapeHtml(label4)}</summary>${body}</details>`;
 var sheets = [];
 var migration;
 function primeWorkbook(value2) {
@@ -113326,8 +113538,8 @@ function primeWorkbook(value2) {
 function mappingHtml() {
   return sheets.length ? select2("\u30B7\u30FC\u30C8", "sheetPick", sheets.map((s2, i) => ({ id: String(i), name: s2.name }))) + input2("\u8868\u793A\u540D\u306E\u5217\u756A\u53F7\uFF081\u958B\u59CB\uFF09", "colName", 1, "number") + input2("\u6240\u5C5E\u5217", "colClub", 2, "number") + input2("\u69CB\u6210ID\u5217", "colPlayers", 3, "number") + input2("\u30B7\u30FC\u30C9\u5217", "colSeed", 4, "number") + select2("1\u884C\u76EE", "hasHeader", [{ id: "yes", name: "\u898B\u51FA\u3057" }, { id: "no", name: "\u30C7\u30FC\u30BF" }]) + button3("\u30DE\u30C3\u30D4\u30F3\u30B0\u7D50\u679C\u3092\u30D7\u30EC\u30D3\u30E5\u30FC", "xMapPreview") + button3("\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u78BA\u8A8D\u3057\u3066\u767B\u9332", "xMapImport") + '<pre id="mappedPreview"></pre>' : "";
 }
-var reason = async (label3 = "\u5909\u66F4\u7406\u7531") => {
-  const s2 = await promptWithHelp(label3);
+var reason = async (label4 = "\u5909\u66F4\u7406\u7531") => {
+  const s2 = await promptWithHelp(label4);
   ensure(typeof s2 === "string" && s2.trim(), "\u7406\u7531\u306E\u5165\u529B\u304C\u5FC5\u8981\u3067\u3059");
   return s2;
 };
@@ -113759,9 +113971,9 @@ var retry;
 var retryForCurrentTournament = () => retry?.t.id === t?.id ? retry : void 0;
 var section = (title3, body) => `<section><h2>${esc(title3)}</h2>${body}</section>`;
 var button4 = (text2, act2, extra = "") => `<button data-act="${act2}" ${extra}>${esc(text2)}</button>`;
-var input3 = (label3, id, value2 = "", type = "text") => `<label for="${id}">${esc(label3)}</label><input id="${id}" type="${type}" value="${esc(value2)}">`;
+var input3 = (label4, id, value2 = "", type = "text") => `<label for="${id}">${esc(label4)}</label><input id="${id}" type="${type}" value="${esc(value2)}">`;
 var options = (rows, selected2 = "") => rows.map((r) => `<option value="${esc(r.id)}" ${r.id === selected2 ? "selected" : ""}>${esc(r.name)}</option>`).join("");
-var select3 = (label3, id, rows, selected2 = "") => `<label for="${id}">${esc(label3)}</label><select id="${id}">${options(rows, selected2)}</select>`;
+var select3 = (label4, id, rows, selected2 = "") => `<label for="${id}">${esc(label4)}</label><select id="${id}">${options(rows, selected2)}</select>`;
 var table9 = (heads, rows) => `<div class="table"><table><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 function notice(s2, error2 = false) {
   $2("notice").textContent = s2;
@@ -113777,7 +113989,7 @@ var bracketOverview = (matches) => {
   const group = t.stages.flatMap((s2) => s2.groups).find((g) => g.id === matches[0]?.groupId);
   if (group?.slots) return '<div class="bracket-overview">' + group.slots.map((id, i) => button4(id ? ranked(id) : "\uFF0B \u7A7A\u67A0", "bracketSlot", `data-group="${esc(group.id)}" data-position="${i}"`)).join("") + "</div>";
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
-  return `<div class="bracket-overview" aria-label="\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5BFE\u6226\u8868">${rounds.map((round) => `<div class="bracket-round"><h4>${round === rounds[rounds.length - 1] ? "\u6C7A\u52DD" : `${round}\u56DE\u6226`}</h4>${matches.filter((m) => m.round === round).sort((a, b) => a.number - b.number).map((m) => `<div class="bracket-game">${m.status === "bye" ? "" : button4(label2(m, t), "editScore", `data-id="${esc(m.id)}"`)}<div>${m.round === 1 ? `<button class="draw-slot" data-act="bracketSlot" data-group="${esc(m.groupId)}" data-position="${matches.filter((x) => x.round === 1).sort((a, b) => a.number - b.number).indexOf(m) * 2}">${m.left ? esc(ranked(m.left)) : "\uFF0B \u7A7A\u67A0"} \u270E</button>` : esc(ranked(m.left))}</div><div>${m.round === 1 ? `<button class="draw-slot" data-act="bracketSlot" data-group="${esc(m.groupId)}" data-position="${matches.filter((x) => x.round === 1).sort((a, b) => a.number - b.number).indexOf(m) * 2 + 1}">${m.right ? esc(ranked(m.right)) : "\uFF0B \u7A7A\u67A0"} \u270E</button>` : esc(ranked(m.right))}</div><small>${m.status === "completed" ? "\u7D42\u4E86" : m.status === "called" ? "\u30B3\u30FC\u30EB\u6E08" : m.status === "playing" ? "\u8A66\u5408\u4E2D" : m.status === "bye" ? "\u521D\u6226\u514D\u9664" : "\u672A\u5B9F\u65BD"}</small></div>`).join("")}</div>`).join("")}</div>`;
+  return `<div class="bracket-overview" aria-label="\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5BFE\u6226\u8868">${rounds.map((round) => `<div class="bracket-round"><h4>${round === rounds[rounds.length - 1] ? "\u6C7A\u52DD" : `${round}\u56DE\u6226`}</h4>${matches.filter((m) => m.round === round).sort((a, b) => a.number - b.number).map((m) => `<div class="bracket-game">${m.status === "bye" ? "" : button4(label3(m, t), "editScore", `data-id="${esc(m.id)}"`)}<div>${m.round === 1 ? `<button class="draw-slot" data-act="bracketSlot" data-group="${esc(m.groupId)}" data-position="${matches.filter((x) => x.round === 1).sort((a, b) => a.number - b.number).indexOf(m) * 2}">${m.left ? esc(ranked(m.left)) : "\uFF0B \u7A7A\u67A0"} \u270E</button>` : esc(ranked(m.left))}</div><div>${m.round === 1 ? `<button class="draw-slot" data-act="bracketSlot" data-group="${esc(m.groupId)}" data-position="${matches.filter((x) => x.round === 1).sort((a, b) => a.number - b.number).indexOf(m) * 2 + 1}">${m.right ? esc(ranked(m.right)) : "\uFF0B \u7A7A\u67A0"} \u270E</button>` : esc(ranked(m.right))}</div><small>${m.status === "completed" ? "\u7D42\u4E86" : m.status === "called" ? "\u30B3\u30FC\u30EB\u6E08" : m.status === "playing" ? "\u8A66\u5408\u4E2D" : m.status === "bye" ? "\u521D\u6226\u514D\u9664" : "\u672A\u5B9F\u65BD"}</small></div>`).join("")}</div>`).join("")}</div>`;
 };
 function currentEvent() {
   if (!t) return;
@@ -113806,7 +114018,7 @@ function teamOrderPanel(m) {
       return `<div><strong>${esc(team?.name || "\u672A\u78BA\u5B9A")}</strong>${Array.from({ length: size }, (_2, j) => `<label>${j + 1}\u4EBA\u76EE<select id="order-${i}-${sideIndex}-${j}" class="order-select" data-row="${i}" data-side="${sideIndex}" data-position="${j}" ${locked ? "disabled data-fixed-disabled" : ""}>${options([{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...roster.map((id) => ({ id, name: playerText(players, id, roster) }))], selected2[j])}</select></label>`).join("")}</div>`;
     }).join("")}</div></fieldset>`;
   }).join("");
-  return section("\u56E3\u4F53\u6226\u30AA\u30FC\u30C0\u30FC \xB7 " + label2(m, tour), (locked ? "<p>\u9032\u884C\u4E2D\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u305F\u3081\u30AA\u30FC\u30C0\u30FC\u306F\u56FA\u5B9A\u3055\u308C\u3066\u3044\u307E\u3059\u3002</p>" : `<p>\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u306F\u6700\u5927${event.team?.maxAppearances ?? 9}\u672C\u3002\u5927\u4F1A\u306E\u51FA\u5834\u8CC7\u683C\u3068\u5404\u5BFE\u6226\u306E\u767B\u9332\u4EBA\u6570\u3092\u78BA\u8A8D\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002</p>`) + series + (!locked ? '<div class="actions">' + button4("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u6D41\u7528", "teamOrderReuse") + button4(m.rubbers ? "\u30AA\u30FC\u30C0\u30FC\u306E\u5909\u66F4\u3092\u4FDD\u5B58" : "\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58", "teamOrder") + (m.rubbers ? button4("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u6D88", "teamOrderRemove") : "") + "</div>" : "") + '<div class="actions">' + button4("\u9032\u884C\u753B\u9762\u3078\u623B\u308B", "back") + button4("\u56E3\u4F53\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel") + "</div>");
+  return section("\u56E3\u4F53\u6226\u30AA\u30FC\u30C0\u30FC \xB7 " + label3(m, tour), (locked ? "<p>\u9032\u884C\u4E2D\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u305F\u3081\u30AA\u30FC\u30C0\u30FC\u306F\u56FA\u5B9A\u3055\u308C\u3066\u3044\u307E\u3059\u3002</p>" : `<p>\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u306F\u6700\u5927${event.team?.maxAppearances ?? 9}\u672C\u3002\u5927\u4F1A\u306E\u51FA\u5834\u8CC7\u683C\u3068\u5404\u5BFE\u6226\u306E\u767B\u9332\u4EBA\u6570\u3092\u78BA\u8A8D\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002</p>`) + series + (!locked ? '<div class="actions">' + button4("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u6D41\u7528", "teamOrderReuse") + button4(m.rubbers ? "\u30AA\u30FC\u30C0\u30FC\u306E\u5909\u66F4\u3092\u4FDD\u5B58" : "\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58", "teamOrder") + (m.rubbers ? button4("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u6D88", "teamOrderRemove") : "") + "</div>" : "") + '<div class="actions">' + button4("\u9032\u884C\u753B\u9762\u3078\u623B\u308B", "back") + button4("\u56E3\u4F53\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel") + "</div>");
 }
 function renderScore(m, rubber = -1) {
   const e = eventOf(t, m.eventId), r = e.rule, games2 = rubber >= 0 ? m.rubbers[rubber].games : m.retirementGames ?? m.games;
@@ -113822,7 +114034,7 @@ function renderScore(m, rubber = -1) {
   }).join("");
   const people = playerDirectory(t);
   const sideLabel = (side) => name5(m[side]) + (rubber < 0 ? "" : "<br>" + m.rubbers[rubber][side].map((id) => esc(playerText(people, id, entryOf(t, m[side])?.players))).join("<br>"));
-  return `<div class="match"><strong>${sideLabel("left")}</strong><span>\u5BFE</span><strong>${sideLabel("right")}</strong></div><label>\u52DD\u8005\u5074\uFF08\u5148\u306B\u9078\u629E\u53EF\u30FB\u5F97\u70B9\u3068\u306E\u4E00\u81F4\u3092\u78BA\u8A8D\uFF09<select id="winnerChoice"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left">\u5DE6\u306E\u52DD\u3061</option><option value="right">\u53F3\u306E\u52DD\u3061</option></select></label><p>\u8A66\u5408 ${esc(label2(m, t))} \xB7 ${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6</p>${panels}<p id="${rubber >= 0 ? "rubber" + rubber + "Preview" : "scorePreview"}" aria-live="polite"></p><div class="actions">${button4("\u5F97\u70B9\u3092\u4FDD\u5B58", rubber >= 0 ? "rubberScore" : "saveScore", rubber >= 0 ? `data-index="${rubber}"` : "")}${rubber >= 0 ? button4("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : ""}${button4("\u623B\u308B", "back")}</div>${rubber < 0 ? `<div class="actions">${button4("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button4("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button4("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button4("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div><label>\u8A02\u6B63\u7406\u7531\uFF08\u65E2\u5B58\u7D50\u679C\u306E\u5909\u66F4\u6642\u306B\u5FC5\u9808\uFF09<input id="reason"></label>` : ""}`;
+  return `<div class="match"><strong>${sideLabel("left")}</strong><span>\u5BFE</span><strong>${sideLabel("right")}</strong></div><label>\u52DD\u8005\u5074\uFF08\u5148\u306B\u9078\u629E\u53EF\u30FB\u5F97\u70B9\u3068\u306E\u4E00\u81F4\u3092\u78BA\u8A8D\uFF09<select id="winnerChoice"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left">\u5DE6\u306E\u52DD\u3061</option><option value="right">\u53F3\u306E\u52DD\u3061</option></select></label><p>\u8A66\u5408 ${esc(label3(m, t))} \xB7 ${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6</p>${panels}<p id="${rubber >= 0 ? "rubber" + rubber + "Preview" : "scorePreview"}" aria-live="polite"></p><div class="actions">${button4("\u5F97\u70B9\u3092\u4FDD\u5B58", rubber >= 0 ? "rubberScore" : "saveScore", rubber >= 0 ? `data-index="${rubber}"` : "")}${rubber >= 0 ? button4("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : ""}${button4("\u623B\u308B", "back")}</div>${rubber < 0 ? `<div class="actions">${button4("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button4("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button4("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button4("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div><label>\u8A02\u6B63\u7406\u7531\uFF08\u65E2\u5B58\u7D50\u679C\u306E\u5909\u66F4\u6642\u306B\u5FC5\u9808\uFF09<input id="reason"></label>` : ""}`;
 }
 function rangeGuide(t2) {
   return `<details><summary>\u7A2E\u76EE\u30FB\u7BC4\u56F2\u306E\u6307\u5B9A\u4F8B</summary><p>1\u884C\u5185\u306E\u8907\u6570\u6761\u4EF6\u306F ; \u3067\u533A\u5207\u308A\u307E\u3059\u3002* \u306F\u5168\u7A2E\u76EE\u3067\u3059\u3002\u5165\u529B\u4F8B BS:best:8; GS:round:2\u3002\u6E96\u3005\u6C7A\u52DD\u304B\u3089\u306F BS:after-best:8 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3002\u6C7A\u52DD\u306E\u4E88\u5B9A\u7BC4\u56F2\u306F *:finals\u3001\u6B8B\u308A\u3059\u3079\u3066\u306F *:all\u3002\u8A66\u5408\u306E\u6307\u5B9A\u306F BS:through-match:BS-41\u3001\u307E\u305F\u306F BS:matches:BS-1,BS-3\u3002</p>
@@ -113840,7 +114052,7 @@ function calendarPanel(t2) {
  <p>1\u884C\u306B\u3064\u304D1\u65E5\u3002\u65E5\u4ED8 | \u958B\u59CB | \u7D42\u4E86 | \u30B3\u30FC\u30C8\u6570 | \u4F11\u61A9\u5206 | \u5BFE\u8C61\u7BC4\u56F2\u3002\u65E5\u4ED8\u9806\u3067\u6700\u521D\u306B\u8A72\u5F53\u3059\u308B\u958B\u50AC\u65E5\u306B\u5272\u308A\u5F53\u3066\u307E\u3059\u3002\u6700\u7D42\u65E5\u3092 *:all \u3068\u3059\u308B\u3068\u6B8B\u308A\u3092\u5BFE\u8C61\u306B\u3067\u304D\u307E\u3059\u3002\u4F11\u61A9\u306F\u9078\u624B\u306E\u6700\u4F4E\u9593\u9694\u3067\u3059\u3002\u5168\u30B3\u30FC\u30C8\u3092\u4F7F\u308F\u306A\u3044\u6642\u9593\u306F\u4EFB\u610F\u306E7\u5217\u76EE\u306B 12:00-13:00 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3057\u307E\u3059\u3002</p>
  <label for="competitionDays">\u958B\u50AC\u65E5\u3054\u3068\u306E\u8A2D\u5B9A</label><textarea id="competitionDays" rows="4" placeholder="${esc(t2.date + " | 09:00 | 17:00 | " + t2.courts + " | 10 | " + code3 + ":best:8")}">${esc(formatDays(t2, t2.competitionDays ?? []))}</textarea>
  ${button4("\u958B\u50AC\u65E5\u7A0B\u3092\u4FDD\u5B58", "calendarSave")}${button4("\u30D9\u30B9\u30C88\u307E\u3067\u30FB\u6E96\u3005\u6C7A\u52DD\u304B\u3089\u306E2\u65E5\u9593\u4F8B", "calendarExample")}${rangeGuide(t2)}
- ${t2.competitionDays?.length ? select3("\u7E70\u308A\u8D8A\u3059\u8A66\u5408", "calendarMatch", t2.matches.filter((m) => m.status === "waiting").map((m) => ({ id: m.id, name: label2(m, t2) + " " + (plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A") }))) + select3("\u79FB\u52D5\u5148\u306E\u958B\u50AC\u65E5", "calendarDestination", t2.competitionDays.map((d) => ({ id: d.date, name: d.date }))) + button4("\u9078\u629E\u3057\u305F\u8A66\u5408\u3092\u958B\u50AC\u65E5\u306B\u79FB\u52D5", "calendarMove") : ""}</details>`;
+ ${t2.competitionDays?.length ? select3("\u7E70\u308A\u8D8A\u3059\u8A66\u5408", "calendarMatch", t2.matches.filter((m) => m.status === "waiting").map((m) => ({ id: m.id, name: label3(m, t2) + " " + (plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A") }))) + select3("\u79FB\u52D5\u5148\u306E\u958B\u50AC\u65E5", "calendarDestination", t2.competitionDays.map((d) => ({ id: d.date, name: d.date }))) + button4("\u9078\u629E\u3057\u305F\u8A66\u5408\u3092\u958B\u50AC\u65E5\u306B\u79FB\u52D5", "calendarMove") : ""}</details>`;
 }
 function registrationPanel(t2) {
   if (registrationTournament !== t2.id) {
@@ -113973,7 +114185,7 @@ async function render() {
         if (s2.rankDraw) html += section("\u30E9\u30F3\u30AF\u56FA\u5B9A", button4("\u672A\u5165\u529B\u30E9\u30F3\u30AF\u3060\u3051\u518D\u62BD\u9078", "redrawUnranked"));
         if (s2.kind === "bracket" && !s2.source) {
           const from = t.matches.filter((m) => m.stageId === s2.id && m.status !== "bye");
-          const choices = [{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...from.flatMap((m) => ["winner", "loser"].map((side) => ({ id: m.id + ":" + side, name: (s2.groups.find((g) => g.id === m.groupId)?.name || "") + " " + label2(m, t) + " " + (side === "winner" ? "\u52DD\u8005" : "\u6557\u8005") })))];
+          const choices = [{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...from.flatMap((m) => ["winner", "loser"].map((side) => ({ id: m.id + ":" + side, name: (s2.groups.find((g) => g.id === m.groupId)?.name || "") + " " + label3(m, t) + " " + (side === "winner" ? "\u52DD\u8005" : "\u6557\u8005") })))];
           const count = slotCount || s2.finalSlots?.length || 2;
           html += section("\u6C7A\u52DD\u9032\u51FA\u5143\u3092\u67A0\u5225\u306B\u6307\u5B9A", input3("\u6C7A\u52DD\u53C2\u52A0\u67A0\u6570", "slotCount", count, "number") + button4("\u67A0\u6570\u3092\u53CD\u6620", "slotCount") + '<div data-final-slot-count="' + count + '">' + Array.from({ length: count }, (_2, i) => {
             const slot = s2.finalSlots?.[i], id = slot && resolveFinalSlot(t, slot);
@@ -113983,7 +114195,7 @@ async function render() {
         }
         html += section("\u7D44\u5408\u305B\u78BA\u8A8D", s2.groups.map((g) => `<h3>${esc(g.name)}</h3>${s2.kind === "league" ? table9(["\u67A0", "\u9078\u624B\uFF08\u30BF\u30C3\u30D7\u3057\u3066\u5165\u66FF\uFF09", ...g.entries.map((_2, i) => String(i + 1))], g.entries.map((id, i) => [i + 1, visualSlot(id, g.id, i), ...g.entries.map((other, j) => i === j ? "\u2014" : (() => {
           const m = t.matches.find((m2) => m2.groupId === g.id && (m2.left === id && m2.right === other || m2.left === other && m2.right === id));
-          return m ? button4(label2(m, t), "editScore", `data-id="${m.id}"`) : s2.excludeClub ? "\xD7" : "\u2014";
+          return m ? button4(label3(m, t), "editScore", `data-id="${m.id}"`) : s2.excludeClub ? "\xD7" : "\u2014";
         })())])) : bracketTable(t, t.matches.filter((m) => m.groupId === g.id)) + "<details><summary>\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0\u306E\u624B\u52D5\u7DE8\u96C6</summary>" + bracketOverview(t.matches.filter((m) => m.groupId === g.id)) + "</details>"}`).join(""));
         if (s2.kind === "league") html += section("\u958B\u59CB\u524D\u306E\u624B\u52D5\u8ABF\u6574", select3("\u79FB\u52D5\u3059\u308B\u53C2\u52A0\u8005", "movePlayer", s2.groups.flatMap((g) => g.entries.map((id) => ({ id, name: lookupEntry(id).name })))) + select3("\u79FB\u52D5\u5148", "moveGroup", s2.groups) + button4("\u6240\u5C5E\u3092\u79FB\u52D5\u3057\u3066\u518D\u4F5C\u6210", "move"));
       }
@@ -114005,11 +114217,11 @@ async function render() {
     if (boardEvent !== "all" && !t.events.some((e) => e.id === boardEvent)) boardEvent = "all";
     const boardEvents = t.events.filter((e) => boardEvent === "all" || e.id === boardEvent);
     html += section("\u5BFE\u6226\u8868", select3("\u5BFE\u6226\u8868\u306E\u7A2E\u76EE", "boardEvent", [{ id: "all", name: "\u5168\u7A2E\u76EE" }, ...t.events.map((e) => ({ id: e.id, name: e.code ? e.code + "\u3000" + e.name : e.name }))], boardEvent) + boardEvents.map((e) => '<section class="event-board"><h3>' + esc(e.name) + "</h3>" + stageForms(t, t.stages.filter((s2) => s2.eventId === e.id), allBoards ? Infinity : 12, boardOpen) + "</section>").join("") + (!allBoards && boardEvents.some((e) => t.stages.filter((s2) => s2.eventId === e.id).reduce((n2, s2) => n2 + s2.groups.length, 0) > 12) ? button4("\u5BFE\u6226\u8868\u3092\u5168\u4EF6\u8868\u793A", "boardExpand") : ""));
-    const filtered = t.matches.filter((m) => m.status !== "bye" && (!matchEvent || m.eventId === matchEvent) && (!matchSearch || label2(m, t).includes(matchSearch) || [m.left, m.right].some((id) => (lookupEntry(id)?.name || "").includes(matchSearch))));
+    const filtered = t.matches.filter((m) => m.status !== "bye" && (!matchEvent || m.eventId === matchEvent) && (!matchSearch || label3(m, t).includes(matchSearch) || [m.left, m.right].some((id) => (lookupEntry(id)?.name || "").includes(matchSearch))));
     matchPage = Math.min(matchPage, Math.max(0, Math.ceil(filtered.length / 100) - 1));
-    html += section("\u6B21\u8A66\u5408\u5019\u88DC", table9(["\u756A\u53F7", "\u547C\u51FA\u6761\u4EF6"], candidates(t).slice(0, 10).map((c) => [esc(label2(t.matches.find((m) => m.id === c.id), t)), esc(c.reason || (c.court ? c.court + "\u30B3\u30FC\u30C8\u3078\u547C\u51FA\u53EF\u80FD" : "\u547C\u51FA\u53EF\u80FD"))])));
+    html += section("\u6B21\u8A66\u5408\u5019\u88DC", table9(["\u756A\u53F7", "\u547C\u51FA\u6761\u4EF6"], candidates(t).slice(0, 10).map((c) => [esc(label3(t.matches.find((m) => m.id === c.id), t)), esc(c.reason || (c.court ? c.court + "\u30B3\u30FC\u30C8\u3078\u547C\u51FA\u53EF\u80FD" : "\u547C\u51FA\u53EF\u80FD"))])));
     html += section("\u7D5E\u8FBC\u30FB\u30DA\u30FC\u30B8", input3("\u756A\u53F7\u30FB\u9078\u624B\u540D\u691C\u7D22", "matchSearch", matchSearch) + select3("\u7A2E\u76EE\u3067\u7D5E\u8FBC", "matchFilter", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], matchEvent) + button4("\u7D5E\u8FBC", "matchFilter") + `<p>${filtered.length}\u8A66\u5408 / ${matchPage + 1}\u30DA\u30FC\u30B8\uFF08100\u4EF6\u305A\u3064\uFF09</p>` + button4("\u524D\u30DA\u30FC\u30B8", "matchPrev") + button4("\u6B21\u30DA\u30FC\u30B8", "matchNext"));
-    html += section("\u8A66\u5408\u4E00\u89A7", '<div id="matchList">' + table9(["\u756A\u53F7", "\u30B9\u30C6\u30FC\u30B8", "\u5DE6", "\u53F3", "\u7D50\u679C\u30FB\u72B6\u614B", "\u30B3\u30FC\u30C8 / \u4E88\u5B9A", "\u64CD\u4F5C"], filtered.slice(matchPage * 100, (matchPage + 1) * 100).map((m) => [button4(label2(m, t), "matchEdit", `data-id="${m.id}"`), esc(t.stages.find((s2) => s2.id === m.stageId)?.name), name5(m.left), name5(m.right), `${m.games.map((g) => g.join("-")).join("/")} ${esc(m.draw ? "\u5F15\u5206\u3051" : matchStateName[m.status])}`, `${progress.get(m.id)?.delayMinutes || 0}\u5206\u9045\u5EF6 / ${m.startedAt ? esc(new Date(m.startedAt).toLocaleTimeString("ja-JP")) : "\u958B\u59CB\u672A\u8A18\u9332"} / ${m.finishedAt ? esc(new Date(m.finishedAt).toLocaleTimeString("ja-JP")) : "\u7D42\u4E86\u672A\u8A18\u9332"}<br>${m.court || (m.status === "completed" ? "\u672A\u8A18\u9332\uFF08\u7D42\u4E86\uFF09" : "\u2014")} / ${m.time ? `${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}` : "\u2014"}`, m.status === "bye" ? "BYE" : button4("\u5165\u529B\u30FB\u8A02\u6B63", "editScore", `data-id="${m.id}"`) + button4("\u8A66\u5408\u958B\u59CB", "startMatch", `data-id="${m.id}"`) + button4("\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8", "matchEdit", `data-id="${m.id}"`)])) + "</div>");
+    html += section("\u8A66\u5408\u4E00\u89A7", '<div id="matchList">' + table9(["\u756A\u53F7", "\u30B9\u30C6\u30FC\u30B8", "\u5DE6", "\u53F3", "\u7D50\u679C\u30FB\u72B6\u614B", "\u30B3\u30FC\u30C8 / \u4E88\u5B9A", "\u64CD\u4F5C"], filtered.slice(matchPage * 100, (matchPage + 1) * 100).map((m) => [button4(label3(m, t), "matchEdit", `data-id="${m.id}"`), esc(t.stages.find((s2) => s2.id === m.stageId)?.name), name5(m.left), name5(m.right), `${m.games.map((g) => g.join("-")).join("/")} ${esc(m.draw ? "\u5F15\u5206\u3051" : matchStateName[m.status])}`, `${progress.get(m.id)?.delayMinutes || 0}\u5206\u9045\u5EF6 / ${m.startedAt ? esc(new Date(m.startedAt).toLocaleTimeString("ja-JP")) : "\u958B\u59CB\u672A\u8A18\u9332"} / ${m.finishedAt ? esc(new Date(m.finishedAt).toLocaleTimeString("ja-JP")) : "\u7D42\u4E86\u672A\u8A18\u9332"}<br>${m.court || (m.status === "completed" ? "\u672A\u8A18\u9332\uFF08\u7D42\u4E86\uFF09" : "\u2014")} / ${m.time ? `${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}` : "\u2014"}`, m.status === "bye" ? "BYE" : button4("\u5165\u529B\u30FB\u8A02\u6B63", "editScore", `data-id="${m.id}"`) + button4("\u8A66\u5408\u958B\u59CB", "startMatch", `data-id="${m.id}"`) + button4("\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8", "matchEdit", `data-id="${m.id}"`)])) + "</div>");
   }
   if (page === "matches") for (const x of t.stages.filter((s2) => s2.exchange)) {
     const controls = t.events.find((e) => e.id === x.eventId);
@@ -114028,7 +114240,7 @@ async function render() {
   ${input3("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09", "exEnd" + key4, clock2, "time")}${button4("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\u3092\u66F4\u65B0", "exchangeEnd", param)}${membership}${button4("\u9078\u629E\u67A0\u3092\u9014\u4E2D\u96E2\u8131", "exchangeLeave", param)}
   ${select3("\u624B\u52D5\u5BFE\u6226 \u5DE6", "exLeft" + key4, entries)}${select3("\u624B\u52D5\u5BFE\u6226 \u53F3", "exRight" + key4, entries)}${button4("\u624B\u52D5\u5BFE\u6226\u3092\u8FFD\u52A0", "exchangePair", param)}
   ${select3("\u4F11\u61A9\u3092\u8A2D\u5B9A\u3059\u308B\u9078\u624B", "exRestPlayer" + key4, roster.players.map((p) => ({ id: p.id, name: p.name + "\uFF08" + p.club + "\uFF09" })))}${input3("\u6700\u4F4E\u4F11\u61A9\uFF08\u7A7A\u6B04\u3067\u5927\u4F1A\u8A2D\u5B9A\uFF09", "exRest" + key4, "", "number")}${button4("\u9078\u624B\u5225\u4F11\u61A9\u3092\u4FDD\u5B58", "exchangeRest", param)}
-  <details ${exchangePages.has(key4) ? "open" : ""}><summary>\u672A\u5B9F\u65BD\u8A66\u5408</summary><p>${index + 1} / ${Math.max(1, Math.ceil(upcoming.length / pageSize))} \u30DA\u30FC\u30B8</p>${button4("\u524D\u3078", "exchangeList", param + ' data-step="-1"')}${button4("\u6B21\u3078", "exchangeList", param + ' data-step="1"')}<ul>${upcoming.slice(index * pageSize, (index + 1) * pageSize).map((m) => `<li>${button4(label2(m, t), "matchEdit", `data-id="${esc(m.id)}"`)} ${name5(m.left)} \u5BFE ${name5(m.right)}</li>`).join("")}</ul></details></details>`);
+  <details ${exchangePages.has(key4) ? "open" : ""}><summary>\u672A\u5B9F\u65BD\u8A66\u5408</summary><p>${index + 1} / ${Math.max(1, Math.ceil(upcoming.length / pageSize))} \u30DA\u30FC\u30B8</p>${button4("\u524D\u3078", "exchangeList", param + ' data-step="-1"')}${button4("\u6B21\u3078", "exchangeList", param + ' data-step="1"')}<ul>${upcoming.slice(index * pageSize, (index + 1) * pageSize).map((m) => `<li>${button4(label3(m, t), "matchEdit", `data-id="${esc(m.id)}"`)} ${name5(m.left)} \u5BFE ${name5(m.right)}</li>`).join("")}</ul></details></details>`);
   }
   if (page === "score") {
     const m = t.matches.find((m2) => m2.id === mid);
@@ -114050,7 +114262,7 @@ async function render() {
           return "<p>" + esc(cross.note) + "</p>" + table9(cross.headers, cross.rows.map((row) => row.map(esc)));
         })() + (s2.exchange && !s2.exchange.ranked ? "" : button4("\u4E0A\u4F4D3\u540D\u306E\u8CDE\u72B6\u3092\u8868\u793A", "certificate", `data-group="${g.id}"`)));
       }
-      else html += section(s2.name, table9(["\u56DE\u6226", "\u756A\u53F7", "\u5DE6", "\u53F3", "\u52DD\u8005"], t.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").map((m) => [m.round, esc(label2(m, t)), name5(m.left), name5(m.right), m.winner ? name5(m.winner) : "\u672A\u78BA\u5B9A"])));
+      else html += section(s2.name, table9(["\u56DE\u6226", "\u756A\u53F7", "\u5DE6", "\u53F3", "\u52DD\u8005"], t.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").map((m) => [m.round, esc(label3(m, t)), name5(m.left), name5(m.right), m.winner ? name5(m.winner) : "\u672A\u78BA\u5B9A"])));
     }
   }
   if (page === "results") html += section("\u914D\u5E03\u7528\u5BFE\u6226\u8868", select3("\u5BFE\u8C61\u7A2E\u76EE", "distributionEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events]) + select3("\u7528\u7D19", "distributionPaper", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }]) + select3("\u5B66\u5E74\u8A18\u53F7", "distributionGrades", [{ id: "on", name: "\u8868\u793A" }, { id: "off", name: "\u975E\u8868\u793A" }]) + button4("\u81EA\u52D5\u914D\u7F6E\u30FB\u30D7\u30EC\u30D3\u30E5\u30FC", "distributionDraw"));
@@ -114084,7 +114296,7 @@ async function render() {
   if (page === "results") {
     const sheets2 = t.matches.filter((m) => m.eventId === eid && m.left && m.right && m.status !== "bye" && (eventOf(t, m.eventId).type !== "team" || !!m.rubbers?.length));
     const multi = new Set(t.matches.filter((m) => m.left && m.right && m.status !== "bye" && (eventOf(t, m.eventId).type !== "team" || !!m.rubbers?.length)).map((m) => m.eventId)).size > 1;
-    html += section("\u5BE9\u5224\u7528\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8", (sheets2.length ? select3("1\u8A66\u5408\u3092\u51FA\u529B", "scoreSheetMatch", sheets2.map((m) => ({ id: m.id, name: label2(m, t) + "\u3000" + (lookupEntry(m.left)?.name ?? "") + " \u5BFE " + (lookupEntry(m.right)?.name ?? "") }))) + button4("\u9078\u629E\u8A66\u5408\u306E\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8", "scoreSheet") + button4("\u5BFE\u6226\u8005\u78BA\u5B9A\u6E08\u307F\u306E\u5168\u8A66\u5408\u3092\u4E00\u62EC\u51FA\u529B", "scoreSheets") : "\u5BFE\u6226\u8005\u304C\u78BA\u5B9A\u3059\u308B\u3068\u51FA\u529B\u3067\u304D\u307E\u3059\u3002") + (multi ? button4("\u5168\u7A2E\u76EE\u306E\u5BFE\u6226\u8005\u78BA\u5B9A\u6E08\u307F\u8A66\u5408\u3092\u4E00\u62EC\u51FA\u529B", "scoreSheetsAll") : ""));
+    html += section("\u5BE9\u5224\u7528\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8", (sheets2.length ? select3("1\u8A66\u5408\u3092\u51FA\u529B", "scoreSheetMatch", sheets2.map((m) => ({ id: m.id, name: label3(m, t) + "\u3000" + (lookupEntry(m.left)?.name ?? "") + " \u5BFE " + (lookupEntry(m.right)?.name ?? "") }))) + button4("\u9078\u629E\u8A66\u5408\u306E\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8", "scoreSheet") + button4("\u5BFE\u6226\u8005\u78BA\u5B9A\u6E08\u307F\u306E\u5168\u8A66\u5408\u3092\u4E00\u62EC\u51FA\u529B", "scoreSheets") : "\u5BFE\u6226\u8005\u304C\u78BA\u5B9A\u3059\u308B\u3068\u51FA\u529B\u3067\u304D\u307E\u3059\u3002") + (multi ? button4("\u5168\u7A2E\u76EE\u306E\u5BFE\u6226\u8005\u78BA\u5B9A\u6E08\u307F\u8A66\u5408\u3092\u4E00\u62EC\u51FA\u529B", "scoreSheetsAll") : ""));
   }
   if (page === "results") html += stageForms(t, t.stages.filter((s2) => s2.eventId === eid && (!s2.exchange || s2.groups[0].entries.length <= 24)));
   if (page === "practice") {
@@ -114258,7 +114470,7 @@ async function compareDraft(draft) {
   const comparison = Object.entries(draft.fields).flatMap(([id, value2], index) => {
     const field = draftField(id);
     if (!field) return [];
-    const label3 = field.labels?.[0]?.textContent?.trim() || field.getAttribute("aria-label") || id;
+    const label4 = field.labels?.[0]?.textContent?.trim() || field.getAttribute("aria-label") || id;
     const checkbox = field instanceof HTMLInputElement && field.type === "checkbox";
     const current = checkbox ? String(field.checked) : field.value;
     const description = (saved) => {
@@ -114266,7 +114478,7 @@ async function compareDraft(draft) {
       if (field instanceof HTMLSelectElement) return Array.from(field.options).find((option) => option.value === saved)?.label || (saved ? "\uFF08\u73FE\u5728\u9078\u3079\u306A\u3044\u5024\uFF09" : "\uFF08\u7A7A\u6B04\uFF09");
       return saved || "\uFF08\u7A7A\u6B04\uFF09";
     };
-    return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label3)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value2))}</label>`;
+    return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label4)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value2))}</label>`;
   });
   overlay.innerHTML = '<h2 id="draftCompareTitle">\u53E4\u3044\u4E0B\u66F8\u304D\u3068\u73FE\u5728\u753B\u9762\u3092\u6BD4\u8F03</h2><p>\u9078\u629E\u9805\u76EE\u3060\u3051\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143\u3057\u307E\u3059\u3002\u5927\u4F1A\u3078\u306E\u78BA\u5B9A\u4FDD\u5B58\u306F\u5225\u64CD\u4F5C\u3067\u3059\u3002</p>' + comparison.join("") + button4("\u9078\u629E\u9805\u76EE\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143", "draftApply") + button4("\u6BD4\u8F03\u3092\u9589\u3058\u308B", "draftClose");
   overlay.addEventListener("close", () => {
@@ -115030,7 +115242,7 @@ async function act(action, b) {
       const panel = document.createElement("dialog");
       panel.className = "player-picker schedule-picker";
       const opts2 = Array.from({ length: calendarCourts(t, plannedDate(t, m)) }, (_2, i) => `<option value="${i + 1}" ${m.court === i + 1 ? "selected" : ""}>${i + 1}\u30B3\u30FC\u30C8</option>`).join("");
-      panel.innerHTML = `<form method="dialog"><h2>${esc(label2(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label2(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
+      panel.innerHTML = `<form method="dialog"><h2>${esc(label3(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label3(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
       document.body.append(panel);
       panel.querySelector("[data-score]").addEventListener("click", async () => {
         panel.close();
@@ -115096,7 +115308,7 @@ async function act(action, b) {
           ensure(hh >= 0 && hh < 24 && mm >= 0 && mm < 60, "\u958B\u59CB\u4E88\u5B9A\u6642\u523B\u306F00:00\u301C23:59\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
           ensure(displayNumber.length > 0 && displayNumber.length <= 48, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
           ensure(Number.isInteger(order) && order > 0 && Number.isInteger(court) && court >= 0 && Number.isInteger(duration) && duration > 0, "\u6570\u5024\u304C\u4E0D\u6B63\u3067\u3059");
-          const effectiveLabel = displayNumber === label2(m, t) ? m.displayNumber : displayNumber;
+          const effectiveLabel = displayNumber === label3(m, t) ? m.displayNumber : displayNumber;
           await mutate("\u8A66\u5408\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8\u7DE8\u96C6", (c) => {
             editSchedule(c, m.id, { queueOrder: order, displayNumber: effectiveLabel, court, time: hh * 60 + mm, duration });
             setMatchReferee(c, m.id, String(data2.get("referee") ?? ""));
@@ -115485,7 +115697,7 @@ async function act(action, b) {
       await exportXlsx(t);
       break;
     case "csv":
-      download(new Blob([csv([["\u756A\u53F7", "\u5DE6", "\u53F3", "\u30B9\u30B3\u30A2", "\u52DD\u8005", "\u72B6\u614B"], ...t.matches.filter((m) => m.status !== "bye").map((m) => [label2(m, t), lookupEntry(m.left)?.name, lookupEntry(m.right)?.name, (m.retirementGames ?? m.games).map((g) => g.join("-")).join("/"), m.draw ? "\u5F15\u5206\u3051" : lookupEntry(m.winner)?.name, terminationName(m) || matchStateName[m.status]])])], { type: "text/csv;charset=utf-8" }), "\u8A66\u5408\u7D50\u679C.csv");
+      download(new Blob([csv([["\u756A\u53F7", "\u5DE6", "\u53F3", "\u30B9\u30B3\u30A2", "\u52DD\u8005", "\u72B6\u614B"], ...t.matches.filter((m) => m.status !== "bye").map((m) => [label3(m, t), lookupEntry(m.left)?.name, lookupEntry(m.right)?.name, (m.retirementGames ?? m.games).map((g) => g.join("-")).join("/"), m.draw ? "\u5F15\u5206\u3051" : lookupEntry(m.winner)?.name, terminationName(m) || matchStateName[m.status]])])], { type: "text/csv;charset=utf-8" }), "\u8A66\u5408\u7D50\u679C.csv");
       break;
     case "certificate": {
       const s2 = t.stages.find((s3) => s3.groups.some((g) => g.id === b.dataset.group));
@@ -115677,9 +115889,29 @@ async function checkOffline() {
     const pending = await db.rows("pending");
     notice(pending.length ? `\u518D\u8A66\u884C\u5F85\u3061\u304C${pending.length}\u4EF6\u3042\u308A\u307E\u3059\u3002\u904B\u55B6\u8A2D\u5B9A\u304B\u3089\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044` : "\u7AEF\u672B\u5185\u30C7\u30FC\u30BF\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u3002\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
     if ("serviceWorker" in navigator) {
-      const reg = await navigator.serviceWorker.register("./sw.js");
+      const reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+      mountPwaUpdate(reg, async () => {
+        if (page !== "home" || busy || saving || retry || visualDraft || document.querySelector("dialog[open]")) throw Error("\u7DE8\u96C6\u30FB\u4FDD\u5B58\u3092\u5B8C\u4E86\u3057\u3066\u5927\u4F1A\u4E00\u89A7\u306B\u623B\u3063\u3066\u304B\u3089\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044");
+        if (!window.confirm("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3068\u5FC5\u8981\u306A\u5165\u529B\u306E\u4FDD\u5B58\u306F\u5B8C\u4E86\u3057\u307E\u3057\u305F\u304B\uFF1F\u66F4\u65B0\u3057\u3066\u30A2\u30D7\u30EA\u3092\u518D\u8D77\u52D5\u3057\u307E\u3059\u3002")) return;
+        busy = true;
+        $2("main").inert = true;
+        $2("nav").inert = true;
+        try {
+          await draftQueue;
+          if (saving || retry || (await db.rows("pending")).length) throw Error("\u518D\u8A66\u884C\u5F85\u3061\u306E\u64CD\u4F5C\u3092\u89E3\u6C7A\u3057\u3066\u304B\u3089\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044");
+        } catch (error2) {
+          busy = false;
+          $2("main").inert = false;
+          $2("nav").inert = false;
+          throw error2;
+        }
+        return () => {
+          busy = false;
+          $2("main").inert = false;
+          $2("nav").inert = false;
+        };
+      });
       await checkOffline();
-      if (reg.waiting) notice("\u66F4\u65B0\u304C\u3042\u308A\u307E\u3059\u3002\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u5F8C\u306B\u30A2\u30D7\u30EA\u3092\u9589\u3058\u3066\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
     }
   } catch (e) {
     notice("\u8D77\u52D5\u5931\u6557\uFF1A\u4FDD\u5B58\u9818\u57DF\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044 " + String(e), true);
