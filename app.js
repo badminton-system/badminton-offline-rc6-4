@@ -15,9 +15,9 @@ var __commonJS = (cb, mod) => function __require2() {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key4 of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key4) && key4 !== except)
-        __defProp(to, key4, { get: () => from[key4], enumerable: !(desc = __getOwnPropDesc(from, key4)) || desc.enumerable });
+    for (let key5 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key5) && key5 !== except)
+        __defProp(to, key5, { get: () => from[key5], enumerable: !(desc = __getOwnPropDesc(from, key5)) || desc.enumerable });
   }
   return to;
 };
@@ -23747,8 +23747,8 @@ var require_common = __commonJS({
   "node_modules/pako/lib/utils/common.js"(exports) {
     "use strict";
     var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
-    function _has(obj, key4) {
-      return Object.prototype.hasOwnProperty.call(obj, key4);
+    function _has(obj, key5) {
+      return Object.prototype.hasOwnProperty.call(obj, key5);
     }
     exports.assign = function(obj) {
       var sources = Array.prototype.slice.call(arguments, 1);
@@ -24267,7 +24267,7 @@ var require_trees = __commonJS({
       var prevlen = -1;
       var curlen;
       var nextlen = tree[0 * 2 + 1];
-      var count = 0;
+      var count2 = 0;
       var max_count = 7;
       var min_count = 4;
       if (nextlen === 0) {
@@ -24278,21 +24278,21 @@ var require_trees = __commonJS({
       for (n2 = 0; n2 <= max_code; n2++) {
         curlen = nextlen;
         nextlen = tree[(n2 + 1) * 2 + 1];
-        if (++count < max_count && curlen === nextlen) {
+        if (++count2 < max_count && curlen === nextlen) {
           continue;
-        } else if (count < min_count) {
-          s2.bl_tree[curlen * 2] += count;
+        } else if (count2 < min_count) {
+          s2.bl_tree[curlen * 2] += count2;
         } else if (curlen !== 0) {
           if (curlen !== prevlen) {
             s2.bl_tree[curlen * 2]++;
           }
           s2.bl_tree[REP_3_6 * 2]++;
-        } else if (count <= 10) {
+        } else if (count2 <= 10) {
           s2.bl_tree[REPZ_3_10 * 2]++;
         } else {
           s2.bl_tree[REPZ_11_138 * 2]++;
         }
-        count = 0;
+        count2 = 0;
         prevlen = curlen;
         if (nextlen === 0) {
           max_count = 138;
@@ -24311,7 +24311,7 @@ var require_trees = __commonJS({
       var prevlen = -1;
       var curlen;
       var nextlen = tree[0 * 2 + 1];
-      var count = 0;
+      var count2 = 0;
       var max_count = 7;
       var min_count = 4;
       if (nextlen === 0) {
@@ -24321,27 +24321,27 @@ var require_trees = __commonJS({
       for (n2 = 0; n2 <= max_code; n2++) {
         curlen = nextlen;
         nextlen = tree[(n2 + 1) * 2 + 1];
-        if (++count < max_count && curlen === nextlen) {
+        if (++count2 < max_count && curlen === nextlen) {
           continue;
-        } else if (count < min_count) {
+        } else if (count2 < min_count) {
           do {
             send_code(s2, curlen, s2.bl_tree);
-          } while (--count !== 0);
+          } while (--count2 !== 0);
         } else if (curlen !== 0) {
           if (curlen !== prevlen) {
             send_code(s2, curlen, s2.bl_tree);
-            count--;
+            count2--;
           }
           send_code(s2, REP_3_6, s2.bl_tree);
-          send_bits(s2, count - 3, 2);
-        } else if (count <= 10) {
+          send_bits(s2, count2 - 3, 2);
+        } else if (count2 <= 10) {
           send_code(s2, REPZ_3_10, s2.bl_tree);
-          send_bits(s2, count - 3, 3);
+          send_bits(s2, count2 - 3, 3);
         } else {
           send_code(s2, REPZ_11_138, s2.bl_tree);
-          send_bits(s2, count - 11, 7);
+          send_bits(s2, count2 - 11, 7);
         }
-        count = 0;
+        count2 = 0;
         prevlen = curlen;
         if (nextlen === 0) {
           max_count = 138;
@@ -26323,20 +26323,20 @@ var require_inftrees = __commonJS({
       var base = null;
       var base_index = 0;
       var end;
-      var count = new utils3.Buf16(MAXBITS + 1);
+      var count2 = new utils3.Buf16(MAXBITS + 1);
       var offs2 = new utils3.Buf16(MAXBITS + 1);
       var extra = null;
       var extra_index = 0;
       var here_bits, here_op, here_val;
       for (len2 = 0; len2 <= MAXBITS; len2++) {
-        count[len2] = 0;
+        count2[len2] = 0;
       }
       for (sym = 0; sym < codes; sym++) {
-        count[lens[lens_index + sym]]++;
+        count2[lens[lens_index + sym]]++;
       }
       root = bits4;
       for (max3 = MAXBITS; max3 >= 1; max3--) {
-        if (count[max3] !== 0) {
+        if (count2[max3] !== 0) {
           break;
         }
       }
@@ -26350,7 +26350,7 @@ var require_inftrees = __commonJS({
         return 0;
       }
       for (min2 = 1; min2 < max3; min2++) {
-        if (count[min2] !== 0) {
+        if (count2[min2] !== 0) {
           break;
         }
       }
@@ -26360,7 +26360,7 @@ var require_inftrees = __commonJS({
       left = 1;
       for (len2 = 1; len2 <= MAXBITS; len2++) {
         left <<= 1;
-        left -= count[len2];
+        left -= count2[len2];
         if (left < 0) {
           return -1;
         }
@@ -26370,7 +26370,7 @@ var require_inftrees = __commonJS({
       }
       offs2[1] = 0;
       for (len2 = 1; len2 < MAXBITS; len2++) {
-        offs2[len2 + 1] = offs2[len2] + count[len2];
+        offs2[len2 + 1] = offs2[len2] + count2[len2];
       }
       for (sym = 0; sym < codes; sym++) {
         if (lens[lens_index + sym] !== 0) {
@@ -26433,7 +26433,7 @@ var require_inftrees = __commonJS({
           huff = 0;
         }
         sym++;
-        if (--count[len2] === 0) {
+        if (--count2[len2] === 0) {
           if (len2 === max3) {
             break;
           }
@@ -26447,7 +26447,7 @@ var require_inftrees = __commonJS({
           curr = len2 - drop;
           left = 1 << curr;
           while (curr + drop < max3) {
-            left -= count[curr + drop];
+            left -= count2[curr + drop];
             if (left <= 0) {
               break;
             }
@@ -30342,1319 +30342,6 @@ var require_jszip_min = __commonJS({
   }
 });
 
-// src/pwa-update.ts
-var buildOf = (value2) => {
-  const b = value2;
-  if (!b || typeof b.version !== "string" || !/^1\.0\.0-rc\.\d+(?:\.\d+)*$/.test(b.version) || typeof b.assets !== "string" || !/^[a-f0-9]{16}$/.test(b.assets)) throw Error("\u66F4\u65B0\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059");
-  return { version: b.version, assets: b.assets };
-};
-var label = (b) => b.version.replace("1.0.0-rc.", "RC") + " (" + b.assets.slice(0, 8) + ")";
-function ask(worker, message, timeout = 15e3) {
-  return new Promise((resolve, reject) => {
-    const channel = new MessageChannel();
-    const finish = () => {
-      clearTimeout(timer);
-      channel.port1.close();
-    };
-    const timer = setTimeout(() => {
-      finish();
-      reject(Error("\u66F4\u65B0\u78BA\u8A8D\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F"));
-    }, timeout);
-    channel.port1.onmessage = (e) => {
-      finish();
-      resolve(e.data);
-    };
-    channel.port1.onmessageerror = () => {
-      finish();
-      reject(Error("\u66F4\u65B0\u60C5\u5831\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093"));
-    };
-    try {
-      worker.postMessage(message, [channel.port2]);
-    } catch (e) {
-      finish();
-      reject(e);
-    }
-  });
-}
-async function metadata(network2 = false) {
-  const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 1e4);
-  try {
-    const r = await fetch("./build.json" + (network2 ? "?bdmt-update=1" : ""), { cache: "no-store", signal: abort.signal });
-    if (!r.ok) throw Error("\u516C\u958B\u60C5\u5831\u53D6\u5F97\u5931\u6557");
-    return buildOf(await r.json());
-  } finally {
-    clearTimeout(timer);
-  }
-}
-function mountPwaUpdate(reg, prepare) {
-  const element = (id) => document.getElementById(id);
-  const panel = element("pwa-update"), summary = element("pwa-summary"), status2 = element("pwa-status");
-  const current = element("pwa-current"), latest = element("pwa-latest"), checkButton = element("pwa-check"), applyButton = element("pwa-apply");
-  const version3 = panel.dataset.release, service = navigator.serviceWorker;
-  let loaded, waiting;
-  let checking = false, applying = false, reconnectPending = false, lastCheck = 0, sequence = 0;
-  const note = (s2) => {
-    status2.textContent = s2;
-  };
-  const display = () => {
-    applyButton.hidden = !waiting;
-    applyButton.disabled = applying;
-    summary.textContent = waiting ? "\u30B7\u30B9\u30C6\u30E0\u66F4\u65B0 \xB7 \u66F4\u65B0\u6E96\u5099\u5B8C\u4E86" : "\u30B7\u30B9\u30C6\u30E0\u66F4\u65B0 \xB7 " + version3.replace("1.0.0-rc.", "RC");
-  };
-  async function refresh() {
-    if (applying) return;
-    const ticket = ++sequence, worker = reg.waiting;
-    if (!worker) {
-      waiting = void 0;
-      display();
-      if (reg.installing) note("\u66F4\u65B0\u30C7\u30FC\u30BF\u3092\u53D6\u5F97\u30FB\u691C\u8A3C\u4E2D\u2026");
-      return;
-    }
-    try {
-      const r = await ask(worker, "UPDATE_INFO");
-      if (ticket !== sequence || applying || reg.waiting !== worker) return;
-      if (!r.ok) throw Error(r.error || "\u66F4\u65B0\u60C5\u5831\u53D6\u5F97\u5931\u6557");
-      waiting = { worker, build: buildOf(r.build) };
-      latest.textContent = "\u66F4\u65B0\u6E96\u5099\u6E08\u307F\uFF1A" + label(waiting.build);
-      note("\u66F4\u65B0\u30C7\u30FC\u30BF\u53D6\u5F97\u6E08\u307F\u3002\u5927\u4F1A\u4E00\u89A7\u306B\u623B\u3063\u3066\u66F4\u65B0\u3067\u304D\u307E\u3059\u3002");
-      display();
-    } catch (e) {
-      if (ticket === sequence && !applying) {
-        waiting = void 0;
-        display();
-        note("\u66F4\u65B0\u6E96\u5099\u78BA\u8A8D\u5931\u6557\uFF1A" + String(e) + "\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
-      }
-    }
-  }
-  const watched = /* @__PURE__ */ new WeakSet();
-  function watch(worker) {
-    if (!worker || watched.has(worker)) return;
-    watched.add(worker);
-    worker.addEventListener("statechange", () => {
-      if (worker.state === "redundant" && !reg.waiting && !reg.installing) note("\u66F4\u65B0\u306E\u53D6\u5F97\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
-      void refresh();
-    });
-  }
-  reg.addEventListener("updatefound", () => {
-    watch(reg.installing);
-    if (!applying) note("\u66F4\u65B0\u30C7\u30FC\u30BF\u3092\u53D6\u5F97\u30FB\u691C\u8A3C\u4E2D\u2026");
-  });
-  watch(reg.installing);
-  watch(reg.waiting);
-  async function check2(manual = false) {
-    if (checking || applying || !manual && Date.now() - lastCheck < 3e4) return;
-    checking = true;
-    lastCheck = Date.now();
-    checkButton.disabled = true;
-    try {
-      if (!navigator.onLine) {
-        note("\u30AA\u30D5\u30E9\u30A4\u30F3\uFF1A\u6700\u65B0\u7248\u306F\u672A\u78BA\u8A8D\u3067\u3059\u3002");
-        await refresh();
-        return;
-      }
-      note("\u6700\u65B0\u7248\u3092\u78BA\u8A8D\u4E2D\u2026");
-      let remote;
-      try {
-        remote = await metadata(true);
-        latest.textContent = "\u516C\u958B\u6700\u65B0\u7248\uFF1A" + label(remote);
-      } catch {
-        latest.textContent = "\u516C\u958B\u6700\u65B0\u7248\uFF1A\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093";
-        note("\u516C\u958B\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002\u901A\u4FE1\u5FA9\u5E30\u5F8C\u306B\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
-        await refresh();
-        return;
-      }
-      await reg.update();
-      watch(reg.installing);
-      watch(reg.waiting);
-      if (!reg.waiting && !reg.installing) {
-        note(!remote ? "\u516C\u958B\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : loaded && remote.assets === loaded.assets ? "\u73FE\u5728\u306E\u7248\u306F\u6700\u65B0\u3067\u3059\u3002" : "\u516C\u958B\u60C5\u5831\u304C\u7570\u306A\u308A\u307E\u3059\u3002\u66F4\u65B0\u30C7\u30FC\u30BF\u304C\u6E96\u5099\u3055\u308C\u308B\u307E\u3067\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
-      }
-      await refresh();
-    } catch (e) {
-      note("\u66F4\u65B0\u78BA\u8A8D\u5931\u6557\uFF1A" + String(e) + "\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002");
-      await refresh();
-    } finally {
-      checking = false;
-      checkButton.disabled = false;
-      if (reconnectPending && !applying) {
-        reconnectPending = false;
-        void check2(true);
-      }
-    }
-  }
-  checkButton.onclick = () => void check2(true);
-  applyButton.onclick = async () => {
-    if (applying || !waiting) return;
-    const target = waiting;
-    applying = true;
-    checkButton.disabled = true;
-    applyButton.disabled = true;
-    let unlock;
-    let changed, timer;
-    try {
-      unlock = await prepare();
-      if (!unlock) return;
-      if (reg.waiting !== target.worker) throw Error("\u66F4\u65B0\u5BFE\u8C61\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-      note("\u914D\u5E03\u8CC7\u7523\u3092\u518D\u691C\u8A3C\u3057\u3001\u66F4\u65B0\u3092\u9069\u7528\u4E2D\u2026");
-      const activation = new Promise((resolve, reject) => {
-        changed = () => {
-          if (service.controller === target.worker || target.worker.state === "activated" && service.controller?.scriptURL === target.worker.scriptURL) resolve();
-        };
-        service.addEventListener("controllerchange", changed);
-        timer = setTimeout(() => reject(Error("\u5207\u66FF\u78BA\u8A8D\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F\u3002\u5927\u4F1A\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u305B\u305A\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044")), 45e3);
-      });
-      void activation.catch(() => {
-      });
-      const r = await ask(target.worker, { type: "ACTIVATE_VERIFIED", assets: target.build.assets }, 4e4);
-      if (!r.ok || buildOf(r.build).assets !== target.build.assets) throw Error(r.error || "\u66F4\u65B0\u306E\u9069\u7528\u306B\u5931\u6557\u3057\u307E\u3057\u305F");
-      changed?.();
-      await activation;
-      const controller = service.controller;
-      if (!controller) throw Error("\u66F4\u65B0\u5F8C\u306E\u5236\u5FA1\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093");
-      const active = await ask(controller, "UPDATE_INFO");
-      if (!active.ok || buildOf(active.build).assets !== target.build.assets) throw Error("\u66F4\u65B0\u5F8C\u306E\u7248\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      location.reload();
-    } catch (e) {
-      note("\u66F4\u65B0\u3092\u5B8C\u4E86\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(e) + "\u3002\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u305B\u305A\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
-    } finally {
-      if (changed) service.removeEventListener("controllerchange", changed);
-      if (timer) clearTimeout(timer);
-      unlock?.();
-      applying = false;
-      checkButton.disabled = false;
-      applyButton.disabled = false;
-      if (reconnectPending && !checking) {
-        reconnectPending = false;
-        void check2(true);
-      }
-    }
-  };
-  service.addEventListener("controllerchange", () => {
-    if (!applying) void refresh();
-  });
-  window.addEventListener("online", () => {
-    if (checking || applying) reconnectPending = true;
-    else void check2(true);
-  });
-  window.addEventListener("pageshow", () => void check2());
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") void check2();
-  });
-  void (async () => {
-    try {
-      const b = await metadata();
-      if (b.version === version3) {
-        loaded = b;
-        current.textContent = "\u73FE\u5728\uFF1A" + label(b);
-      }
-    } catch {
-    }
-    await refresh();
-    await check2();
-  })();
-}
-
-// src/distribution-xlsx.ts
-var import_exceljs = __toESM(require_exceljs_min(), 1);
-
-// src/distribution-label.ts
-function readableLabel(text2, width, measure, base = 9, min2 = 8) {
-  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
-  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
-  const rows = [];
-  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
-  for (const paragraph of text2.split("\n")) {
-    let rest = paragraph;
-    while (rest) {
-      const chars3 = [...rest];
-      let fit = 0;
-      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
-      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      if (fit === chars3.length) {
-        rows.push(rest);
-        break;
-      }
-      let cut = fit;
-      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
-        cut = j;
-        break;
-      }
-      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
-      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
-      rows.push(chars3.slice(0, cut).join(""));
-      rest = chars3.slice(cut).join("");
-    }
-  }
-  return { rows: rows.length ? rows : [""], size: min2 };
-}
-
-// src/distribution-league-reflow.ts
-var DEFAULT_FONT_MINIMUMS = { body: 8, number: 7 };
-function validFontMinimums(v2) {
-  if (!v2 || typeof v2 !== "object" || Array.isArray(v2)) return false;
-  const m = v2;
-  return Number.isFinite(m.body) && Number.isFinite(m.number) && m.body >= 5 && m.body <= 8 && m.number >= 5 && m.number <= 7 && Number.isInteger(m.body * 2) && Number.isInteger(m.number * 2);
-}
-function fontMinimums(v2) {
-  if (v2 === void 0) return { ...DEFAULT_FONT_MINIMUMS };
-  if (!validFontMinimums(v2)) throw Error("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF08\u672C\u65875\u301C8pt\u30FB\u8A66\u5408\u756A\u53F75\u301C7pt\uFF09");
-  return v2;
-}
-var eps = 1e-6;
-function allocateLeagueWidth(original, minimum, target) {
-  if (original.length < 2 || original.length !== minimum.length || !Number.isFinite(target) || original.some((v2, i) => !Number.isFinite(v2) || !Number.isFinite(minimum[i]) || minimum[i] <= 0 || v2 < minimum[i] - eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u5E45\u304C\u4E0D\u6B63\u3067\u3059");
-  const min2 = minimum.reduce((a, b) => a + b, 0), total = original.reduce((a, b) => a + b, 0);
-  if (target < min2 - eps) throw Error("\u5F97\u70B9\u6B04\u30FB\u6587\u5B57\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  const result2 = [...original];
-  if (target >= total) {
-    result2[0] += target - total;
-    return result2;
-  }
-  let remaining = total - target;
-  const first = Math.min(remaining, Math.max(0, result2[0] - minimum[0]));
-  result2[0] -= first;
-  remaining -= first;
-  if (remaining > eps) {
-    const capacity = original.slice(1).reduce((n2, w, i) => n2 + Math.max(0, w - minimum[i + 1]), 0);
-    if (capacity + eps < remaining) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-    for (let i = 1; i < result2.length; i++) result2[i] -= remaining * Math.max(0, original[i] - minimum[i]) / capacity;
-  }
-  return result2;
-}
-function wrapLeagueIdentity(names, club, innerWidth, measure, size, mode = "auto", minSize = 8) {
-  if (!names.length || !Number.isFinite(innerWidth) || innerWidth <= 0 || !Number.isFinite(size) || !Number.isFinite(minSize) || minSize < 5 || size < minSize) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6587\u5B57\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
-  const affiliation = club ? "(" + club + ")" : "";
-  const wrap2 = (text2) => readableLabel(text2, innerWidth, measure, size, size).rows;
-  let groups = [...names];
-  if (affiliation) {
-    const combined = names.length === 1 ? names[0] + affiliation : "";
-    if (mode === "auto" && combined && measure(combined, size) <= innerWidth) groups = [combined];
-    else groups.push(affiliation);
-  }
-  const rows = groups.flatMap(wrap2);
-  if (rows.some((row) => measure(row, size) > innerWidth + eps)) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-  return { rows, size, height: rows.length * (size + 2) };
-}
-function columnGeometry(source, bodyFactor = 1, numberFactor = 1) {
-  const data2 = source.leagueReflow, glyph2 = Math.max(1, ...Object.values(data2.glyphWidths));
-  const nameMin = Math.min(data2.nameWidth, Math.max(32, 48 * bodyFactor, glyph2 * 9 * bodyFactor * 1.04 + 6));
-  const original = data2.columnWidths ?? [data2.nameWidth, source.width - data2.nameWidth];
-  const minimum = [nameMin, ...(data2.minimumWidths ?? original).slice(1)];
-  if (data2.columnMetrics && bodyFactor < 1 || data2.columnMetrics && numberFactor < 1) {
-    for (let i = 1; i < original.length; i++) {
-      const m = data2.columnMetrics[i];
-      if (!m) throw Error("\u5217\u5E45\u8A08\u6E2C\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
-      minimum[i] = Math.min(original[i], Math.max(m.floor, m.pdfBody * bodyFactor + 6, m.pdfNumber * numberFactor + 6, (m.excelBody * bodyFactor + 3) / 0.86, (m.excelNumber * numberFactor + 3) / 0.86));
-    }
-    const n2 = data2.opponentCount ?? 0;
-    if (n2) {
-      const w = Math.max(...minimum.slice(1, n2 + 1));
-      for (let i = 1; i <= n2; i++) minimum[i] = Math.min(original[i], w);
-    }
-  }
-  if (original.length !== minimum.length || Math.abs(original[0] - data2.nameWidth) > eps || Math.abs(original.reduce((a, b) => a + b, 0) - source.width) > eps) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  return { original, minimum };
-}
-function leagueMinimumWidth(source, settings) {
-  const floor = fontMinimums(settings);
-  return columnGeometry({ ...source, height: 0 }, floor.body / 8, floor.number / 7).minimum.reduce((a, b) => a + b, 0);
-}
-function chooseFontFactors(source, target, settings) {
-  const floor = fontMinimums(settings), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
-  if (target >= sum2(1) - eps) return { body: 1, number: 1 };
-  let low = 0, high = 1;
-  for (let i = 0; i < 32; i++) {
-    const mid2 = (low + high) / 2;
-    if (sum2(mid2) <= target + eps) low = mid2;
-    else high = mid2;
-  }
-  return { body: floor.body / 8 + (1 - floor.body / 8) * low, number: floor.number / 7 + (1 - floor.number / 7) * low };
-}
-function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings) {
-  const { leagueReflow: data2 } = source;
-  if (mode !== "auto" && mode !== "separate") throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  if (!data2.rows.length || data2.rows[0].top !== 0 || Math.abs(data2.rows.at(-1).bottom - source.height) > eps || data2.rows.some((r, i) => r.bottom <= r.top || i > 0 && Math.abs(r.top - data2.rows[i - 1].bottom) > eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u884C\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  const factors = chooseFontFactors(source, targetWidth, settings);
-  const { original, minimum } = columnGeometry(source, factors.body, factors.number), widths = allocateLeagueWidth(original, minimum, targetWidth), nameWidth = widths[0];
-  const edges = (ws) => ws.reduce((a, v2) => [...a, a.at(-1) + v2], [0]);
-  const oldEdges = edges(original), newEdges = edges(widths);
-  const measure = (text2, size) => [...text2].reduce((n2, c) => n2 + (c === "\n" ? 0 : Math.max((data2.glyphWidths[c] ?? 1.2) * 1.04, /^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * size), 0);
-  const rows = data2.rows.map((row) => {
-    const wrapped = wrapLeagueIdentity(row.names, row.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings).body);
-    return { old: row, wrapped, minHeight: Math.max(row.bottom - row.top, Math.max(wrapped.height + 8, wrapped.rows.length * wrapped.size * 1.32 + 4)), top: 0, bottom: 0 };
-  });
-  const naturalHeight = rows.reduce((n2, r) => n2 + r.minHeight, 0);
-  const height = targetHeight ?? naturalHeight;
-  if (!Number.isFinite(height) || height < naturalHeight - eps || height > 4e3) throw Error("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044");
-  let cursor = 0;
-  for (const row of rows) {
-    row.top = cursor;
-    cursor += row.minHeight + (height - naturalHeight) / rows.length;
-    row.bottom = cursor;
-  }
-  return { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors };
-}
-function leagueNaturalHeight(source, targetWidth, mode = "auto", settings) {
-  return leagueGeometry(source, targetWidth, mode, void 0, settings).naturalHeight;
-}
-function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings) {
-  const { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings);
-  const data2 = source.leagueReflow;
-  const findRow = (y) => rows.find((r) => y >= r.old.top - eps && y < r.old.bottom - eps) ?? rows.at(-1);
-  const mapY = (y) => {
-    const row = findRow(y);
-    return row.top + (y - row.old.top) * (row.bottom - row.top) / (row.old.bottom - row.old.top);
-  };
-  const col = (x) => Math.max(0, oldEdges.findIndex((left, i) => i < original.length && x >= left - eps && x < oldEdges[i + 1] - eps));
-  const moveX = (x) => {
-    if (Math.abs(x - source.width) < eps) return targetWidth;
-    const i = col(x);
-    return newEdges[i] + (x - oldEdges[i]) * widths[i] / original[i];
-  };
-  const textX = (mark) => {
-    const i = col(mark.x), offset2 = mark.x - oldEdges[i];
-    if (Math.abs(widths[i] - original[i]) < eps) return newEdges[i] + offset2;
-    const textWidth = [...mark.text].reduce((n2, c) => n2 + (data2.glyphWidths[c] ?? 1.2) * mark.size, 0);
-    const centered = rows[0].old.bottom > mark.y - mark.size / 2 || i >= original.length - 2 || mark.text === "\u2014";
-    const preferred = centered ? (widths[i] - textWidth) / 2 : offset2;
-    return newEdges[i] + Math.max(3, Math.min(preferred, widths[i] - textWidth - 3));
-  };
-  const marks = [];
-  for (const mark of source.marks) {
-    if (mark.kind === "text") {
-      if (mark.x < data2.nameWidth - eps) continue;
-      const row = findRow(mark.y - mark.size / 2), area = mark.excelTextArea;
-      const size = mark.size * (mark.size < 8 ? factors.number : factors.body);
-      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings).number : fontMinimums(settings).body, x: textX({ ...mark, size }), y: mark.y + row.top - row.old.top, ...area ? { excelTextArea: { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y: mapY(area.y), height: mapY(area.y + area.height) - mapY(area.y) } } : {} });
-    } else marks.push({ ...mark, x: moveX(mark.x), x2: moveX(mark.x2), y: mapY(mark.y), y2: mapY(mark.y2) });
-  }
-  for (const row of rows) {
-    const { rows: wrapped, size, height: labelHeight } = row.wrapped;
-    const top = row.top + (row.bottom - row.top - labelHeight) / 2;
-    wrapped.forEach((text2, i) => marks.push({ kind: "text", text: text2, size, minimumFontPt: fontMinimums(settings).body, x: row.old.header ? (nameWidth - measure(text2, size)) / 2 : 3, y: top + i * (size + 2) + size }));
-  }
-  const areas = (list) => list?.map((area) => {
-    const row = findRow(area.y), y = area.y + row.top - row.old.top;
-    return { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y, height: row.bottom - y };
-  });
-  return { width: targetWidth, height, naturalHeight, nameWidth, columnWidths: widths, marks, resultAreas: areas(source.resultAreas), excelScoreAreas: areas(source.excelScoreAreas), rowBounds: rows.map(({ top, bottom }) => ({ top, bottom })) };
-}
-
-// src/distribution-bracket-fit.ts
-var eps2 = 1e-6;
-function buildBracketFit(width, height, edge, top, marks, areas, measure) {
-  const texts = marks.flatMap((m, index) => m.kind === "text" ? [{ index, x: m.x, y: m.y, size: m.size, width: measure(m.text, m.size), excelWidth: [...m.text].reduce((n2, c) => n2 + (/^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * m.size, 0), number: m.matchNumber ?? (m.y >= top && m.size === 8), area: m.excelTextArea, align: m.excelTextArea?.align }] : []);
-  return { width, height, edge, top, texts, areas: structuredClone(areas), segments: marks.filter((m) => m.kind === "line") };
-}
-function axis(total, spans, breaks) {
-  const e = [...new Set([0, total, ...breaks, ...spans.flatMap((s2) => [s2.a, s2.b])].filter((v2) => v2 >= -eps2 && v2 <= total + eps2).map((v2) => Math.abs(v2 - total) < eps2 ? total : Math.abs(v2) < eps2 ? 0 : Math.max(0, Math.min(total, Math.round(v2 * 1e6) / 1e6))))].sort((a, b) => a - b);
-  const lengths2 = e.slice(1).map((v2, i) => v2 - e[i]), min2 = lengths2.map((v2) => Math.min(v2, 0.35));
-  for (const s2 of spans) {
-    const size = s2.b - s2.a;
-    if (size <= eps2) continue;
-    const required = Math.min(size, s2.need);
-    for (let i = 0; i < lengths2.length; i++) if (e[i] >= s2.a - eps2 && e[i + 1] <= s2.b + eps2) min2[i] = Math.max(min2[i], required * lengths2[i] / size);
-  }
-  return { total, e, lengths: lengths2, min: min2, minimum: min2.reduce((a, b) => a + b, 0) };
-}
-function metrics(data2, settings, fraction = 1) {
-  const floor = fontMinimums(settings), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
-  const factor = (t2) => t2.number ? number : Math.max(floor.body / t2.size, body);
-  const xs = [], ys = [];
-  for (const t2 of data2.texts) {
-    const sf = factor(t2), a = t2.area;
-    if (a) {
-      xs.push({ a: a.x, b: a.x + a.width, need: Math.max(t2.width * sf + 4, (t2.excelWidth * sf + 3) / 0.86) });
-      ys.push({ a: a.y, b: a.y + a.height, need: Math.max(1, t2.size * sf + 2) });
-    } else {
-      xs.push({ a: t2.x, b: Math.min(data2.width, t2.x + t2.width + 4), need: t2.width * sf + 4 });
-      ys.push({ a: Math.max(0, t2.y - t2.size), b: Math.min(data2.height, t2.y + 2), need: t2.size * sf + 2 });
-    }
-  }
-  const groups = /* @__PURE__ */ new Map();
-  for (const t2 of data2.texts) if (t2.area) {
-    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
-    const list = groups.get(k) ?? [];
-    list.push(t2);
-    groups.set(k, list);
-  }
-  for (const list of groups.values()) {
-    const a = list[0].area;
-    ys.push({ a: a.y, b: a.y + a.height, need: list.reduce((n2, t2) => n2 + t2.size * factor(t2) + 2, 0) });
-  }
-  for (const a of data2.areas) {
-    xs.push({ a: a.x, b: a.x + a.width, need: Math.min(a.width, 28.35) });
-    ys.push({ a: a.y, b: a.y + a.height, need: Math.min(a.height, 11.34) });
-  }
-  for (const l of data2.segments) {
-    if (Math.abs(l.y - l.y2) < eps2 && Math.abs(l.x - l.x2) > eps2) xs.push({ a: Math.min(l.x, l.x2), b: Math.max(l.x, l.x2), need: Math.min(8, Math.abs(l.x - l.x2)) });
-    if (Math.abs(l.x - l.x2) < eps2 && Math.abs(l.y - l.y2) > eps2) ys.push({ a: Math.min(l.y, l.y2), b: Math.max(l.y, l.y2), need: Math.min(8, Math.abs(l.y - l.y2)) });
-  }
-  for (const side of [0, 1]) {
-    const players = [...groups.values()].filter((g) => side === 0 ? g[0].area.x < data2.edge : g[0].area.x >= data2.width - data2.edge).map((g) => g[0].area).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < players.length; i++) {
-      const a = players[i - 1], b = players[i], end = a.y + a.height;
-      if (b.y > end + eps2) ys.push({ a: end, b: b.y, need: Math.min(3, b.y - end) });
-    }
-  }
-  return { x: axis(data2.width, xs, [data2.edge, data2.width - data2.edge]), y: axis(data2.height, ys, [data2.top]), factor, floor };
-}
-function allocate(a, target) {
-  if (!Number.isFinite(target) || target < a.minimum - eps2) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  const spare = a.total - a.minimum;
-  const next = [0];
-  a.lengths.forEach((v2, i) => next.push(next.at(-1) + (target >= a.total ? v2 * target / a.total : spare > eps2 ? a.min[i] + (v2 - a.min[i]) * (target - a.minimum) / spare : v2)));
-  return (v2) => {
-    if (v2 <= 0) return v2;
-    if (v2 >= a.total - eps2) return target + (v2 - a.total);
-    const i = a.e.findIndex((x, j) => j < a.lengths.length && v2 >= x - eps2 && v2 < a.e[j + 1] - eps2);
-    if (i < 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
-    return next[i] + (v2 - a.e[i]) * (next[i + 1] - next[i]) / a.lengths[i];
-  };
-}
-function bracketFitLimits(data2, settings) {
-  const m = metrics(data2, settings, 0);
-  return { width: m.x.minimum, height: m.y.minimum };
-}
-function bracketFitGeometry(data2, width, height, settings) {
-  const valid = (m2) => width >= m2.x.minimum - eps2 && height >= m2.y.minimum - eps2;
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  let m = metrics(data2, settings, 1);
-  if (!valid(m)) {
-    let lo = 0, hi = 1;
-    for (let i = 0; i < 32; i++) {
-      const mid2 = (lo + hi) / 2;
-      if (valid(metrics(data2, settings, mid2))) lo = mid2;
-      else hi = mid2;
-    }
-    m = metrics(data2, settings, lo);
-  }
-  return { x: allocate(m.x, width), y: allocate(m.y, height), factor: m.factor, floor: m.floor };
-}
-function resizeBracket(data2, marks, width, height, settings) {
-  const g = bracketFitGeometry(data2, width, height, settings), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
-  const area = (a) => ({ ...a, x: g.x(a.x), y: g.y(a.y), width: g.x(a.x + a.width) - g.x(a.x), height: g.y(a.y + a.height) - g.y(a.y) });
-  const groups = /* @__PURE__ */ new Map();
-  for (const t2 of data2.texts) if (t2.area) {
-    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
-    const list = groups.get(k) ?? [];
-    list.push(t2);
-    groups.set(k, list);
-  }
-  const baselines = /* @__PURE__ */ new Map();
-  for (const list of groups.values()) {
-    list.sort((a2, b) => a2.y - b.y);
-    const a = area(list[0].area), heights = list.map((t2) => t2.size * g.factor(t2)), block = heights.reduce((n2, h) => n2 + h + 2, 0);
-    let y = a.y + (a.height - block) / 2;
-    for (const [i, t2] of list.entries()) {
-      baselines.set(t2.index, y + heights[i]);
-      y += heights[i] + 2;
-    }
-  }
-  const out = marks.map((m, i) => {
-    if (m.kind === "line") return { ...m, x: g.x(m.x), y: g.y(m.y), x2: g.x(m.x2), y2: g.y(m.y2) };
-    const t2 = byIndex.get(i);
-    const sf = g.factor(t2), size = m.size * sf, a = m.excelTextArea;
-    const mapped = a ? area(a) : void 0;
-    const spare = mapped ? mapped.width - t2.width * sf : 0;
-    const x = mapped ? a.align === "right" ? mapped.x + Math.max(0, spare - Math.min(2, spare / 2)) : a.align === "center" ? mapped.x + spare / 2 : mapped.x + Math.min(2, Math.max(0, spare / 2)) : g.x(m.x);
-    return { ...m, x, y: baselines.get(i) ?? g.y(m.y), size, minimumFontPt: t2.number ? g.floor.number : g.floor.body, ...mapped ? { excelTextArea: mapped } : {} };
-  });
-  return { marks: out, resultAreas: data2.areas.map(area) };
-}
-
-// src/distribution-timetable-fit.ts
-var eps3 = 1e-6;
-function buildTimetableFit(width, height, marks) {
-  const cells = marks.filter((m) => m.kind === "rect").map((m) => ({ x: m.x, y: m.y, width: m.width, height: m.height, labels: [] }));
-  const top = Math.min(...cells.map((c) => c.y));
-  if (!cells.length || !Number.isFinite(top)) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u30BB\u30EB\u304C\u3042\u308A\u307E\u305B\u3093");
-  const caption = { x: 0, y: 0, width, height: top, labels: [], caption: true };
-  cells.unshift(caption);
-  for (const [index, m] of marks.entries()) if (m.kind === "text") {
-    const y = m.y - m.size / 2;
-    const c = cells.find((c2) => m.x >= c2.x - eps3 && m.x < c2.x + c2.width - eps3 && y >= c2.y - eps3 && y < c2.y + c2.height - eps3);
-    if (!c || !Number.isFinite(m.textWidth) || m.textWidth < 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u8A08\u6E2C\u304C\u4E0D\u6B63\u3067\u3059");
-    const excelWidth = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
-    c.labels.push({ index, size: m.size, width: m.textWidth, excelWidth, number: !!m.matchNumber });
-  }
-  return { width, height, cells };
-}
-function constraints(data2, factors, axis2) {
-  const total = axis2 === "x" ? data2.width : data2.height;
-  const start = (c) => axis2 === "x" ? c.x : c.y, span = (c) => axis2 === "x" ? c.width : c.height;
-  const edges = [.../* @__PURE__ */ new Set([0, total, ...data2.cells.flatMap((c) => [start(c), start(c) + span(c)]).map((v2) => Math.abs(v2 - total) < eps3 ? total : Math.abs(v2) < eps3 ? 0 : Math.round(v2 * 1e6) / 1e6)])].sort((a, b) => a - b);
-  const original = edges.slice(1).map((v2, i) => v2 - edges[i]), minimum = original.map((v2) => Math.min(v2, axis2 === "x" ? 8 : 6));
-  const factor = (l) => l.number ? factors.number : Math.max(factors.body, 8 * factors.body / l.size);
-  for (const c of data2.cells) {
-    const from = start(c), to = from + span(c), labels = c.labels;
-    const need = axis2 === "x" ? Math.max(c.caption ? 0 : 12, ...labels.map((l) => Math.max(l.width * factor(l) + 6, (l.excelWidth * factor(l) + 3) / 0.86))) : Math.max(c.caption ? 0 : 12, labels.reduce((n2, l) => n2 + l.size * factor(l) * 1.32, 0) + 6);
-    const required = Math.min(span(c), need);
-    for (let i = 0; i < original.length; i++) if (edges[i] >= from - eps3 && edges[i + 1] <= to + eps3) {
-      minimum[i] = Math.max(minimum[i], required * original[i] / span(c));
-    }
-  }
-  return { edges, original, minimum, min: minimum.reduce((a, b) => a + b, 0), total };
-}
-function timetableFitLimits(data2, settings) {
-  const floor = fontMinimums(settings), factors = { body: floor.body / 8, number: floor.number / 8 };
-  return { width: constraints(data2, factors, "x").min, height: constraints(data2, factors, "y").min };
-}
-function allocate2(c, target) {
-  if (!Number.isFinite(target) || target < c.min - eps3) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  const capacity = c.total - c.min;
-  const widths = c.original.map((v2, i) => target >= c.total ? v2 * target / c.total : capacity > eps3 ? c.minimum[i] + (v2 - c.minimum[i]) * (target - c.min) / capacity : v2);
-  const next = [0];
-  for (const w of widths) next.push(next.at(-1) + w);
-  return (v2) => {
-    if (Math.abs(v2 - c.total) < eps3) return target;
-    const i = c.edges.findIndex((e, j) => j < c.original.length && v2 >= e - eps3 && v2 < c.edges[j + 1] - eps3);
-    if (i < 0) throw Error("\u30BB\u30EB\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
-    return next[i] + (v2 - c.edges[i]) * widths[i] / c.original[i];
-  };
-}
-function timetableFitGeometry(data2, width, height, settings) {
-  const floor = fontMinimums(settings), fits = (n2) => {
-    const factors = { body: floor.body / 8 + (1 - floor.body / 8) * n2, number: floor.number / 8 + (1 - floor.number / 8) * n2 };
-    return { factors, x: constraints(data2, factors, "x"), y: constraints(data2, factors, "y") };
-  };
-  const valid = (g2) => width >= g2.x.min - eps3 && height >= g2.y.min - eps3;
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(fits(0))) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  let g = fits(1);
-  if (!valid(g)) {
-    let low = 0, high = 1;
-    for (let i = 0; i < 32; i++) {
-      const mid2 = (low + high) / 2;
-      if (valid(fits(mid2))) low = mid2;
-      else high = mid2;
-    }
-    g = fits(low);
-  }
-  return { x: allocate2(g.x, width), y: allocate2(g.y, height), factors: g.factors, floor };
-}
-function resizeTimetable(data2, marks, width, height, settings) {
-  const g = timetableFitGeometry(data2, width, height, settings);
-  const labels = /* @__PURE__ */ new Map();
-  for (const c of data2.cells) {
-    const left = g.x(c.x), right = g.x(c.x + c.width), top = g.y(c.y), bottom = g.y(c.y + c.height);
-    const ordered2 = [...c.labels].sort((a, b) => marks[a.index].y - marks[b.index].y);
-    const sizes = ordered2.map((l) => l.size * (l.number ? g.factors.number : g.factors.body));
-    const block = sizes.reduce((n2, s2) => n2 + s2 + 2, 0);
-    let cursor = top + (bottom - top - block) / 2;
-    for (const [i, l] of ordered2.entries()) {
-      const size = sizes[i], factor = l.number ? g.factors.number : g.factors.body;
-      labels.set(l.index, { x: c.caption ? left + Math.min(3, (right - left - l.width * factor) / 2) : left + (right - left - l.width * factor) / 2, y: cursor + size, size, minimumFontPt: l.number ? g.floor.number : g.floor.body });
-      cursor += size + 2;
-    }
-  }
-  return marks.map((m, i) => m.kind === "rect" ? { ...m, x: g.x(m.x), y: g.y(m.y), width: g.x(m.x + m.width) - g.x(m.x), height: g.y(m.y + m.height) - g.y(m.y) } : { ...m, ...labels.get(i) });
-}
-
-// src/distribution-editor.ts
-var mmToPt = (mm) => mm * 72 / 25.4;
-var ptToMm = (pt) => pt * 25.4 / 72;
-var eps4 = 1e-6;
-var finite = (...ns) => ns.every(Number.isFinite);
-var copy = structuredClone;
-var assert = (ok, msg) => {
-  if (!ok) throw Error(msg);
-};
-var verticalScale = (a) => a.scaleY ?? a.scale;
-var fontScale = (a) => Math.min(a.scale, verticalScale(a));
-function validateLayout(layout, items) {
-  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
-  if (byId.size !== items.length) errors.push("duplicate source item");
-  if (!layout.pages.length) errors.push("no pages");
-  for (const [index, p] of layout.pages.entries()) {
-    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
-      errors.push("invalid page " + index);
-      continue;
-    }
-    const bottom = p.height - 24 - mmToPt(p.blankMm);
-    if (bottom <= p.top) errors.push("no printable space " + index);
-    for (const a of p.items) {
-      const source = byId.get(a.id);
-      if (!source) {
-        errors.push("unknown item " + a.id);
-        continue;
-      }
-      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
-      seen.add(a.id);
-      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
-        errors.push("invalid geometry " + a.id);
-        continue;
-      }
-      if (a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) {
-        errors.push("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-        continue;
-      }
-      const floor = fontMinimums(a.fontMinimums), w = source.width * a.scale, h = source.height * verticalScale(a);
-      if (a.x < 24 - eps4 || a.y < p.top - eps4 || a.x + w > p.width - 24 + eps4 || a.y + h > bottom + eps4) errors.push("outside printable bounds " + a.id);
-      if (a.bracketFit !== void 0) {
-        if (a.bracketFit !== true || !source.bracketFit || a.timetableFit !== void 0 || a.leagueWrap !== void 0) {
-          errors.push("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-          continue;
-        }
-        try {
-          bracketFitGeometry(source.bracketFit, w, h, a.fontMinimums);
-        } catch (e) {
-          errors.push(String(e) + " " + a.id);
-        }
-      } else if (a.timetableFit !== void 0) {
-        if (a.timetableFit !== true || !source.timetableFit || a.leagueWrap !== void 0) {
-          errors.push("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-          continue;
-        }
-        try {
-          timetableFitGeometry(source.timetableFit, w, h, a.fontMinimums);
-        } catch (e) {
-          errors.push(String(e) + " " + a.id);
-        }
-      } else if (a.leagueWrap !== void 0) {
-        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
-        if (!source.leagueReflow || !["auto", "separate"].includes(a.leagueWrap)) {
-          errors.push("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-          continue;
-        }
-        try {
-          const minHeight = leagueNaturalHeight({ width: source.width, height: source.height, leagueReflow: source.leagueReflow }, w, a.leagueWrap, a.fontMinimums);
-          if (h < minHeight - eps4) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
-        } catch (e) {
-          errors.push(String(e) + " " + a.id);
-        }
-      } else {
-        if (source.bodyPt * fontScale(a) < floor.body - eps4 || source.numberPt * fontScale(a) < floor.number - eps4) errors.push("font too small " + a.id);
-        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
-      }
-    }
-    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
-      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
-      if (!sa || !sb) continue;
-      if (a.x < b.x + sb.width * b.scale - eps4 && b.x < a.x + sa.width * a.scale - eps4 && a.y < b.y + sb.height * verticalScale(b) - eps4 && b.y < a.y + sa.height * verticalScale(a) - eps4) errors.push("overlap " + a.id + " " + b.id);
-    }
-  }
-  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
-  return errors;
-}
-function clampPlacement(p, x, y, w, h) {
-  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
-  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps4 || bottom < p.top - eps4) return void 0;
-  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
-}
-function createEditor(initial, items) {
-  const source = copy(items), original = copy(initial), past = [], future = [];
-  let current = copy(original);
-  const check2 = (next) => validateLayout(next, source);
-  const commit = (next) => {
-    const errors = check2(next);
-    if (errors.length) return { ok: false, errors };
-    past.push(copy(current));
-    if (past.length > 100) past.shift();
-    current = copy(next);
-    future.length = 0;
-    return { ok: true, errors: [] };
-  };
-  const apply3 = (fn) => {
-    const next = copy(current);
-    fn(next);
-    return commit(next);
-  };
-  const locate = (state, id) => {
-    for (const [index, p] of state.pages.entries()) {
-      const item = p.items.find((a) => a.id === id);
-      if (item) return { item, index, p };
-    }
-    throw Error("unknown item " + id);
-  };
-  return {
-    state: () => copy(current),
-    errors: () => check2(current),
-    // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings, timetableFit, bracketFit) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
-        p.items = p.items.filter((a) => a.id !== id);
-        const scale2 = mmToPt(widthMm) / s2.width;
-        let sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
-        if (leagueWrap) {
-          assert(s2.leagueReflow, "\u30EA\u30FC\u30B0\u8868\u4EE5\u5916\u306F\u81EA\u52D5\u6539\u884C\u3067\u304D\u307E\u305B\u3093");
-          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings ?? item.fontMinimums);
-          if (heightMm === void 0) sy2 = natural / s2.height;
-        }
-        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
-        const selected2 = fontMinimums(settings ?? item.fontMinimums);
-        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, timetableFit: _oldFit, bracketFit: _oldBracket, ...rest } = item;
-        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps4 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...timetableFit ? { timetableFit } : {}, ...bracketFit ? { bracketFit } : {}, ...selected2.body !== 8 || selected2.number !== 7 ? { fontMinimums: { ...selected2 } } : {} });
-        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
-      });
-    },
-    move(id, page2, xMm, yMm) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p } = locate(next, id);
-        p.items = p.items.filter((a) => a.id !== id);
-        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
-      });
-    },
-    moveClamped(id, page2, x, y, removeEmpty = false) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
-        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
-        assert(pos, "outside printable bounds " + id);
-        p.items = p.items.filter((a) => a.id !== id);
-        target.items.push({ ...item, ...pos });
-        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
-      });
-    },
-    arrange(ids, action, dx = 0, dy = 0, destination) {
-      return apply3((next) => {
-        const unique = [...new Set(ids)];
-        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        const boxes = unique.map((id) => {
-          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
-          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
-        });
-        const page2 = boxes[0].index;
-        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
-        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
-        const horizontal2 = ["left", "right", "center", "space-x"].includes(action);
-        const pos = horizontal2 ? "x" : "y", dimension = horizontal2 ? "w" : "h";
-        if (action === "move") {
-          const target = next.pages[destination ?? page2];
-          assert(target, "unknown page");
-          for (const b of boxes) {
-            b.item.x += dx;
-            b.item.y += dy;
-          }
-          const start = next.pages[page2];
-          if (target !== start) {
-            start.items = start.items.filter((i) => !unique.includes(i.id));
-            target.items.push(...boxes.map((b) => b.item));
-          }
-        } else if (action === "space-x" || action === "space-y") {
-          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
-          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
-          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
-          let cursor = start;
-          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
-            b.item[pos] = cursor;
-            cursor += b[dimension] + gap;
-          }
-        } else {
-          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
-          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
-          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
-        }
-      });
-    },
-    movePage(from, to) {
-      return apply3((next) => {
-        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
-        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
-      });
-    },
-    insertPage(template, at) {
-      return apply3((next) => {
-        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
-        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
-      });
-    },
-    resize(id, widthMm) {
-      return apply3((next) => {
-        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
-        item.scale = mmToPt(widthMm) / s2.width;
-        delete item.scaleY;
-        delete item.leagueWrap;
-        delete item.timetableFit;
-        delete item.bracketFit;
-      });
-    },
-    blank(page2, mm) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        next.pages[page2].blankMm = mm;
-      });
-    },
-    addPage(templateIndex = 0) {
-      return apply3((next) => {
-        assert(next.pages[templateIndex], "unknown page");
-        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
-      });
-    },
-    removePage(page2) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        assert(!next.pages[page2].items.length, "page is not empty");
-        next.pages.splice(page2, 1);
-      });
-    },
-    undo() {
-      if (!past.length) return false;
-      future.push(copy(current));
-      current = past.pop();
-      return true;
-    },
-    redo() {
-      if (!future.length) return false;
-      past.push(copy(current));
-      current = future.pop();
-      return true;
-    },
-    reset() {
-      return commit(original);
-    },
-    restore(layout) {
-      return commit(layout);
-    }
-  };
-}
-function placeItems(page2, remaining, byId, existing = []) {
-  const placed = [...existing];
-  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
-  for (const item of remaining) {
-    const source = byId.get(item.id);
-    const w = source.width * item.scale, h = source.height * verticalScale(item);
-    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
-    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
-    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
-    const last2 = placed.at(-1);
-    let position;
-    for (const y of ys) {
-      if (y + h > bottom + eps4) break;
-      if (existing.length && last2 && y < last2.y - eps4) continue;
-      for (const x of xs) {
-        if (x + w > page2.width - 24 + eps4) break;
-        if (existing.length && last2 && Math.abs(y - last2.y) < eps4 && x < last2.x - eps4) continue;
-        if (boxes.every((b) => x + w + gap <= b.x + eps4 || b.right + gap <= x + eps4 || y + h + gap <= b.y + eps4 || b.bottom + gap <= y + eps4)) {
-          position = { x, y };
-          break;
-        }
-      }
-      if (position) break;
-    }
-    if (!position) return void 0;
-    placed.push({ ...item, ...position });
-  }
-  return placed;
-}
-function compactEditorLayout(layout, sources) {
-  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
-  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
-  return validateLayout(result2, sources).length ? layout : result2;
-}
-function aggregateEditorLayout(layout, sources) {
-  if (validateLayout(layout, sources).length) return layout;
-  const result2 = copy(layout);
-  const byId = new Map(sources.map((s2) => [s2.id, s2]));
-  const series = (page2) => {
-    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
-    return first && page2.items.every(({ id }) => {
-      const source = byId.get(id);
-      return !source.dedicated && source.series === first;
-    }) ? first : void 0;
-  };
-  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
-  const pages = [];
-  for (const page2 of result2.pages) {
-    const target = pages.at(-1), key4 = series(page2);
-    const merged = target && key4 && key4 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
-    if (target && merged) target.items = merged;
-    else pages.push(page2);
-  }
-  return validateLayout({ pages }, sources).length ? layout : { pages };
-}
-
-// src/distribution-editor-adapter.ts
-var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
-function drawEditorInput(reports, sheets2, top) {
-  const items = reports.map((r) => {
-    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
-    return {
-      id: r.id,
-      series: JSON.stringify([r.eventId, r.stageId]),
-      dedicated: r.dedicated,
-      width: r.width,
-      height: r.height,
-      numberPt: min(sizes, r.fontSize),
-      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
-      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
-      marks: structuredClone(r.marks),
-      resultAreas: structuredClone(r.resultAreas),
-      excelScoreAreas: structuredClone(r.excelScoreAreas),
-      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {},
-      ...r.bracketFit ? { bracketFit: structuredClone(r.bracketFit) } : {}
-    };
-  });
-  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
-}
-function timetableEditorInput(plan2, previews) {
-  const items = [], pages = [];
-  for (const [i, p] of plan2.pages.entries()) {
-    const top = p.top - 18, id = "timetable-page-" + p.number;
-    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
-    const last2 = p.rows.at(-1);
-    if (!last2) throw Error("empty timetable page");
-    const local = marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top }));
-    const width = p.width - 48, height = last2.y + last2.height - top;
-    items.push({ id, width, height, bodyPt: 8, numberPt: 8, marks: local, timetableFit: buildTimetableFit(width, height, local), day: p.day, section: p.section });
-    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
-  }
-  return { items, layout: { pages } };
-}
-function reflowed(item, placement) {
-  if (!placement.leagueWrap) return void 0;
-  if (!item.leagueReflow || item.width === void 0 || item.height === void 0 || item.marks.some((m) => m.kind === "rect")) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u81EA\u52D5\u6539\u884C\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093");
-  return reflowLeagueTable({ width: item.width, height: item.height, leagueReflow: item.leagueReflow, marks: item.marks, resultAreas: item.resultAreas, excelScoreAreas: item.excelScoreAreas }, item.width * placement.scale, placement.leagueWrap, item.height * verticalScale(placement), placement.fontMinimums);
-}
-function transformAreas(item, placement, kind) {
-  if (placement.bracketFit && item.bracketFit && item.width !== void 0 && item.height !== void 0) {
-    const b = resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums);
-    return (kind === "resultAreas" ? b.resultAreas : []).map((a) => ({ ...a, x: a.x + placement.x, y: a.y + placement.y }));
-  }
-  const r = reflowed(item, placement), s2 = r ? 1 : placement.scale, sy2 = r ? 1 : verticalScale(placement);
-  return ((r ? r[kind] : item[kind]) ?? []).map((a) => ({ x: placement.x + a.x * s2, y: placement.y + a.y * sy2, width: a.width * s2, height: a.height * sy2 }));
-}
-function transformMarks(item, placement) {
-  if (placement.bracketFit) {
-    if (!item.bracketFit || item.width === void 0 || item.height === void 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
-    return transformMarks({ marks: resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums).marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
-  }
-  if (placement.timetableFit) {
-    if (!item.timetableFit || item.width === void 0 || item.height === void 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
-    return transformMarks({ marks: resizeTimetable(item.timetableFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums) }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
-  }
-  const r = reflowed(item, placement);
-  if (r) return transformMarks({ marks: r.marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
-  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
-  return item.marks.map((m) => {
-    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
-    if (m.kind === "text") {
-      const area = "excelTextArea" in m ? m.excelTextArea : void 0;
-      return { ...m, ...base, size: m.size * sf, ...placement.fontMinimums ? { minimumFontPt: m.size < 8 ? fontMinimums(placement.fontMinimums).number : fontMinimums(placement.fontMinimums).body } : {}, ...area ? { excelTextArea: { ...area, x: placement.x + area.x * s2, y: placement.y + area.y * sy2, width: area.width * s2, height: area.height * sy2 } } : {} };
-    }
-    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
-    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
-  });
-}
-function compactTimetableLayout(input4) {
-  const layout = structuredClone(input4.layout), byId = new Map(input4.items.map((i) => [i.id, i]));
-  for (let i = 1; i < layout.pages.length; ) {
-    const target = layout.pages[i - 1], source = layout.pages[i];
-    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
-    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
-    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
-      i++;
-      continue;
-    }
-    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
-    const candidate = structuredClone(layout);
-    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
-    candidate.pages.splice(i, 1);
-    if (validateLayout(candidate, input4.items).length) {
-      i++;
-      continue;
-    }
-    layout.pages = candidate.pages;
-  }
-  return layout;
-}
-
-// src/distribution-xlsx.ts
-var coordinate = (value2) => Math.round(value2 * 10) / 10;
-var box = (left, top, right, bottom) => ({ left: coordinate(left), top: coordinate(top), right: coordinate(right), bottom: coordinate(bottom) });
-var within = (value2, a, b) => value2 >= Math.min(a, b) - 0.11 && value2 <= Math.max(a, b) + 0.11;
-var horizontal = (rule2) => coordinate(rule2.y) === coordinate(rule2.y2);
-var vertical = (rule2) => coordinate(rule2.x) === coordinate(rule2.x2);
-var overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-function fitWrappedFont(value2, width, height, preferred, minimum = 5) {
-  const usableWidth = Math.max(1, width * 0.86 - 3);
-  const usableHeight = Math.max(1, height - 3);
-  const linesAt = (size2) => value2.split("\n").reduce((sum2, line) => {
-    let count = 1, used = 0;
-    for (const ch of line) {
-      const unit = /^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08;
-      const advance = unit * size2;
-      if (used > 0 && used + advance > usableWidth) {
-        count++;
-        used = 0;
-      }
-      used += advance;
-    }
-    return sum2 + count;
-  }, 0);
-  let size = Math.max(minimum, preferred);
-  while (size > minimum && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(minimum, Math.round((size - 0.25) * 100) / 100);
-  return size;
-}
-function tableCell(mark, rows, columns) {
-  const x = mark.x + 0.2;
-  const y = mark.y - mark.size / 2;
-  const rowEdges = rows.filter((line) => within(x, line.x, line.x2)).map((line) => line.y);
-  const columnEdges = columns.filter((line) => within(y, line.y, line.y2)).map((line) => line.x);
-  const left = Math.max(...columnEdges.filter((edge) => edge <= x));
-  const right = Math.min(...columnEdges.filter((edge) => edge > x));
-  const top = Math.max(...rowEdges.filter((edge) => edge <= y));
-  const bottom = Math.min(...rowEdges.filter((edge) => edge > y));
-  if ([left, right, top, bottom].every(Number.isFinite) && [top, bottom].every((edge) => rows.some((line) => line.y === edge && within(left, line.x, line.x2) && within(right, line.x, line.x2)))) {
-    return box(left, top, right, bottom);
-  }
-}
-function worksheetContent(marks, scoreAreas, bracketEntries, pageRight, headingBottom, title3) {
-  const rules = [];
-  const rectangles = [];
-  for (const mark of marks) {
-    if (mark.kind === "line") rules.push(mark);
-    if (mark.kind === "rect") {
-      const { x, y, width, height } = mark;
-      const right = x + width, bottom = y + height;
-      rectangles.push({ box: box(x, y, right, bottom), head: !!mark.head });
-      rules.push(
-        { kind: "line", x, y, x2: right, y2: y },
-        { kind: "line", x, y: bottom, x2: right, y2: bottom },
-        { kind: "line", x, y, x2: x, y2: bottom },
-        { kind: "line", x: right, y, x2: right, y2: bottom }
-      );
-    }
-  }
-  const rows = rules.filter(horizontal), columns = rules.filter(vertical);
-  const texts = marks.filter((mark) => mark.kind === "text" && !!mark.text);
-  const scoreColumns = /* @__PURE__ */ new Map();
-  for (const area of scoreAreas) {
-    const list = scoreColumns.get(area.left) ?? [];
-    list.push(area);
-    scoreColumns.set(area.left, list);
-  }
-  const grouped = /* @__PURE__ */ new Map();
-  for (const area of scoreAreas) grouped.set(JSON.stringify(area), { box: area, marks: [], align: "left" });
-  const floating = [];
-  for (const mark of texts) {
-    const caption = "excelTextArea" in mark ? mark.excelTextArea : void 0;
-    let cell = caption ? box(caption.x, caption.y, caption.x + caption.width, caption.y + caption.height) : rectangles.find(({ box: b }) => mark.x >= b.left - 0.11 && mark.x < b.right && mark.y > b.top && mark.y <= b.bottom)?.box ?? tableCell(mark, rows, columns);
-    if (cell) {
-      const score2 = scoreColumns.get(cell.left)?.find((area) => area.right === cell.right && area.top > cell.top && area.bottom === cell.bottom);
-      if (score2) cell = mark.y - mark.size / 2 >= score2.top ? score2 : { ...cell, bottom: score2.top };
-    }
-    if (!cell) {
-      floating.push(mark);
-      continue;
-    }
-    const key4 = JSON.stringify(cell);
-    const existing = grouped.get(key4);
-    if (existing) existing.marks.push(mark);
-    else grouped.set(key4, { box: cell, marks: [mark], align: caption?.align ?? (rectangles.length ? "center" : "left"), caption: !!caption });
-  }
-  const diagonalCells = rules.filter((line) => !horizontal(line) && !vertical(line)).map((line) => ({
-    box: box(Math.min(line.x, line.x2), Math.min(line.y, line.y2), Math.max(line.x, line.x2), Math.max(line.y, line.y2)),
-    marks: [],
-    align: "left"
-  }));
-  const blocks = [...diagonalCells, ...grouped.values()];
-  for (const mark of floating) {
-    const top = mark.y - mark.size;
-    const bottom = mark.y;
-    const right = Math.min(pageRight, ...texts.filter((other) => other.x > mark.x + 0.11 && other.y - other.size < bottom - 0.1 && other.y > top + 0.1).map((other) => other.x));
-    blocks.push({ box: box(mark.x, top, right, bottom), marks: [mark], align: "left" });
-  }
-  blocks.push({ box: box(24, 3, pageRight, headingBottom), marks: [{ kind: "text", x: 24, y: 17, size: 12, text: title3 }], align: "left" });
-  for (const area of bracketEntries) {
-    const crossesRule = rules.some((line) => horizontal(line) ? line.y > area.top && line.y < area.bottom && Math.min(line.x, line.x2) < area.right && Math.max(line.x, line.x2) > area.left : vertical(line) && line.x > area.left && line.x < area.right && Math.min(line.y, line.y2) < area.bottom && Math.max(line.y, line.y2) > area.top);
-    if (area.left >= 24 && area.right <= pageRight && area.bottom > area.top && !crossesRule && !blocks.some((block) => overlaps(block.box, area))) {
-      blocks.push({ box: area, marks: [], entry: true, align: "left" });
-    }
-  }
-  return { rules, rectangles, blocks };
-}
-async function distributionWorkbook(title3, input4, layout = input4.layout, onPage) {
-  const errors = validateLayout(layout, input4.items);
-  if (errors.length) throw Error(errors.join(" / "));
-  const workbook = new import_exceljs.default.Workbook();
-  const items = new Map(input4.items.map((item) => [item.id, item]));
-  for (const [index, page2] of layout.pages.entries()) {
-    const right = coordinate(page2.width - 24), bottom = coordinate(page2.height - 25);
-    const marks = page2.items.flatMap((placement) => transformMarks(items.get(placement.id), placement));
-    const areas = (kind) => page2.items.flatMap((placement) => {
-      const item = items.get(placement.id);
-      if (kind === "resultAreas" && item.excelScoreAreas?.length) return [];
-      return transformAreas(item, placement, kind).map((area) => box(area.x, area.y, area.x + area.width, area.y + area.height));
-    });
-    const { rules, rectangles, blocks } = worksheetContent(marks, areas("excelScoreAreas"), areas("resultAreas"), right, Math.min(page2.top, 31), title3);
-    const xs = /* @__PURE__ */ new Set([24, right]), ys = /* @__PURE__ */ new Set([0, bottom]);
-    for (const { box: b } of blocks) {
-      xs.add(b.left);
-      xs.add(b.right);
-      ys.add(b.top);
-      ys.add(b.bottom);
-    }
-    for (const line of rules) {
-      xs.add(coordinate(line.x));
-      xs.add(coordinate(line.x2));
-      ys.add(coordinate(line.y));
-      ys.add(coordinate(line.y2));
-    }
-    const xEdges = [...xs].sort((a, b) => a - b);
-    const stops = [...ys].sort((a, b) => a - b);
-    const yEdges = [stops[0]];
-    for (const edge of stops.slice(1)) {
-      for (let next = yEdges.at(-1) + 300; next < edge; next += 300) yEdges.push(coordinate(next));
-      yEdges.push(edge);
-    }
-    const xIndex = new Map(xEdges.map((value2, i) => [value2, i]));
-    const yIndex = new Map(yEdges.map((value2, i) => [value2, i]));
-    const col = (x) => xIndex.get(coordinate(x));
-    const row = (y) => yIndex.get(coordinate(y));
-    const sheet = workbook.addWorksheet("\u30DA\u30FC\u30B8 " + (index + 1), {
-      views: [{ showGridLines: false }],
-      pageSetup: {
-        paperSize: 9,
-        orientation: page2.width > page2.height ? "landscape" : "portrait",
-        fitToPage: true,
-        fitToWidth: 1,
-        fitToHeight: 1,
-        margins: { left: 24 / 72, right: 24 / 72, top: 0.03, bottom: 22 / 72, header: 0, footer: 6 / 72 }
-      },
-      headerFooter: { oddFooter: "&R" + (index + 1) + " / " + layout.pages.length }
-    });
-    xEdges.slice(1).forEach((edge, i) => {
-      sheet.getColumn(i + 1).width = Math.max(0.1, (edge - xEdges[i]) / 5.25);
-    });
-    yEdges.slice(1).forEach((edge, i) => {
-      sheet.getRow(i + 1).height = edge - yEdges[i];
-    });
-    sheet.pageSetup.printArea = "A1:" + sheet.getCell(yEdges.length - 1, xEdges.length - 1).address;
-    for (const { box: b, head: head2 } of rectangles) {
-      if (!head2) continue;
-      for (let r = row(b.top); r < row(b.bottom); r++) {
-        for (let c = col(b.left); c < col(b.right); c++) {
-          sheet.getCell(r + 1, c + 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
-        }
-      }
-    }
-    const occupied = /* @__PURE__ */ new Set();
-    for (const { box: b, marks: labels, align, caption, entry } of blocks) {
-      const r = row(b.top) + 1, c = col(b.left) + 1, endR = row(b.bottom), endC = col(b.right);
-      const start = sheet.getCell(r, c);
-      const range3 = [];
-      for (let rr = r; rr <= endR; rr++) for (let cc = c; cc <= endC; cc++) range3.push(rr + ":" + cc);
-      if (range3.length && range3.every((address) => !occupied.has(address))) {
-        if (endR > r || endC > c) sheet.mergeCells(r, c, endR, endC);
-        range3.forEach((address) => occupied.add(address));
-      }
-      const cell = start.master;
-      if (!labels.length) {
-        cell.font = { name: "Yu Gothic", size: 8 };
-        cell.alignment = { vertical: "top", wrapText: true };
-        if (entry) cell.border = { ...cell.border, bottom: { style: "dotted", color: { argb: "FF777777" } } };
-        continue;
-      }
-      const value2 = labels.sort((a, b2) => a.y - b2.y || a.x - b2.x).map((mark) => mark.text).join("\n");
-      cell.value = cell.value == null ? value2 : String(cell.value) + "\n" + value2;
-      const preferred = Math.max(...labels.map((mark) => mark.size));
-      const minimum = Math.max(5, ...labels.map((mark) => mark.minimumFontPt ?? 5));
-      const protectedFont = labels.some((mark) => mark.minimumFontPt !== void 0);
-      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? Math.max(preferred, minimum) : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred, minimum) };
-      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 && !protectedFont ? { shrinkToFit: true } : { wrapText: true } };
-    }
-    for (const line of rules) {
-      const r = row(line.y), c = col(line.x), endR = row(line.y2), endC = col(line.x2);
-      const style = { style: line.red ? "medium" : "thin", color: { argb: line.red ? "FFC31329" : "FF252525" } };
-      if (horizontal(line)) {
-        for (let i = Math.min(c, endC); i < Math.max(c, endC); i++) {
-          const cell = sheet.getCell(Math.max(1, r), i + 1);
-          const edge = r ? "bottom" : "top";
-          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
-        }
-      } else if (vertical(line)) {
-        for (let i = Math.min(r, endR); i < Math.max(r, endR); i++) {
-          const cell = sheet.getCell(i + 1, Math.max(1, c));
-          const edge = c ? "right" : "left";
-          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
-        }
-      } else {
-        const cell = sheet.getCell(Math.min(r, endR) + 1, Math.min(c, endC) + 1).master;
-        cell.border = { ...cell.border, diagonal: { ...style, down: (c - endC) * (r - endR) > 0, up: (c - endC) * (r - endR) < 0 } };
-      }
-    }
-    await onPage?.(index + 1, layout.pages.length);
-  }
-  return workbook;
-}
-
-// src/distribution-xlsx-ui.ts
-var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-var paint = () => new Promise((resolve) => setTimeout(resolve, 16));
-function offerWorkbook(bytes, title3) {
-  const filename = (title3.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/, "").slice(0, 100) || "\u914D\u5E03\u7528\u5E33\u7968") + ".xlsx";
-  const file = new File([new Uint8Array(bytes)], filename, { type: mime });
-  const url = URL.createObjectURL(file);
-  const dialog2 = document.createElement("dialog");
-  dialog2.className = "player-picker";
-  dialog2.innerHTML = '<h2>Excel\u306E\u4FDD\u5B58\u30FB\u5171\u6709</h2><p role="status"></p><div class="actions"><button type="button" data-share>\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58</button><a class="file">\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a><button type="button" data-close>\u9589\u3058\u308B</button></div>';
-  const download2 = dialog2.querySelector("a");
-  download2.href = url;
-  download2.download = filename;
-  const share = dialog2.querySelector("[data-share]");
-  const status2 = dialog2.querySelector("p");
-  share.hidden = !navigator.share || !navigator.canShare?.({ files: [file] });
-  status2.textContent = filename;
-  share.onclick = async () => {
-    share.disabled = true;
-    try {
-      await navigator.share({ files: [file], title: filename });
-      status2.textContent = "\u5171\u6709\u5148\u3067\u4FDD\u5B58\u7D50\u679C\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
-    } catch (error2) {
-      status2.textContent = error2.name === "AbortError" ? "\u5171\u6709\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F\u3002" : "\u5171\u6709\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002";
-    } finally {
-      share.disabled = false;
-    }
-  };
-  dialog2.querySelector("[data-close]").onclick = () => dialog2.close();
-  dialog2.addEventListener("close", () => {
-    dialog2.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 6e4);
-  }, { once: true });
-  document.body.append(dialog2);
-  dialog2.showModal();
-}
-async function saveDistributionExcel(title3, input4, layout, status2, active) {
-  status2.textContent = "Excel\u5E33\u7968\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u2026";
-  await paint();
-  try {
-    const workbook = await distributionWorkbook(title3, input4, layout, async (done3, total) => {
-      if (!active()) throw Error("\u51FA\u529B\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F");
-      status2.textContent = "Excel\u5E33\u7968\u3092\u4F5C\u6210\u4E2D\uFF08" + done3 + " / " + total + "\u30DA\u30FC\u30B8\uFF09";
-      await paint();
-    });
-    status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3057\u3066\u3044\u307E\u3059\u2026";
-    await paint();
-    const bytes = await workbook.xlsx.writeBuffer();
-    if (active()) {
-      offerWorkbook(new Uint8Array(bytes), title3);
-      status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002";
-    }
-  } catch (error2) {
-    if (active()) status2.textContent = "Excel\u51FA\u529B\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u518D\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002 " + error2.message;
-  }
-}
-function bindDistributionExcel(panel, title3, input4, layout) {
-  const button5 = panel.querySelector("[data-distribution-xlsx]");
-  const status2 = panel.querySelector("[data-distribution-xlsx-status]");
-  button5.onclick = async () => {
-    if (button5.disabled) return;
-    button5.disabled = true;
-    try {
-      const report2 = input4();
-      await saveDistributionExcel(title3, report2, layout ?? report2.layout, status2, () => panel.open);
-    } finally {
-      button5.disabled = false;
-    }
-  };
-}
-
 // src/model.ts
 var uid = () => crypto.randomUUID();
 function ensure(ok, msg) {
@@ -31723,7 +30410,7 @@ function validate(t2) {
     if (e.team) {
       const r = e.team;
       ensure(e.type === "team" && ["first", "all"].includes(r.mode) && Number.isInteger(r.rubbers) && r.rubbers >= 1 && r.rubbers <= 9 && Number.isInteger(r.maxAppearances) && r.maxAppearances >= 1 && r.maxAppearances <= 9 && r.orderSizes.length === r.rubbers && r.orderSizes.every((n2) => n2 === 1 || n2 === 2) && r.ranking.length > 0 && r.ranking.every((k) => ["rate", "rubber", "game", "point"].includes(k)), "\u56E3\u4F53\u30EB\u30FC\u30EB\u304C\u4E0D\u6B63");
-      ensure(r.tieBreak === void 0 || r.tieBreak === "manual", "\u540C\u70B9\u6C7A\u7740\u8A2D\u5B9A\u304C\u4E0D\u6B63");
+      ensure(r.tieBreak === void 0 || r.tieBreak === "manual" || r.tieBreak === "representative", "\u540C\u70B9\u6C7A\u7740\u8A2D\u5B9A\u304C\u4E0D\u6B63");
       ensure(r.allowDraw === void 0 || typeof r.allowDraw === "boolean", "\u5F15\u5206\u3051\u8A2D\u5B9A\u304C\u4E0D\u6B63");
       ensure(r.drawValue === void 0 || r.drawValue === 0 || r.drawValue === 0.5, "\u5F15\u5206\u3051\u52DD\u7387\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63");
       if (r.eligibility) {
@@ -31739,7 +30426,8 @@ function validate(t2) {
     ensure(e.schedulePriority === void 0 || Number.isSafeInteger(e.schedulePriority) && e.schedulePriority >= 0, "\u90E8\u9580\u512A\u5148\u9806\u4F4D\u304C\u4E0D\u6B63");
     e.entries.forEach((p) => {
       unique(p.id);
-      ensure(typeof p.name === "string" && p.name.trim() && p.name.length <= 120 && typeof p.club === "string" && Array.isArray(p.players) && p.players.length > 0 && p.players.every((x) => typeof x === "string" && x.length > 0 && x.length <= 120) && new Set(p.players).size === p.players.length && (p.level === void 0 || typeof p.level === "string" && p.level.length <= 32) && (p.joinedAt === void 0 || Number.isSafeInteger(p.joinedAt) && p.joinedAt >= 0) && Number.isInteger(p.seed) && p.seed >= 0 && (p.rank === void 0 || Number.isSafeInteger(p.rank) && p.rank >= 1), "\u53C2\u52A0\u8005\u5F62\u5F0F\u304C\u4E0D\u6B63");
+      ensure(p.defaultStaff === void 0 || validStaff(p.defaultStaff), "\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u306E\u521D\u671F\u5024\u304C\u4E0D\u6B63");
+      ensure(typeof p.name === "string" && p.name.trim() && p.name.length <= 120 && typeof p.club === "string" && (p.competitionClub === void 0 || typeof p.competitionClub === "string") && Array.isArray(p.players) && p.players.length > 0 && p.players.every((x) => typeof x === "string" && x.length > 0 && x.length <= 120) && new Set(p.players).size === p.players.length && (p.level === void 0 || typeof p.level === "string" && p.level.length <= 32) && (p.joinedAt === void 0 || Number.isSafeInteger(p.joinedAt) && p.joinedAt >= 0) && Number.isInteger(p.seed) && p.seed >= 0 && (p.rank === void 0 || Number.isSafeInteger(p.rank) && p.rank >= 1), "\u53C2\u52A0\u8005\u5F62\u5F0F\u304C\u4E0D\u6B63");
       ensure(e.type !== "doubles" || p.players.length === 2, "\u30C0\u30D6\u30EB\u30B9\u306F2\u540D\u767B\u9332");
       ensure(e.type !== "singles" || p.players.length === 1, "\u30B7\u30F3\u30B0\u30EB\u30B9\u306F1\u540D\u767B\u9332");
     });
@@ -31779,9 +30467,9 @@ function validate(t2) {
     const references = /* @__PURE__ */ new Set();
     for (const slot of s2.finalSlots) {
       ensure(slot && (slot.side === "winner" || slot.side === "loser") && map.get(slot.matchId)?.stageId === s2.id, "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
-      const key4 = slot.matchId + ":" + slot.side;
-      ensure(!references.has(key4), "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907");
-      references.add(key4);
+      const key5 = slot.matchId + ":" + slot.side;
+      ensure(!references.has(key5), "\u6C7A\u52DD\u67A0\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907");
+      references.add(key5);
     }
   }
   const stageIndex = new Map(t2.stages.map((s2) => [s2.id, s2]));
@@ -31801,6 +30489,7 @@ function validate(t2) {
     ensure(m.exchangeSequence === void 0 || !!s2.exchange && Number.isSafeInteger(m.exchangeSequence) && m.exchangeSequence >= 1 && m.exchangeSequence <= (s2.exchange.sequence ?? 0), "\u4EA4\u6D41\u6226\u306E\u8868\u793A\u9806\u304C\u4E0D\u6B63");
     ensure(m.queueOrder === void 0 || Number.isSafeInteger(m.queueOrder) && m.queueOrder > 0, "\u8A66\u5408\u9806\u304C\u4E0D\u6B63");
     ensure(m.bracketNo === void 0 || s2.kind === "bracket" && m.status !== "bye" && Number.isSafeInteger(m.bracketNo) && m.bracketNo > 0, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
+    if (m.staff !== void 0) ensure(Array.isArray(m.staff) && m.staff.length <= e.entries.length && m.staff.every((v2) => v2 && eventMembers.get(e.id).has(v2.entryId) && validStaff(v2) && (v2.cleared === true ? !v2.manager && !v2.coach : v2.cleared === void 0 && !!(v2.manager || v2.coach))) && new Set(m.staff.map((v2) => v2.entryId)).size === m.staff.length, "\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u767B\u9332\u304C\u4E0D\u6B63\u3067\u3059");
     if (m.referee !== void 0) ensure(validReferee(m.referee), "\u5BE9\u5224\u62C5\u5F53\u304C\u4E0D\u6B63");
     if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string" && m.displayNumber.trim().length > 0 && m.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(m.displayNumber), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
     ensure(Number.isInteger(m.number) && m.number > 0 && Number.isInteger(m.round) && m.round > 0 && Number.isInteger(m.court) && m.court >= 0 && m.court <= courtLimit && Number.isFinite(m.time) && m.time >= 0 && Number.isInteger(m.duration) && m.duration >= 1, "\u8A66\u5408\u9032\u884C\u8A2D\u5B9A\u304C\u4E0D\u6B63");
@@ -31830,7 +30519,7 @@ function validate(t2) {
     else ensure(!m.winner && !m.games.length && !m.draw, "\u672A\u5B8C\u4E86\u8A66\u5408\u306B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059");
     if (m.decision !== void 0) {
       const d = m.decision;
-      ensure(d && typeof d === "object" && e.type === "team" && s2.kind === "bracket" && e.team?.tieBreak === "manual" && m.status === "completed" && !m.draw && !m.walkover && d.winner === m.winner && (d.winner === m.left || d.winner === m.right) && typeof d.reason === "string" && d.reason.trim() && d.reason.length <= 1e3 && typeof d.at === "string" && Number.isFinite(Date.parse(d.at)) && typeof d.basis === "string" && d.basis === JSON.stringify(m.rubbers) && m.rubbers?.every((r) => r.winner) && m.rubbers.filter((r) => r.winner === "left").length === m.rubbers.filter((r) => r.winner === "right").length, "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\u306E\u8A18\u9332\u304C\u4E0D\u6B63\u307E\u305F\u306F\u5143\u5185\u8A33\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059");
+      ensure(d && typeof d === "object" && e.type === "team" && (e.team?.tieBreak === "representative" && Array.isArray(d.games) && m[result(d.games, e.rule)] === d.winner || e.team?.tieBreak === "manual" && s2.kind === "bracket" && d.games === void 0) && m.status === "completed" && !m.draw && !m.walkover && d.winner === m.winner && (d.winner === m.left || d.winner === m.right) && typeof d.reason === "string" && d.reason.trim() && d.reason.length <= 1e3 && typeof d.at === "string" && Number.isFinite(Date.parse(d.at)) && typeof d.basis === "string" && d.basis === JSON.stringify(m.rubbers) && m.rubbers?.every((r) => r.winner) && m.rubbers.filter((r) => r.winner === "left").length === m.rubbers.filter((r) => r.winner === "right").length, "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\u306E\u8A18\u9332\u304C\u4E0D\u6B63\u307E\u305F\u306F\u5143\u5185\u8A33\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059");
     }
     ensure(m.draw === void 0 || typeof m.draw === "boolean", "\u5F15\u5206\u3051\u5F62\u5F0F\u304C\u4E0D\u6B63");
     if (m.draw) ensure(m.status === "completed" && e.type === "team" && s2.kind === "league", "\u5F15\u5206\u3051\u72B6\u614B\u304C\u4E0D\u6B63");
@@ -31849,6 +30538,7 @@ function validate(t2) {
   });
   for (const m of t2.matches) {
     const e = eventLookup(m.eventId);
+    if (m.orderHistory !== void 0) ensure(e.type === "team" && Array.isArray(m.orderHistory) && m.orderHistory.every((change) => change && Number.isFinite(Date.parse(change.at)) && ["saved", "changed", "removed"].includes(change.action) && [change.before, change.after].every((order) => Array.isArray(order) && order.length <= 9 && order.every((r) => r && [r.left, r.right].every((side) => Array.isArray(side) && side.length >= 1 && side.length <= 2 && side.every(ref))))), "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u5C65\u6B74\u304C\u4E0D\u6B63");
     if (m.rubbers) {
       ensure(e.type === "team" && m.left && m.right, "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u53C2\u7167\u304C\u4E0D\u6B63");
       const used = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()];
@@ -31878,7 +30568,7 @@ function validate(t2) {
   const masterIds = new Set(t2.roster?.map((p) => p.id)), members = new Map((t2.roster ?? []).map((p) => [p.id, p.teamId ?? ""]));
   const rosterLinks = (t2.roster ?? []).flatMap((p) => p.masterId === void 0 ? [] : [p.masterId]);
   ensure(new Set(rosterLinks).size === rosterLinks.length && rosterLinks.every((id) => typeof id === "string" && id.length > 0 && id.length <= 120), "\u5171\u901A\u540D\u7C3F\u53C2\u7167\u304C\u4E0D\u6B63\u3067\u3059");
-  for (const p of t2.roster ?? []) ensure((p.teamId === void 0 || teamIds.has(p.teamId)) && (p.teamRank === void 0 || Number.isSafeInteger(p.teamRank) && p.teamRank > 0) && (p.age === void 0 || Number.isInteger(p.age) && p.age >= 0 && p.age <= 120) && [p.kana, p.grade, p.gender].every((x) => x === void 0 || typeof x === "string" && x.length <= 120), "\u53C2\u52A0\u8005\u5C5E\u6027\u304C\u4E0D\u6B63");
+  for (const p of t2.roster ?? []) ensure((p.defaultStaff === void 0 || validStaff(p.defaultStaff)) && (p.teamId === void 0 || teamIds.has(p.teamId)) && (p.teamRank === void 0 || Number.isSafeInteger(p.teamRank) && p.teamRank > 0) && (p.age === void 0 || Number.isInteger(p.age) && p.age >= 0 && p.age <= 120) && [p.kana, p.grade, p.gender].every((x) => x === void 0 || typeof x === "string" && x.length <= 120), "\u53C2\u52A0\u8005\u5C5E\u6027\u304C\u4E0D\u6B63");
   for (const e of t2.events) {
     if (e.entryEligibility) {
       const q = e.entryEligibility;
@@ -31925,12 +30615,12 @@ function validate(t2) {
   if (codes.length) {
     const effective = t2.matches.map((m) => m.status === "bye" ? null : String(matchNumber(m, t2)));
     const uniqueLabels = /* @__PURE__ */ new Set();
-    for (const [i, key4] of effective.entries()) {
-      if (key4 === null) continue;
+    for (const [i, key5] of effective.entries()) {
+      if (key5 === null) continue;
       const coded = !!eventIndex.get(t2.matches[i].eventId)?.code || t2.matches[i].scheduleOrdinal !== void 0;
       if (coded || t2.matches[i].displayNumber) {
-        ensure(!uniqueLabels.has(key4), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
-        uniqueLabels.add(key4);
+        ensure(!uniqueLabels.has(key5), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
+        uniqueLabels.add(key5);
       }
     }
   }
@@ -32027,6 +30717,44 @@ function matchNumber(m, t2) {
   if (!t2 || !code3 || m.status === "bye") return m.displayNumber || (m.bracketNo === void 0 ? m.number : "No." + m.bracketNo);
   return m.displayNumber || code3 + "-" + (m.exchangeSequence ?? eventOrdinals(t2).ordinals.get(m.id) ?? m.number);
 }
+var validStaffName = (value2) => typeof value2 === "string" && value2.length <= 80 && !/[\x00-\x1F\x7F]/.test(value2);
+var validStaff = (staff) => staff && validStaffName(staff.manager) && validStaffName(staff.coach);
+var staffDefaultsLocked = (m) => m.status !== "waiting" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
+function matchStaffFor(m, side, entry) {
+  const entryId = m[side];
+  const saved = m.staff?.find((s2) => entryId && s2.entryId === entryId);
+  const defaults = !staffDefaultsLocked(m) && entryId && entry?.id === entryId ? entry.defaultStaff : void 0;
+  return saved ?? { entryId, manager: defaults?.manager ?? "", coach: defaults?.coach ?? "" };
+}
+function snapshotMatchStaff(before, after) {
+  const old = new Map(before.matches.map((match) => [match.id, match]));
+  const entries = new Map(after.events.flatMap((event) => event.entries).map((entry) => [entry.id, entry]));
+  for (const match of after.matches) {
+    const previous = old.get(match.id);
+    if (!previous || match.status === "bye" || !staffDefaultsLocked(match) || staffDefaultsLocked(previous)) continue;
+    for (const entryId of [match.left, match.right]) {
+      if (!entryId || match.staff?.some((staff) => staff.entryId === entryId)) continue;
+      const defaults = entries.get(entryId)?.defaultStaff;
+      if (defaults?.manager || defaults?.coach) (match.staff ??= []).push({ entryId, ...defaults });
+    }
+  }
+}
+function setMatchStaff(t2, id, updates) {
+  const m = t2.matches.find((v2) => v2.id === id && v2.status !== "bye");
+  ensure(m, "\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3092\u767B\u9332\u3067\u304D\u308B\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(Array.isArray(updates) && updates.length > 0 && updates.length <= 2 && new Set(updates.map((v2) => v2.entryId)).size === updates.length, "\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u306E\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
+  const active = new Set([m.left, m.right].filter(Boolean)), next = new Map((m.staff ?? []).map((v2) => [v2.entryId, { ...v2 }]));
+  for (const v2 of updates) {
+    ensure(v2 && active.has(v2.entryId) && validStaffName(v2.manager) && validStaffName(v2.coach), "\u5BFE\u6226\u8005\u307E\u305F\u306F\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E0D\u6B63\u3067\u3059\uFF08\u6539\u884C\u306A\u305780\u6587\u5B57\u4EE5\u5185\uFF09");
+    const manager = v2.manager.trim(), coach = v2.coach.trim();
+    if (manager || coach) next.set(v2.entryId, { entryId: v2.entryId, manager, coach });
+    else if (v2.cleared || eventOf(t2, m.eventId).entries.some((entry) => entry.id === v2.entryId && (entry.defaultStaff?.manager || entry.defaultStaff?.coach)))
+      next.set(v2.entryId, { entryId: v2.entryId, manager, coach, cleared: true });
+    else next.delete(v2.entryId);
+  }
+  if (next.size) m.staff = [...next.values()];
+  else delete m.staff;
+}
 function setMatchReferee(t2, id, value2) {
   const match = t2.matches.find((m) => m.id === id && m.status !== "bye");
   ensure(match, "\u5BE9\u5224\u62C5\u5F53\u3092\u767B\u9332\u3067\u304D\u308B\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
@@ -32067,2183 +30795,83 @@ function renameStage(t2, id, value2) {
   }
 }
 
-// src/display.ts
-var matchStateName = {
-  waiting: "\u5F85\u6A5F",
-  called: "\u547C\u51FA\u6E08",
-  playing: "\u8A66\u5408\u4E2D",
-  completed: "\u7D42\u4E86",
-  bye: "\u521D\u6226\u514D\u9664"
-};
-function playerDirectory(t2) {
-  const people = /* @__PURE__ */ new Map();
-  for (const p of t2.roster ?? []) if (p.id !== p.name || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(p.id)) people.set(p.id, p);
-  for (const e of t2.events) for (const entry of e.entries) {
-    if (e.type === "team") continue;
-    const names = entry.name.split(/[／/]/).map((name6) => name6.trim());
-    entry.players.forEach((id, i) => {
-      if (!people.has(id) && (entry.players.length === 1 || names.length === entry.players.length))
-        people.set(id, { id, name: names[i], club: entry.club });
-    });
-  }
-  return people;
-}
-function playerText(directory, id, teamPlayers = []) {
-  const player = directory.get(id);
-  if (player) return player.name;
-  if (id.startsWith("TEAM-PENDING-")) return "\u9078\u624B\u672A\u767B\u9332";
-  if (/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(id))
-    return teamPlayers.includes(id) ? "\u6C0F\u540D\u672A\u767B\u9332\uFF08\u767B\u9332\u9806 " + (teamPlayers.indexOf(id) + 1) + "\uFF09" : "\u6C0F\u540D\u672A\u767B\u9332";
-  return id || "\u672A\u9078\u629E";
-}
-function playerMatchRows(t2) {
-  const directory = playerDirectory(t2), rows = /* @__PURE__ */ new Map();
-  const events2 = new Map(t2.events.map((e) => [e.id, e])), entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
-  for (const m of t2.matches) {
-    if (m.status === "bye") continue;
-    for (const side of ["left", "right"]) {
-      const entry = entries.get(m[side]), event = events2.get(m.eventId);
-      if (!entry || !event) continue;
-      const team = event.type === "team";
-      const ids = team ? [...new Set(m.rubbers?.flatMap((r) => r[side]) ?? [])] : entry.players;
-      for (const id of ids) {
-        const p = directory.get(id);
-        const row = rows.get(id) ?? { name: playerText(directory, id, entry.players), club: p?.club || entry.club || (team ? entry.name : ""), numbers: /* @__PURE__ */ new Set() };
-        row.numbers.add(String(matchNumber(m, t2)) + (team ? "\uFF08\u78BA\u5B9A\u30AA\u30FC\u30C0\u30FC\uFF09" : ""));
-        rows.set(id, row);
-      }
-    }
-  }
-  return [...rows.values()].map((row) => [row.name, row.club, [...row.numbers].join(" / ")]);
-}
-function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
-  return (m.rubbers ?? []).map((r, i) => [
-    i + 1 + "\u672C\u76EE " + (r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"),
-    r.left.map((id) => playerText(directory, id, entryOf(t2, m.left)?.players)).join(" \uFF0F "),
-    r.right.map((id) => playerText(directory, id, entryOf(t2, m.right)?.players)).join(" \uFF0F "),
-    r.games.map((g) => g.join("-")).join("/"),
-    r.winner ? entryOf(t2, r.winner === "left" ? m.left : m.right)?.name || (r.winner === "left" ? "\u5DE6\u5074" : "\u53F3\u5074") : "\u672A\u78BA\u5B9A"
-  ]);
-}
-
-// src/atomic.ts
-function reconcile(target, source) {
-  if (Array.isArray(source)) {
-    const old = Array.isArray(target) ? target : [];
-    const byId = new Map(old.filter((v2) => v2 && typeof v2 === "object" && "id" in v2).map((v2) => [v2.id, v2]));
-    const next = source.map((v2, i) => reconcile(v2 && typeof v2 === "object" && "id" in v2 ? byId.get(v2.id) : old[i], v2));
-    old.splice(0, old.length, ...next);
-    return old;
-  }
-  if (source && typeof source === "object") {
-    const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
-    const row = source;
-    for (const key4 of Object.keys(out)) if (!Object.hasOwn(row, key4)) delete out[key4];
-    for (const [key4, value2] of Object.entries(row)) Object.defineProperty(out, key4, { value: reconcile(Object.hasOwn(out, key4) ? out[key4] : void 0, value2), writable: true, enumerable: true, configurable: true });
-    return out;
-  }
-  return source;
-}
-function atomicMutation(t2, work) {
-  validate(t2);
-  const draft = structuredClone(t2), result2 = work(draft);
-  validate(draft);
-  reconcile(t2, draft);
-  invalidateMatchNumbers(t2);
-  return result2;
-}
-
-// src/roster.ts
-function collectRoster(t2) {
-  const players = new Map((t2.roster ?? []).map((p) => [p.id, p]));
-  const clubs = new Set(t2.clubs ?? []);
-  for (const e of t2.events) for (const entry of e.entries) {
-    if (entry.club.trim() && !(e.type === "doubles" && entry.pairNo !== void 0 && entry.club.includes("\uFF0F"))) clubs.add(entry.club.trim());
-    const separator = /[／/\n]/;
-    const names = entry.name.split(separator.test(entry.name) ? separator : /・/).map((n2) => n2.trim());
-    entry.players.forEach((id, i) => {
-      if (id.startsWith("TEAM-PENDING-")) return;
-      const name6 = e.type === "singles" ? entry.name : e.type === "doubles" && names.length === 2 ? names[i] : id;
-      const old = players.get(id);
-      if (!old || e.type === "singles" && !old.teamId) players.set(id, { ...old, id, name: name6, club: entry.club, kana: old?.kana ?? entry.kana, gender: old?.gender ?? entry.gender, grade: old?.grade ?? entry.grade });
-      else if (!old.club && entry.club) players.set(id, { ...old, club: entry.club });
-    });
-  }
-  return { players: [...players.values()], clubs: [...clubs] };
-}
-function preserveRoster(t2) {
-  const { players, clubs } = collectRoster(t2);
-  if (players.length || t2.roster) t2.roster = players;
-  if (clubs.length || t2.clubs) t2.clubs = clubs;
-}
-function deletionSummary(t2, id) {
-  const event = eventOf(t2, id), matches = t2.matches.filter((m) => m.eventId === id && m.status !== "bye");
-  return { name: event.name, entrants: event.entries.length, players: new Set(event.entries.flatMap((p) => p.players).filter((p) => !p.startsWith("TEAM-PENDING-"))).size, matches: matches.length, results: matches.filter((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)).length };
-}
-function deleteEvent(t2, id) {
-  return atomicMutation(t2, (d) => {
-    eventOf(d, id);
-    preserveRoster(d);
-    const stages = new Set(d.stages.filter((s2) => s2.eventId === id).map((s2) => s2.id));
-    const groups = new Set(d.stages.filter((s2) => stages.has(s2.id)).flatMap((s2) => s2.groups.map((g) => g.id)));
-    const removed = new Set(d.matches.filter((m) => m.eventId === id).map((m) => m.id));
-    for (const a of d.archives ?? []) {
-      for (const s2 of a.stages.filter((s3) => s3.eventId === id)) s2.groups.forEach((g) => groups.add(g.id));
-      for (const m of a.matches.filter((m2) => m2.eventId === id)) removed.add(m.id);
-      a.stages = a.stages.filter((s2) => s2.eventId !== id);
-      a.matches = a.matches.filter((m) => m.eventId !== id);
-      if (a.events) a.events = a.events.filter((e) => e.id !== id);
-    }
-    ensure(d.matches.every((m) => m.eventId === id || m.deps.every((x) => !removed.has(x))), "\u4ED6\u7A2E\u76EE\u306E\u8A66\u5408\u304C\u5BFE\u8C61\u7A2E\u76EE\u3092\u53C2\u7167\u3057\u3066\u3044\u307E\u3059");
-    d.events = d.events.filter((e) => e.id !== id);
-    d.stages = d.stages.filter((s2) => !stages.has(s2.id));
-    d.matches = d.matches.filter((m) => !removed.has(m.id));
-    if (d.rulings) d.rulings = d.rulings.filter((r) => !groups.has(r.groupId));
-    if (d.corrections) d.corrections = d.corrections.filter((c) => !removed.has(c.matchId));
-    if (d.archives) d.archives = d.archives.filter((a) => a.stages.length || a.matches.length || a.events?.length);
-  });
-}
-
-// src/registration.ts
-var key = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-function registrationView(t2) {
-  const { players, clubs } = collectRoster(t2);
-  const teams = [...t2.registrationTeams ?? []];
-  for (const name6 of clubs) if (name6.trim() && name6.length <= 120 && !teams.some((x) => key(x.name) === key(name6))) {
-    let n2 = teams.length + 1;
-    while (teams.some((x) => x.id === "legacy-club-" + n2)) n2++;
-    teams.push({ id: "legacy-club-" + n2, name: name6 });
-  }
-  const byClub = new Map(teams.map((x) => [key(x.name), x.id]));
-  return { teams, players: players.map((p) => ({ ...p, teamId: p.teamId ?? byClub.get(key(p.club)) })) };
-}
-function initializeRegistration(t2) {
-  const { teams, players } = registrationView(t2);
-  t2.registrationTeams = teams;
-  t2.roster = players;
-}
-function registerTeam(t2, name6) {
-  const normalized = name6.trim();
-  ensure(normalized && normalized.length <= 120, "\u6240\u5C5E\u30C1\u30FC\u30E0\u540D\u306F1\u301C120\u6587\u5B57\u3067\u3059");
-  const found = t2.registrationTeams.find((x) => key(x.name) === key(normalized));
-  if (found) return found;
-  const team = { id: uid(), name: normalized };
-  t2.registrationTeams.push(team);
-  return team;
-}
-function nextTeamRank(t2, teamId) {
-  return Math.max(0, ...(t2.roster ?? []).filter((p) => p.teamId === teamId).map((p) => p.teamRank ?? 0)) + 1;
-}
-function putParticipant(t2, input4, id) {
-  const name6 = input4.name.trim(), team = t2.registrationTeams.find((x) => x.id === input4.teamId);
-  ensure(name6 && name6.length <= 120 && team, "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  const p = t2.roster.find((x) => x.id === id);
-  ensure(!id || p, "\u9078\u624BID\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!p || p.teamId === team.id || !t2.events.some((e) => e.entries.some((x) => x.players.includes(p.id)) || e.pairDrafts?.some((x) => x.players.includes(p.id))), "\u51FA\u5834\u4E2D\u306E\u9078\u624B\u306E\u6240\u5C5E\u5909\u66F4\u306F\u5148\u306B\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-  const peers = t2.roster.filter((x) => x.id !== id && x.teamId === team.id && x.teamRank !== void 0);
-  const value2 = { ...input4, id: p?.id ?? uid(), name: name6, club: team.name, teamRank: input4.teamRank ?? p?.teamRank ?? nextTeamRank(t2, team.id) };
-  if (p && p.teamId === team.id && p.teamRank !== void 0 && value2.teamRank !== p.teamRank) {
-    const old = p.teamRank, next = value2.teamRank;
-    for (const peer of peers) {
-      const rank = peer.teamRank;
-      if (next < old && rank >= next && rank < old) peer.teamRank = rank + 1;
-      if (next > old && rank <= next && rank > old) peer.teamRank = rank - 1;
-    }
-  } else ensure(!peers.some((x) => x.teamRank === value2.teamRank), "\u540C\u3058\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
-  if (p) Object.assign(p, value2);
-  else t2.roster.push(value2);
-  for (const e of t2.events.filter((e2) => !t2.stages.some((s2) => s2.eventId === e2.id))) {
-    if (e.entries.some((entry) => entry.players.includes(value2.id)) || e.pairDrafts?.some((x) => x.players.includes(value2.id))) eligible(e, value2);
-    for (const entry of e.entries.filter((e2) => e2.players.includes(value2.id))) {
-      if (e.type === "singles") Object.assign(entry, { name: value2.name, club: value2.club, kana: value2.kana, gender: value2.gender, grade: value2.grade });
-      if (e.type === "doubles" && entry.pairNo !== void 0) Object.assign(entry, pairDetails(t2, entry.players));
-    }
-  }
-  return value2;
-}
-function eligible(e, p) {
-  const q = e.entryEligibility;
-  ensure(
-    !q || (!q.gender || q.gender === p.gender) && (!q.grade || q.grade === p.grade) && (q.minAge === void 0 || p.age !== void 0 && p.age >= q.minAge) && (q.maxAge === void 0 || p.age !== void 0 && p.age <= q.maxAge),
-    e.name + " \u306E\u53C2\u52A0\u8CC7\u683C\u3092\u6E80\u305F\u3057\u307E\u305B\u3093\uFF1A" + p.name
-  );
-}
-function assertEntryEligibility(t2, e, players, label4) {
-  const { gender, grade, minAge, maxAge } = e.entryEligibility ?? {};
-  if (!gender && !grade && minAge === void 0 && maxAge === void 0) return;
-  const roster = new Map(collectRoster(t2).players.map((player) => [player.id, player]));
-  for (const id of new Set(players)) {
-    if (e.type === "team" && id.startsWith("TEAM-PENDING-")) continue;
-    eligible(e, roster.get(id) ?? { id, name: label4 ?? id, club: "" });
-  }
-}
-function editable(t2, id) {
-  const e = eventOf(t2, id);
-  ensure(!t2.stages.some((s2) => s2.eventId === id), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  return e;
-}
-function pairDetails(t2, players) {
-  const names = players.map((id) => {
-    const p = t2.roster.find((x) => x.id === id);
-    ensure(p, "\u30DA\u30A2\u306E\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-    return p;
-  });
-  const clubs = [...new Set(names.map((p) => p.club))];
-  return { name: names.map((p) => p.name).join("\uFF0F"), club: clubs.length === 1 ? clubs[0] : clubs.join("\uFF0F") };
-}
-function addPair(t2, e, number, players, rank) {
-  ensure(players.length === 2 && players.every(Boolean) && new Set(players).size === 2 && !e.entries.some((p) => p.players.some((id) => players.includes(id))), "\u30C0\u30D6\u30EB\u30B9\u306E\u69CB\u6210\u307E\u305F\u306F\u91CD\u8907\u304C\u4E0D\u6B63\u3067\u3059");
-  for (const id of players) {
-    const p = t2.roster.find((x) => x.id === id);
-    ensure(p, "\u9078\u624B\u672A\u767B\u9332");
-    eligible(e, p);
-  }
-  ensure(!e.entries.some((p) => p.pairNo === number), "\u30DA\u30A2\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  if (rank === void 0) rank = nextPairRank(t2, e, players);
-  e.entries.push({ id: uid(), seed: 0, players, pairNo: number, ...rank === void 0 ? {} : { pairRank: rank }, ...pairDetails(t2, players) });
-  e.pairCounter = Math.max(e.pairCounter ?? 1, number + 1);
-}
-function setRegistration(t2, eventId, playerId, selected2) {
-  const e = editable(t2, eventId), p = t2.roster.find((x) => x.id === playerId);
-  ensure(p, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-  const existing = e.entries.find((x) => x.players.includes(playerId));
-  const drafts = e.pairDrafts ?? (e.pairDrafts = []);
-  const pending = drafts.findIndex((d) => d.players.includes(playerId));
-  if (e.type === "team") {
-    if (selected2 && !existing) {
-      eligible(e, p);
-      const team = t2.registrationTeams.find((x) => x.id === p.teamId);
-      ensure(team, "\u56E3\u4F53\u6226\u3067\u306F\u6240\u5C5E\u30C1\u30FC\u30E0\u3092\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044");
-      const row = e.entries.find((r) => r.registrationTeamId === team.id) ?? e.entries.find((r) => key(r.club || r.name) === key(team.name));
-      if (row) {
-        row.registrationTeamId = team.id;
-        row.players = row.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
-        row.players.push(p.id);
-      } else e.entries.push({ id: uid(), name: team.name, club: team.name, seed: 0, players: [p.id], registrationTeamId: team.id });
-    }
-    if (!selected2 && existing) {
-      existing.players = existing.players.filter((id) => id !== p.id);
-      if (!existing.players.length) e.entries = e.entries.filter((x) => x !== existing);
-    }
-    return;
-  }
-  if (e.type === "singles") {
-    if (selected2 && !existing) {
-      eligible(e, p);
-      e.entries.push({ id: uid(), players: [p.id], name: p.name, club: p.club, seed: 0, kana: p.kana, gender: p.gender, grade: p.grade });
-    }
-    if (!selected2 && existing) e.entries = e.entries.filter((x) => x !== existing);
-    return;
-  }
-  if (!selected2) {
-    if (existing) {
-      const n2 = existing.pairNo ?? allocatePair(e);
-      const currentRank = pairDisplay(t2, e, { number: existing.pairNo ?? 0, id: existing.id, players: existing.players, pairRank: existing.pairRank });
-      e.entries = e.entries.filter((x) => x !== existing);
-      drafts.push({ number: n2, players: existing.players.filter((id) => id !== playerId), pairRank: pairScope(t2, existing.players) === "@mixed" ? nextPairRank(t2, e, [existing.players.find((id) => id !== playerId)]) : currentRank });
-    } else if (pending >= 0) drafts.splice(pending, 1);
-  } else if (!existing && pending < 0) {
-    eligible(e, p);
-    const candidates2 = drafts.filter((d) => pairScope(t2, d.players) === pairScope(t2, [playerId]));
-    if (candidates2.length) {
-      const first = candidates2.sort((a, b) => a.number - b.number)[0];
-      drafts.splice(drafts.indexOf(first), 1);
-      addPair(t2, e, first.number, [...first.players, playerId], first.pairRank);
-    } else drafts.push({ number: allocatePair(e), players: [playerId], pairRank: nextPairRank(t2, e, [playerId]) });
-  }
-}
-function allocatePair(e) {
-  const n2 = Math.max(e.pairCounter ?? 1, ...e.entries.map((x) => (x.pairNo ?? 0) + 1), ...(e.pairDrafts ?? []).map((x) => x.number + 1));
-  e.pairCounter = n2 + 1;
-  return n2;
-}
-function changePair(t2, eventId, number, ids) {
-  const e = editable(t2, eventId);
-  ensure(e.type === "doubles" && ids.length === 2 && ids.every(Boolean) && new Set(ids).size === 2, "\u5225\u3005\u306E2\u540D\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  const old = e.entries.find((p) => p.pairNo === number);
-  const draft = e.pairDrafts?.find((p) => p.number === number);
-  ensure(old || draft, "\u30DA\u30A2\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(!e.entries.some((p) => p !== old && p.players.some((id) => ids.includes(id))) && !e.pairDrafts?.some((p) => p !== draft && p.players.some((id) => ids.includes(id))), "\u5225\u306E\u30DA\u30A2\u306B\u767B\u9332\u6E08\u307F\u306E\u9078\u624B\u306F\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (old && ids.every((id) => old.players.includes(id))) {
-    Object.assign(old, { players: ids, ...pairDetails(t2, ids) });
-    return;
-  }
-  if (old) e.entries = e.entries.filter((p) => p !== old);
-  if (draft) e.pairDrafts = e.pairDrafts.filter((p) => p !== draft);
-  addPair(t2, e, number, ids, pairScope(t2, old?.players ?? draft.players) === pairScope(t2, ids) ? old?.pairRank ?? draft?.pairRank : void 0);
-}
-function setRegistrationSeed(t2, eventId, entryId, seed) {
-  const e = eventOf(t2, eventId);
-  ensure(!t2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u30B7\u30FC\u30C9\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u5148\u306B\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const entry = e.entries.find((p) => p.id === entryId);
-  ensure(entry && Number.isSafeInteger(seed) && seed >= 0 && !e.entries.some((p) => p !== entry && seed > 0 && p.seed === seed), "\u30B7\u30FC\u30C9\u9806\u4F4D\u304C\u4E0D\u6B63\u3001\u307E\u305F\u306F\u540C\u4E00\u7A2E\u76EE\u5185\u3067\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  entry.seed = seed;
-}
-function assertNoPendingPairs(e) {
-  ensure(!e.pairDrafts?.length, "\u30C0\u30D6\u30EB\u30B9\u30DA\u30A2\u306B\u6B20\u54E1\u304C\u3042\u308A\u307E\u3059\u30022\u540D\u305A\u3064\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
-}
-function pairScope(t2, players) {
-  const byId = new Map((t2.roster ?? []).map((p) => [p.id, p]));
-  const teams = [...new Set(players.map((id) => byId.get(id)?.teamId ?? ""))];
-  return teams.length === 1 ? teams[0] : "@mixed";
-}
-function pairSlots(e) {
-  return [...e.entries.map((p) => ({ number: p.pairNo ?? 0, players: p.players, pairRank: p.pairRank, id: p.id })), ...e.pairDrafts ?? []].sort((a, b) => a.number - b.number);
-}
-function pairDisplay(t2, e, slot) {
-  const team = pairScope(t2, slot.players);
-  const slots = pairSlots(e).filter((p) => pairScope(t2, p.players) === team);
-  const reserved = new Set(slots.flatMap((p) => p.pairRank ? [p.pairRank] : []));
-  let candidate = 0;
-  for (const p of slots) {
-    if (p.pairRank) {
-      if (p.id ? slot.id === p.id : slot.number === p.number) return p.pairRank;
-    } else {
-      do {
-        candidate++;
-      } while (reserved.has(candidate));
-      if (p.id ? slot.id === p.id : slot.number === p.number) return candidate;
-    }
-  }
-  return candidate + 1;
-}
-function rankPair(t2, eid2, number, rank) {
-  const e = eventOf(t2, eid2);
-  const target = e.entries.find((p) => p.pairNo === number);
-  ensure(target && Number.isSafeInteger(rank) && rank > 0, "\u30DA\u30A2\u3068\u9806\u4F4D\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  const scope = pairScope(t2, target.players), peers = pairSlots(e).filter((p) => pairScope(t2, p.players) === scope);
-  ensure(rank <= peers.length, "\u30DA\u30A2\u9806\u4F4D\u306F1\u301C" + peers.length + "\u3067\u3059");
-  const ordered2 = peers.sort((a, b) => pairDisplay(t2, e, a) - pairDisplay(t2, e, b));
-  const index = ordered2.findIndex((p) => p.number === number);
-  const [moved] = ordered2.splice(index, 1);
-  ordered2.splice(rank - 1, 0, moved);
-  for (const [i, p] of ordered2.entries()) {
-    const row = p.id ? e.entries.find((x) => x.id === p.id) : e.pairDrafts?.find((x) => x.number === p.number);
-    if (row) row.pairRank = i + 1;
-  }
-}
-function nextPairRank(t2, e, players) {
-  const scope = pairScope(t2, players);
-  return Math.max(0, ...pairSlots(e).filter((p) => pairScope(t2, p.players) === scope).map((p) => pairDisplay(t2, e, p))) + 1;
-}
-
-// src/exchange.ts
-var clubKey = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-function opposing(a, b) {
-  const x = clubKey(a.club), y = clubKey(b.club);
-  return a.id !== b.id && !a.players.some((p) => b.players.includes(p)) && (!x || !y || x !== y);
-}
-var pairKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
-function exchangeSetup(t2, eventId, options2) {
-  return atomicMutation(t2, (d) => {
-    const e = eventOf(d, eventId);
-    assertNoPendingPairs(e);
-    ensure(e.type !== "team" && e.entries.length >= 2 && e.entries.length <= 512, "\u4EA4\u6D41\u6226\u306F\u500B\u4EBA\u6226\u306E2\u301C512\u67A0\u3067\u3059");
-    assertEntryEligibility(d, e, e.entries.flatMap((p) => p.players));
-    ensure(!options2.byLevel || e.entries.every((p) => p.level?.trim()), "\u4EA4\u6D41\u6226\u306E\u5168\u53C2\u52A0\u8005\u306B\u30EC\u30D9\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(!d.stages.some((s3) => s3.eventId === eventId), "\u3053\u306E\u7A2E\u76EE\u306B\u306F\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u3059");
-    ensure(new Set(e.entries.flatMap((p) => p.players)).size === e.entries.reduce((n2, p) => n2 + p.players.length, 0), "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u67A0\u306B\u3044\u307E\u3059");
-    const id = uid(), s2 = { id, eventId, name: "\u4EA4\u6D41\u6226\u30FB\u7DF4\u7FD2\u8A66\u5408", kind: "league", excludeClub: true, exchange: structuredClone(options2), groups: [{ id: uid(), name: "\u4EA4\u6D41\u6226", entries: e.entries.map((p) => p.id) }] };
-    d.stages.push(s2);
-    plan(d, s2);
-    return id;
-  });
-}
-function allowed(s2, a, b) {
-  return opposing(a, b) && (!s2.exchange.byLevel || (a.level ?? "") === (b.level ?? ""));
-}
-function canRemove(m) {
-  return m.status === "waiting" && !m.manualSchedule && !m.queueOrder && !m.startedAt && !m.games.length;
-}
-function fixture(s2, a, b, number, duration) {
-  const options2 = s2.exchange;
-  options2.sequence = (options2.sequence ?? 0) + 1;
-  return { id: uid(), exchangeSequence: options2.sequence, eventId: s2.eventId, stageId: s2.id, groupId: s2.groups[0].id, number, round: 1, left: a.id, right: b.id, deps: [], games: [], winner: "", status: "waiting", court: 0, time: 0, duration };
-}
-function plan(t2, s2) {
-  const options2 = s2.exchange, entries = eventOf(t2, s2.eventId).entries.filter((p) => !options2.inactive.includes(p.id));
-  const existing = t2.matches.filter((m) => m.stageId === s2.id);
-  const used = new Set(existing.map((m) => pairKey(m.left, m.right))), counts = new Map(entries.map((p) => [p.id, 0]));
-  for (const m of existing) for (const id of [m.left, m.right]) if (counts.has(id)) counts.set(id, counts.get(id) + 1);
-  const choices = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => allowed(s2, a, b) && !used.has(pairKey(a.id, b.id))).map((b) => [a, b]));
-  const capacity = new Map(entries.map((p) => [p.id, 0]));
-  for (const [a, b] of choices) {
-    capacity.set(a.id, capacity.get(a.id) + 1);
-    capacity.set(b.id, capacity.get(b.id) + 1);
-  }
-  let number = t2.matches.reduce((n2, m) => Math.max(n2, m.number), 0);
-  const append = (a, b) => {
-    ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
-    t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
-    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
-  };
-  if (options2.mode === "all") {
-    for (const [a, b] of choices) append(a, b);
-    return;
-  }
-  const selected2 = /* @__PURE__ */ new Map();
-  function select4(a, b) {
-    selected2.set(pairKey(a.id, b.id), [a, b]);
-    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
-  }
-  const viable = choices.filter(([a, b]) => counts.get(a.id) < options2.target && counts.get(b.id) < options2.target);
-  const neighbours = new Map(entries.map((e) => [e.id, /* @__PURE__ */ new Set()]));
-  for (const [a, b] of viable) {
-    neighbours.get(a.id).add(b);
-    neighbours.get(b.id).add(a);
-  }
-  const order = (a, b) => counts.get(a.id) - counts.get(b.id) || neighbours.get(a.id).size - neighbours.get(b.id).size || capacity.get(a.id) - capacity.get(b.id);
-  function remove(a, b) {
-    neighbours.get(a.id).delete(b);
-    neighbours.get(b.id).delete(a);
-  }
-  while (true) {
-    const a = entries.filter((p) => neighbours.get(p.id).size).sort(order)[0];
-    if (!a) break;
-    const b = [...neighbours.get(a.id)].sort(order)[0];
-    select4(a, b);
-    remove(a, b);
-    for (const p of [a, b]) if (counts.get(p.id) >= options2.target) for (const q of neighbours.get(p.id)) remove(p, q);
-  }
-  const eligible2 = new Set(choices.map(([a, b]) => pairKey(a.id, b.id)));
-  for (const [key4, [a, b]] of [...selected2]) {
-    const under = entries.filter((p) => counts.get(p.id) < options2.target).sort(order);
-    if (!under.length) break;
-    const edges = (from) => under.filter((p) => {
-      if (p === a || p === b) return false;
-      const id = pairKey(from.id, p.id);
-      return eligible2.has(id) && !selected2.has(id);
-    });
-    const first = edges(a), second = edges(b);
-    const u = first.find((p) => second.some((q) => p !== q || counts.get(p.id) + 2 <= options2.target));
-    const v2 = u && second.find((q) => q !== u || counts.get(u.id) + 2 <= options2.target);
-    if (!u || !v2) continue;
-    selected2.delete(key4);
-    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) - 1);
-    select4(a, u);
-    select4(b, v2);
-  }
-  ensure(t2.matches.length + selected2.size <= 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
-  for (const [a, b] of selected2.values()) t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
-}
-function exchangeOf(t2, id) {
-  const s2 = t2.stages.find((x) => x.id === id);
-  ensure(s2?.exchange, "\u4EA4\u6D41\u6226\u304C\u3042\u308A\u307E\u305B\u3093");
-  return s2;
-}
-function addExchangeEntry(t2, id, input4) {
-  return atomicMutation(t2, (d) => {
-    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId);
-    ensure(e.entries.length < 512 && input4.players.every((p2) => !e.entries.some((x) => x.players.includes(p2))), "\u9078\u624BID\u304C\u91CD\u8907\u307E\u305F\u306F\u53C2\u52A0\u4E0A\u9650\u3067\u3059");
-    assertEntryEligibility(d, e, input4.players, input4.name);
-    ensure(!s2.exchange.byLevel || input4.level?.trim(), "\u30EC\u30D9\u30EB\u5225\u4EA4\u6D41\u6226\u306B\u306F\u30EC\u30D9\u30EB\u304C\u5FC5\u8981\u3067\u3059");
-    const p = { ...input4, id: uid(), seed: 0, joinedAt: Date.now() };
-    e.entries.push(p);
-    s2.groups[0].entries.push(p.id);
-    plan(d, s2);
-  });
-}
-function leaveExchange(t2, id, entrant2) {
-  return atomicMutation(t2, (d) => {
-    const s2 = exchangeOf(d, id);
-    ensure(s2.groups[0].entries.includes(entrant2) && !s2.exchange.inactive.includes(entrant2), "\u53C2\u52A0\u4E2D\u306E\u9078\u624B\u30FB\u7D44\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    const affected = d.matches.filter((m) => m.stageId === id && (m.left === entrant2 || m.right === entrant2));
-    ensure(!affected.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u6E08\u307F\u30FB\u9032\u884C\u4E2D\u306E\u8A66\u5408\u3092\u5148\u306B\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(!affected.some((m) => m.status === "waiting" && !canRemove(m)), "\u4E88\u5B9A\u6E08\u307F\u30FB\u624B\u52D5\u8A2D\u5B9A\u6E08\u307F\u306E\u8A66\u5408\u3092\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-    s2.exchange.inactive.push(entrant2);
-    const remove = new Set(affected.filter((m) => canRemove(m)).map((m) => m.id));
-    d.matches = d.matches.filter((m) => !remove.has(m.id));
-    plan(d, s2);
-  });
-}
-function addExchangeMatch(t2, id, left, right) {
-  return atomicMutation(t2, (d) => {
-    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId), a = e.entries.find((p) => p.id === left), b = e.entries.find((p) => p.id === right);
-    ensure(a && b && allowed(s2, a, b) && ![left, right].some((p) => s2.exchange.inactive.includes(p)), "\u540C\u6240\u5C5E\u30FB\u96E2\u8131\u6E08\u307F\u30FB\u30EC\u30D9\u30EB\u9055\u3044\u306E\u5BFE\u6226\u306F\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
-    ensure(!d.matches.some((m) => m.stageId === id && pairKey(m.left, m.right) === pairKey(left, right)), "\u4E88\u5B9A\u6E08\u307F\u307E\u305F\u306F\u5BFE\u6226\u6E08\u307F\u3067\u3059");
-    ensure(d.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
-    d.matches.push(fixture(s2, a, b, d.matches.reduce((n2, m) => Math.max(n2, m.number), 0) + 1, s2.exchange.duration));
-  });
-}
-function exchangeStats(t2, id, now = Date.now()) {
-  const s2 = exchangeOf(t2, id), rows = new Map(eventOf(t2, s2.eventId).entries.map((p) => [p.id, { entry: p, planned: 0, done: 0, status: "\u5F85\u6A5F", last: 0, wait: 0 }]));
-  for (const m of t2.matches) if (m.stageId === id) for (const key4 of [m.left, m.right]) {
-    const r = rows.get(key4);
-    if (!r) continue;
-    r.planned++;
-    if (m.status === "completed") {
-      r.done++;
-      r.last = Math.max(r.last, m.finishedAt ?? 0);
-    }
-    if (m.status === "called" || m.status === "playing") r.status = m.status === "called" ? "\u547C\u51FA\u6E08" : "\u8A66\u5408\u4E2D";
-  }
-  for (const r of rows.values()) {
-    if (s2.exchange.inactive.includes(r.entry.id)) r.status = "\u96E2\u8131";
-    else if (r.status === "\u5F85\u6A5F" && r.planned === r.done && r.planned > 0) r.status = "\u7D42\u4E86";
-    if (r.status === "\u5F85\u6A5F") r.wait = Math.max(0, Math.floor((now - (r.last || r.entry.joinedAt || s2.exchange.created)) / 6e4));
-  }
-  return [...rows.values()];
-}
-function releaseExchangeBooking(t2, id) {
-  return atomicMutation(t2, (d) => {
-    const m = d.matches.find((m2) => m2.id === id);
-    ensure(m && d.stages.some((s2) => s2.id === m.stageId && s2.exchange) && m.status === "waiting" && !m.startedAt && !m.games.length, "\u672A\u958B\u59CB\u306E\u4EA4\u6D41\u6226\u3060\u3051\u4E88\u5B9A\u3092\u89E3\u9664\u3067\u304D\u307E\u3059");
-    m.court = 0;
-    m.time = 0;
-    delete m.queueOrder;
-    delete m.manualSchedule;
-  });
-}
-
-// src/calendar.ts
-var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
-var dayOffset = (s2) => Date.parse(s2) / 6e4;
-var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
-function rangeMatches(t2, m, r) {
-  if (r.eventId && m.eventId !== r.eventId) return false;
-  if (r.kind === "all") return true;
-  if (r.kind === "matches") return r.ids.includes(m.id);
-  const stage = t2.stages.find((s2) => s2.id === m.stageId);
-  if (r.kind === "finals") return !!stage?.source;
-  if (r.kind === "stage") return m.stageId === r.id;
-  if (r.kind === "through-stage") {
-    const stop = t2.stages.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
-  }
-  if (r.kind === "through-match") {
-    const stop = t2.matches.find((s2) => s2.id === r.id);
-    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
-  }
-  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
-  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
-    const g = stage.groups.find((g2) => g2.id === m.groupId);
-    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
-    const limit = Math.log2(size) - Math.log2(r.value);
-    return r.kind === "best" ? m.round <= limit : m.round > limit;
-  }
-  return false;
-}
-function rangeProblems(t2, r) {
-  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
-  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
-  return "";
-}
-function plannedDate(t2, m) {
-  if (!t2.competitionDays?.length) return t2.date;
-  if (m.scheduledDate) return m.scheduledDate;
-  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
-}
-var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
-var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
-var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
-var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
-function moveFixture(t2, id, date) {
-  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
-}
-function moveFixtureInto(t2, id, date) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
-  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  m.scheduledDate = date;
-  m.dateOverride = true;
-  m.court = 0;
-  m.time = 0;
-  m.manualSchedule = false;
-  validateDayOrder(t2);
-}
-function configureCalendar(t2, days2) {
-  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
-}
-function configureCalendarInto(t2, days2) {
-  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
-  t2.competitionDays = sorted.length ? sorted : void 0;
-  for (const m of t2.matches) {
-    const old = previous.get(m.id);
-    if (protectedFixture(m)) {
-      if (sorted.length) {
-        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-        m.scheduledDate = old;
-      } else {
-        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
-    } else {
-      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
-        delete m.scheduledDate;
-        delete m.dateOverride;
-      }
-      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
-        m.court = 0;
-        m.time = 0;
-        m.manualSchedule = false;
-      }
-    }
-  }
-  validateDayOrder(t2);
-}
-function validateDayOrder(t2) {
-  if (!t2.competitionDays) return;
-  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
-  const matchStages = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) {
-    const date = dates.get(m.id);
-    if (m.status === "bye" || !date) continue;
-    for (const id of m.deps) {
-      const dependency = dates.get(id);
-      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
-    }
-    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
-  }
-  for (const s2 of t2.stages.filter((s3) => s3.source)) {
-    const source = matchStages.get(s2.source);
-    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-  }
-}
-function scheduleOrder(t2, fixtures = t2.matches) {
-  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
-}
-function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
-  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
-  for (const m of scheduleOrder(t2, fixtures)) {
-    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
-    if (!m.court) {
-      const list = waiting.get(date) ?? [];
-      list.push(m);
-      waiting.set(date, list);
-      continue;
-    }
-    const key4 = date + " " + m.time, rows = byTime.get(key4) ?? [];
-    let row = rows.find((r) => !r.cells[m.court - 1]);
-    if (!row) {
-      row = { date, time: m.time, cells: Array.from({ length: columns }) };
-      rows.push(row);
-      byTime.set(key4, rows);
-    }
-    row.cells[m.court - 1] = m;
-  }
-  for (const rows of byTime.values()) output.push(...rows);
-  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
-    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
-    output.push({ date, cells });
-  }
-  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
-}
-function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
-  const pages = [];
-  const add = (title3, fixtures) => {
-    if (fixtures.length) pages.push({ title: title3, fixtures });
-  };
-  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
-  else if (split.kind === "boundaries") {
-    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
-    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
-    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
-    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
-  } else if (split.kind === "times") {
-    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
-    const locate = (m) => {
-      const date = plannedDate(t2, m);
-      let index = 0;
-      if (date && m.court) {
-        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
-      }
-      return index;
-    };
-    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
-  } else if (split.kind === "ranges") {
-    for (const pg of split.pages) {
-      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
-      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
-    }
-    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
-    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
-  } else {
-    const groups = /* @__PURE__ */ new Map();
-    for (const m of all) {
-      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
-      const [key4, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
-      const g = groups.get(key4) ?? { title: title3, fixtures: [] };
-      g.fixtures.push(m);
-      groups.set(key4, g);
-    }
-    pages.push(...groups.values());
-  }
-  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
-  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
-  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
-  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
-}
-
-// src/planning.ts
-function possiblePlayers(t2, id, seen = /* @__PURE__ */ new Set()) {
-  ensure(!seen.has(id), "\u4F9D\u5B58\u5FAA\u74B0");
-  seen.add(id);
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u4F9D\u5B58\u8A66\u5408\u306A\u3057");
-  const p = (side, i) => m[side] ? entryOf(t2, m[side]).players : feeder(m, i) ? possiblePlayers(t2, feeder(m, i), new Set(seen)) : [];
-  return [.../* @__PURE__ */ new Set([...p("left", 0), ...p("right", 1)])];
-}
-var localDay = (epoch2) => {
-  const d = new Date(epoch2);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-var actualDateAllowed = (t2, epoch2, date) => dayMinute(t2, epoch2, date) !== void 0 || !!t2.competitionDays && !!dayConfig(t2, localDay(epoch2));
-var actualEndAllowed = (t2, m, date) => {
-  const end = m.finishedAt;
-  if (end === void 0 || !Number.isSafeInteger(end)) return false;
-  if (actualDateAllowed(t2, end, date)) return true;
-  const start = m.startedAt, planned = plannedDate(t2, m);
-  return start !== void 0 && planned === localDay(start) && end >= start && dayOffset(localDay(end)) - dayOffset(planned) === 1440;
-};
-var restFor = (t2, id, date) => t2.playerRest?.find((x) => x.id === id)?.minutes ?? dayConfig(t2, date)?.rest ?? t2.restMinutes ?? 0;
-function dayMinute(t2, epoch2, date = t2.date) {
-  if (epoch2 === void 0 || !Number.isFinite(epoch2) || localDay(epoch2) !== date) return void 0;
-  const d = new Date(epoch2);
-  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 6e4;
-}
-function relativeMinute(t2, epoch2, date) {
-  if (epoch2 === void 0 || !Number.isFinite(epoch2) || !date) return void 0;
-  const day = localDay(epoch2);
-  return dayOffset(day) - dayOffset(date) + (dayMinute(t2, epoch2, day) ?? 0);
-}
-function reservation(t2, m, now) {
-  const date = plannedDate(t2, m);
-  const start = dayMinute(t2, m.startedAt, date);
-  if (start === void 0) return m;
-  let end = m.status === "completed" ? relativeMinute(t2, m.finishedAt, date) : void 0;
-  if (end === void 0) {
-    end = start + m.duration;
-    const minute2 = relativeMinute(t2, now, date);
-    if (m.status === "playing" && minute2 !== void 0 && minute2 >= end) end = minute2 + m.duration;
-  }
-  ensure(end >= start, "\u5B9F\u7D42\u4E86\u65E5\u6642\u304C\u5B9F\u958B\u59CB\u524D\u3067\u3059");
-  return { ...m, time: start, duration: Math.max(1, end - start) };
-}
-var offset = (t2, m) => t2.competitionDays?.length ? dayOffset(plannedDate(t2, m) ?? t2.date) : 0;
-var absolute = (t2, m, now) => {
-  const slot = reservation(t2, m, now);
-  return { ...slot, time: slot.time + offset(t2, m) };
-};
-function progressStatus(t2, now = Date.now()) {
-  return t2.matches.map((m) => {
-    const date = plannedDate(t2, m), minute2 = dayMinute(t2, now, date);
-    const actualStart = ["playing", "completed"].includes(m.status) ? dayMinute(t2, m.startedAt, date) : void 0, rawEnd = m.status === "completed" && actualStart !== void 0 && m.finishedAt !== void 0 ? relativeMinute(t2, m.finishedAt, date) : void 0, actualEnd = rawEnd !== void 0 && rawEnd >= actualStart ? rawEnd : void 0;
-    const delayMinutes = Math.max(0, actualStart !== void 0 ? actualStart - m.time : m.status === "called" && minute2 !== void 0 && m.court > 0 ? minute2 - m.time : 0);
-    const overrunMinutes = m.status === "playing" && actualStart !== void 0 ? Math.max(0, (relativeMinute(t2, now, date) ?? actualStart) - (actualStart + m.duration)) : actualEnd !== void 0 && actualStart !== void 0 ? Math.max(0, actualEnd - (actualStart + m.duration)) : 0;
-    return { id: m.id, number: m.number, status: m.status, scheduledStart: m.time, startedAt: m.startedAt, finishedAt: m.finishedAt, actualTimingKnown: actualStart !== void 0 && (m.status !== "completed" || actualEnd !== void 0), delayMinutes: Math.floor(delayMinutes), overrunMinutes: Math.floor(overrunMinutes) };
-  });
-}
-function startMatch(t2, id, now = Date.now()) {
-  return atomicMutation(t2, (d) => {
-    const m = d.matches.find((m2) => m2.id === id);
-    const date = m && plannedDate(d, m);
-    ensure(m && m.status === "called" && m.court >= 1 && m.court <= calendarCourts(d, date) && m.left && m.right, "\u547C\u51FA\u6E08\u307F\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u6E08\u307F\u306E\u8A66\u5408\u3060\u3051\u958B\u59CB\u3067\u304D\u307E\u3059");
-    ensure(Number.isSafeInteger(now) && now >= 0 && localDay(now) === date, "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u958B\u59CB\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(m.deps.every((id2) => {
-      const dep = d.matches.find((x) => x.id === id2);
-      return !!dep && finished(dep);
-    }), "\u9032\u51FA\u5143\u304C\u5B58\u5728\u3057\u306A\u3044\u304B\u672A\u5B8C\u4E86\u3067\u3059");
-    const stage = d.stages.find((s2) => s2.id === m.stageId);
-    ensure(stage, "\u8A66\u5408\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
-    ensure(!stage.source || d.matches.filter((x) => x.stageId === stage.source).every(finished), "\u4E88\u9078\u304C\u672A\u5B8C\u4E86\u3067\u3059");
-    const players = new Set(possiblePlayers(d, id));
-    for (const other of d.matches) {
-      if (other.id === id) continue;
-      if (other.status === "completed" && other.court === m.court && other.finishedAt !== void 0 && dayMinute(d, other.finishedAt, date) !== void 0) ensure(now >= other.finishedAt, "\u7AEF\u672B\u6642\u8A08\u304C\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u65E5\u6642\u3088\u308A\u524D\u3067\u3059");
-      if (["called", "playing"].includes(other.status)) {
-        ensure(other.court !== m.court, "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059");
-        ensure(!possiblePlayers(d, other.id).some((p) => players.has(p)), "\u9078\u624B\u304C\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u3067\u3059");
-      }
-      if (other.status === "completed" && other.finishedAt !== void 0 && Number.isSafeInteger(other.finishedAt) && actualEndAllowed(d, other, date) && (other.startedAt === void 0 || !actualDateAllowed(d, other.startedAt, date) || other.finishedAt >= other.startedAt) && possiblePlayers(d, other.id).some((p) => players.has(p) && now - other.finishedAt < restFor(d, p, date) * 6e4)) throw Error("\u4F11\u61A9\u4E0D\u8DB3\u3067\u3059");
-    }
-    m.status = "playing";
-    m.startedAt = now;
-    m.finishedAt = void 0;
-  });
-}
-function validateSchedule(t2) {
-  for (const m of t2.matches) {
-    const date = plannedDate(t2, m), day = dayConfig(t2, date);
-    ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(t2, date), "\u30B3\u30FC\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
-    ensure(Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.time + m.duration <= 1440, "\u4E88\u5B9A\u6642\u523B\u304C\u4E0D\u6B63");
-    if (t2.competitionDays?.length && m.court && m.status !== "bye") {
-      ensure(day, "\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      if (m.status === "waiting" && !partialProgress(m)) {
-        ensure(m.time >= day.start && m.time + m.duration <= day.end, "\u8A66\u5408\u304C\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059");
-        ensure(!day.breaks?.some((b) => m.time < b.end && m.time + m.duration > b.start), "\u4F11\u5834\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059");
-      }
-    }
-  }
-  const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m));
-  const end = new Map(slots.map((m) => [m.id, m.time + m.duration]));
-  const courts = /* @__PURE__ */ new Map(), players = /* @__PURE__ */ new Map();
-  for (const m of slots) {
-    const local = m.time - offset(t2, m), date = plannedDate(t2, m);
-    ensure(Number.isFinite(local) && local >= 0 && Number.isFinite(m.duration), "\u5B9F\u7E3E\u6642\u523B\u304C\u4E0D\u6B63");
-    const overlaps2 = (x) => m.time < x.time + x.duration && x.time < m.time + m.duration;
-    const cs = courts.get(m.court) || [];
-    ensure(!cs.some(overlaps2), "\u4E88\u5B9A\u306E\u30B3\u30FC\u30C8\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-    cs.push(m);
-    courts.set(m.court, cs);
-    for (const p of possiblePlayers(t2, m.id)) {
-      const ps = players.get(p) || [];
-      ensure(!ps.some((x) => m.time < x.time + x.duration + restFor(t2, p, plannedDate(t2, x)) && x.time < m.time + m.duration + restFor(t2, p, date)), "\u9078\u624B\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u4E88\u5B9A\u307E\u305F\u306F\u4F11\u61A9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      ps.push(m);
-      players.set(p, ps);
-    }
-    const s2 = t2.stages.find((s3) => s3.id === m.stageId);
-    const deps = [...m.deps, ...t2.matches.filter((x) => x.stageId === s2.source && x.status !== "bye").map((x) => x.id)];
-    for (const id of deps) {
-      const dep = t2.matches.find((x) => x.id === id);
-      ensure(dep, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u8A66\u5408\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
-      if (dep.status !== "bye" && !(dep.status === "completed" && dep.court === 0)) ensure(end.has(id) && end.get(id) <= m.time, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u7D42\u4E86\u524D\u3067\u3059");
-    }
-  }
-  return true;
-}
-var partialProgress = (m) => m.status === "waiting" && (m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length));
-function canEditSchedule(m) {
-  return m.status === "waiting" && !partialProgress(m);
-}
-function scheduleNumberingLocked(t2) {
-  return !!t2.scheduleNumbersLocked || t2.matches.some((m) => m.status !== "bye" && (m.status !== "waiting" || m.startedAt !== void 0 || m.rubbers?.some((r) => r.games.length))) || !!t2.corrections?.length;
-}
-function numberBySchedule(t2) {
-  return atomicMutation(t2, (d) => applyScheduleNumbers(d));
-}
-function applyScheduleNumbers(t2) {
-  ensure(!scheduleNumberingLocked(t2), "\u5927\u4F1A\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  validateSchedule(t2);
-  const counters = /* @__PURE__ */ new Map();
-  const order = scheduleOrder(t2);
-  for (const m of order) {
-    const next = (counters.get(m.eventId) ?? 0) + 1;
-    counters.set(m.eventId, next);
-    m.scheduleOrdinal = next;
-    delete m.displayNumber;
-  }
-  invalidateMatchNumbers(t2);
-}
-function leagueScheduleOrder(t2) {
-  const order = /* @__PURE__ */ new Map();
-  if (scheduleNumberingLocked(t2)) return order;
-  const byStage = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) {
-    const list = byStage.get(m.stageId) ?? [];
-    list.push(m);
-    byStage.set(m.stageId, list);
-  }
-  const key4 = (a, b) => a < b ? a + "|" + b : b + "|" + a;
-  for (const s2 of t2.stages) {
-    if (s2.kind !== "league" || s2.exchange || s2.excludeClub) continue;
-    const fixtures = byStage.get(s2.id) ?? [];
-    if (fixtures.some((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule || m.queueOrder !== void 0)) continue;
-    const byGroup = /* @__PURE__ */ new Map();
-    for (const m of fixtures) {
-      const list = byGroup.get(m.groupId) ?? [];
-      list.push(m);
-      byGroup.set(m.groupId, list);
-    }
-    for (const g of s2.groups) {
-      if (g.entries.length < 3) continue;
-      const ms = byGroup.get(g.id) ?? [], n2 = g.entries.length;
-      if (ms.length !== n2 * (n2 - 1) / 2) continue;
-      const pairs = new Map(ms.map((m) => [key4(m.left, m.right), m]));
-      if (pairs.size !== ms.length) continue;
-      const entries = [...g.entries];
-      if (entries.length % 2) entries.push("");
-      const wheel = [...entries.filter((_2, i) => i % 2 === 0), ...entries.filter((_2, i) => i % 2 === 1).reverse()];
-      const rounds = [];
-      for (let round = 0; round < wheel.length - 1; round++) {
-        const current = { bye: -1, matches: [] };
-        for (let i = 0; i < wheel.length / 2; i++) {
-          const a = wheel[i], b = wheel[wheel.length - 1 - i];
-          if (a && b) {
-            const m = pairs.get(key4(a, b));
-            if (m) current.matches.push(m);
-          } else current.bye = g.entries.indexOf(a || b);
-        }
-        rounds.push(current);
-        wheel.splice(1, 0, wheel.pop());
-      }
-      if (n2 % 2) rounds.sort((a, b) => b.bye - a.bye);
-      const sequence = rounds.flatMap((r) => r.matches);
-      if (sequence.length !== ms.length || new Set(sequence.map((m) => m.id)).size !== ms.length) continue;
-      const ranks = ms.map((m) => m.number).sort((a, b) => a - b);
-      sequence.forEach((m, i) => order.set(m.id, ranks[i]));
-    }
-  }
-  return order;
-}
-function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false) {
-  ensure(Number.isInteger(start) && start >= 0 && start < 1440 && Number.isInteger(duration) && duration > 0 && duration <= 600 && Number.isInteger(gap) && gap >= 0 && gap <= 120 && Number.isInteger(rest) && rest >= 0 && rest <= 120 && ["fixed", "flow"].includes(mode), "\u4E88\u5B9A\u6761\u4EF6\u304C\u4E0D\u6B63");
-  const copy2 = structuredClone(t2);
-  copy2.restMinutes = rest;
-  copy2.scheduleMode = mode;
-  const today = localDay(now);
-  for (const d of copy2.competitionDays ?? []) for (const r of d.ranges) ensure(!rangeProblems(copy2, r), rangeProblems(copy2, r));
-  if (copy2.competitionDays) for (const m of copy2.matches) {
-    if (m.status === "bye") continue;
-    const date = plannedDate(copy2, m);
-    ensure(date, "\u958B\u50AC\u65E5\u304C\u672A\u6307\u5B9A\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u3059");
-    m.scheduledDate = date;
-  }
-  ensure(!copy2.matches.some((m) => ["called", "playing"].includes(m.status) && !m.court), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059");
-  const placed = copy2.matches.filter((m) => (m.status !== "waiting" || (partialProgress(m) || m.manualSchedule)) && m.status !== "bye" && m.court > 0).map((m) => absolute(copy2, m, now));
-  const ready = new Set(copy2.matches.filter((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule && m.court > 0).map((m) => m.id));
-  copy2.matches.filter((m) => m.status === "bye").forEach((m) => ready.add(m.id));
-  const playerMap = new Map(copy2.matches.map((m) => [m.id, new Set(possiblePlayers(copy2, m.id))]));
-  const actualNow = copy2.matches.some((x) => dayMinute(copy2, x.startedAt, today) !== void 0) ? dayMinute(copy2, now, today) : void 0;
-  const unavailable = new Map(copy2.stages.filter((s2) => s2.exchange).map((s2) => [s2.id, new Set(s2.exchange.inactive)]));
-  const pending = copy2.matches.filter((m) => m.status === "waiting" && !partialProgress(m) && !(m.manualSchedule && m.court > 0) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id)));
-  const leagueOrder = leagueScheduleOrder(copy2);
-  const rank = (m) => m.queueOrder ?? leagueOrder.get(m.id) ?? m.number;
-  const weights = new Map(copy2.events.map((e) => [e.id, e.schedulePriority ?? e.entries.length]));
-  const assigned = /* @__PURE__ */ new Map();
-  const priority = (m) => (assigned.get(m.eventId) || 0) / Math.max(1, weights.get(m.eventId) || 1);
-  const stages = new Map(copy2.stages.map((s2) => [s2.id, s2]));
-  const remaining = /* @__PURE__ */ new Map();
-  for (const m of pending) remaining.set(m.stageId, (remaining.get(m.stageId) || 0) + 1);
-  for (const m of pending) m.court = 0;
-  const byCourt = /* @__PURE__ */ new Map(), byPlayer = /* @__PURE__ */ new Map();
-  const indexPlaced = (m) => {
-    const cs = byCourt.get(m.court) || [];
-    cs.push(m);
-    byCourt.set(m.court, cs);
-    for (const p of playerMap.get(m.id)) {
-      const ps = byPlayer.get(p) || [];
-      ps.push(m);
-      byPlayer.set(p, ps);
-    }
-  };
-  placed.forEach(indexPlaced);
-  while (pending.length) {
-    let index = -1;
-    for (const [i, m2] of pending.entries()) {
-      const stage2 = stages.get(m2.stageId);
-      if (!m2.deps.every((id) => ready.has(id)) || stage2.source && remaining.get(stage2.source)) continue;
-      const best = pending[index];
-      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && rank(m2) < rank(best))) index = i;
-    }
-    ensure(index >= 0, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u95A2\u4FC2\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093");
-    const m = pending.splice(index, 1)[0], stage = copy2.stages.find((s2) => s2.id === m.stageId);
-    const deps = [...m.deps, ...copy2.matches.filter((x) => x.stageId === stage.source).map((x) => x.id)];
-    const date = plannedDate(copy2, m), day = dayConfig(copy2, date), base = offset(copy2, m), open = (day?.start ?? start) + base;
-    const earliest = Math.ceil(Math.max(open, date === today && actualNow !== void 0 ? base + actualNow : open, ...deps.map((id) => {
-      const n2 = copy2.matches.find((m2) => m2.id === id);
-      if (copy2.competitionDays && n2.status !== "bye") ensure(plannedDate(copy2, n2) <= date, "\u4F9D\u5B58\u5143\u3088\u308A\u524D\u306E\u958B\u50AC\u65E5\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-      if (n2.status === "bye" || n2.status === "completed" && n2.court === 0) return open;
-      const slot = placed.find((p) => p.id === id);
-      ensure(slot, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u4E88\u5B9A\u304C\u672A\u5272\u5F53\u3067\u3059");
-      return slot.time + slot.duration;
-    })));
-    assigned.set(m.eventId, (assigned.get(m.eventId) || 0) + 1);
-    const ps = playerMap.get(m.id);
-    let bestTime = Infinity, bestCourt = 0;
-    for (let court = 1; court <= calendarCourts(copy2, date); court++) {
-      const blocked = (day?.breaks ?? []).map((b) => ({ start: base + b.start, end: base + b.end }));
-      for (const x of byCourt.get(court) || []) blocked.push({ start: x.time - gap, end: x.time + x.duration + gap });
-      for (const p of ps) for (const x of byPlayer.get(p) || []) blocked.push({ start: x.time - restFor(copy2, p, date), end: x.time + x.duration + restFor(copy2, p, plannedDate(copy2, x)) });
-      blocked.sort((a, b) => a.start - b.start || a.end - b.end);
-      let at = earliest;
-      for (const x of blocked) {
-        if (at + duration <= x.start) break;
-        if (at < x.end && x.start < at + duration) at = Math.ceil(x.end);
-      }
-      if (at < bestTime) {
-        bestTime = at;
-        bestCourt = court;
-      }
-    }
-    ensure(bestTime + duration <= base + (day?.end ?? 1440), (date || "") + " \u5F53\u65E5\u4E2D\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
-    m.court = bestCourt;
-    m.time = bestTime - base;
-    m.duration = duration;
-    const position = { ...m, time: bestTime };
-    placed.push(position);
-    indexPlaced(position);
-    ready.add(m.id);
-    remaining.set(m.stageId, remaining.get(m.stageId) - 1);
-  }
-  validateSchedule(copy2);
-  if (numbering && !scheduleNumberingLocked(copy2)) {
-    applyScheduleNumbers(copy2);
-    validate(copy2);
-  }
-  Object.assign(t2, copy2);
-}
-function editSchedule(t2, id, patch) {
-  const copy2 = structuredClone(t2), m = copy2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u8A66\u5408\u306A\u3057");
-  ensure(canEditSchedule(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
-  ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
-  const originalNumber = m.number, originalLabel = m.displayNumber;
-  ensure(!copy2.scheduleNumbersLocked || (!Object.hasOwn(patch, "number") || patch.number === originalNumber) && (!Object.hasOwn(patch, "displayNumber") || patch.displayNumber === originalLabel), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  Object.assign(m, patch);
-  if (copy2.stages.some((s2) => s2.id === m.stageId && s2.exchange)) m.manualSchedule = !!(m.court || m.queueOrder);
-  if (Object.prototype.hasOwnProperty.call(patch, "number") && !Object.prototype.hasOwnProperty.call(patch, "displayNumber") && (originalLabel === void 0 || originalLabel.trim() === String(originalNumber))) m.displayNumber = String(m.number);
-  if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string", "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
-  if (typeof m.displayNumber === "string") m.displayNumber = m.displayNumber.trim();
-  ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(copy2, plannedDate(copy2, m)) && Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.duration <= 1440 && m.time + m.duration <= 1440, "\u30B3\u30FC\u30C8\u30FB\u6642\u9593\u304C\u4E0D\u6B63");
-  ensure(copy2.matches.every((x) => Number.isSafeInteger(x.number) && x.number > 0), "\u8A66\u5408\u756A\u53F7\u306F1\u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(new Set(copy2.matches.map((m2) => m2.number)).size === copy2.matches.length, "\u8A66\u5408\u756A\u53F7\u91CD\u8907");
-  ensure(copy2.matches.every((x) => x.displayNumber === void 0 || typeof x.displayNumber === "string" && x.displayNumber.trim().length > 0 && x.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(x.displayNumber)), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
-  ensure(new Set(copy2.matches.map((x) => x.displayNumber?.trim() || String(x.number))).size === copy2.matches.length, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
-  validateSchedule(copy2);
-  Object.assign(t2, copy2);
-}
-function candidates(t2, now = Date.now(), allowEarly = false) {
-  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), events2 = new Map(t2.events.map((e) => [e.id, e])), matches = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), memo = /* @__PURE__ */ new Map();
-  const players = (m, seen = /* @__PURE__ */ new Set()) => {
-    const cached = memo.get(m.id);
-    if (cached) return cached;
-    ensure(!seen.has(m.id), "\u4F9D\u5B58\u5FAA\u74B0");
-    seen.add(m.id);
-    const side = (id, dep) => id ? entries.get(id)?.players || [] : dep && matches.has(dep) ? players(matches.get(dep), new Set(seen)) : [];
-    const result2 = [.../* @__PURE__ */ new Set([...side(m.left, feeder(m, 0)), ...side(m.right, feeder(m, 1))])];
-    memo.set(m.id, result2);
-    return result2;
-  };
-  const today = localDay(now);
-  const workload = /* @__PURE__ */ new Map();
-  const busy2 = /* @__PURE__ */ new Set(), occupied = /* @__PURE__ */ new Set(), courtLast = /* @__PURE__ */ new Map(), last2 = /* @__PURE__ */ new Map(), stageDone = new Map(t2.stages.map((s2) => [s2.id, true]));
-  for (const m of t2.matches) {
-    if (["completed", "called", "playing"].includes(m.status)) players(m).forEach((p) => workload.set(p, (workload.get(p) || 0) + 1));
-    if (!finished(m)) stageDone.set(m.stageId, false);
-    if (["called", "playing"].includes(m.status)) {
-      occupied.add(m.court);
-      players(m).forEach((p) => busy2.add(p));
-    }
-    if (m.status === "completed" && m.finishedAt !== void 0 && Number.isSafeInteger(m.finishedAt) && actualEndAllowed(t2, m, today)) {
-      if (dayMinute(t2, m.finishedAt, today) !== void 0) courtLast.set(m.court, Math.max(courtLast.get(m.court) || 0, m.finishedAt));
-      if (m.startedAt === void 0 || !actualDateAllowed(t2, m.startedAt, today) || m.finishedAt >= m.startedAt) for (const p of players(m)) last2.set(p, Math.max(last2.get(p) || 0, m.finishedAt));
-    }
-  }
-  const day = dayConfig(t2, today);
-  const validClock = Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, today) : today === t2.date), minute2 = validClock ? new Date(now).getHours() * 60 + new Date(now).getMinutes() : void 0, free = Array.from({ length: calendarCourts(t2, today) }, (_2, i) => i + 1).filter((c) => !occupied.has(c)), safeFree = free.some((c) => (courtLast.get(c) || 0) <= now), fixed2 = t2.scheduleMode === "fixed";
-  return t2.matches.filter((m) => {
-    const stage = stages.get(m.stageId);
-    return m.status === "waiting" && m.left && m.right && m.deps.every((id) => matches.has(id) && finished(matches.get(id))) && stage && (!stage.source || stageDone.get(stage.source));
-  }).sort((a, b) => {
-    const exchangeA = stages.get(a.stageId)?.exchange, exchangeB = stages.get(b.stageId)?.exchange;
-    if (!!exchangeA !== !!exchangeB) return Number(!!exchangeB) - Number(!!exchangeA);
-    if (exchangeA && exchangeB) {
-      const explicit = (m) => !!m.manualSchedule || !!m.queueOrder;
-      const manual = Number(explicit(b)) - Number(explicit(a));
-      if (manual) return manual;
-      if (explicit(a) && explicit(b)) return (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
-      const load = (m) => players(m).map((p) => workload.get(p) || 0);
-      const aLoad = load(a), bLoad = load(b);
-      const readySince = (m) => Math.max(...[m.left, m.right].flatMap((id) => {
-        const entry = entries.get(id);
-        return entry.players.map((p) => last2.get(p) || entry.joinedAt || stages.get(m.stageId).exchange.created);
-      }));
-      const fairness = Math.max(...aLoad) - Math.max(...bLoad) || aLoad.reduce((n2, x) => n2 + x, 0) - bLoad.reduce((n2, x) => n2 + x, 0) || readySince(a) - readySince(b);
-      if (fairness) return fairness;
-    }
-    return a.time - b.time || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
-  }).map((m) => {
-    const ps = players(m), lastPlayed = Math.max(0, ...ps.map((p) => last2.get(p) || 0)), assigned = m.court > 0, reason2 = stages.get(m.stageId)?.exchange?.inactive.some((id) => id === m.left || id === m.right) ? "\u53C2\u52A0\u8005\u304C\u96E2\u8131\u6E08\u307F" : events2.get(m.eventId)?.type === "team" && !m.rubbers ? "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u3092\u5148\u306B\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044" : !validClock || plannedDate(t2, m) !== today ? "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : day && minute2 !== void 0 && (minute2 < day.start || minute2 + m.duration > day.end || day.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start)) ? "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059" : ps.some((p) => busy2.has(p)) ? "\u9078\u624B\u304C\u8A66\u5408\u4E2D" : lastPlayed > now ? "\u9078\u624B\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : ps.some((p) => last2.has(p) && now - last2.get(p) < restFor(t2, p, today) * 6e4) ? "\u4F11\u61A9\u4E0D\u8DB3" : stages.get(m.stageId)?.exchange?.end && minute2 !== void 0 && minute2 + m.duration > stages.get(m.stageId).exchange.end ? "\u7D42\u4E86\u4E88\u5B9A\u307E\u3067\u306B\u53CE\u307E\u308A\u307E\u305B\u3093" : fixed2 && (!Number.isInteger(m.court) || m.court < 1 || m.court > calendarCourts(t2, today)) ? "\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059" : (fixed2 || assigned) && occupied.has(m.court) ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : (fixed2 || assigned) && (courtLast.get(m.court) || 0) > now ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !fixed2 && free.length === 0 ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : !fixed2 && !safeFree ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !allowEarly && fixed2 && minute2 !== void 0 && m.time > minute2 ? "\u958B\u59CB\u4E88\u5B9A\u524D" : "";
-    const court = reason2 ? void 0 : assigned ? m.court : free.find((c) => (courtLast.get(c) || 0) <= now);
-    return { id: m.id, number: m.number, reason: reason2, court };
-  });
-}
-function callNext(t2, now = Date.now()) {
-  ensure(Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, localDay(now)) : localDay(now) === t2.date), "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  return atomicMutation(t2, (d) => {
-    const free = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).filter((c) => !d.matches.some((m) => m.court === c && ["called", "playing"].includes(m.status)));
-    const matches = new Map(d.matches.map((m) => [m.id, m]));
-    const players = (m) => possiblePlayers(d, m.id);
-    const busy2 = new Set(d.matches.filter((m) => ["called", "playing"].includes(m.status)).flatMap(players));
-    for (const c of candidates(d, now)) {
-      if (c.reason) continue;
-      const m = matches.get(c.id);
-      const ps = players(m);
-      if (ps.some((p) => busy2.has(p))) continue;
-      const safeCourt = (court2) => !d.matches.some((x) => x.id !== m.id && x.court === court2 && x.status === "completed" && x.finishedAt !== void 0 && Number.isFinite(x.finishedAt) && dayMinute(d, x.finishedAt, localDay(now)) !== void 0 && x.finishedAt > now);
-      const court = d.scheduleMode === "fixed" || m.court > 0 ? free.find((n2) => n2 === m.court && safeCourt(n2)) : free.find(safeCourt);
-      if (!court) continue;
-      m.court = court;
-      if (d.competitionDays) m.scheduledDate = localDay(now);
-      m.status = "called";
-      ps.forEach((p) => busy2.add(p));
-      free.splice(free.indexOf(court), 1);
-      if (!free.length) break;
-    }
-  });
-}
-function callSelected(t2, id, now = Date.now()) {
-  return atomicMutation(t2, (d) => {
-    const item = candidates(d, now, true).find((c) => c.id === id);
-    ensure(item, "\u672A\u78BA\u5B9A\u307E\u305F\u306F\u547C\u51FA\u3067\u304D\u306A\u3044\u8A66\u5408\u3067\u3059");
-    ensure(!item.reason, item.reason);
-    const match = d.matches.find((m) => m.id === id);
-    if (!match.court) {
-      const court = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).find((c) => !d.matches.some((m) => m.court === c && (["called", "playing"].includes(m.status) || m.status === "completed" && m.finishedAt !== void 0 && dayMinute(d, m.finishedAt, localDay(now)) !== void 0 && m.finishedAt > now)));
-      ensure(court, "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
-      match.court = court;
-    }
-    if (d.competitionDays) match.scheduledDate = localDay(now);
-    match.status = "called";
-  });
-}
-
-// src/rank-draw.ts
-function rankPositions(size) {
-  let order = [1, 2];
-  while (order.length < size) {
-    const complement = 2 * order.length + 1;
-    order = order.flatMap((rank, i) => i % 2 ? [complement - rank, rank] : [rank, complement - rank]);
-  }
-  return order;
-}
-function rankOrder(entries, random = Math.random, useRanks = true) {
-  const seats = Array(entries.length).fill(void 0);
-  const seen = /* @__PURE__ */ new Set(), ranks = /* @__PURE__ */ new Set();
-  for (const e of entries) {
-    if (e.seed) {
-      ensure(Number.isSafeInteger(e.seed) && e.seed >= 1 && e.seed <= entries.length && !seen.has(e.seed), "\u30B7\u30FC\u30C9\u756A\u53F7\u306E\u91CD\u8907\u307E\u305F\u306F\u7BC4\u56F2\u5916\u3067\u3059");
-      seen.add(e.seed);
-      seats[e.seed - 1] = e;
-    }
-    if (useRanks && e.rank !== void 0) {
-      ensure(Number.isSafeInteger(e.rank) && e.rank >= 1 && e.rank <= entries.length, "\u30E9\u30F3\u30AF\u306F\u53C2\u52A0\u4EBA\u6570\u4EE5\u5185\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-      ensure(!ranks.has(e.rank), "\u30E9\u30F3\u30AF\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059: " + e.rank);
-      ranks.add(e.rank);
-    }
-  }
-  const remaining = entries.filter((e) => !e.seed);
-  const ranked2 = useRanks ? remaining.filter((e) => e.rank !== void 0).sort((a, b) => a.rank - b.rank) : [];
-  const deferred = [];
-  for (const e of ranked2) {
-    if (seats[e.rank - 1]) deferred.push(e);
-    else seats[e.rank - 1] = e;
-  }
-  for (const e of deferred) seats[seats.findIndex((x) => !x)] = e;
-  const randomPool = remaining.filter((e) => !useRanks || e.rank === void 0);
-  for (let i = randomPool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [randomPool[i], randomPool[j]] = [randomPool[j], randomPool[i]];
-  }
-  let next = 0;
-  return seats.map((e) => e ?? randomPool[next++]);
-}
-
-// src/ranking-basis.ts
-function rankingSignature(t2, gid, rows) {
-  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid)), group = stage?.groups.find((g) => g.id === gid);
-  const ids = new Set(group?.entries || []);
-  return JSON.stringify({ stats: rows.map(({ id, played, wins, rate, gd, pd, rd }) => ({ id, played, wins, rate, gd, pd, rd })).sort((a, b) => a.id.localeCompare(b.id)), matches: t2.matches.filter((m) => (m.groupId === gid || m.stageId === stage?.source) && ids.has(m.left) && ids.has(m.right)).map((m) => ({ id: m.id, left: m.left, right: m.right, status: m.status, winner: m.winner, games: m.games, rubbers: m.rubbers })).sort((a, b) => a.id.localeCompare(b.id)) });
-}
-
-// src/engine.ts
-function addEvent(t2, name6, type, base = 21, wins = 2, deuce = true, cap = 30) {
-  ensure(name6.trim(), "\u7A2E\u76EE\u540D\u304C\u5FC5\u8981\u3067\u3059");
-  const e = { id: uid(), name: name6, type, rule: { base, wins, deuce, cap: deuce ? cap : base }, entries: [] };
-  t2.events.push(e);
-  return e;
-}
-function addEntry(t2, eid2, name6, club, players, seed = 0) {
-  const e = eventOf(t2, eid2);
-  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u53C2\u52A0\u8005\u8FFD\u52A0\u306F\u3067\u304D\u307E\u305B\u3093");
-  ensure(!e.entries.some((p2) => p2.players.length === players.length && p2.players.every((id) => players.includes(id))), "\u540C\u3058\u9078\u624B\u69CB\u6210\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
-  assertEntryEligibility(t2, e, players, name6);
-  const p = { id: uid(), name: name6, club, players, seed };
-  e.entries.push(p);
-  return p;
-}
-var shuffle = (a) => {
-  a = [...a];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-function ordered(entries, mode) {
-  return mode === "manual" ? [...entries] : mode === "seed" ? [...entries.filter((e) => e.seed > 0).sort((a, b) => a.seed - b.seed), ...shuffle(entries.filter((e) => !e.seed))] : shuffle(entries);
-}
-function newMatch(t2, s2, gid, left, right, round = 1, deps = []) {
-  ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
-  const m = { id: uid(), eventId: s2.eventId, stageId: s2.id, groupId: gid, number: (t2.matches.at(-1)?.number || 0) + 1, round, left, right, deps, games: [], winner: "", status: "waiting", court: 0, time: 0, duration: 20 };
-  t2.matches.push(m);
-  return m;
-}
-function drawInto(t2, eid2, kind, count = 1, mode = "seed", entries, source, name6, excludeClub = false) {
-  ensure(!excludeClub || kind === "league" && eventOf(t2, eid2).type !== "team", "\u540C\u30C1\u30FC\u30E0\u9664\u5916\u306F\u500B\u4EBA\u30EA\u30FC\u30B0\u304C\u5BFE\u8C61\u3067\u3059");
-  ensure(["league", "bracket"].includes(kind), "\u7D44\u5408\u305B\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  ensure(["manual", "seed", "random", "rank"].includes(mode), "\u632F\u308A\u5206\u3051\u65B9\u6CD5\u304C\u4E0D\u6B63\u3067\u3059");
-  const e = eventOf(t2, eid2);
-  const pool3 = entries ? entries.map((id) => {
-    const p = e.entries.find((p2) => p2.id === id);
-    ensure(p, "\u53C2\u52A0\u8005\u4E0D\u660E");
-    return p;
-  }) : e.entries;
-  ensure(pool3.length >= 2 && pool3.length <= 512, "\u7D44\u5408\u305B\u306F2\u301C512\u7D44\u3067\u3059");
-  ensure(new Set(pool3.map((p) => p.id)).size === pool3.length, "\u53C2\u52A0ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  ensure(pool3.every((p) => !p.players.some((id) => id.startsWith("TEAM-PENDING-"))), "\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u3092\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
-  const players = pool3.flatMap((p) => p.players);
-  assertEntryEligibility(t2, e, players);
-  ensure(new Set(players).size === players.length, "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u306E\u53C2\u52A0\u67A0\u306B\u3044\u307E\u3059");
-  ensure(!t2.stages.some((s3) => s3.eventId === eid2 && !source), "\u521D\u671F\u7D44\u5408\u305B\u306F\u4F5C\u6210\u6E08\u307F\u3067\u3059");
-  ensure(Number.isInteger(count) && count >= 1 && count <= Math.floor(pool3.length / 2), "\u5404\u30EA\u30FC\u30B02\u7D44\u4EE5\u4E0A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (source) ensure(t2.stages.some((s3) => s3.id === source && s3.eventId === eid2), "\u9032\u51FA\u5143\u30B9\u30C6\u30FC\u30B8\u304C\u4E0D\u6B63\u3067\u3059");
-  if (name6 !== void 0) ensure(typeof name6 === "string" && name6.trim() && name6.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
-  let planned = 0;
-  if (kind === "league" && !excludeClub) {
-    const q = Math.floor(pool3.length / count), r = pool3.length % count;
-    planned = r * (q + 1) * q / 2 + (count - r) * q * (q - 1) / 2;
-  } else if (kind === "bracket") {
-    for (let i = 0; i < count; i++) {
-      const n2 = Math.floor(pool3.length / count) + (i < pool3.length % count ? 1 : 0);
-      planned += n2 - 1;
-    }
-  }
-  ensure(t2.matches.length + planned <= 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059\u3002\u30EA\u30FC\u30B0\u3092\u5206\u5272\u3057\u3066\u304F\u3060\u3055\u3044");
-  const s2 = { id: uid(), eventId: eid2, kind, name: name6 || (source ? "\u6C7A\u52DD" : "\u4E88\u9078"), source, groups: [], ...excludeClub ? { excludeClub: true } : {} };
-  t2.stages.push(s2);
-  t2.matches.sort((a, b) => a.number - b.number);
-  const ps = kind === "bracket" && !source && ["rank", "seed"].includes(mode) ? rankOrder(pool3, Math.random, mode === "rank") : ordered(pool3, mode === "rank" ? "seed" : mode);
-  if (kind === "league") {
-    s2.groups = Array.from({ length: count }, (_2, i) => ({ id: uid(), name: `${s2.name} ${i + 1}\u7D44`, entries: [] }));
-    ps.forEach((p, i) => {
-      const row = Math.floor(i / count), col = i % count;
-      s2.groups[row % 2 ? count - 1 - col : col].entries.push(p.id);
-    });
-    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
-  } else {
-    s2.groups = Array.from({ length: count }, (_2, i) => ({ id: uid(), name: count === 1 ? s2.name : s2.name + " " + (i + 1) + "\u7D44", entries: [] }));
-    ps.forEach((p, i) => s2.groups[i % count].entries.push(p.id));
-    for (const g of s2.groups) {
-      let size = 2;
-      while (size < g.entries.length) size *= 2;
-      const slots = rankPositions(size).map((n2) => g.entries[n2 - 1] || "");
-      buildBracketGroup(t2, s2, g, slots);
-    }
-    propagate(t2, s2.id);
-    numberBracket(t2, s2.id);
-    if (mode === "rank") s2.rankDraw = true;
-  }
-  return s2;
-}
-function commitDraws(t2, draft) {
-  const stages = new Set(t2.stages.map((s2) => s2.id)), matches = new Map(t2.matches.map((m) => [m.id, m]));
-  t2.stages.push(...draft.stages.filter((s2) => !stages.has(s2.id)));
-  t2.matches = draft.matches.map((m) => matches.get(m.id) || m);
-}
-function draw(t2, eid2, kind, count = 1, mode = "seed", entries, source, name6, excludeClub = false) {
-  validate(t2);
-  assertNoPendingPairs(eventOf(t2, eid2));
-  const draft = structuredClone(t2), stage = drawInto(draft, eid2, kind, count, mode, entries, source, name6, excludeClub);
-  validate(draft);
-  commitDraws(t2, draft);
-  return t2.stages.find((s2) => s2.id === stage.id);
-}
-function numberBracket(t2, sid2) {
-  const matches = t2.matches.filter((m) => m.stageId === sid2).sort((a, b) => a.round - b.round || a.number - b.number);
-  let number = 0;
-  for (const m of matches) {
-    if (m.status === "bye") delete m.bracketNo;
-    else m.bracketNo = ++number;
-  }
-}
-function buildBracketGroup(t2, s2, g, slots) {
-  const old = t2.matches.filter((m) => m.groupId === g.id);
-  const byNode = new Map(old.map((m) => [m.node, m]));
-  const active = /* @__PURE__ */ new Map();
-  const make = [];
-  for (const [i, id] of slots.entries()) if (id) active.set(slots.length + i, { player: id });
-  for (let lane = slots.length / 2, round = 1; lane >= 1; lane /= 2, round++) {
-    for (let node = lane; node < lane * 2; node++) {
-      const a = active.get(node * 2), b = active.get(node * 2 + 1);
-      if (!a || !b) {
-        if (a || b) active.set(node, a || b);
-        continue;
-      }
-      const id = byNode.get(node)?.id ?? uid();
-      make.push({ node, round, left: a.player ?? "", right: b.player ?? "", feeds: [a.match ?? "", b.match ?? ""], id });
-      active.set(node, { match: id });
-    }
-  }
-  const newNodes = new Set(make.map((m) => m.node));
-  ensure(!old.some((m) => (m.court || m.displayNumber) && !newNodes.has(m.node)), "\u5272\u5F53\u6E08\u307F\u30FB\u63A1\u756A\u6E08\u307F\u306E\u67A0\u3092\u89E3\u9664\u3057\u3066\u304B\u3089\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044");
-  let last2 = t2.matches.reduce((max3, m) => Math.max(max3, m.number), 0);
-  t2.matches = t2.matches.filter((m) => m.groupId !== g.id);
-  for (const n2 of make) {
-    const m = byNode.get(n2.node);
-    const existing = m ? { ...m } : void 0;
-    if (existing) delete existing.rubbers;
-    t2.matches.push({
-      ...existing,
-      id: n2.id,
-      eventId: s2.eventId,
-      stageId: s2.id,
-      groupId: g.id,
-      number: m?.number ?? ++last2,
-      round: n2.round,
-      node: n2.node,
-      left: n2.left,
-      right: n2.right,
-      feeds: n2.feeds,
-      deps: n2.feeds.filter(Boolean),
-      games: [],
-      winner: "",
-      status: "waiting",
-      court: m?.court ?? 0,
-      time: m?.time ?? 0,
-      duration: m?.duration ?? 20
-    });
-  }
-  g.slots = [...slots];
-}
-function propagate(t2, sid2) {
-  const matches = t2.matches.filter((m) => m.stageId === sid2);
-  const byId = new Map(matches.map((m) => [m.id, m]));
-  for (const m of matches.sort((a, b) => a.round - b.round)) {
-    for (const side of [0, 1]) {
-      const id = feeder(m, side);
-      if (id) {
-        const d = byId.get(id);
-        m[side === 0 ? "left" : "right"] = finished(d) ? d.winner : "";
-      }
-    }
-    if (!m.feeds && (!m.deps.length || m.deps.every((id) => finished(byId.get(id)))) && !!m.left !== !!m.right) {
-      m.status = "bye";
-      m.winner = m.left || m.right;
-    }
-  }
-}
-function descendants(t2, id) {
-  const out = [];
-  const todo = [id];
-  while (todo.length) {
-    const at = todo.shift();
-    for (const m of t2.matches.filter((m2) => m2.deps.includes(at))) {
-      out.push(m);
-      todo.push(m.id);
-    }
-  }
-  return out;
-}
-function guardCorrection(t2, m, updateFinals = false) {
-  ensure(!descendants(t2, m.id).some((n2) => finished(n2) || protectedFixture(n2)), "\u52DD\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5F8C\u7D9A\u8A66\u5408\u3092\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u53D6\u6D88\u3057\u3066\u304B\u3089\u3001\u5143\u306E\u8A66\u5408\u3092\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (!updateFinals) ensure(!t2.stages.some((s2) => s2.source === m.stageId), "\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306E\u4E88\u9078\u8A02\u6B63\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-}
-function updateQualifications(t2, sourceId) {
-  const source = t2.stages.find((s2) => s2.id === sourceId);
-  const stages = t2.stages.filter((s2) => s2.source === sourceId);
-  let changed = false;
-  for (const stage of stages) {
-    const rule2 = stage.qualification;
-    ensure(rule2, "\u65E7\u7248\u306E\u6C7A\u52DD\u306F\u9032\u51FA\u6761\u4EF6\u3092\u518D\u8A08\u7B97\u3067\u304D\u307E\u305B\u3093\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-    const next = "slots" in rule2 ? rule2.slots.map((slot) => resolveFinalSlot(t2, slot)) : qualifiedGroups(t2, source).flatMap((rows, i) => {
-      if (rule2.place !== void 0) {
-        ensure(!rows.some((r) => r.tied), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-        return rows.filter((r) => r.rank === rule2.place).map((r) => r.id);
-      }
-      const count = rule2.counts[i];
-      ensure(!(rows[count] && rows[count - 1].rank === rows[count].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      return rows.slice(0, count).map((r) => r.id);
-    });
-    ensure(next.length === rule2.previous.length && next.every((id) => !!id) && new Set(next).size === next.length, "\u8A02\u6B63\u5F8C\u306E\u9032\u51FA\u8005\u306B\u6B20\u843D\u3084\u91CD\u8907\u304C\u3042\u308A\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u67A0\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-    if (next.every((id, i) => id === rule2.previous[i])) continue;
-    const matches = t2.matches.filter((n2) => n2.stageId === stage.id);
-    ensure(!stage.locked && !t2.stages.some((s2) => s2.source === stage.id) && matches.every((n2) => !protectedFixture(n2)), "\u6C7A\u52DD\u9032\u51FA\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
-    changed = true;
-    const mapping = new Map(rule2.previous.map((id, i) => [id, next[i]]));
-    const replace = (id) => mapping.get(id) ?? id;
-    for (const g of stage.groups) {
-      g.entries = g.entries.map(replace);
-      if (g.slots) g.slots = g.slots.map(replace);
-    }
-    for (const m of matches) {
-      const left = replace(m.left), right = replace(m.right);
-      if (left !== m.left || right !== m.right) delete m.rubbers;
-      m.left = left;
-      m.right = right;
-      m.winner = replace(m.winner);
-    }
-    rule2.previous = next;
-  }
-  if (changed && t2.matches.some((m) => m.court > 0)) validateSchedule(t2);
-}
-function scoreInto(t2, id, games2, walkover = "") {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && m.left && m.right, "\u5BFE\u6226\u8005\u304C\u672A\u78BA\u5B9A\u3067\u3059");
-  ensure(walkover || eventOf(t2, m.eventId).type !== "team", "\u56E3\u4F53\u6226\u306F\u30AA\u30FC\u30C0\u30FC\u5185\u8A33\u304B\u3089\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const win = walkover ? (ensure([m.left, m.right].includes(walkover), "\u4E0D\u6226\u52DD\u8005\u304C\u4E0D\u6B63"), walkover) : m[result(games2, eventOf(t2, m.eventId).rule)];
-  const changed = m.status !== "completed" || m.winner !== win;
-  if (changed) {
-    guardCorrection(t2, m, true);
-    for (const d of descendants(t2, m.id)) delete d.rubbers;
-  }
-  delete m.decision;
-  delete m.termination;
-  delete m.retirementGames;
-  m.draw = false;
-  m.walkover = !!walkover;
-  m.finishedAt = m.status === "completed" && m.finishedAt !== void 0 ? m.finishedAt : Date.now();
-  if (walkover) m.rubbers = void 0;
-  m.games = walkover ? [] : games2;
-  m.winner = win;
-  m.status = "completed";
-  if (walkover) t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "walkover:" + id, revision: t2.revision + 1 });
-  propagate(t2, m.stageId);
-  if (changed) updateQualifications(t2, m.stageId);
-}
-function cancelInto(t2, id) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m, "\u8A66\u5408\u306A\u3057");
-  guardCorrection(t2, m);
-  ensure(m.status !== "bye", "BYE\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
-  delete m.decision;
-  delete m.termination;
-  delete m.retirementGames;
-  m.games = [];
-  m.draw = false;
-  m.walkover = false;
-  m.finishedAt = void 0;
-  m.startedAt = void 0;
-  m.winner = "";
-  m.status = "waiting";
-  m.rubbers = void 0;
-  for (const d of descendants(t2, id)) {
-    d.status = "waiting";
-    d.winner = "";
-    d.games = [];
-    delete d.rubbers;
-  }
-  propagate(t2, m.stageId);
-}
-function standings(t2, gid, applyRuling = true) {
-  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
-  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
-  const ids = s2.groups.find((g) => g.id === gid).entries;
-  const pair = (a, b) => [a, b].sort().join("|");
-  const ms = /* @__PURE__ */ new Map();
-  if (s2.source && t2.stages.find((p) => p.id === s2.source)?.kind === "league") t2.matches.filter((m) => m.stageId === s2.source && finished(m) && ids.includes(m.left) && ids.includes(m.right)).forEach((m) => {
-    const k = pair(m.left, m.right);
-    ensure(!ms.has(k), "\u4E88\u9078\u7D50\u679C\u304C\u91CD\u8907");
-    ms.set(k, m);
-  });
-  t2.matches.filter((m) => m.groupId === gid && finished(m)).forEach((m) => ms.set(pair(m.left, m.right), m));
-  const e = eventOf(t2, s2.eventId);
-  const criteria = e.type === "team" ? e.team?.ranking || ["rate", "rubber", "game", "point"] : ["rate", "game", "point"];
-  const rows = ids.map((id) => {
-    let played = 0, wins = 0, draws = 0, gf = 0, ga = 0, pf = 0, pa = 0, rd = 0;
-    for (const m of ms.values()) {
-      if (m.left !== id && m.right !== id) continue;
-      played++;
-      if (m.draw) draws++;
-      else if (m.winner === id) wins++;
-      const left = m.left === id;
-      const rs = (m.rubbers || []).filter((r) => r.winner);
-      rd += rs.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : -1), 0);
-      const games2 = e.type === "team" ? rs.flatMap((r) => r.games) : m.games;
-      for (const g of games2) {
-        const a = g[left ? 0 : 1], b = g[left ? 1 : 0];
-        pf += a;
-        pa += b;
-        a > b ? gf++ : ga++;
-      }
-    }
-    return { id, played, wins, draws, losses: played - wins - draws, gf, ga, pf, pa, rate: played ? (wins + draws * (e.team?.drawValue ?? 0.5)) / played : 0, gd: gf - ga, pd: pf - pa, rd, rank: 0, tied: false };
-  });
-  const value2 = (r, key4) => key4 === "rate" ? r.rate : key4 === "rubber" ? r.rd : key4 === "game" ? r.gd : r.pd;
-  const cmp = (a, b) => {
-    for (const k of criteria) {
-      const d = value2(b, k) - value2(a, k);
-      if (d) return d;
-    }
-    return 0;
-  };
-  rows.sort(cmp);
-  rows.forEach((r, i) => {
-    r.rank = i && !cmp(r, rows[i - 1]) ? rows[i - 1].rank : i + 1;
-    r.tied = rows.some((o) => o !== r && !cmp(r, o));
-  });
-  if (applyRuling) {
-    const basis = rankingSignature(t2, gid, rows);
-    const ruling = t2.rulings?.find((r) => r.groupId === gid && !r.cancelled && r.basis === basis);
-    if (ruling) {
-      rows.sort((a, b) => ruling.order.indexOf(a.id) - ruling.order.indexOf(b.id));
-      rows.forEach((r, i) => {
-        r.rank = i + 1;
-        r.tied = false;
-      });
-    }
-  }
-  return rows;
-}
-function qualifiedGroups(t2, s2) {
-  ensure(!s2.exchange, "\u4EA4\u6D41\u6226\u304B\u3089\u306E\u9032\u51FA\u306F\u3067\u304D\u307E\u305B\u3093");
-  const groups = s2.groups.map((g) => {
-    if (s2.kind === "league") {
-      const expected = g.entries.reduce((n2, id, i) => n2 + g.entries.slice(i + 1).filter((other) => !s2.excludeClub || opposing(entryOf(t2, id), entryOf(t2, other))).length, 0);
-      ensure(t2.matches.filter((m) => m.groupId === g.id).length === expected, "\u4E88\u9078\u306E\u8A66\u5408\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059");
-      return standings(t2, g.id);
-    }
-    const ms = t2.matches.filter((m) => m.groupId === g.id && m.status === "completed").sort((a, b) => b.round - a.round);
-    ensure(ms.length && ms.every((m) => m.winner), "\u52DD\u8005\u304C\u78BA\u5B9A\u3057\u3066\u3044\u307E\u305B\u3093");
-    const final = ms[0];
-    return [{ id: final.winner, rank: 1, tied: false }, ...ms.map((m) => ({ id: m.winner === m.left ? m.right : m.left, rank: 2 ** (final.round - m.round) + 1, tied: false }))];
-  });
-  return groups;
-}
-function promoteInto(t2, sid2, top, kind, byRank = false) {
-  ensure(["league", "bracket"].includes(kind) && typeof byRank === "boolean", "\u6C7A\u52DD\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2 && !s2.exchange, "\u6C7A\u52DD\u306E\u9032\u51FA\u5143\u306B\u4EA4\u6D41\u6226\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093");
-  ensure(!t2.stages.some((x) => x.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
-  ensure(s2.groups.length && t2.matches.filter((m) => m.stageId === sid2).every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-  const counts = Array.isArray(top) ? top : s2.groups.map(() => top);
-  ensure(counts.length === s2.groups.length && counts.every((n2) => Number.isInteger(n2) && n2 > 0), "\u9032\u51FA\u6570\u304C\u4E0D\u6B63");
-  const groups = qualifiedGroups(t2, s2);
-  for (const [i, r] of groups.entries()) {
-    const n2 = counts[i];
-    ensure(n2 <= r.length, "\u9032\u51FA\u4EBA\u6570\u304C\u591A\u3059\u304E\u307E\u3059");
-    ensure(byRank ? !r.some((x) => x.tied) : !(r[n2] && r[n2 - 1].rank === r[n2].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u81EA\u52D5\u9032\u51FA\u3092\u505C\u6B62\u3057\u307E\u3057\u305F");
-  }
-  const plans = byRank ? Array.from({ length: Math.max(...groups.map((r) => r.length)) }, (_2, i) => ({ ids: groups.flatMap((r) => r.filter((x) => x.rank === i + 1).map((x) => x.id)), kind: "league", name: `${i + 1}\u4F4D\u6C7A\u52DD`, mode: "manual", place: i + 1 })).filter((p) => p.ids.length >= 2) : [{ ids: groups.flatMap((r, i) => r.slice(0, counts[i]).map((x) => x.id)), kind, name: "\u6C7A\u52DD", mode: "seed" }];
-  ensure(plans.length, "\u751F\u6210\u3067\u304D\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
-  let additional = 0;
-  for (const p of plans) {
-    ensure(p.ids.length >= 2 && p.ids.length <= 512 && new Set(p.ids).size === p.ids.length, "\u6C7A\u52DD\u9032\u51FA\u8005\u6570\u30FB\u91CD\u8907\u304C\u4E0D\u6B63");
-    const players = p.ids.flatMap((id) => entryOf(t2, id).players);
-    ensure(new Set(players).size === players.length, "\u6C7A\u52DD\u3067\u540C\u4E00\u9078\u624B\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-    if (p.kind === "league") additional += p.ids.length * (p.ids.length - 1) / 2;
-    else additional += p.ids.length - 1;
-  }
-  ensure(t2.matches.length + additional <= 5e4, "\u6C7A\u52DD\u5168\u4F53\u306E\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
-  for (const p of plans) {
-    const stage = drawInto(t2, s2.eventId, p.kind, 1, p.mode, p.ids, sid2, p.name);
-    stage.qualification = { previous: p.ids, counts, place: p.place };
-  }
-}
-function promote(t2, sid2, top, kind, byRank = false) {
-  validate(t2);
-  const draft = structuredClone(t2);
-  promoteInto(draft, sid2, top, kind, byRank);
-  validate(draft);
-  commitDraws(t2, draft);
-}
-function moveEntryInto(t2, sid2, pid, target) {
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !t2.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))) && !t2.stages.some((x) => x.source === sid2), "\u958B\u59CB\u524D\u306E\u30EA\u30FC\u30B0\u3060\u3051\u8ABF\u6574\u3067\u304D\u307E\u3059");
-  const dst = s2.groups.find((g) => g.id === target);
-  ensure(dst, "\u79FB\u52D5\u5148\u306A\u3057");
-  const src2 = s2.groups.find((g) => g.entries.includes(pid));
-  ensure(src2 && src2.entries.length > 2 && src2 !== dst, "\u79FB\u52D5\u5143\u306F3\u7D44\u4EE5\u4E0A\u5FC5\u8981\u3067\u3059");
-  src2.entries = src2.entries.filter((x) => x !== pid);
-  dst.entries.push(pid);
-  t2.matches = t2.matches.filter((m) => m.stageId !== sid2).sort((a, b) => a.number - b.number);
-  for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
-}
-function teamOrderInto(t2, id, orders) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && m.left && m.right, "\u56E3\u4F53\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(!finished(m) && !["called", "playing"].includes(m.status) && !m.rubbers?.some((r) => r.games.length), "\u5F97\u70B9\u5165\u529B\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  const tr = eventOf(t2, m.eventId).team;
-  if (tr) ensure(orders.length === tr.rubbers, "\u898F\u5B9A\u306E\u5BFE\u6226\u672C\u6570\u3068\u7570\u306A\u308A\u307E\u3059");
-  for (const side of ["left", "right"]) {
-    const counts = /* @__PURE__ */ new Map();
-    orders.forEach((o, i) => {
-      if (tr) ensure(o[side].length === tr.orderSizes[i], "S/D\u306E\u9806\u756A\u304C\u7570\u306A\u308A\u307E\u3059");
-      for (const p of o[side]) {
-        ensure(p, i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        checkTeamEligibility(tr, p);
-        const count = (counts.get(p) || 0) + 1;
-        ensure(count <= (tr?.maxAppearances || 9), i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u30C1\u30FC\u30E0\u3067\u9078\u624B\u304C\u51FA\u5834\u56DE\u6570\u306E\u4E0A\u9650" + (tr?.maxAppearances || 9) + "\u672C\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-        counts.set(p, count);
-      }
-    });
-  }
-  ensure(orders.length >= 1 && orders.length <= 9 && (tr || orders.length % 2 === 1), "\u56E3\u4F53\u672C\u6570\u306F\u8A2D\u5B9A\u3057\u305F1\u301C9\u672C\u3067\u3059");
-  m.rubbers = orders.map((o) => {
-    ensure(o.left.length >= 1 && o.left.length <= 2 && o.left.length === o.right.length && new Set(o.left).size === o.left.length && new Set(o.right).size === o.right.length, "\u30AA\u30FC\u30C0\u30FC\u4EBA\u6570\u304C\u4E0D\u6B63");
-    ensure(o.left.every((p) => entryOf(t2, m.left).players.includes(p)) && o.right.every((p) => entryOf(t2, m.right).players.includes(p)), "\u767B\u9332\u9078\u624B\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
-    return { ...o, games: [], winner: "" };
-  });
-}
-function refreshTeam(t2, m, priorStatus) {
-  const tr = eventOf(t2, m.eventId).team, rs = m.rubbers;
-  const a = rs.filter((r) => r.winner === "left").length, b = rs.filter((r) => r.winner === "right").length;
-  const complete = rs.every((r) => r.winner), tie = complete && a === b, bracket = t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", pending = tie && bracket && tr?.tieBreak === "manual";
-  ensure(!tie || pending || tr?.allowDraw === true, "\u56E3\u4F53\u304C\u540C\u70B9\u3067\u3059\u3002\u5F15\u5206\u3051\u3092\u8A31\u53EF\u3059\u308B\u5927\u4F1A\u898F\u5B9A\u304B\u3001\u5225\u9014\u306E\u6C7A\u7740\u898F\u5B9A\u304C\u5FC5\u8981\u3067\u3059");
-  ensure(!tie || !bracket || pending, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306F\u5F15\u5206\u3051\u3067\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002\u5927\u4F1A\u898F\u5B9A\u306B\u5F93\u3063\u3066\u6C7A\u7740\u5F8C\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const won = (tr?.mode !== "all" || complete) && Math.max(a, b) > rs.length / 2, draw2 = tie && !pending, ended = won || draw2;
-  delete m.decision;
-  m.draw = draw2;
-  m.walkover = false;
-  m.winner = won ? a > b ? m.left : m.right : "";
-  m.status = ended ? "completed" : ["called", "playing"].includes(priorStatus) ? priorStatus : "waiting";
-  m.finishedAt = ended ? priorStatus === "completed" ? m.finishedAt : Date.now() : void 0;
-  propagate(t2, m.stageId);
-}
-function teamScoreInto(t2, id, index, games2) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index], "\u30AA\u30FC\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093");
-  guardCorrection(t2, m);
-  const priorStatus = m.status, w = result(games2, eventOf(t2, m.eventId).rule), tr = eventOf(t2, m.eventId).team;
-  ensure(tr?.mode !== "first" || !m.winner || m.rubbers[index].games.length, "\u5148\u53D6\u5236\u306E\u52DD\u6557\u306F\u78BA\u5B9A\u6E08\u307F\u3067\u3059");
-  m.rubbers[index].games = games2;
-  m.rubbers[index].winner = w;
-  refreshTeam(t2, m, priorStatus);
-}
-function teamCancelRubberInto(t2, id, index) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index]?.games.length, "\u53D6\u6D88\u3067\u304D\u308B\u5185\u8A33\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093");
-  guardCorrection(t2, m);
-  const priorStatus = m.status;
-  m.rubbers[index].games = [];
-  m.rubbers[index].winner = "";
-  refreshTeam(t2, m, priorStatus);
-}
-function compare(a, b) {
-  ensure(a.origin === b.origin, "\u5225\u5927\u4F1A\u3067\u3059\uFF08\u7531\u6765ID\u4E0D\u4E00\u81F4\uFF09");
-  const diff = [];
-  const check2 = (item, main, sub) => {
-    if (JSON.stringify(main) !== JSON.stringify(sub)) diff.push({ item, main, sub });
-  };
-  const progressSettings = (t2) => ({
-    courts: t2.courts,
-    rest: t2.restMinutes,
-    mode: t2.scheduleMode,
-    playerRest: [...t2.playerRest ?? []].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
-  });
-  const fixture2 = (t2, m) => m && {
-    number: m.number,
-    displayNumber: m.displayNumber,
-    left: m.left,
-    right: m.right,
-    winner: m.winner,
-    draw: m.draw || false,
-    decision: m.decision,
-    startedAt: m.startedAt,
-    finishedAt: m.finishedAt,
-    games: m.games,
-    termination: m.termination,
-    retirementGames: m.retirementGames,
-    status: m.status,
-    rubbers: m.rubbers,
-    scheduledDate: plannedDate(t2, m) ?? "",
-    court: m.court,
-    time: m.time,
-    duration: m.duration,
-    queueOrder: m.queueOrder,
-    manualSchedule: !!m.manualSchedule,
-    referee: m.referee ?? ""
-  };
-  check2("\u7DCF\u8A66\u5408\u6570", a.matches.length, b.matches.length);
-  check2("\u9032\u884C\u8A2D\u5B9A", progressSettings(a), progressSettings(b));
-  check2("\u958B\u50AC\u65E5\u7A0B", a.competitionDays ?? [], b.competitionDays ?? []);
-  check2("\u5165\u529B\u6E08\u307F\u8A66\u5408\u6570", a.matches.filter(finished).length, b.matches.filter(finished).length);
-  const byIdA = new Map(a.matches.map((m) => [m.id, m]));
-  const byIdB = new Map(b.matches.map((m) => [m.id, m]));
-  for (const id of /* @__PURE__ */ new Set([...byIdA.keys(), ...byIdB.keys()])) {
-    const x = byIdA.get(id), y = byIdB.get(id);
-    const label4 = x ? matchNumber(x, a) : matchNumber(y, b);
-    check2(`\u8A66\u5408 ${label4} / ${id}`, fixture2(a, x), fixture2(b, y));
-  }
-  check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
-  for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
-    for (const g of s2.groups) {
-      if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
-    }
-  }
-  return diff;
-}
-function terminateMatch(t2, id, winner, kind, played = []) {
-  return atomicMutation(t2, (d) => {
-    scoreInto(d, id, [], winner);
-    const m = d.matches.find((x) => x.id === id);
-    m.termination = kind;
-    if (played.length) m.retirementGames = structuredClone(played);
-  });
-}
-function score(t2, id, games2, walkover = "") {
-  return atomicMutation(t2, (d) => scoreInto(d, id, games2, walkover));
-}
-function cancel(t2, id) {
-  return atomicMutation(t2, (d) => cancelInto(d, id));
-}
-function teamScore(t2, id, index, games2) {
-  return atomicMutation(t2, (d) => teamScoreInto(d, id, index, games2));
-}
-function teamCancelRubber(t2, id, index) {
-  return atomicMutation(t2, (d) => teamCancelRubberInto(d, id, index));
-}
-function teamOrder(t2, id, orders) {
-  return atomicMutation(t2, (d) => teamOrderInto(d, id, orders));
-}
-function moveEntry(t2, sid2, pid, target) {
-  return atomicMutation(t2, (d) => moveEntryInto(d, sid2, pid, target));
-}
-function teamDecideInto(t2, id, winner, reason2) {
-  const m = t2.matches.find((m2) => m2.id === id);
-  ensure(m && eventOf(t2, m.eventId).type === "team" && eventOf(t2, m.eventId).team?.tieBreak === "manual" && t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", "\u624B\u52D5\u6C7A\u7740\u3092\u8A2D\u5B9A\u3057\u305F\u56E3\u4F53\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  guardCorrection(t2, m);
-  ensure(typeof reason2 === "string" && reason2.trim() && reason2.length <= 1e3, "\u6C7A\u7740\u7406\u7531\u3068\u5927\u4F1A\u898F\u5B9A\u306E\u6839\u62E0\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\uFF081000\u6587\u5B57\u4EE5\u5185\uFF09");
-  ensure(winner === m.left || winner === m.right, "\u6C7A\u7740\u52DD\u8005\u304C\u5BFE\u6226\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
-  const rs = m.rubbers;
-  ensure(rs && rs.length > 0 && rs.every((r) => r.winner) && rs.filter((r) => r.winner === "left").length === rs.filter((r) => r.winner === "right").length, "\u5168\u672C\u304C\u540C\u70B9\u3067\u7D42\u4E86\u3057\u305F\u56E3\u4F53\u8A66\u5408\u306E\u307F\u6C7A\u7740\u3092\u5165\u529B\u3067\u304D\u307E\u3059");
-  const before = structuredClone(m), at = (/* @__PURE__ */ new Date()).toISOString();
-  m.decision = { winner, reason: reason2.trim(), at, basis: JSON.stringify(rs) };
-  m.draw = false;
-  m.walkover = false;
-  m.winner = winner;
-  m.finishedAt = m.status === "completed" ? m.finishedAt : Date.now();
-  m.status = "completed";
-  propagate(t2, m.stageId);
-  (t2.corrections ??= []).push({ at, matchId: id, reason: "\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), before, after: structuredClone(m) });
-  t2.history.push({ at, op: uid(), action: "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), revision: t2.revision + 1 });
-}
-function teamDecide(t2, id, winner, reason2) {
-  return atomicMutation(t2, (d) => teamDecideInto(d, id, winner, reason2));
-}
-function swapEntries(t2, sid2, first, second) {
-  return atomicMutation(t2, (d) => {
-    const s2 = d.stages.find((x) => x.id === sid2);
-    ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !d.stages.some((x) => x.source === sid2), "\u7DE8\u96C6\u3067\u304D\u308B\u4E88\u9078\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
-    ensure(!d.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))), "\u8A66\u5408\u958B\u59CB\u5F8C\u306F\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093");
-    const a = s2.groups.find((g) => g.entries.includes(first)), b = s2.groups.find((g) => g.entries.includes(second));
-    ensure(a && b && first !== second, "\u4EA4\u63DB\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
-    const ai = a.entries.indexOf(first), bi = b.entries.indexOf(second);
-    a.entries[ai] = second;
-    b.entries[bi] = first;
-    d.matches = d.matches.filter((m) => m.stageId !== sid2);
-    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(d, g.entries[i]), entryOf(d, g.entries[j]))) newMatch(d, s2, g.id, g.entries[i], g.entries[j]);
-  });
-}
-function removeEntry(t2, eid2, id) {
-  return atomicMutation(t2, (d) => {
-    const e = eventOf(d, eid2);
-    ensure(!d.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u524A\u9664\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u5148\u306B\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(e.entries.some((p) => p.id === id), "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-    e.entries = e.entries.filter((p) => p.id !== id);
-  });
-}
-function promoteMatchSlots(t2, sid2, slots, name6 = "\u6C7A\u52DD\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8") {
-  return atomicMutation(t2, (d) => {
-    const source = d.stages.find((s2) => s2.id === sid2);
-    ensure(source?.kind === "bracket", "\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    ensure(!d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
-    ensure(slots.length >= 2 && slots.length <= 512, "\u6C7A\u52DD\u306E\u53C2\u52A0\u8005\u67A0\u306F2\u301C512\u3067\u3059");
-    const matches = new Map(d.matches.filter((m) => m.stageId === sid2).map((m) => [m.id, m]));
-    ensure([...matches.values()].every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-    const refs = /* @__PURE__ */ new Set();
-    const ids = slots.map(({ matchId, side }) => {
-      ensure(side === "winner" || side === "loser", "\u9032\u51FA\u6761\u4EF6\u304C\u4E0D\u6B63");
-      ensure(!refs.has(matchId + side), "\u540C\u4E00\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      refs.add(matchId + side);
-      const m = matches.get(matchId);
-      ensure(m?.status === "completed" && m.winner && m.left && m.right, "\u9032\u51FA\u5143\u306E\u5BFE\u6226\u7D50\u679C\u304C\u672A\u78BA\u5B9A\u3067\u3059");
-      return side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
-    });
-    ensure(new Set(ids).size === ids.length, "\u540C\u3058\u9078\u624B\u30FB\u30C1\u30FC\u30E0\u304C\u6C7A\u52DD\u306B\u91CD\u8907\u3057\u307E\u3059");
-    let size = 2;
-    while (size < ids.length) size *= 2;
-    const positions = rankPositions(size).map((n2) => n2 - 1);
-    const order = Array(ids.length);
-    positions.filter((i) => i < ids.length).forEach((i, slot) => order[i] = ids[slot]);
-    const stage = drawInto(d, source.eventId, "bracket", 1, "manual", order, sid2, name6);
-    stage.qualification = { previous: ids, slots: structuredClone(slots) };
-    return stage.id;
-  });
-}
-function saveFinalSlots(t2, sid2, slots) {
-  return atomicMutation(t2, (d) => {
-    const stage = d.stages.find((s2) => s2.id === sid2);
-    ensure(stage?.kind === "bracket" && !d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u751F\u6210\u524D\u306E\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    stage.finalSlots = slots.map((slot) => ({ ...slot }));
-  });
-}
-function resolveFinalSlot(t2, slot) {
-  const m = t2.matches.find((m2) => m2.id === slot.matchId);
-  if (!m || m.status !== "completed" || !m.winner) return void 0;
-  return slot.side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
-}
-
-// src/distribution-results.ts
-var resultPair = (a, b) => JSON.stringify([a, b].sort());
-function pendingResultLabel(match) {
-  return match.left && match.right && !match.games.length && !match.rubbers?.some((r) => r.games.length) ? "\u672A\u5165\u529B" : "\u672A\u78BA\u5B9A";
-}
-function resultLines(m, id, e) {
-  if (id !== m.left && id !== m.right) throw Error("\u5BFE\u6226\u9078\u624B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-  if (m.status !== "completed") return [pendingResultLabel(m)];
-  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
-  const termination = terminationName(m);
-  if (m.termination || m.walkover) {
-    const status2 = m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover || m.termination === "walkover" ? "\u4E0D\u6226" : termination;
-    return [marker, status2, ...(m.retirementGames ?? []).map((g) => (left ? g : [g[1], g[0]]).join("-"))];
-  }
-  if (e.type === "team") {
-    const rubbers = m.rubbers ?? [], a = rubbers.filter((r) => r.winner === (left ? "left" : "right")).length, b = rubbers.filter((r) => r.winner === (left ? "right" : "left")).length;
-    return [marker, a + "-" + b, ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
-  }
-  return [marker, ...m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")), ...m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
-}
-function leagueResultProjection(t2, e, s2, g) {
-  const ids = g.entries, own = /* @__PURE__ */ new Map(), prior = /* @__PURE__ */ new Map(), members = new Set(ids);
-  const valid = (m) => m.status !== "bye" && members.has(m.left) && members.has(m.right) && m.left !== m.right;
-  if (s2.source && t2.stages.find((x) => x.id === s2.source)?.kind === "league") {
-    for (const m of t2.matches) if (m.stageId === s2.source && valid(m) && finished(m)) prior.set(resultPair(m.left, m.right), m);
-  }
-  for (const m of t2.matches) if (m.stageId === s2.id && m.groupId === g.id && valid(m)) own.set(resultPair(m.left, m.right), m);
-  const pairs = /* @__PURE__ */ new Map();
-  const entries = new Map(e.entries.map((x) => [x.id, x]));
-  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-    const a = ids[i], b = ids[j], key4 = resultPair(a, b), m = own.get(key4), p = prior.get(key4), excluded = !!(s2.excludeClub && entries.has(a) && entries.has(b) && !opposing(entries.get(a), entries.get(b)));
-    const result2 = m && finished(m) ? m : p;
-    pairs.set(key4, { result: result2, pending: m && !finished(m) ? m : void 0, carried: !!result2 && result2 === p, excluded: !m && !p && excluded });
-  }
-  const complete = [...pairs.values()].every((p) => p.excluded || !!p.result && !p.pending) && [...pairs.values()].some((p) => !!p.result);
-  const ranked2 = !s2.exchange || !!s2.exchange.ranked;
-  const ranks = new Map(ranked2 ? standings(t2, g.id).map((r) => [r.id, r]) : []);
-  return { pairs, complete, ranked: ranked2, ranks };
-}
-
-// src/distribution-layout.ts
-function paper(o) {
-  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
-}
-function lines(s2, size, width, measure) {
-  const result2 = [];
-  let line = "";
-  for (const c of s2) {
-    if (c === "\n" || line && measure(line + c, size) > width) {
-      result2.push(line);
-      line = "";
-    }
-    if (c !== "\n") line += c;
-  }
-  result2.push(line);
-  return result2;
-}
-function label2(r, x, y, values2, size) {
-  for (const value2 of values2) {
-    r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
-    y += size + 2;
-  }
-}
-function rule(r, x, y, x2, y2, red = false) {
-  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
-}
-function report(id, eventId, stageId) {
-  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
-}
-
-// src/distribution-league.ts
-function entrant(t2, e, a, grades, right = false) {
-  const person = (name6, grade) => {
-    const digit = grades && grade?.normalize("NFKC").trim().match(/^(?:小学校|小学|小|中学校|中学|中|高等学校|高校|高)?\s*([1-6])(?:\s*年生?)?$/)?.[1];
-    const mark = digit ? "\u2460\u2461\u2462\u2463\u2464\u2465"[Number(digit) - 1] : "";
-    return right ? name6 + mark : mark + name6;
-  };
-  const members = a.players.map((id) => t2.roster?.find((p) => p.id === id));
-  if (e.type === "doubles" && members.length === 2 && members.every((p) => p)) {
-    const shared = members[0].club === members[1].club;
-    return { names: members.map((p) => person(p.name, p.grade) + (!shared && p.club ? "(" + p.club + ")" : "")), club: shared ? members[0].club || a.club : "" };
-  }
-  if (e.type === "doubles") {
-    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
-    if (pair.length === 2 && pair.every(Boolean)) return { names: pair.map((n2, i) => person(members[i]?.name || n2, members[i]?.grade)), club: a.club };
-  }
-  return { names: [person(a.name, e.type === "singles" ? a.grade || members[0]?.grade : void 0)], club: a.club };
-}
-function opponentHeadings(t2, e, ids) {
-  const entries = new Map(e.entries.map((a) => [a.id, a]));
-  const full = ids.map((id) => {
-    const a = entries.get(id);
-    if (!a) return ["\u672A\u78BA\u5B9A"];
-    if (e.type === "team") return [a.name];
-    if (e.type === "singles") return [a.name];
-    const members = a.players.map((id2) => t2.roster?.find((p) => p.id === id2));
-    if (members.length === 2 && members.every((p) => p)) return members.map((p) => p.name);
-    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
-    return pair.length === 2 && pair.every(Boolean) ? pair : [a.name];
-  });
-  const short = full.map((names) => e.type === "team" ? names : names.map((n2) => {
-    const parts2 = n2.trim().split(/\s+/u);
-    return parts2.length === 2 ? parts2[0] : n2;
-  }));
-  const key4 = (a) => a.map((n2) => n2.normalize("NFKC").replace(/\s/g, "")).join("\uFF0F");
-  const collision = (list, i) => list.some((v2, j) => j !== i && key4(v2) === key4(list[i]));
-  const expanded = short.map((v2, i) => collision(short, i) ? full[i] : v2);
-  const numbered = expanded.map((v2, i) => collision(expanded, i));
-  return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
-}
-function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
-  const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
-  if (!ids.length) return [];
-  const headings2 = opponentHeadings(t2, e, ids);
-  const labels = ids.map((id, i) => {
-    const a = entries.get(id);
-    const v2 = a ? entrant(t2, e, a, grades) : { names: ["\u672A\u78BA\u5B9A"], club: "" };
-    return { ...v2, names: v2.names.map((n2, j) => j === 0 ? headings2[i].reference + n2 : n2) };
-  });
-  const fit = (text2, span) => readableLabel(text2, span, measure);
-  const stack = (names, span) => {
-    const items = names.map((n2) => fit(n2, span)), size = Math.min(...items.map((v2) => v2.size));
-    return { size, rows: names.flatMap((n2) => readableLabel(n2, span, measure, size, size).rows) };
-  };
-  function cellLabel(index, width) {
-    const v2 = labels[index], club = v2.club ? "(" + v2.club + ")" : "", span = width - 6;
-    if (v2.names.length === 1) {
-      const n2 = v2.names[0];
-      if (!club || measure(n2 + club, 8) <= span) return [{ x: 0, ...fit(n2 + club, span) }];
-      return [{ x: 0, ...stack([n2, club], span) }];
-    }
-    if (!club) return [{ x: 0, ...stack(v2.names, span) }];
-    const nameNeed2 = Math.max(...v2.names.map((n2) => measure(n2, 8)));
-    const clubWidth = Math.min(width * 0.45, measure(club, 9) + 2, width - nameNeed2 - 9);
-    if (clubWidth < Math.min(measure(club, 8), measure("\uFF08\u6240\u5C5E", 8))) return [{ x: 0, ...stack([...v2.names, club], span) }];
-    return [{ x: 0, ...stack(v2.names, width - clubWidth - 7) }, { x: width - clubWidth - 6, ...fit(club, clubWidth) }];
-  }
-  function headerLabel(index, width) {
-    return [{ x: 0, ...stack(headings2[index].names, width - 6) }];
-  }
-  const partHeight = (p) => p.rows.length * (p.size + 2);
-  function drawParts(r, parts2, x, y, height, width, center = false) {
-    for (const p of parts2) {
-      const top = y + (height - partHeight(p)) / 2;
-      if (center) {
-        p.rows.forEach((v2, i) => label2(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
-      } else label2(r, x + 3 + p.x, top, p.rows, p.size);
-    }
-  }
-  const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
-  const key4 = (a, b) => JSON.stringify([a, b].sort());
-  const numbers = /* @__PURE__ */ new Map();
-  for (const m of t2.matches) if (m.groupId === g.id && m.status !== "bye") {
-    const k = key4(m.left, m.right);
-    numbers.set(k, [numbers.get(k), String(matchNumber(m, t2))].filter(Boolean).join(" / "));
-  }
-  if (s2.source) {
-    const members = new Set(ids);
-    for (const m of t2.matches) if (m.stageId === s2.source && finished(m) && members.has(m.left) && members.has(m.right)) {
-      const k = key4(m.left, m.right);
-      if (!numbers.has(k)) numbers.set(k, String(matchNumber(m, t2)) + "\uFF08\u4E88\u9078\uFF09");
-    }
-  }
-  const projection = results ? leagueResultProjection(t2, e, s2, g) : void 0;
-  const titleParts = [e.name, s2.name + " \uFF0F " + g.name, ...projection ? [projection.ranked ? projection.complete ? "\u7D50\u679C" : "\u66AB\u5B9A\u7D50\u679C" : "\u4EA4\u6D41\u6226\u7D50\u679C\uFF08\u9806\u4F4D\u306A\u3057\uFF09"] : []];
-  const glyphWidths = /* @__PURE__ */ Object.create(null);
-  for (const text2 of [...titleParts, ...labels.flatMap((v2) => [...v2.names, v2.club ? "(" + v2.club + ")" : ""])])
-    for (const char of text2) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
-  const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
-  const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
-  const summary = results ? [35, 33] : [26, 22], summaryW = summary[0] + summary[1];
-  const minCell = results ? Math.max(42, e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29) : e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29;
-  const half = (w - 10) / 2;
-  const preferredName = Math.min(e.type === "team" ? 160 : 145, Math.max(84, nameNeed + 6));
-  const halfCell = e.type === "team" ? Math.max(minCell, Math.min(76, headerNeed + 6)) : minCell;
-  const halfName = e.type === "team" ? Math.min(preferredName, 120) : 84;
-  const canHalf = ids.length * halfCell + halfName + summaryW <= half;
-  const target = canHalf ? half : w;
-  const nameW = Math.min(preferredName, Math.max(84, target - summaryW - ids.length * minCell));
-  const preferredCell = Math.min(e.type === "team" ? 112 : 74, Math.max(minCell, headerNeed + 6, 36));
-  const cell = Math.max(minCell, Math.min(preferredCell, (target - nameW - summaryW) / ids.length));
-  const count = Math.max(1, Math.floor((target - nameW - summaryW + 1e-5) / cell)), out = [];
-  for (let c = 0; c < ids.length; c += count) {
-    const cols = ids.slice(c, c + count), widths = [nameW, ...cols.map(() => cell), ...summary], width = widths.reduce((a, b) => a + b, 0);
-    const title3 = { x: 0, ...stack(titleParts, nameW - 6) };
-    const heads = cols.map((_2, j) => headerLabel(c + j, cell));
-    const stats = ["\u52DD\u6557", "\u9806\u4F4D"].map((v2, i) => ({ x: 0, ...fit(v2, summary[i] - 6) }));
-    const headH = Math.max(22, partHeight(title3) + 6, ...heads.flat().map((p) => partHeight(p) + 6), ...stats.map((p) => partHeight(p) + 6));
-    let start = 0;
-    while (start < ids.length) {
-      const r = report(JSON.stringify([s2.id, g.id, c, start]), e.id, s2.id);
-      r.groupId = g.id;
-      r.width = width;
-      r.columnWidths = widths;
-      r.leagueReflow = { nameWidth: nameW, rows: [{ top: 0, bottom: headH, names: titleParts, club: "", header: true }], glyphWidths, columnWidths: [...widths] };
-      let x = 0, y = 0;
-      rule(r, 0, y, width, y);
-      drawParts(r, [title3], 0, y, headH, nameW, true);
-      x += nameW;
-      heads.forEach((parts2) => {
-        drawParts(r, parts2, x, y, headH, cell, true);
-        x += cell;
-      });
-      stats.forEach((p, i) => {
-        drawParts(r, [p], x, y, headH, summary[i], true);
-        x += summary[i];
-      });
-      y += headH;
-      rule(r, 0, y, width, y);
-      let row = start;
-      for (; row < ids.length; row++) {
-        const nums = cols.map((other, j) => {
-          if (!projection) return lines(numbers.get(key4(ids[row], ids[c + j])) || "", 7, cell - 6, measure);
-          const pair = projection.pairs.get(key4(ids[row], other)), m = pair?.result ?? pair?.pending;
-          return m ? lines(String(matchNumber(m, t2)), 7, cell - 6, measure) : [];
+// src/team-settings-ui.ts
+var rankLabels = { rate: "\u52DD\u7387", rubber: "\u5BFE\u6226\u52DD\u6557\u5DEE", game: "\u5F97\u5931\u30B2\u30FC\u30E0", point: "\u5F97\u5931\u70B9" };
+var standard = Object.keys(rankLabels);
+var presets = [
+  { name: "\u30C0\u30D6\u30EB\u30B93\u672C", sizes: [2, 2, 2] },
+  { name: "2\u89071\u5358", sizes: [2, 1, 2] },
+  { name: "1\u89072\u5358", sizes: [2, 1, 1] },
+  { name: "\u30B7\u30F3\u30B0\u30EB\u30B95\u672C", sizes: [1, 1, 1, 1, 1] }
+];
+var option = (value2, text3, current) => `<option value="${value2}" ${current === value2 ? "selected" : ""}>${text3}</option>`;
+var list = (n2) => Array.from({ length: n2 }, (_2, i) => i + 1);
+var count = (key5, title3, n2, current) => `<label>${title3}<select id="${key5}">${list(n2).map((i) => option(i, String(i), current)).join("")}</select></label>`;
+function orderedRows(kind, n2, render2) {
+  return list(n2).map((i) => `<div class="team-rule-row" data-team-rule-row="${kind}" data-position="${i}">${render2(i)}
+  <button type="button" data-rule-move="-1" aria-label="${i}\u756A\u3092\u4E0A\u3078">\u2191</button>
+  <button type="button" data-rule-move="1" aria-label="${i}\u756A\u3092\u4E0B\u3078">\u2193</button></div>`).join("");
+}
+function teamSettingsFields(prefix3, rule2, initial = [1, 1, 1]) {
+  const sizes = rule2?.orderSizes ?? initial, ranking = rule2?.ranking ?? standard;
+  return `<div data-team-rules="${prefix3}">
+ <label>\u5BFE\u6226\u69CB\u6210\u306E\u30D7\u30EA\u30BB\u30C3\u30C8<select id="${prefix3}Preset"><option value="">\u4EFB\u610F\u69CB\u6210</option>${presets.map((p, i) => option(i, p.name)).join("")}</select></label>
+ ${count(prefix3 + "Count", "\u5BFE\u6226\u672C\u6570", 9, sizes.length)}
+ ${orderedRows("size", 9, (i) => `<label>${i}\u672C\u76EE<select id="${prefix3}Size${i}">${option(1, "\u30B7\u30F3\u30B0\u30EB\u30B9", sizes[i - 1] ?? 1)}${option(2, "\u30C0\u30D6\u30EB\u30B9", sizes[i - 1] ?? 1)}</select></label>`)}
+ ${count(prefix3 + "RankCount", "\u4F7F\u7528\u3059\u308B\u9806\u4F4D\u6C7A\u5B9A\u6761\u4EF6\u306E\u6570", 4, ranking.length)}
+ ${orderedRows("rank", 4, (i) => `<label>\u512A\u5148 ${i}<select id="${prefix3}Rank${i}">${standard.map((k) => option(k, rankLabels[k], ranking[i - 1] ?? standard[i - 1])).join("")}</select></label>`)}
+ <p data-team-rule-summary aria-live="polite"></p></div>`;
+}
+var get = (id) => document.getElementById(id);
+function readTeamSettings(prefix3) {
+  const size = Number(get(prefix3 + "Count")?.value), rank = Number(get(prefix3 + "RankCount")?.value);
+  ensure(Number.isInteger(size) && size >= 1 && size <= 9 && Number.isInteger(rank) && rank >= 1 && rank <= 4, "\u5BFE\u6226\u672C\u6570\u304B\u9806\u4F4D\u6761\u4EF6\u6570\u304C\u4E0D\u6B63\u3067\u3059");
+  const orderSizes2 = list(size).map((i) => Number(get(prefix3 + "Size" + i)?.value));
+  const ranking = list(rank).map((i) => get(prefix3 + "Rank" + i)?.value);
+  ensure(orderSizes2.every((x) => x === 1 || x === 2) && ranking.every((x) => standard.includes(x)), "\u5BFE\u6226\u69CB\u6210\u30FB\u9806\u4F4D\u6761\u4EF6\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(new Set(ranking).size === ranking.length, "\u540C\u3058\u9806\u4F4D\u6761\u4EF6\u3092\u91CD\u8907\u3057\u3066\u6307\u5B9A\u3067\u304D\u307E\u305B\u3093");
+  return { orderSizes: orderSizes2, ranking, rubbers: size };
+}
+function syncTeamSettings(field) {
+  for (const section2 of document.querySelectorAll("[data-team-rules]")) {
+    const prefix3 = section2.dataset.teamRules;
+    if (field?.id === prefix3 + "Preset" && field.value !== "") {
+      const preset = presets[Number(field.value)];
+      if (preset) {
+        get(prefix3 + "Count").value = String(preset.sizes.length);
+        preset.sizes.forEach((s2, i) => {
+          get(prefix3 + "Size" + (i + 1)).value = String(s2);
         });
-        const reserve = Math.max(20, 10 * (e.team?.rubbers ?? 2 * e.rule.wins - 1));
-        const scores = cols.map((other, j) => {
-          if (!projection || row === c + j) return [];
-          const pair = projection.pairs.get(key4(ids[row], other));
-          const values2 = pair?.result ? [...resultLines(pair.result, ids[row], e), ...pair.carried ? ["\u4E88\u9078"] : [], ...pair.pending ? ["\u518D\u8A66\u5408\u672A\u78BA\u5B9A"] : []] : [pair?.excluded ? "\u5BFE\u8C61\u5916" : pair?.pending ? pendingResultLabel(pair.pending) : "\u672A\u8A2D\u5B9A"];
-          return values2.flatMap((v2) => lines(v2, 8, cell - 6, measure));
-        });
-        const rank = projection?.ranks.get(ids[row]);
-        const win = rank ? [rank.wins + "\u52DD", rank.losses + "\u6557", ...rank.draws ? [rank.draws + "\u5206"] : []] : [];
-        const rankText = rank ? [String(rank.rank), ...!projection.complete ? ["\u66AB\u5B9A"] : rank.tied ? ["\u88C1\u5B9A\u5F85\u3061"] : []] : [];
-        const winRows = win.flatMap((v2) => lines(v2, 8, summary[0] - 6, measure)), rankRows = rankText.flatMap((v2) => lines(v2, 8, summary[1] - 6, measure));
-        const rh = Math.max(cellHeight(row, nameW), Math.max(...nums.map((v2, j) => v2.length * 9 + Math.max(reserve, scores[j].length * 10) + 5)), Math.max(winRows.length, rankRows.length) * 10 + 8);
-        if (y + rh > h) {
-          if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-          break;
-        }
-        r.leagueReflow.rows.push({ top: y, bottom: y + rh, names: [...labels[row].names], club: labels[row].club });
-        r.rowHeight = Math.max(r.rowHeight, rh);
-        drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
-        cols.forEach((_2, j) => {
-          const left = nameW + j * cell;
-          if (row === c + j) rule(r, left, y, left + cell, y + rh);
-          else if (projection) {
-            const no = nums[j], top = y + no.length * 9 + 2;
-            if (no.length) {
-              label2(r, left + 3, y + 1, no, 7);
-              (r.excelScoreAreas ??= []).push({ x: left, y: top, width: cell, height: y + rh - top });
-            }
-            label2(r, left + 3, top, scores[j], 8);
-          } else if (!numbers.has(key4(ids[row], ids[c + j]))) {
-            label2(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
-          } else {
-            label2(r, left + 3, y + 1, nums[j], 7);
-            const area = { x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 };
-            r.resultAreas.push(area);
-            (r.excelScoreAreas ??= []).push(area);
-          }
-        });
-        if (projection) {
-          const x2 = nameW + cols.length * cell;
-          drawParts(r, [{ x: 0, rows: winRows, size: 8 }], x2, y, rh, summary[0], true);
-          drawParts(r, [{ x: 0, rows: rankRows, size: 8 }], x2 + summary[0], y, rh, summary[1], true);
-        }
-        y += rh;
-        rule(r, 0, y, width, y);
       }
-      x = 0;
-      for (const v2 of widths) {
-        rule(r, x, 0, x, y);
-        x += v2;
+    } else if (field?.id === prefix3 + "Count" || field?.id.startsWith(prefix3 + "Size")) get(prefix3 + "Preset").value = "";
+    for (const row of section2.querySelectorAll("[data-team-rule-row]")) {
+      const i = Number(row.dataset.position), n2 = Number(get(prefix3 + (row.dataset.teamRuleRow === "size" ? "Count" : "RankCount"))?.value);
+      row.hidden = i > n2;
+      for (const button5 of row.querySelectorAll("button")) {
+        const disabled = i + Number(button5.dataset.ruleMove) < 1 || i + Number(button5.dataset.ruleMove) > n2;
+        button5.toggleAttribute("data-fixed-disabled", disabled);
+        button5.disabled = disabled;
       }
-      rule(r, x, 0, x, y);
-      r.height = y;
-      const edges = [0];
-      for (const v2 of widths) edges.push(edges.at(-1) + v2);
-      const minimum = widths.map((v2, i) => i === 0 ? Math.min(v2, 48) : Math.min(v2, i <= cols.length ? 72 * 10 / 25.4 : 19));
-      const metrics2 = minimum.map((floor) => ({ floor, pdfBody: 0, excelBody: 0, pdfNumber: 0, excelNumber: 0 }));
-      for (const m of r.marks) if (m.kind === "text") {
-        for (const char of m.text) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
-        const i = edges.findIndex((left, j) => j < widths.length && m.x >= left - 1e-6 && m.x < edges[j + 1] - 1e-6);
-        if (i <= 0) continue;
-        const actual = measure(m.text, m.size);
-        const excel = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
-        const metric = metrics2[i];
-        if (m.size < 8) {
-          metric.pdfNumber = Math.max(metric.pdfNumber, actual);
-          metric.excelNumber = Math.max(metric.excelNumber, excel);
-        } else {
-          metric.pdfBody = Math.max(metric.pdfBody, actual);
-          metric.excelBody = Math.max(metric.excelBody, excel);
-        }
-        const required = Math.max(actual + 6, (excel + 3) / 0.86);
-        minimum[i] = Math.min(widths[i], Math.max(minimum[i], required));
-      }
-      const opponentMin = Math.max(...minimum.slice(1, cols.length + 1));
-      for (let j = 1; j <= cols.length; j++) minimum[j] = Math.min(widths[j], opponentMin);
-      r.leagueReflow.minimumWidths = minimum;
-      r.leagueReflow.columnMetrics = metrics2;
-      r.leagueReflow.opponentCount = cols.length;
-      out.push(r);
-      start = row;
+    }
+    const summary = section2.querySelector("[data-team-rule-summary]");
+    try {
+      const value2 = readTeamSettings(prefix3), first = get(prefix3 + "Mode")?.value !== "all";
+      summary.textContent = (first ? `\u5148\u53D6\u5236\uFF08${Math.floor(value2.rubbers / 2) + 1}\u52DD\u3067\u7D42\u4E86\uFF09` : "\u5168\u672C\u6D88\u5316\uFF08\u52DD\u6557\u304C\u6C7A\u307E\u3063\u3066\u3082\u5168\u672C\u3092\u5B9F\u65BD\uFF09") + " \uFF0F " + value2.orderSizes.map((n2) => n2 === 1 ? "\u30B7\u30F3\u30B0\u30EB\u30B9" : "\u30C0\u30D6\u30EB\u30B9").join(" \u2192 ") + " \uFF0F \u9806\u4F4D " + value2.ranking.map((k) => rankLabels[k]).join(" \u2192 ");
+    } catch (error2) {
+      summary.textContent = error2.message;
     }
   }
-  return out;
+}
+function moveTeamSetting(button5) {
+  const row = button5.closest("[data-team-rule-row]");
+  const source = row.querySelector("select"), target = get(source.id.replace(/\d+$/, String(Number(row.dataset.position) + Number(button5.dataset.ruleMove))));
+  if (!target) return;
+  [source.value, target.value] = [target.value, source.value];
+  syncTeamSettings(source);
 }
 
-// src/distribution-bracket-results.ts
-function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w, h, measure) {
-  const entries = new Map(e.entries.map((a) => [a.id, a]));
-  const name6 = (id) => {
-    const a = entries.get(id);
-    if (!a) return "\u672A\u78BA\u5B9A";
-    const v2 = entrant(t2, e, a, grades);
-    return [...v2.names, ...v2.club ? ["(" + v2.club + ")"] : []].join("\n");
-  };
-  const widths = [w * 0.13, w * 0.25, w * 0.25, w * 0.19, w * 0.18], heads = ["\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u56E3\u4F53", "\u53F3\u9078\u624B\u30FB\u56E3\u4F53", "\u5F97\u70B9\uFF08\u5DE6-\u53F3\uFF09", "\u7D50\u679C"];
-  const team = e.type === "team";
-  const directory = team ? playerDirectory(t2) : void 0;
-  const head2 = lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000" + (s2.kind === "league" ? "\u56E3\u4F53\u5BFE\u6226\u5185\u8A33" : "\u8A66\u5408\u7D50\u679C\u4E00\u89A7"), 11, w - 4, measure);
-  const rows = [...matches].sort((a, b) => a.round - b.round || a.number - b.number).flatMap((m) => {
-    const score2 = m.status === "bye" ? ["\u521D\u6226\u514D\u9664"] : m.status === "completed" && m.left && m.right ? resultLines(m, m.left, e).slice(1) : [pendingResultLabel(m)];
-    const winner = m.status === "bye" ? "\u521D\u6226\u514D\u9664" : m.status !== "completed" ? "\u672A\u78BA\u5B9A" : m.draw ? "\u5F15\u5206\u3051" : m.winner ? "\u52DD\u8005\uFF1A" + name6(m.winner) : "\u52DD\u8005\u672A\u78BA\u5B9A";
-    const number = String(matchNumber(m, t2));
-    const summary = [number, name6(m.left), name6(m.right), score2.join("\n"), winner];
-    if (!directory || !m.rubbers?.length) return [summary];
-    const playerNames = (ids, entryId) => ids?.map((id) => playerText(directory, id, entries.get(entryId)?.players)).join("\uFF0F") || "\u672A\u767B\u9332";
-    const detail = m.rubbers.map((rubber, index2) => [
-      number + " " + (index2 + 1) + "\u672C\u76EE",
-      playerNames(rubber.left, m.left),
-      playerNames(rubber.right, m.right),
-      rubber.games.map((g) => g.join("-")).join("\n") || (m.status === "completed" ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B"),
-      rubber.winner === "left" ? "\u25CB \u5DE6" : rubber.winner === "right" ? "\u53F3 \u25CB" : m.status === "completed" ? "\u5BFE\u8C61\u5916" : "\u672A\u78BA\u5B9A"
-    ]);
-    return [summary, ...detail];
-  });
-  const result2 = [];
-  let index = 0;
-  while (index < rows.length) {
-    const r = report(JSON.stringify([s2.id, groupId ?? null, "result-detail", index]), e.id, s2.id);
-    r.groupId = groupId;
-    r.width = w;
-    r.columnWidths = widths;
-    r.fontSize = 8;
-    r.dedicated = true;
-    label2(r, 2, 0, head2, 11);
-    const start = head2.length * 13 + 8;
-    let y = start;
-    const writeRow = (values2, header = false) => {
-      const cells = values2.map((v2, i) => readableLabel(v2, widths[i] - 8, measure, 8, 8).rows);
-      const rh = Math.max(24, ...cells.map((v2) => v2.length * 10 + 8));
-      if (y + rh > h) {
-        if (header) throw Error("\u7D50\u679C\u4E00\u89A7\u306E\u898B\u51FA\u3057\u304C\u53CE\u307E\u308A\u307E\u305B\u3093");
-        return false;
-      }
-      let x2 = 0;
-      rule(r, 0, y, w, y);
-      for (const [i, c] of cells.entries()) {
-        label2(r, x2 + 4, y + 4, c, 8);
-        x2 += widths[i];
-      }
-      y += rh;
-      return true;
-    };
-    writeRow(heads, true);
-    const first = index;
-    while (index < rows.length && writeRow(rows[index])) index++;
-    if (index === first) throw Error("\u8A66\u5408\u7D50\u679C\u4E00\u89A7\u306E1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
-    rule(r, 0, y, w, y);
-    let x = 0;
-    for (const width of widths) {
-      rule(r, x, start, x, y);
-      x += width;
-    }
-    rule(r, w, start, w, y);
-    r.height = y;
-    result2.push(r);
-  }
-  return result2;
-}
+// src/order-sheets.ts
+var import_exceljs = __toESM(require_exceljs_min(), 1);
 
 // node_modules/tslib/tslib.es6.js
 /*! *****************************************************************************
@@ -34498,39 +31126,39 @@ var copyStringIntoBuffer = function(str, buffer2, offset2) {
 var escapeRegExp = function(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
-var cleanText = function(text2) {
-  return text2.replace(/\t|\u0085|\u2028|\u2029/g, "    ").replace(/[\b\v]/g, "");
+var cleanText = function(text3) {
+  return text3.replace(/\t|\u0085|\u2028|\u2029/g, "    ").replace(/[\b\v]/g, "");
 };
 var escapedNewlineChars = ["\\n", "\\f", "\\r", "\\u000B"];
-var isNewlineChar = function(text2) {
-  return /^[\n\f\r\u000B]$/.test(text2);
+var isNewlineChar = function(text3) {
+  return /^[\n\f\r\u000B]$/.test(text3);
 };
-var lineSplit = function(text2) {
-  return text2.split(/[\n\f\r\u000B]/);
+var lineSplit = function(text3) {
+  return text3.split(/[\n\f\r\u000B]/);
 };
-var mergeLines = function(text2) {
-  return text2.replace(/[\n\f\r\u000B]/g, " ");
+var mergeLines = function(text3) {
+  return text3.replace(/[\n\f\r\u000B]/g, " ");
 };
-var charAtIndex = function(text2, index) {
-  var cuFirst = text2.charCodeAt(index);
+var charAtIndex = function(text3, index) {
+  var cuFirst = text3.charCodeAt(index);
   var cuSecond;
   var nextIndex = index + 1;
   var length = 1;
   if (
     // Check if it's the start of a surrogate pair.
     cuFirst >= 55296 && cuFirst <= 56319 && // high surrogate
-    text2.length > nextIndex
+    text3.length > nextIndex
   ) {
-    cuSecond = text2.charCodeAt(nextIndex);
+    cuSecond = text3.charCodeAt(nextIndex);
     if (cuSecond >= 56320 && cuSecond <= 57343)
       length = 2;
   }
-  return [text2.slice(index, index + length), length];
+  return [text3.slice(index, index + length), length];
 };
-var charSplit = function(text2) {
+var charSplit = function(text3) {
   var chars3 = [];
-  for (var idx = 0, len2 = text2.length; idx < len2; ) {
-    var _a2 = charAtIndex(text2, idx), c = _a2[0], cLen = _a2[1];
+  for (var idx = 0, len2 = text3.length; idx < len2; ) {
+    var _a2 = charAtIndex(text3, idx), c = _a2[0], cLen = _a2[1];
     chars3.push(c);
     idx += cLen;
   }
@@ -34549,9 +31177,9 @@ var buildWordBreakRegex = function(wordBreaks) {
   var breakRules = escapedRules.join("|");
   return new RegExp("(" + newlineCharUnion + ")|((.*?)(" + breakRules + "))", "gm");
 };
-var breakTextIntoLines = function(text2, wordBreaks, maxWidth, computeWidthOfText) {
+var breakTextIntoLines = function(text3, wordBreaks, maxWidth, computeWidthOfText) {
   var regex2 = buildWordBreakRegex(wordBreaks);
-  var words = cleanText(text2).match(regex2);
+  var words = cleanText(text3).match(regex2);
   var currLine = "";
   var currWidth = 0;
   var lines2 = [];
@@ -36262,48 +32890,48 @@ var PDFDict = (
     PDFDict2.prototype.entries = function() {
       return Array.from(this.dict.entries());
     };
-    PDFDict2.prototype.set = function(key4, value2) {
-      this.dict.set(key4, value2);
+    PDFDict2.prototype.set = function(key5, value2) {
+      this.dict.set(key5, value2);
     };
-    PDFDict2.prototype.get = function(key4, preservePDFNull) {
+    PDFDict2.prototype.get = function(key5, preservePDFNull) {
       if (preservePDFNull === void 0) {
         preservePDFNull = false;
       }
-      var value2 = this.dict.get(key4);
+      var value2 = this.dict.get(key5);
       if (value2 === PDFNull_default && !preservePDFNull)
         return void 0;
       return value2;
     };
-    PDFDict2.prototype.has = function(key4) {
-      var value2 = this.dict.get(key4);
+    PDFDict2.prototype.has = function(key5) {
+      var value2 = this.dict.get(key5);
       return value2 !== void 0 && value2 !== PDFNull_default;
     };
-    PDFDict2.prototype.lookupMaybe = function(key4) {
+    PDFDict2.prototype.lookupMaybe = function(key5) {
       var _a2;
       var types2 = [];
       for (var _i = 1; _i < arguments.length; _i++) {
         types2[_i - 1] = arguments[_i];
       }
       var preservePDFNull = types2.includes(PDFNull_default);
-      var value2 = (_a2 = this.context).lookupMaybe.apply(_a2, __spreadArrays([this.get(key4, preservePDFNull)], types2));
+      var value2 = (_a2 = this.context).lookupMaybe.apply(_a2, __spreadArrays([this.get(key5, preservePDFNull)], types2));
       if (value2 === PDFNull_default && !preservePDFNull)
         return void 0;
       return value2;
     };
-    PDFDict2.prototype.lookup = function(key4) {
+    PDFDict2.prototype.lookup = function(key5) {
       var _a2;
       var types2 = [];
       for (var _i = 1; _i < arguments.length; _i++) {
         types2[_i - 1] = arguments[_i];
       }
       var preservePDFNull = types2.includes(PDFNull_default);
-      var value2 = (_a2 = this.context).lookup.apply(_a2, __spreadArrays([this.get(key4, preservePDFNull)], types2));
+      var value2 = (_a2 = this.context).lookup.apply(_a2, __spreadArrays([this.get(key5, preservePDFNull)], types2));
       if (value2 === PDFNull_default && !preservePDFNull)
         return void 0;
       return value2;
     };
-    PDFDict2.prototype.delete = function(key4) {
-      return this.dict.delete(key4);
+    PDFDict2.prototype.delete = function(key5) {
+      return this.dict.delete(key5);
     };
     PDFDict2.prototype.asMap = function() {
       return new Map(this.dict);
@@ -36313,18 +32941,18 @@ var PDFDict = (
         tag2 = "";
       }
       var existingKeys = this.keys();
-      var key4 = PDFName_default.of(this.context.addRandomSuffix(tag2, 10));
-      while (existingKeys.includes(key4)) {
-        key4 = PDFName_default.of(this.context.addRandomSuffix(tag2, 10));
+      var key5 = PDFName_default.of(this.context.addRandomSuffix(tag2, 10));
+      while (existingKeys.includes(key5)) {
+        key5 = PDFName_default.of(this.context.addRandomSuffix(tag2, 10));
       }
-      return key4;
+      return key5;
     };
     PDFDict2.prototype.clone = function(context3) {
       var clone = PDFDict2.withContext(context3 || this.context);
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-        clone.set(key4, value2);
+        var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+        clone.set(key5, value2);
       }
       return clone;
     };
@@ -36332,8 +32960,8 @@ var PDFDict = (
       var dictString = "<<\n";
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-        dictString += key4.toString() + " " + value2.toString() + "\n";
+        var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+        dictString += key5.toString() + " " + value2.toString() + "\n";
       }
       dictString += ">>";
       return dictString;
@@ -36342,8 +32970,8 @@ var PDFDict = (
       var size = 5;
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-        size += key4.sizeInBytes() + value2.sizeInBytes() + 2;
+        var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+        size += key5.sizeInBytes() + value2.sizeInBytes() + 2;
       }
       return size;
     };
@@ -36354,8 +32982,8 @@ var PDFDict = (
       buffer2[offset2++] = CharCodes_default.Newline;
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-        offset2 += key4.copyBytesInto(buffer2, offset2);
+        var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+        offset2 += key5.copyBytesInto(buffer2, offset2);
         buffer2[offset2++] = CharCodes_default.Space;
         offset2 += value2.copyBytesInto(buffer2, offset2);
         buffer2[offset2++] = CharCodes_default.Newline;
@@ -36882,10 +33510,10 @@ var PDFContext = (
         var dict = PDFDict_default.withContext(this);
         var keys4 = Object.keys(literal);
         for (var idx = 0, len2 = keys4.length; idx < len2; idx++) {
-          var key4 = keys4[idx];
-          var value2 = literal[key4];
+          var key5 = keys4[idx];
+          var value2 = literal[key5];
           if (value2 !== void 0)
-            dict.set(PDFName_default.of(key4), this.obj(value2));
+            dict.set(PDFName_default.of(key5), this.obj(value2));
         }
         return dict;
       }
@@ -36966,8 +33594,8 @@ var PDFPageLeaf = (
       var clone = PDFPageLeaf2.fromMapWithContext(/* @__PURE__ */ new Map(), context3 || this.context, this.autoNormalizeCTM);
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-        clone.set(key4, value2);
+        var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+        clone.set(key5, value2);
       }
       return clone;
     };
@@ -37050,9 +33678,9 @@ var PDFPageLeaf = (
       return Font2.uniqueKey(tag2);
     };
     PDFPageLeaf2.prototype.newFontDictionary = function(tag2, fontDictRef) {
-      var key4 = this.newFontDictionaryKey(tag2);
-      this.setFontDictionary(key4, fontDictRef);
-      return key4;
+      var key5 = this.newFontDictionaryKey(tag2);
+      this.setFontDictionary(key5, fontDictRef);
+      return key5;
     };
     PDFPageLeaf2.prototype.setXObject = function(name6, xObjectRef) {
       var XObject = this.normalizedEntries().XObject;
@@ -37063,9 +33691,9 @@ var PDFPageLeaf = (
       return XObject.uniqueKey(tag2);
     };
     PDFPageLeaf2.prototype.newXObject = function(tag2, xObjectRef) {
-      var key4 = this.newXObjectKey(tag2);
-      this.setXObject(key4, xObjectRef);
-      return key4;
+      var key5 = this.newXObjectKey(tag2);
+      this.setXObject(key5, xObjectRef);
+      return key5;
     };
     PDFPageLeaf2.prototype.setExtGState = function(name6, extGStateRef) {
       var ExtGState = this.normalizedEntries().ExtGState;
@@ -37076,9 +33704,9 @@ var PDFPageLeaf = (
       return ExtGState.uniqueKey(tag2);
     };
     PDFPageLeaf2.prototype.newExtGState = function(tag2, extGStateRef) {
-      var key4 = this.newExtGStateKey(tag2);
-      this.setExtGState(key4, extGStateRef);
-      return key4;
+      var key5 = this.newExtGStateKey(tag2);
+      this.setExtGState(key5, extGStateRef);
+      return key5;
     };
     PDFPageLeaf2.prototype.ascend = function(visitor) {
       visitor(this);
@@ -37164,10 +33792,10 @@ var PDFObjectCopier = (
         var clonedPage = originalPage.clone();
         var InheritableEntries = PDFPageLeaf_default.InheritableEntries;
         for (var idx = 0, len2 = InheritableEntries.length; idx < len2; idx++) {
-          var key4 = PDFName_default.of(InheritableEntries[idx]);
-          var value2 = clonedPage.getInheritableAttribute(key4);
-          if (!clonedPage.get(key4) && value2)
-            clonedPage.set(key4, value2);
+          var key5 = PDFName_default.of(InheritableEntries[idx]);
+          var value2 = clonedPage.getInheritableAttribute(key5);
+          if (!clonedPage.get(key5) && value2)
+            clonedPage.set(key5, value2);
         }
         clonedPage.delete(PDFName_default.of("Parent"));
         return _this.copyPDFDict(clonedPage);
@@ -37180,8 +33808,8 @@ var PDFObjectCopier = (
         _this.traversedObjects.set(originalDict, clonedDict);
         var entries = originalDict.entries();
         for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-          var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-          clonedDict.set(key4, _this.copy(value2));
+          var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+          clonedDict.set(key5, _this.copy(value2));
         }
         return clonedDict;
       };
@@ -37205,8 +33833,8 @@ var PDFObjectCopier = (
         _this.traversedObjects.set(originalStream, clonedStream);
         var entries = originalStream.dict.entries();
         for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-          var _a2 = entries[idx], key4 = _a2[0], value2 = _a2[1];
-          clonedStream.dict.set(key4, _this.copy(value2));
+          var _a2 = entries[idx], key5 = _a2[0], value2 = _a2[1];
+          clonedStream.dict.set(key5, _this.copy(value2));
         }
         return clonedStream;
       };
@@ -37992,10 +34620,10 @@ var PDFHexString = (
       return pdfDocEncodingDecode(bytes);
     };
     PDFHexString2.prototype.decodeDate = function() {
-      var text2 = this.decodeText();
-      var date = parseDate(text2);
+      var text3 = this.decodeText();
+      var date = parseDate(text3);
       if (!date)
-        throw new InvalidPDFDateStringError(text2);
+        throw new InvalidPDFDateStringError(text3);
       return date;
     };
     PDFHexString2.prototype.asString = function() {
@@ -38042,16 +34670,16 @@ var StandardFontEmbedder = (
       this.fontName = this.font.FontName;
       this.customName = customName;
     }
-    StandardFontEmbedder2.prototype.encodeText = function(text2) {
-      var glyphs = this.encodeTextAsGlyphs(text2);
+    StandardFontEmbedder2.prototype.encodeText = function(text3) {
+      var glyphs = this.encodeTextAsGlyphs(text3);
       var hexCodes = new Array(glyphs.length);
       for (var idx = 0, len2 = glyphs.length; idx < len2; idx++) {
         hexCodes[idx] = toHexString(glyphs[idx].code);
       }
       return PDFHexString_default.of(hexCodes.join(""));
     };
-    StandardFontEmbedder2.prototype.widthOfTextAtSize = function(text2, size) {
-      var glyphs = this.encodeTextAsGlyphs(text2);
+    StandardFontEmbedder2.prototype.widthOfTextAtSize = function(text3, size) {
+      var glyphs = this.encodeTextAsGlyphs(text3);
       var totalWidth = 0;
       for (var idx = 0, len2 = glyphs.length; idx < len2; idx++) {
         var left = glyphs[idx].name;
@@ -38098,8 +34726,8 @@ var StandardFontEmbedder = (
     StandardFontEmbedder2.prototype.widthOfGlyph = function(glyphName) {
       return this.font.getWidthOfGlyph(glyphName) || 250;
     };
-    StandardFontEmbedder2.prototype.encodeTextAsGlyphs = function(text2) {
-      var codePoints = Array.from(text2);
+    StandardFontEmbedder2.prototype.encodeTextAsGlyphs = function(text3) {
+      var codePoints = Array.from(text3);
       var glyphs = new Array(codePoints.length);
       for (var idx = 0, len2 = codePoints.length; idx < len2; idx++) {
         var codePoint = toCodePoint(codePoints[idx]);
@@ -38262,10 +34890,10 @@ var PDFString = (
       return pdfDocEncodingDecode(bytes);
     };
     PDFString2.prototype.decodeDate = function() {
-      var text2 = this.decodeText();
-      var date = parseDate(text2);
+      var text3 = this.decodeText();
+      var date = parseDate(text3);
       if (!date)
-        throw new InvalidPDFDateStringError(text2);
+        throw new InvalidPDFDateStringError(text3);
       return date;
     };
     PDFString2.prototype.asString = function() {
@@ -38342,16 +34970,16 @@ var CustomFontEmbedder = (
         });
       });
     };
-    CustomFontEmbedder2.prototype.encodeText = function(text2) {
-      var glyphs = this.font.layout(text2, this.fontFeatures).glyphs;
+    CustomFontEmbedder2.prototype.encodeText = function(text3) {
+      var glyphs = this.font.layout(text3, this.fontFeatures).glyphs;
       var hexCodes = new Array(glyphs.length);
       for (var idx = 0, len2 = glyphs.length; idx < len2; idx++) {
         hexCodes[idx] = toHexStringOfMinLength(glyphs[idx].id, 4);
       }
       return PDFHexString_default.of(hexCodes.join(""));
     };
-    CustomFontEmbedder2.prototype.widthOfTextAtSize = function(text2, size) {
-      var glyphs = this.font.layout(text2, this.fontFeatures).glyphs;
+    CustomFontEmbedder2.prototype.widthOfTextAtSize = function(text3, size) {
+      var glyphs = this.font.layout(text3, this.fontFeatures).glyphs;
       var totalWidth = 0;
       for (var idx = 0, len2 = glyphs.length; idx < len2; idx++) {
         totalWidth += glyphs[idx].advanceWidth * this.scale;
@@ -38563,8 +35191,8 @@ var CustomFontSubsetEmbedder = (
         });
       });
     };
-    CustomFontSubsetEmbedder2.prototype.encodeText = function(text2) {
-      var glyphs = this.font.layout(text2, this.fontFeatures).glyphs;
+    CustomFontSubsetEmbedder2.prototype.encodeText = function(text3) {
+      var glyphs = this.font.layout(text3, this.fontFeatures).glyphs;
       var hexCodes = new Array(glyphs.length);
       for (var idx = 0, len2 = glyphs.length; idx < len2; idx++) {
         var glyph2 = glyphs[idx];
@@ -38972,8 +35600,8 @@ UPNG.decode = function(buff) {
       if (out.tabs[type] == null) out.tabs[type] = {};
       var nz = bin.nextZero(data2, offset2);
       var keyw = bin.readASCII(data2, offset2, nz - offset2);
-      var text2 = bin.readASCII(data2, nz + 1, offset2 + len2 - nz - 1);
-      out.tabs[type][keyw] = text2;
+      var text3 = bin.readASCII(data2, nz + 1, offset2 + len2 - nz - 1);
+      out.tabs[type][keyw] = text3;
     } else if (type == "iTXt") {
       if (out.tabs[type] == null) out.tabs[type] = {};
       var nz = 0, off3 = offset2;
@@ -38988,8 +35616,8 @@ UPNG.decode = function(buff) {
       nz = bin.nextZero(data2, off3);
       var tkeyw = bin.readUTF8(data2, off3, nz - off3);
       off3 = nz + 1;
-      var text2 = bin.readUTF8(data2, off3, len2 - (off3 - offset2));
-      out.tabs[type][keyw] = text2;
+      var text3 = bin.readUTF8(data2, off3, len2 - (off3 - offset2));
+      out.tabs[type][keyw] = text3;
     } else if (type == "PLTE") {
       out.tabs[type] = bin.readBytes(data2, offset2, len2);
     } else if (type == "hIST") {
@@ -41842,14 +38470,14 @@ var ViewerPreferences = (
     function ViewerPreferences2(dict) {
       this.dict = dict;
     }
-    ViewerPreferences2.prototype.lookupBool = function(key4) {
-      var returnObj = this.dict.lookup(PDFName_default.of(key4));
+    ViewerPreferences2.prototype.lookupBool = function(key5) {
+      var returnObj = this.dict.lookup(PDFName_default.of(key5));
       if (returnObj instanceof PDFBool_default)
         return returnObj;
       return void 0;
     };
-    ViewerPreferences2.prototype.lookupName = function(key4) {
-      var returnObj = this.dict.lookup(PDFName_default.of(key4));
+    ViewerPreferences2.prototype.lookupName = function(key5) {
+      var returnObj = this.dict.lookup(PDFName_default.of(key5));
       if (returnObj instanceof PDFName_default)
         return returnObj;
       return void 0;
@@ -42513,9 +39141,9 @@ var PDFWidgetAnnotation = (
       if (normal instanceof PDFDict_default) {
         var keys4 = normal.keys();
         for (var idx = 0, len2 = keys4.length; idx < len2; idx++) {
-          var key4 = keys4[idx];
-          if (key4 !== PDFName_default.of("Off"))
-            return key4;
+          var key5 = keys4[idx];
+          if (key5 !== PDFName_default.of("Off"))
+            return key5;
         }
       }
       return void 0;
@@ -43881,9 +40509,9 @@ var PDFObjectParser = (
       this.skipWhitespaceAndComments();
       var dict = /* @__PURE__ */ new Map();
       while (!this.bytes.done() && this.bytes.peek() !== CharCodes_default.GreaterThan && this.bytes.peekAhead(1) !== CharCodes_default.GreaterThan) {
-        var key4 = this.parseName();
+        var key5 = this.parseName();
         var value2 = this.parseObject();
-        dict.set(key4, value2);
+        dict.set(key5, value2);
         this.skipWhitespaceAndComments();
       }
       this.skipWhitespaceAndComments();
@@ -44630,8 +41258,8 @@ var endPath = function() {
 var nextLine = function() {
   return PDFOperator_default.of(PDFOperatorNames_default.NextLine);
 };
-var showText = function(text2) {
-  return PDFOperator_default.of(PDFOperatorNames_default.ShowText, [text2]);
+var showText = function(text3) {
+  return PDFOperator_default.of(PDFOperatorNames_default.ShowText, [text3]);
 };
 var beginText = function() {
   return PDFOperator_default.of(PDFOperatorNames_default.BeginText);
@@ -44692,20 +41320,20 @@ var setStrokingRgbColor = function(red, green, blue) {
     asPDFNumber(blue)
   ]);
 };
-var setFillingCmykColor = function(cyan, magenta, yellow, key4) {
+var setFillingCmykColor = function(cyan, magenta, yellow, key5) {
   return PDFOperator_default.of(PDFOperatorNames_default.NonStrokingColorCmyk, [
     asPDFNumber(cyan),
     asPDFNumber(magenta),
     asPDFNumber(yellow),
-    asPDFNumber(key4)
+    asPDFNumber(key5)
   ]);
 };
-var setStrokingCmykColor = function(cyan, magenta, yellow, key4) {
+var setStrokingCmykColor = function(cyan, magenta, yellow, key5) {
   return PDFOperator_default.of(PDFOperatorNames_default.StrokingColorCmyk, [
     asPDFNumber(cyan),
     asPDFNumber(magenta),
     asPDFNumber(yellow),
-    asPDFNumber(key4)
+    asPDFNumber(key5)
   ]);
 };
 var beginMarkedContent = function(tag2) {
@@ -44732,12 +41360,12 @@ var rgb = function(red, green, blue) {
   assertRange(blue, "blue", 0, 1);
   return { type: ColorTypes.RGB, red, green, blue };
 };
-var cmyk = function(cyan, magenta, yellow, key4) {
+var cmyk = function(cyan, magenta, yellow, key5) {
   assertRange(cyan, "cyan", 0, 1);
   assertRange(magenta, "magenta", 0, 1);
   assertRange(yellow, "yellow", 0, 1);
-  assertRange(key4, "key", 0, 1);
-  return { type: ColorTypes.CMYK, cyan, magenta, yellow, key: key4 };
+  assertRange(key5, "key", 0, 1);
+  return { type: ColorTypes.CMYK, cyan, magenta, yellow, key: key5 };
 };
 var Grayscale = ColorTypes.Grayscale;
 var RGB = ColorTypes.RGB;
@@ -45816,9 +42444,9 @@ var splitOutLines = function(input4, maxWidth, font, fontSize) {
     remainder: void 0
   };
 };
-var layoutMultilineText = function(text2, _a2) {
+var layoutMultilineText = function(text3, _a2) {
   var alignment = _a2.alignment, fontSize = _a2.fontSize, font = _a2.font, bounds = _a2.bounds;
-  var lines2 = lineSplit(cleanText(text2));
+  var lines2 = lineSplit(cleanText(text3));
   if (fontSize === void 0 || fontSize === 0) {
     fontSize = computeFontSize(lines2, font, bounds, true);
   }
@@ -45860,9 +42488,9 @@ var layoutMultilineText = function(text2, _a2) {
     }
   };
 };
-var layoutCombedText = function(text2, _a2) {
+var layoutCombedText = function(text3, _a2) {
   var fontSize = _a2.fontSize, font = _a2.font, bounds = _a2.bounds, cellCount = _a2.cellCount;
-  var line = mergeLines(cleanText(text2));
+  var line = mergeLines(cleanText(text3));
   if (line.length > cellCount) {
     throw new CombedTextLayoutError(line.length, cellCount);
   }
@@ -45908,9 +42536,9 @@ var layoutCombedText = function(text2, _a2) {
     }
   };
 };
-var layoutSinglelineText = function(text2, _a2) {
+var layoutSinglelineText = function(text3, _a2) {
   var alignment = _a2.alignment, fontSize = _a2.fontSize, font = _a2.font, bounds = _a2.bounds;
-  var line = mergeLines(cleanText(text2));
+  var line = mergeLines(cleanText(text3));
   if (fontSize === void 0 || fontSize === 0) {
     fontSize = computeFontSize([line], font, bounds);
   }
@@ -46121,7 +42749,7 @@ var defaultTextFieldAppearanceProvider = function(textField, widget, font) {
   var rectangle = widget.getRectangle();
   var ap = widget.getAppearanceCharacteristics();
   var bs = widget.getBorderStyle();
-  var text2 = (_a2 = textField.getText()) !== null && _a2 !== void 0 ? _a2 : "";
+  var text3 = (_a2 = textField.getText()) !== null && _a2 !== void 0 ? _a2 : "";
   var borderWidth = (_b2 = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b2 !== void 0 ? _b2 : 0;
   var rotation = reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
   var _e = adjustDimsForRotation(rectangle, rotation), width = _e.width, height = _e.height;
@@ -46139,7 +42767,7 @@ var defaultTextFieldAppearanceProvider = function(textField, widget, font) {
     height: height - (borderWidth + padding) * 2
   };
   if (textField.isMultiline()) {
-    var layout = layoutMultilineText(text2, {
+    var layout = layoutMultilineText(text3, {
       alignment: textField.getAlignment(),
       fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
       font,
@@ -46148,7 +42776,7 @@ var defaultTextFieldAppearanceProvider = function(textField, widget, font) {
     textLines = layout.lines;
     fontSize = layout.fontSize;
   } else if (textField.isCombed()) {
-    var layout = layoutCombedText(text2, {
+    var layout = layoutCombedText(text3, {
       fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
       font,
       bounds,
@@ -46157,7 +42785,7 @@ var defaultTextFieldAppearanceProvider = function(textField, widget, font) {
     textLines = layout.cells;
     fontSize = layout.fontSize;
   } else {
-    var layout = layoutSinglelineText(text2, {
+    var layout = layoutSinglelineText(text3, {
       alignment: textField.getAlignment(),
       fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
       font,
@@ -46197,7 +42825,7 @@ var defaultDropdownAppearanceProvider = function(dropdown, widget, font) {
   var rectangle = widget.getRectangle();
   var ap = widget.getAppearanceCharacteristics();
   var bs = widget.getBorderStyle();
-  var text2 = (_a2 = dropdown.getSelected()[0]) !== null && _a2 !== void 0 ? _a2 : "";
+  var text3 = (_a2 = dropdown.getSelected()[0]) !== null && _a2 !== void 0 ? _a2 : "";
   var borderWidth = (_b2 = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b2 !== void 0 ? _b2 : 0;
   var rotation = reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
   var _d = adjustDimsForRotation(rectangle, rotation), width = _d.width, height = _d.height;
@@ -46212,7 +42840,7 @@ var defaultDropdownAppearanceProvider = function(dropdown, widget, font) {
     width: width - (borderWidth + padding) * 2,
     height: height - (borderWidth + padding) * 2
   };
-  var _e = layoutSinglelineText(text2, {
+  var _e = layoutSinglelineText(text3, {
     alignment: TextAlignment.Left,
     fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
     font,
@@ -46260,11 +42888,11 @@ var defaultOptionListAppearanceProvider = function(optionList, widget, font) {
   var selected2 = optionList.getSelected();
   if (optionList.isSorted())
     options2.sort();
-  var text2 = "";
+  var text3 = "";
   for (var idx = 0, len2 = options2.length; idx < len2; idx++) {
-    text2 += options2[idx];
+    text3 += options2[idx];
     if (idx < len2 - 1)
-      text2 += "\n";
+      text3 += "\n";
   }
   var padding = 1;
   var bounds = {
@@ -46273,7 +42901,7 @@ var defaultOptionListAppearanceProvider = function(optionList, widget, font) {
     width: width - (borderWidth + padding) * 2,
     height: height - (borderWidth + padding) * 2
   };
-  var _d = layoutMultilineText(text2, {
+  var _d = layoutMultilineText(text3, {
     alignment: TextAlignment.Left,
     fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
     font,
@@ -46378,15 +43006,15 @@ var PDFFont = (
       this.name = embedder.fontName;
       this.embedder = embedder;
     }
-    PDFFont2.prototype.encodeText = function(text2) {
-      assertIs(text2, "text", ["string"]);
+    PDFFont2.prototype.encodeText = function(text3) {
+      assertIs(text3, "text", ["string"]);
       this.modified = true;
-      return this.embedder.encodeText(text2);
+      return this.embedder.encodeText(text3);
     };
-    PDFFont2.prototype.widthOfTextAtSize = function(text2, size) {
-      assertIs(text2, "text", ["string"]);
+    PDFFont2.prototype.widthOfTextAtSize = function(text3, size) {
+      assertIs(text3, "text", ["string"]);
       assertIs(size, "size", ["number"]);
-      return this.embedder.widthOfTextAtSize(text2, size);
+      return this.embedder.widthOfTextAtSize(text3, size);
     };
     PDFFont2.prototype.heightAtSize = function(size, options2) {
       var _a2;
@@ -46882,8 +43510,8 @@ var PDFDropdown = (
       assertIs(merge, "merge", ["boolean"]);
       var optionsArr = Array.isArray(options2) ? options2 : [options2];
       var validOptions = this.getOptions();
-      var hasCustomOption = optionsArr.find(function(option) {
-        return !validOptions.includes(option);
+      var hasCustomOption = optionsArr.find(function(option2) {
+        return !validOptions.includes(option2);
       });
       if (hasCustomOption)
         this.enableEditing();
@@ -47253,23 +43881,23 @@ var PDFRadioGroup = (
       }
       return value2.decodeText();
     };
-    PDFRadioGroup2.prototype.select = function(option) {
-      assertIs(option, "option", ["string"]);
+    PDFRadioGroup2.prototype.select = function(option2) {
+      assertIs(option2, "option", ["string"]);
       var validOptions = this.getOptions();
-      assertIsOneOf(option, "option", validOptions);
+      assertIsOneOf(option2, "option", validOptions);
       this.markAsDirty();
       var onValues = this.acroField.getOnValues();
       var exportValues = this.acroField.getExportValues();
       if (exportValues) {
         for (var idx = 0, len2 = exportValues.length; idx < len2; idx++) {
-          if (exportValues[idx].decodeText() === option) {
+          if (exportValues[idx].decodeText() === option2) {
             this.acroField.setValue(onValues[idx]);
           }
         }
       } else {
         for (var idx = 0, len2 = onValues.length; idx < len2; idx++) {
           var value2 = onValues[idx];
-          if (value2.decodeText() === option)
+          if (value2.decodeText() === option2)
             this.acroField.setValue(value2);
         }
       }
@@ -47296,9 +43924,9 @@ var PDFRadioGroup = (
     PDFRadioGroup2.prototype.disableMutualExclusion = function() {
       this.acroField.setFlagTo(AcroButtonFlags.RadiosInUnison, true);
     };
-    PDFRadioGroup2.prototype.addOptionToPage = function(option, page2, options2) {
+    PDFRadioGroup2.prototype.addOptionToPage = function(option2, page2, options2) {
       var _a2, _b2, _c, _d, _e, _f, _g, _h, _j;
-      assertIs(option, "option", ["string"]);
+      assertIs(option2, "option", ["string"]);
       assertIs(page2, "page", [[PDFPage_default, "PDFPage"]]);
       assertFieldAppearanceOptions(options2);
       var widget = this.createWidget({
@@ -47315,7 +43943,7 @@ var PDFRadioGroup = (
         page: page2.ref
       });
       var widgetRef = this.doc.context.register(widget.dict);
-      var apStateValue = this.acroField.addWidgetWithOpt(widgetRef, PDFHexString_default.fromText(option), !this.isMutuallyExclusive());
+      var apStateValue = this.acroField.addWidgetWithOpt(widgetRef, PDFHexString_default.fromText(option2), !this.isMutuallyExclusive());
       widget.setAppearanceState(PDFName_default.of("Off"));
       this.updateWidgetAppearance(widget, apStateValue);
       page2.node.addAnnot(widgetRef);
@@ -47403,16 +44031,16 @@ var PDFTextField = (
       }
       return value2 === null || value2 === void 0 ? void 0 : value2.decodeText();
     };
-    PDFTextField2.prototype.setText = function(text2) {
-      assertOrUndefined(text2, "text", ["string"]);
+    PDFTextField2.prototype.setText = function(text3) {
+      assertOrUndefined(text3, "text", ["string"]);
       var maxLength = this.getMaxLength();
-      if (maxLength !== void 0 && text2 && text2.length > maxLength) {
-        throw new ExceededMaxLengthError(text2.length, maxLength, this.getName());
+      if (maxLength !== void 0 && text3 && text3.length > maxLength) {
+        throw new ExceededMaxLengthError(text3.length, maxLength, this.getName());
       }
       this.markAsDirty();
       this.disableRichFormatting();
-      if (text2) {
-        this.acroField.setValue(PDFHexString_default.fromText(text2));
+      if (text3) {
+        this.acroField.setValue(PDFHexString_default.fromText(text3));
       } else {
         this.acroField.removeValue();
       }
@@ -47435,9 +44063,9 @@ var PDFTextField = (
       if (maxLength === void 0) {
         this.acroField.removeMaxLength();
       } else {
-        var text2 = this.getText();
-        if (text2 && text2.length > maxLength) {
-          throw new InvalidMaxLengthError(text2.length, maxLength, this.getName());
+        var text3 = this.getText();
+        if (text3 && text3.length > maxLength) {
+          throw new InvalidMaxLengthError(text3.length, maxLength, this.getName());
         }
         this.acroField.setMaxLength(maxLength);
       }
@@ -47776,10 +44404,10 @@ var PDFForm = (
       assertIs(name6, "name", ["string"]);
       var nameParts = splitFieldName(name6);
       var parent = this.findOrCreateNonTerminals(nameParts.nonTerminal);
-      var text2 = PDFAcroText_default.create(this.doc.context);
-      text2.setPartialName(nameParts.terminal);
-      addFieldToParent(parent, [text2, text2.ref], nameParts.terminal);
-      return PDFTextField_default.of(text2, text2.ref, this.doc);
+      var text3 = PDFAcroText_default.create(this.doc.context);
+      text3.setPartialName(nameParts.terminal);
+      addFieldToParent(parent, [text3, text3.ref], nameParts.terminal);
+      return PDFTextField_default.of(text3, text3.ref, this.doc);
     };
     PDFForm2.prototype.flatten = function(options2) {
       if (options2 === void 0) {
@@ -48350,8 +44978,8 @@ var PDFDocument = (
     };
     PDFDocument2.prototype.setTitle = function(title3, options2) {
       assertIs(title3, "title", ["string"]);
-      var key4 = PDFName_default.of("Title");
-      this.getInfoDict().set(key4, PDFHexString_default.fromText(title3));
+      var key5 = PDFName_default.of("Title");
+      this.getInfoDict().set(key5, PDFHexString_default.fromText(title3));
       if (options2 === null || options2 === void 0 ? void 0 : options2.showInWindowTitleBar) {
         var prefs = this.catalog.getOrCreateViewerPreferences();
         prefs.setDisplayDocTitle(true);
@@ -48359,43 +44987,43 @@ var PDFDocument = (
     };
     PDFDocument2.prototype.setAuthor = function(author) {
       assertIs(author, "author", ["string"]);
-      var key4 = PDFName_default.of("Author");
-      this.getInfoDict().set(key4, PDFHexString_default.fromText(author));
+      var key5 = PDFName_default.of("Author");
+      this.getInfoDict().set(key5, PDFHexString_default.fromText(author));
     };
     PDFDocument2.prototype.setSubject = function(subject) {
       assertIs(subject, "author", ["string"]);
-      var key4 = PDFName_default.of("Subject");
-      this.getInfoDict().set(key4, PDFHexString_default.fromText(subject));
+      var key5 = PDFName_default.of("Subject");
+      this.getInfoDict().set(key5, PDFHexString_default.fromText(subject));
     };
     PDFDocument2.prototype.setKeywords = function(keywords) {
       assertIs(keywords, "keywords", [Array]);
-      var key4 = PDFName_default.of("Keywords");
-      this.getInfoDict().set(key4, PDFHexString_default.fromText(keywords.join(" ")));
+      var key5 = PDFName_default.of("Keywords");
+      this.getInfoDict().set(key5, PDFHexString_default.fromText(keywords.join(" ")));
     };
     PDFDocument2.prototype.setCreator = function(creator) {
       assertIs(creator, "creator", ["string"]);
-      var key4 = PDFName_default.of("Creator");
-      this.getInfoDict().set(key4, PDFHexString_default.fromText(creator));
+      var key5 = PDFName_default.of("Creator");
+      this.getInfoDict().set(key5, PDFHexString_default.fromText(creator));
     };
     PDFDocument2.prototype.setProducer = function(producer) {
       assertIs(producer, "creator", ["string"]);
-      var key4 = PDFName_default.of("Producer");
-      this.getInfoDict().set(key4, PDFHexString_default.fromText(producer));
+      var key5 = PDFName_default.of("Producer");
+      this.getInfoDict().set(key5, PDFHexString_default.fromText(producer));
     };
     PDFDocument2.prototype.setLanguage = function(language) {
       assertIs(language, "language", ["string"]);
-      var key4 = PDFName_default.of("Lang");
-      this.catalog.set(key4, PDFString_default.of(language));
+      var key5 = PDFName_default.of("Lang");
+      this.catalog.set(key5, PDFString_default.of(language));
     };
     PDFDocument2.prototype.setCreationDate = function(creationDate) {
       assertIs(creationDate, "creationDate", [[Date, "Date"]]);
-      var key4 = PDFName_default.of("CreationDate");
-      this.getInfoDict().set(key4, PDFString_default.fromDate(creationDate));
+      var key5 = PDFName_default.of("CreationDate");
+      this.getInfoDict().set(key5, PDFString_default.fromDate(creationDate));
     };
     PDFDocument2.prototype.setModificationDate = function(modificationDate) {
       assertIs(modificationDate, "modificationDate", [[Date, "Date"]]);
-      var key4 = PDFName_default.of("ModDate");
-      this.getInfoDict().set(key4, PDFString_default.fromDate(modificationDate));
+      var key5 = PDFName_default.of("ModDate");
+      this.getInfoDict().set(key5, PDFString_default.fromDate(modificationDate));
     };
     PDFDocument2.prototype.getPageCount = function() {
       if (this.pageCount === void 0)
@@ -49138,12 +45766,12 @@ var PDFPage = (
       var contentStream = this.getContentStream();
       contentStream.push.apply(contentStream, operator);
     };
-    PDFPage2.prototype.drawText = function(text2, options2) {
+    PDFPage2.prototype.drawText = function(text3, options2) {
       var _a2, _b2, _c, _d, _e, _f, _g;
       if (options2 === void 0) {
         options2 = {};
       }
-      assertIs(text2, "text", ["string"]);
+      assertIs(text3, "text", ["string"]);
       assertOrUndefined(options2.color, "options.color", [[Object, "Color"]]);
       assertRangeOrUndefined(options2.opacity, "opacity.opacity", 0, 1);
       assertOrUndefined(options2.font, "options.font", [[PDFFont_default, "PDFFont"]]);
@@ -49163,7 +45791,7 @@ var PDFPage = (
       var textWidth = function(t2) {
         return newFont.widthOfTextAtSize(t2, fontSize);
       };
-      var lines2 = options2.maxWidth === void 0 ? lineSplit(cleanText(text2)) : breakTextIntoLines(text2, wordBreaks, options2.maxWidth, textWidth);
+      var lines2 = options2.maxWidth === void 0 ? lineSplit(cleanText(text3)) : breakTextIntoLines(text3, wordBreaks, options2.maxWidth, textWidth);
       var encodedLines = new Array(lines2.length);
       for (var idx = 0, len2 = lines2.length; idx < len2; idx++) {
         encodedLines[idx] = newFont.encodeText(lines2[idx]);
@@ -49519,15 +46147,15 @@ var PDFPage = (
         CA: borderOpacity,
         BM: blendMode
       });
-      var key4 = this.node.newExtGState("GS", graphicsState);
-      return key4;
+      var key5 = this.node.newExtGState("GS", graphicsState);
+      return key5;
     };
     PDFPage2.prototype.scaleAnnot = function(annot, x, y) {
       var selectors = ["RD", "CL", "Vertices", "QuadPoints", "L", "Rect"];
       for (var idx = 0, len2 = selectors.length; idx < len2; idx++) {
-        var list = annot.lookup(PDFName_default.of(selectors[idx]));
-        if (list instanceof PDFArray_default)
-          list.scalePDFNumbers(x, y);
+        var list2 = annot.lookup(PDFName_default.of(selectors[idx]));
+        if (list2 instanceof PDFArray_default)
+          list2.scalePDFNumbers(x, y);
       }
       var inkLists = annot.lookup(PDFName_default.of("InkList"));
       if (inkLists instanceof PDFArray_default) {
@@ -49583,9 +46211,9 @@ var PDFButton = (
       this.acroField.setFontSize(fontSize);
       this.markAsDirty();
     };
-    PDFButton2.prototype.addToPage = function(text2, page2, options2) {
+    PDFButton2.prototype.addToPage = function(text3, page2, options2) {
       var _a2, _b2, _c, _d, _e, _f, _g, _h, _j, _k, _l;
-      assertOrUndefined(text2, "text", ["string"]);
+      assertOrUndefined(text3, "text", ["string"]);
       assertOrUndefined(page2, "page", [[PDFPage_default, "PDFPage"]]);
       assertFieldAppearanceOptions(options2);
       var widget = this.createWidget({
@@ -49598,7 +46226,7 @@ var PDFButton = (
         borderColor: options2 === null || options2 === void 0 ? void 0 : options2.borderColor,
         borderWidth: (_j = options2 === null || options2 === void 0 ? void 0 : options2.borderWidth) !== null && _j !== void 0 ? _j : 0,
         rotate: (_k = options2 === null || options2 === void 0 ? void 0 : options2.rotate) !== null && _k !== void 0 ? _k : degrees(0),
-        caption: text2,
+        caption: text3,
         hidden: options2 === null || options2 === void 0 ? void 0 : options2.hidden,
         page: page2.ref
       });
@@ -49860,14 +46488,14 @@ var buffer = createCommonjsModule(function(module, exports) {
   }
   Object.defineProperty(Buffer3.prototype, "parent", {
     enumerable: true,
-    get: function get2() {
+    get: function get3() {
       if (!Buffer3.isBuffer(this)) return void 0;
       return this.buffer;
     }
   });
   Object.defineProperty(Buffer3.prototype, "offset", {
     enumerable: true,
-    get: function get2() {
+    get: function get3() {
       if (!Buffer3.isBuffer(this)) return void 0;
       return this.byteOffset;
     }
@@ -50069,24 +46697,24 @@ var buffer = createCommonjsModule(function(module, exports) {
         return false;
     }
   };
-  Buffer3.concat = function concat2(list, length) {
-    if (!Array.isArray(list)) {
+  Buffer3.concat = function concat2(list2, length) {
+    if (!Array.isArray(list2)) {
       throw new TypeError('"list" argument must be an Array of Buffers');
     }
-    if (list.length === 0) {
+    if (list2.length === 0) {
       return Buffer3.alloc(0);
     }
     var i;
     if (length === void 0) {
       length = 0;
-      for (i = 0; i < list.length; ++i) {
-        length += list[i].length;
+      for (i = 0; i < list2.length; ++i) {
+        length += list2[i].length;
       }
     }
     var buffer2 = Buffer3.allocUnsafe(length);
     var pos = 0;
-    for (i = 0; i < list.length; ++i) {
-      var buf = list[i];
+    for (i = 0; i < list2.length; ++i) {
+      var buf = list2[i];
       if (isInstance(buf, Uint8Array)) {
         buf = Buffer3.from(buf);
       }
@@ -51369,30 +47997,30 @@ EventEmitter.prototype.prependOnceListener = function prependOnceListener(type, 
   return this;
 };
 EventEmitter.prototype.removeListener = function removeListener(type, listener) {
-  var list, events2, position, i, originalListener;
+  var list2, events2, position, i, originalListener;
   if (typeof listener !== "function") throw new TypeError('"listener" argument must be a function');
   events2 = this._events;
   if (!events2) return this;
-  list = events2[type];
-  if (!list) return this;
-  if (list === listener || list.listener && list.listener === listener) {
+  list2 = events2[type];
+  if (!list2) return this;
+  if (list2 === listener || list2.listener && list2.listener === listener) {
     if (--this._eventsCount === 0) this._events = new EventHandlers();
     else {
       delete events2[type];
-      if (events2.removeListener) this.emit("removeListener", type, list.listener || listener);
+      if (events2.removeListener) this.emit("removeListener", type, list2.listener || listener);
     }
-  } else if (typeof list !== "function") {
+  } else if (typeof list2 !== "function") {
     position = -1;
-    for (i = list.length; i-- > 0; ) {
-      if (list[i] === listener || list[i].listener && list[i].listener === listener) {
-        originalListener = list[i].listener;
+    for (i = list2.length; i-- > 0; ) {
+      if (list2[i] === listener || list2[i].listener && list2[i].listener === listener) {
+        originalListener = list2[i].listener;
         position = i;
         break;
       }
     }
     if (position < 0) return this;
-    if (list.length === 1) {
-      list[0] = void 0;
+    if (list2.length === 1) {
+      list2[0] = void 0;
       if (--this._eventsCount === 0) {
         this._events = new EventHandlers();
         return this;
@@ -51400,7 +48028,7 @@ EventEmitter.prototype.removeListener = function removeListener(type, listener) 
         delete events2[type];
       }
     } else {
-      spliceOne(list, position);
+      spliceOne(list2, position);
     }
     if (events2.removeListener) this.emit("removeListener", type, originalListener || listener);
   }
@@ -51422,10 +48050,10 @@ EventEmitter.prototype.removeAllListeners = function removeAllListeners(type) {
   }
   if (arguments.length === 0) {
     var keys4 = Object.keys(events2);
-    for (var i = 0, key4; i < keys4.length; ++i) {
-      key4 = keys4[i];
-      if (key4 === "removeListener") continue;
-      this.removeAllListeners(key4);
+    for (var i = 0, key5; i < keys4.length; ++i) {
+      key5 = keys4[i];
+      if (key5 === "removeListener") continue;
+      this.removeAllListeners(key5);
     }
     this.removeAllListeners("removeListener");
     this._events = new EventHandlers();
@@ -51478,11 +48106,11 @@ function listenerCount(type) {
 EventEmitter.prototype.eventNames = function eventNames() {
   return this._eventsCount > 0 ? Reflect.ownKeys(this._events) : [];
 };
-function spliceOne(list, index) {
-  for (var i = index, k = i + 1, n2 = list.length; k < n2; i += 1, k += 1) {
-    list[i] = list[k];
+function spliceOne(list2, index) {
+  for (var i = index, k = i + 1, n2 = list2.length; k < n2; i += 1, k += 1) {
+    list2[i] = list2[k];
   }
-  list.pop();
+  list2.pop();
 }
 function arrayClone(arr, i) {
   var copy2 = new Array(i);
@@ -51927,8 +48555,8 @@ function formatValue2(ctx, value2, recurseTimes) {
   if (array) {
     output = formatArray(ctx, value2, recurseTimes, visibleKeys, keys4);
   } else {
-    output = keys4.map(function(key4) {
-      return formatProperty(ctx, value2, recurseTimes, visibleKeys, key4, array);
+    output = keys4.map(function(key5) {
+      return formatProperty(ctx, value2, recurseTimes, visibleKeys, key5, array);
     });
   }
   ctx.seen.pop();
@@ -51956,17 +48584,17 @@ function formatArray(ctx, value2, recurseTimes, visibleKeys, keys4) {
       output.push("");
     }
   }
-  keys4.forEach(function(key4) {
-    if (!key4.match(/^\d+$/)) {
-      output.push(formatProperty(ctx, value2, recurseTimes, visibleKeys, key4, true));
+  keys4.forEach(function(key5) {
+    if (!key5.match(/^\d+$/)) {
+      output.push(formatProperty(ctx, value2, recurseTimes, visibleKeys, key5, true));
     }
   });
   return output;
 }
-function formatProperty(ctx, value2, recurseTimes, visibleKeys, key4, array) {
+function formatProperty(ctx, value2, recurseTimes, visibleKeys, key5, array) {
   var name6, str, desc;
-  desc = Object.getOwnPropertyDescriptor(value2, key4) || {
-    value: value2[key4]
+  desc = Object.getOwnPropertyDescriptor(value2, key5) || {
+    value: value2[key5]
   };
   if (desc.get) {
     if (desc.set) {
@@ -51979,8 +48607,8 @@ function formatProperty(ctx, value2, recurseTimes, visibleKeys, key4, array) {
       str = ctx.stylize("[Setter]", "special");
     }
   }
-  if (!hasOwnProperty(visibleKeys, key4)) {
-    name6 = "[" + key4 + "]";
+  if (!hasOwnProperty(visibleKeys, key5)) {
+    name6 = "[" + key5 + "]";
   }
   if (!str) {
     if (ctx.seen.indexOf(desc.value) < 0) {
@@ -52005,10 +48633,10 @@ function formatProperty(ctx, value2, recurseTimes, visibleKeys, key4, array) {
     }
   }
   if (isUndefined(name6)) {
-    if (array && key4.match(/^\d+$/)) {
+    if (array && key5.match(/^\d+$/)) {
       return str;
     }
-    name6 = JSON.stringify("" + key4);
+    name6 = JSON.stringify("" + key5);
     if (name6.match(/^"([a-zA-Z_][a-zA-Z_0-9]*)"$/)) {
       name6 = name6.substr(1, name6.length - 2);
       name6 = ctx.stylize(name6, "name");
@@ -52829,20 +49457,20 @@ function fromList(n2, state) {
   }
   return ret;
 }
-function fromListPartial(n2, list, hasStrings) {
+function fromListPartial(n2, list2, hasStrings) {
   var ret;
-  if (n2 < list.head.data.length) {
-    ret = list.head.data.slice(0, n2);
-    list.head.data = list.head.data.slice(n2);
-  } else if (n2 === list.head.data.length) {
-    ret = list.shift();
+  if (n2 < list2.head.data.length) {
+    ret = list2.head.data.slice(0, n2);
+    list2.head.data = list2.head.data.slice(n2);
+  } else if (n2 === list2.head.data.length) {
+    ret = list2.shift();
   } else {
-    ret = hasStrings ? copyFromBufferString(n2, list) : copyFromBuffer(n2, list);
+    ret = hasStrings ? copyFromBufferString(n2, list2) : copyFromBuffer(n2, list2);
   }
   return ret;
 }
-function copyFromBufferString(n2, list) {
-  var p = list.head;
+function copyFromBufferString(n2, list2) {
+  var p = list2.head;
   var c = 1;
   var ret = p.data;
   n2 -= ret.length;
@@ -52855,22 +49483,22 @@ function copyFromBufferString(n2, list) {
     if (n2 === 0) {
       if (nb === str.length) {
         ++c;
-        if (p.next) list.head = p.next;
-        else list.head = list.tail = null;
+        if (p.next) list2.head = p.next;
+        else list2.head = list2.tail = null;
       } else {
-        list.head = p;
+        list2.head = p;
         p.data = str.slice(nb);
       }
       break;
     }
     ++c;
   }
-  list.length -= c;
+  list2.length -= c;
   return ret;
 }
-function copyFromBuffer(n2, list) {
+function copyFromBuffer(n2, list2) {
   var ret = buffer_1.allocUnsafe(n2);
-  var p = list.head;
+  var p = list2.head;
   var c = 1;
   p.data.copy(ret);
   n2 -= p.data.length;
@@ -52882,17 +49510,17 @@ function copyFromBuffer(n2, list) {
     if (n2 === 0) {
       if (nb === buf.length) {
         ++c;
-        if (p.next) list.head = p.next;
-        else list.head = list.tail = null;
+        if (p.next) list2.head = p.next;
+        else list2.head = list2.tail = null;
       } else {
-        list.head = p;
+        list2.head = p;
         p.data = buf.slice(nb);
       }
       break;
     }
     ++c;
   }
-  list.length -= c;
+  list2.length -= c;
   return ret;
 }
 function endReadable(stream2) {
@@ -53132,11 +49760,11 @@ function clearBuffer(stream2, state) {
     var buffer2 = new Array(l);
     var holder = state.corkedRequestsFree;
     holder.entry = entry;
-    var count = 0;
+    var count2 = 0;
     while (entry) {
-      buffer2[count] = entry;
+      buffer2[count2] = entry;
       entry = entry.next;
-      count += 1;
+      count2 += 1;
     }
     doWrite(stream2, state, true, state.length, buffer2, "", holder.finish);
     state.pendingcb++;
@@ -53417,17 +50045,17 @@ Stream2.prototype.pipe = function(dest, options2) {
 };
 var Buffer2 = buffer.Buffer;
 var safer = {};
-var key2;
-for (key2 in buffer) {
-  if (!buffer.hasOwnProperty(key2)) continue;
-  if (key2 === "SlowBuffer" || key2 === "Buffer") continue;
-  safer[key2] = buffer[key2];
+var key;
+for (key in buffer) {
+  if (!buffer.hasOwnProperty(key)) continue;
+  if (key === "SlowBuffer" || key === "Buffer") continue;
+  safer[key] = buffer[key];
 }
 var Safer = safer.Buffer = {};
-for (key2 in Buffer2) {
-  if (!Buffer2.hasOwnProperty(key2)) continue;
-  if (key2 === "allocUnsafe" || key2 === "allocUnsafeSlow") continue;
-  Safer[key2] = Buffer2[key2];
+for (key in Buffer2) {
+  if (!Buffer2.hasOwnProperty(key)) continue;
+  if (key === "allocUnsafe" || key === "allocUnsafeSlow") continue;
+  Safer[key] = Buffer2[key];
 }
 safer.Buffer.prototype = Buffer2.prototype;
 if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -63762,8 +60390,8 @@ var lib = createCommonjsModule(function(module) {
           enc = codecDef;
           break;
         case "object":
-          for (var key4 in codecDef) {
-            codecOptions[key4] = codecDef[key4];
+          for (var key5 in codecDef) {
+            codecOptions[key5] = codecDef[key5];
           }
           if (!codecOptions.encodingName) codecOptions.encodingName = enc;
           enc = codecDef.type;
@@ -63808,7 +60436,7 @@ var DecodeStream2 = createCommonjsModule(function(module) {
     } catch (_error) {
     }
     DecodeStream3 = (function() {
-      var key4;
+      var key5;
       function DecodeStream4(buffer2) {
         this.buffer = buffer2;
         this.pos = 0;
@@ -63826,18 +60454,18 @@ var DecodeStream2 = createCommonjsModule(function(module) {
         Float: 4,
         Double: 8
       };
-      for (key4 in buffer_1.prototype) {
-        if (key4.slice(0, 4) === "read") {
-          (function(key5) {
+      for (key5 in buffer_1.prototype) {
+        if (key5.slice(0, 4) === "read") {
+          (function(key6) {
             var bytes;
-            bytes = DecodeStream4.TYPES[key5.replace(/read|[BL]E/g, "")];
-            return DecodeStream4.prototype[key5] = function() {
+            bytes = DecodeStream4.TYPES[key6.replace(/read|[BL]E/g, "")];
+            return DecodeStream4.prototype[key6] = function() {
               var ret;
-              ret = this.buffer[key5](this.pos);
+              ret = this.buffer[key6](this.pos);
               this.pos += bytes;
               return ret;
             };
-          })(key4);
+          })(key5);
         }
       }
       DecodeStream4.prototype.readString = function(length, encoding) {
@@ -63893,8 +60521,8 @@ var DecodeStream2 = createCommonjsModule(function(module) {
 var EncodeStream = createCommonjsModule(function(module) {
   (function() {
     var DecodeStream$1, EncodeStream2, iconv, stream2, __hasProp = {}.hasOwnProperty, __extends2 = function __extends3(child, parent) {
-      for (var key4 in parent) {
-        if (__hasProp.call(parent, key4)) child[key4] = parent[key4];
+      for (var key5 in parent) {
+        if (__hasProp.call(parent, key5)) child[key5] = parent[key5];
       }
       function ctor() {
         this.constructor = child;
@@ -63911,7 +60539,7 @@ var EncodeStream = createCommonjsModule(function(module) {
     } catch (_error) {
     }
     EncodeStream2 = (function(_super) {
-      var key4;
+      var key5;
       __extends2(EncodeStream3, _super);
       function EncodeStream3(bufferSize) {
         if (bufferSize == null) {
@@ -63922,18 +60550,18 @@ var EncodeStream = createCommonjsModule(function(module) {
         this.bufferOffset = 0;
         this.pos = 0;
       }
-      for (key4 in buffer_1.prototype) {
-        if (key4.slice(0, 5) === "write") {
-          (function(key5) {
+      for (key5 in buffer_1.prototype) {
+        if (key5.slice(0, 5) === "write") {
+          (function(key6) {
             var bytes;
-            bytes = +DecodeStream$1.TYPES[key5.replace(/write|[BL]E/g, "")];
-            return EncodeStream3.prototype[key5] = function(value2) {
+            bytes = +DecodeStream$1.TYPES[key6.replace(/write|[BL]E/g, "")];
+            return EncodeStream3.prototype[key6] = function(value2) {
               this.ensure(bytes);
-              this.buffer[key5](value2, this.bufferOffset);
+              this.buffer[key6](value2, this.bufferOffset);
               this.bufferOffset += bytes;
               return this.pos += bytes;
             };
-          })(key4);
+          })(key5);
         }
       }
       EncodeStream3.prototype._read = function() {
@@ -64034,8 +60662,8 @@ var EncodeStream = createCommonjsModule(function(module) {
 var _Number = createCommonjsModule(function(module, exports) {
   (function() {
     var DecodeStream$1, Fixed, NumberT, __hasProp = {}.hasOwnProperty, __extends2 = function __extends3(child, parent) {
-      for (var key4 in parent) {
-        if (__hasProp.call(parent, key4)) child[key4] = parent[key4];
+      for (var key5 in parent) {
+        if (__hasProp.call(parent, key5)) child[key5] = parent[key5];
       }
       function ctor() {
         this.constructor = child;
@@ -64163,15 +60791,15 @@ var utils = createCommonjsModule(function(module, exports) {
     };
     PropertyDescriptor = /* @__PURE__ */ (function() {
       function PropertyDescriptor2(opts2) {
-        var key4, val3;
+        var key5, val3;
         if (opts2 == null) {
           opts2 = {};
         }
         this.enumerable = true;
         this.configurable = true;
-        for (key4 in opts2) {
-          val3 = opts2[key4];
-          this[key4] = val3;
+        for (key5 in opts2) {
+          val3 = opts2[key5];
+          this[key5] = val3;
         }
       }
       return PropertyDescriptor2;
@@ -64280,8 +60908,8 @@ var _Array = createCommonjsModule(function(module) {
 var LazyArray = createCommonjsModule(function(module) {
   (function() {
     var ArrayT, LazyArray2, LazyArrayT, NumberT, inspect2, utils$1, __hasProp = {}.hasOwnProperty, __extends2 = function __extends3(child, parent) {
-      for (var key4 in parent) {
-        if (__hasProp.call(parent, key4)) child[key4] = parent[key4];
+      for (var key5 in parent) {
+        if (__hasProp.call(parent, key5)) child[key5] = parent[key5];
       }
       function ctor() {
         this.constructor = child;
@@ -64542,18 +61170,18 @@ var Reserved = createCommonjsModule(function(module) {
     var Reserved2, utils$1;
     utils$1 = utils;
     Reserved2 = (function() {
-      function Reserved3(type, count) {
+      function Reserved3(type, count2) {
         this.type = type;
-        this.count = count != null ? count : 1;
+        this.count = count2 != null ? count2 : 1;
       }
       Reserved3.prototype.decode = function(stream2, parent) {
         stream2.pos += this.size(null, parent);
         return void 0;
       };
       Reserved3.prototype.size = function(data2, parent) {
-        var count;
-        count = utils$1.resolveLength(this.count, null, parent);
-        return this.type.size() * count;
+        var count2;
+        count2 = utils$1.resolveLength(this.count, null, parent);
+        return this.type.size() * count2;
       };
       Reserved3.prototype.encode = function(stream2, val3, parent) {
         return stream2.fill(0, this.size(val3, parent));
@@ -64677,9 +61305,9 @@ var Struct = createCommonjsModule(function(module) {
         return res;
       };
       Struct3.prototype._parseFields = function(stream2, res, fields) {
-        var key4, type, val3;
-        for (key4 in fields) {
-          type = fields[key4];
+        var key5, type, val3;
+        for (key5 in fields) {
+          type = fields[key5];
           if (typeof type === "function") {
             val3 = type.call(res, res);
           } else {
@@ -64687,16 +61315,16 @@ var Struct = createCommonjsModule(function(module) {
           }
           if (val3 !== void 0) {
             if (val3 instanceof utils$1.PropertyDescriptor) {
-              Object.defineProperty(res, key4, val3);
+              Object.defineProperty(res, key5, val3);
             } else {
-              res[key4] = val3;
+              res[key5] = val3;
             }
           }
           res._currentOffset = stream2.pos - res._startOffset;
         }
       };
       Struct3.prototype.size = function(val3, parent, includePointers) {
-        var ctx, key4, size, type, _ref;
+        var ctx, key5, size, type, _ref;
         if (val3 == null) {
           val3 = {};
         }
@@ -64710,10 +61338,10 @@ var Struct = createCommonjsModule(function(module) {
         };
         size = 0;
         _ref = this.fields;
-        for (key4 in _ref) {
-          type = _ref[key4];
+        for (key5 in _ref) {
+          type = _ref[key5];
           if (type.size != null) {
-            size += type.size(val3[key4], ctx);
+            size += type.size(val3[key5], ctx);
           }
         }
         if (includePointers) {
@@ -64722,7 +61350,7 @@ var Struct = createCommonjsModule(function(module) {
         return size;
       };
       Struct3.prototype.encode = function(stream2, val3, parent) {
-        var ctx, i, key4, ptr2, type, _ref, _ref1;
+        var ctx, i, key5, ptr2, type, _ref, _ref1;
         if ((_ref = this.preEncode) != null) {
           _ref.call(val3, stream2);
         }
@@ -64735,10 +61363,10 @@ var Struct = createCommonjsModule(function(module) {
         };
         ctx.pointerOffset = stream2.pos + this.size(val3, ctx, false);
         _ref1 = this.fields;
-        for (key4 in _ref1) {
-          type = _ref1[key4];
+        for (key5 in _ref1) {
+          type = _ref1[key5];
           if (type.encode != null) {
-            type.encode(stream2, val3[key4], ctx);
+            type.encode(stream2, val3[key5], ctx);
           }
         }
         i = 0;
@@ -64755,8 +61383,8 @@ var Struct = createCommonjsModule(function(module) {
 var VersionedStruct = createCommonjsModule(function(module) {
   (function() {
     var Struct$1, VersionedStruct2, __hasProp = {}.hasOwnProperty, __extends2 = function __extends3(child, parent) {
-      for (var key4 in parent) {
-        if (__hasProp.call(parent, key4)) child[key4] = parent[key4];
+      for (var key5 in parent) {
+        if (__hasProp.call(parent, key5)) child[key5] = parent[key5];
       }
       function ctor() {
         this.constructor = child;
@@ -64819,7 +61447,7 @@ var VersionedStruct = createCommonjsModule(function(module) {
         return res;
       };
       VersionedStruct3.prototype.size = function(val3, parent, includePointers) {
-        var ctx, fields, key4, size, type, _ref;
+        var ctx, fields, key5, size, type, _ref;
         if (includePointers == null) {
           includePointers = true;
         }
@@ -64837,10 +61465,10 @@ var VersionedStruct = createCommonjsModule(function(module) {
         }
         if (this.versions.header) {
           _ref = this.versions.header;
-          for (key4 in _ref) {
-            type = _ref[key4];
+          for (key5 in _ref) {
+            type = _ref[key5];
             if (type.size != null) {
-              size += type.size(val3[key4], ctx);
+              size += type.size(val3[key5], ctx);
             }
           }
         }
@@ -64848,10 +61476,10 @@ var VersionedStruct = createCommonjsModule(function(module) {
         if (fields == null) {
           throw new Error("Unknown version " + val3.version);
         }
-        for (key4 in fields) {
-          type = fields[key4];
+        for (key5 in fields) {
+          type = fields[key5];
           if (type.size != null) {
-            size += type.size(val3[key4], ctx);
+            size += type.size(val3[key5], ctx);
           }
         }
         if (includePointers) {
@@ -64860,7 +61488,7 @@ var VersionedStruct = createCommonjsModule(function(module) {
         return size;
       };
       VersionedStruct3.prototype.encode = function(stream2, val3, parent) {
-        var ctx, fields, i, key4, ptr2, type, _ref, _ref1;
+        var ctx, fields, i, key5, ptr2, type, _ref, _ref1;
         if ((_ref = this.preEncode) != null) {
           _ref.call(val3, stream2);
         }
@@ -64877,18 +61505,18 @@ var VersionedStruct = createCommonjsModule(function(module) {
         }
         if (this.versions.header) {
           _ref1 = this.versions.header;
-          for (key4 in _ref1) {
-            type = _ref1[key4];
+          for (key5 in _ref1) {
+            type = _ref1[key5];
             if (type.encode != null) {
-              type.encode(stream2, val3[key4], ctx);
+              type.encode(stream2, val3[key5], ctx);
             }
           }
         }
         fields = this.versions[val3.version];
-        for (key4 in fields) {
-          type = fields[key4];
+        for (key5 in fields) {
+          type = fields[key5];
           if (type.encode != null) {
-            type.encode(stream2, val3[key4], ctx);
+            type.encode(stream2, val3[key5], ctx);
           }
         }
         i = 0;
@@ -65072,7 +61700,7 @@ var Pointer_1 = Pointer.Pointer;
 var Pointer_2 = Pointer.VoidPointer;
 var restructure = createCommonjsModule(function(module, exports) {
   (function() {
-    var key4, val3, _ref, _ref1;
+    var key5, val3, _ref, _ref1;
     exports.EncodeStream = EncodeStream;
     exports.DecodeStream = DecodeStream2;
     exports.Array = _Array;
@@ -65087,14 +61715,14 @@ var restructure = createCommonjsModule(function(module, exports) {
     exports.Struct = Struct;
     exports.VersionedStruct = VersionedStruct;
     _ref = _Number;
-    for (key4 in _ref) {
-      val3 = _ref[key4];
-      exports[key4] = val3;
+    for (key5 in _ref) {
+      val3 = _ref[key5];
+      exports[key5] = val3;
     }
     _ref1 = Pointer;
-    for (key4 in _ref1) {
-      val3 = _ref1[key4];
-      exports[key4] = val3;
+    for (key5 in _ref1) {
+      val3 = _ref1[key5];
+      exports[key5] = val3;
     }
   }).call(commonjsGlobal);
 });
@@ -65132,12 +61760,12 @@ var fontkit = {
     throw new Error("Unknown font format");
   }
 };
-function cache(target, key4, descriptor) {
+function cache(target, key5, descriptor) {
   if (descriptor.get) {
-    var get2 = descriptor.get;
+    var get3 = descriptor.get;
     descriptor.get = function() {
-      var value2 = get2.call(this);
-      Object.defineProperty(this, key4, {
+      var value2 = get3.call(this);
+      Object.defineProperty(this, key5, {
         value: value2
       });
       return value2;
@@ -65145,21 +61773,21 @@ function cache(target, key4, descriptor) {
   } else if (typeof descriptor.value === "function") {
     var fn = descriptor.value;
     return {
-      get: function get3() {
+      get: function get4() {
         var cache2 = /* @__PURE__ */ new Map();
         function memoized() {
           for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
             args[_key] = arguments[_key];
           }
-          var key5 = args.length > 0 ? args[0] : "value";
-          if (cache2.has(key5)) {
-            return cache2.get(key5);
+          var key6 = args.length > 0 ? args[0] : "value";
+          if (cache2.has(key6)) {
+            return cache2.get(key6);
           }
           var result2 = fn.apply(this, args);
-          cache2.set(key5, result2);
+          cache2.set(key6, result2);
           return result2;
         }
-        Object.defineProperty(this, key4, {
+        Object.defineProperty(this, key5, {
           value: memoized
         });
         return memoized;
@@ -65897,11 +62525,11 @@ NameTable.process = function(stream2) {
     if (language == null) {
       language = record2.platformID + "-" + record2.languageID;
     }
-    var key4 = record2.nameID >= 256 ? "fontFeatures" : NAMES[record2.nameID] || record2.nameID;
-    if (records[key4] == null) {
-      records[key4] = {};
+    var key5 = record2.nameID >= 256 ? "fontFeatures" : NAMES[record2.nameID] || record2.nameID;
+    if (records[key5] == null) {
+      records[key5] = {};
     }
-    var obj = records[key4];
+    var obj = records[key5];
     if (record2.nameID >= 256) {
       obj = obj[record2.nameID] || (obj[record2.nameID] = {});
     }
@@ -65915,23 +62543,23 @@ NameTable.preEncode = function() {
   if (Array.isArray(this.records)) return;
   this.version = 0;
   var records = [];
-  for (var key4 in this.records) {
-    var val3 = this.records[key4];
-    if (key4 === "fontFeatures") continue;
+  for (var key5 in this.records) {
+    var val3 = this.records[key5];
+    if (key5 === "fontFeatures") continue;
     records.push({
       platformID: 3,
       encodingID: 1,
       languageID: 1033,
-      nameID: NAMES.indexOf(key4),
+      nameID: NAMES.indexOf(key5),
       length: buffer_1.byteLength(val3.en, "utf16le"),
       string: val3.en
     });
-    if (key4 === "postscriptName") {
+    if (key5 === "postscriptName") {
       records.push({
         platformID: 1,
         encodingID: 0,
         languageID: 0,
-        nameID: NAMES.indexOf(key4),
+        nameID: NAMES.indexOf(key5),
         length: val3.en.length,
         string: val3.en
       });
@@ -66162,8 +62790,8 @@ var CFFIndex = /* @__PURE__ */ (function() {
   };
   _proto.decode = function decode3(stream2, parent) {
     var version3 = this.getCFFVersion(parent);
-    var count = version3 >= 2 ? stream2.readUInt32BE() : stream2.readUInt16BE();
-    if (count === 0) {
+    var count2 = version3 >= 2 ? stream2.readUInt32BE() : stream2.readUInt16BE();
+    if (count2 === 0) {
       return [];
     }
     var offSize = stream2.readUInt8();
@@ -66180,9 +62808,9 @@ var CFFIndex = /* @__PURE__ */ (function() {
       throw new Error("Bad offset size in CFFIndex: " + offSize + " " + stream2.pos);
     }
     var ret = [];
-    var startPos = stream2.pos + (count + 1) * offSize - 1;
+    var startPos = stream2.pos + (count2 + 1) * offSize - 1;
     var start = offsetType.decode(stream2);
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < count2; i++) {
       var end = offsetType.decode(stream2);
       if (this.type != null) {
         var pos = stream2.pos;
@@ -66974,7 +63602,7 @@ function isBuffer$1(x) {
   return true;
 }
 function objEquiv(a, b, opts2) {
-  var i, key4;
+  var i, key5;
   if (typeof a !== typeof b) {
     return false;
   }
@@ -67034,8 +63662,8 @@ function objEquiv(a, b, opts2) {
     }
   }
   for (i = ka.length - 1; i >= 0; i--) {
-    key4 = ka[i];
-    if (!deepEqual(a[key4], b[key4], opts2)) {
+    key5 = ka[i];
+    if (!deepEqual(a[key5], b[key5], opts2)) {
       return false;
     }
   }
@@ -67183,8 +63811,8 @@ var CFFDict = /* @__PURE__ */ (function() {
     this.fields = {};
     for (var _iterator = _createForOfIteratorHelperLoose$2(ops), _step; !(_step = _iterator()).done; ) {
       var field = _step.value;
-      var key4 = Array.isArray(field[0]) ? field[0][0] << 8 | field[0][1] : field[0];
-      this.fields[key4] = field;
+      var key5 = Array.isArray(field[0]) ? field[0][0] << 8 | field[0][1] : field[0];
+      this.fields[key5] = field;
     }
   }
   var _proto = CFFDict2.prototype;
@@ -67239,8 +63867,8 @@ var CFFDict = /* @__PURE__ */ (function() {
         value: stream2.pos
       }
     });
-    for (var key4 in this.fields) {
-      var field = this.fields[key4];
+    for (var key5 in this.fields) {
+      var field = this.fields[key5];
       ret[field[1]] = field[3];
     }
     while (stream2.pos < end) {
@@ -67290,8 +63918,8 @@ var CFFDict = /* @__PURE__ */ (function() {
         var op = _step2.value;
         len2 += CFFOperand.size(op);
       }
-      var key4 = Array.isArray(field[0]) ? field[0] : [field[0]];
-      len2 += key4.length;
+      var key5 = Array.isArray(field[0]) ? field[0] : [field[0]];
+      len2 += key5.length;
     }
     if (includePointers) {
       len2 += ctx.pointerSize;
@@ -67318,8 +63946,8 @@ var CFFDict = /* @__PURE__ */ (function() {
         var op = _step4.value;
         CFFOperand.encode(stream2, op);
       }
-      var key4 = Array.isArray(field[0]) ? field[0] : [field[0]];
-      for (var _iterator5 = _createForOfIteratorHelperLoose$2(key4), _step5; !(_step5 = _iterator5()).done; ) {
+      var key5 = Array.isArray(field[0]) ? field[0] : [field[0]];
+      for (var _iterator5 = _createForOfIteratorHelperLoose$2(key5), _step5; !(_step5 = _iterator5()).done; ) {
         var _op = _step5.value;
         stream2.writeUInt8(_op);
       }
@@ -67749,12 +64377,12 @@ var RangeArray = /* @__PURE__ */ (function(_r$Array) {
   var _proto3 = RangeArray2.prototype;
   _proto3.decode = function decode3(stream2, parent) {
     var length = utils_1(this.length, stream2, parent);
-    var count = 0;
+    var count2 = 0;
     var res = [];
-    while (count < length) {
+    while (count2 < length) {
       var range3 = this.type.decode(stream2, parent);
-      range3.offset = count;
-      count += range3.nLeft + 1;
+      range3.offset = count2;
+      count2 += range3.nLeft + 1;
       res.push(range3);
     }
     return res;
@@ -67913,9 +64541,9 @@ var CFFFont = /* @__PURE__ */ (function() {
   _proto.decode = function decode3() {
     var start = this.stream.pos;
     var top = CFFTop.decode(this.stream);
-    for (var key4 in top) {
-      var val3 = top[key4];
-      this[key4] = val3;
+    for (var key5 in top) {
+      var val3 = top[key5];
+      this[key5] = val3;
     }
     if (this.version < 2) {
       if (this.topDictIndex.length !== 1) {
@@ -68010,7 +64638,7 @@ var CFFFont = /* @__PURE__ */ (function() {
   };
   _createClass(CFFFont2, [{
     key: "postscriptName",
-    get: function get2() {
+    get: function get3() {
       if (this.version < 2) {
         return this.nameIndex[0];
       }
@@ -68018,12 +64646,12 @@ var CFFFont = /* @__PURE__ */ (function() {
     }
   }, {
     key: "fullName",
-    get: function get2() {
+    get: function get3() {
       return this.string(this.topDict.FullName);
     }
   }, {
     key: "familyName",
-    get: function get2() {
+    get: function get3() {
       return this.string(this.topDict.FamilyName);
     }
   }]);
@@ -68415,11 +65043,11 @@ var types = {
   })
 };
 var ValueRecord = /* @__PURE__ */ (function() {
-  function ValueRecord2(key4) {
-    if (key4 === void 0) {
-      key4 = "valueFormat";
+  function ValueRecord2(key5) {
+    if (key5 === void 0) {
+      key5 = "valueFormat";
     }
-    this.key = key4;
+    this.key = key5;
   }
   var _proto = ValueRecord2.prototype;
   _proto.buildStruct = function buildStruct(parent) {
@@ -68433,9 +65061,9 @@ var ValueRecord = /* @__PURE__ */ (function() {
       return struct._startOffset;
     };
     var format3 = struct[this.key];
-    for (var key4 in format3) {
-      if (format3[key4]) {
-        fields[key4] = types[key4];
+    for (var key5 in format3) {
+      if (format3[key5]) {
+        fields[key5] = types[key5];
       }
     }
     return new restructure.Struct(fields);
@@ -69676,8 +66304,8 @@ function _arrayLikeToArray$4(arr, len2) {
 }
 function _applyDecoratedDescriptor(target, property, decorators, descriptor, context3) {
   var desc = {};
-  Object.keys(descriptor).forEach(function(key4) {
-    desc[key4] = descriptor[key4];
+  Object.keys(descriptor).forEach(function(key5) {
+    desc[key5] = descriptor[key5];
   });
   desc.enumerable = !!desc.enumerable;
   desc.configurable = !!desc.configurable;
@@ -70773,7 +67401,7 @@ var BBox = /* @__PURE__ */ (function() {
   };
   _createClass$1(BBox2, [{
     key: "width",
-    get: function get2() {
+    get: function get3() {
       return this.maxX - this.minX;
     }
     /**
@@ -70782,7 +67410,7 @@ var BBox = /* @__PURE__ */ (function() {
      */
   }, {
     key: "height",
-    get: function get2() {
+    get: function get3() {
       return this.maxY - this.minY;
     }
   }]);
@@ -71112,7 +67740,7 @@ var GlyphRun = /* @__PURE__ */ (function() {
   }
   _createClass$2(GlyphRun2, [{
     key: "advanceWidth",
-    get: function get2() {
+    get: function get3() {
       var width = 0;
       for (var _iterator2 = _createForOfIteratorHelperLoose$7(this.positions), _step2; !(_step2 = _iterator2()).done; ) {
         var position = _step2.value;
@@ -71126,7 +67754,7 @@ var GlyphRun = /* @__PURE__ */ (function() {
      */
   }, {
     key: "advanceHeight",
-    get: function get2() {
+    get: function get3() {
       var height = 0;
       for (var _iterator3 = _createForOfIteratorHelperLoose$7(this.positions), _step3; !(_step3 = _iterator3()).done; ) {
         var position = _step3.value;
@@ -71140,7 +67768,7 @@ var GlyphRun = /* @__PURE__ */ (function() {
      */
   }, {
     key: "bbox",
-    get: function get2() {
+    get: function get3() {
       var bbox = new BBox();
       var x = 0;
       var y = 0;
@@ -71736,8 +68364,8 @@ function _arrayLikeToArray$8(arr, len2) {
 }
 function _applyDecoratedDescriptor$1(target, property, decorators, descriptor, context3) {
   var desc = {};
-  Object.keys(descriptor).forEach(function(key4) {
-    desc[key4] = descriptor[key4];
+  Object.keys(descriptor).forEach(function(key5) {
+    desc[key5] = descriptor[key5];
   });
   desc.enumerable = !!desc.enumerable;
   desc.configurable = !!desc.configurable;
@@ -71995,8 +68623,8 @@ function _arrayLikeToArray$a(arr, len2) {
 }
 function _applyDecoratedDescriptor$2(target, property, decorators, descriptor, context3) {
   var desc = {};
-  Object.keys(descriptor).forEach(function(key4) {
-    desc[key4] = descriptor[key4];
+  Object.keys(descriptor).forEach(function(key5) {
+    desc[key5] = descriptor[key5];
   });
   desc.enumerable = !!desc.enumerable;
   desc.configurable = !!desc.configurable;
@@ -72192,10 +68820,10 @@ var AATMorxProcessor = (_class$2 = /* @__PURE__ */ (function() {
       }
     }
   };
-  _proto._insertGlyphs = function _insertGlyphs(glyphIndex, insertionActionIndex, count, isBefore) {
+  _proto._insertGlyphs = function _insertGlyphs(glyphIndex, insertionActionIndex, count2, isBefore) {
     var _this$glyphs;
     var insertions = [];
-    while (count--) {
+    while (count2--) {
       var gid = this.subtable.table.insertionActions.getItem(insertionActionIndex++);
       insertions.push(this.font.getGlyph(gid));
     }
@@ -72209,9 +68837,9 @@ var AATMorxProcessor = (_class$2 = /* @__PURE__ */ (function() {
       this.markedIndex = index;
     }
     if (entry.markedInsertIndex !== 65535) {
-      var count = (entry.flags & MARKED_INSERT_COUNT) >>> 5;
+      var count2 = (entry.flags & MARKED_INSERT_COUNT) >>> 5;
       var isBefore = !!(entry.flags & MARKED_INSERT_BEFORE);
-      this._insertGlyphs(this.markedIndex, entry.markedInsertIndex, count, isBefore);
+      this._insertGlyphs(this.markedIndex, entry.markedInsertIndex, count2, isBefore);
     }
     if (entry.currentInsertIndex !== 65535) {
       var _count = (entry.flags & CURRENT_INSERT_COUNT) >>> 5;
@@ -72276,15 +68904,15 @@ var AATMorxProcessor = (_class$2 = /* @__PURE__ */ (function() {
         input4.push(g);
         glyphs.push(input4[input4.length - 1]);
         process3(glyphs[glyphs.length - 1], entry, glyphs.length - 1);
-        var count = 0;
+        var count2 = 0;
         var found = 0;
-        for (var i = 0; i < glyphs.length && count <= 1; i++) {
+        for (var i = 0; i < glyphs.length && count2 <= 1; i++) {
           if (glyphs[i].id !== 65535) {
-            count++;
+            count2++;
             found = glyphs[i].id;
           }
         }
-        if (count === 1) {
+        if (count2 === 1) {
           var result2 = input4.map(function(g2) {
             return g2.id;
           });
@@ -72544,11 +69172,11 @@ var ShapingPlan = /* @__PURE__ */ (function() {
   };
   return ShapingPlan2;
 })();
-function _defineProperty(obj, key4, value2) {
-  if (key4 in obj) {
-    Object.defineProperty(obj, key4, { value: value2, enumerable: true, configurable: true, writable: true });
+function _defineProperty(obj, key5, value2) {
+  if (key5 in obj) {
+    Object.defineProperty(obj, key5, { value: value2, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key4] = value2;
+    obj[key5] = value2;
   }
   return obj;
 }
@@ -72758,39 +69386,39 @@ var GlyphIterator = /* @__PURE__ */ (function() {
   _proto.prev = function prev() {
     return this.move(-1);
   };
-  _proto.peek = function peek(count) {
-    if (count === void 0) {
-      count = 1;
+  _proto.peek = function peek(count2) {
+    if (count2 === void 0) {
+      count2 = 1;
     }
     var idx = this.index;
-    var res = this.increment(count);
+    var res = this.increment(count2);
     this.index = idx;
     return res;
   };
-  _proto.peekIndex = function peekIndex(count) {
-    if (count === void 0) {
-      count = 1;
+  _proto.peekIndex = function peekIndex(count2) {
+    if (count2 === void 0) {
+      count2 = 1;
     }
     var idx = this.index;
-    this.increment(count);
+    this.increment(count2);
     var res = this.index;
     this.index = idx;
     return res;
   };
-  _proto.increment = function increment(count) {
-    if (count === void 0) {
-      count = 1;
+  _proto.increment = function increment(count2) {
+    if (count2 === void 0) {
+      count2 = 1;
     }
-    var dir = count < 0 ? -1 : 1;
-    count = Math.abs(count);
-    while (count--) {
+    var dir = count2 < 0 ? -1 : 1;
+    count2 = Math.abs(count2);
+    while (count2--) {
       this.move(dir);
     }
     return this.glyphs[this.index];
   };
   _createClass$3(GlyphIterator2, [{
     key: "cur",
-    get: function get2() {
+    get: function get3() {
       return this.glyphs[this.index] || null;
     }
   }]);
@@ -73230,7 +69858,7 @@ var GlyphInfo = /* @__PURE__ */ (function() {
   };
   _createClass$4(GlyphInfo2, [{
     key: "id",
-    get: function get2() {
+    get: function get3() {
       return this._id;
     },
     set: function set(id) {
@@ -73258,11 +69886,11 @@ function _inheritsLoose$4(subClass, superClass) {
   subClass.prototype.constructor = subClass;
   subClass.__proto__ = superClass;
 }
-function _defineProperty$1(obj, key4, value2) {
-  if (key4 in obj) {
-    Object.defineProperty(obj, key4, { value: value2, enumerable: true, configurable: true, writable: true });
+function _defineProperty$1(obj, key5, value2) {
+  if (key5 in obj) {
+    Object.defineProperty(obj, key5, { value: value2, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key4] = value2;
+    obj[key5] = value2;
   }
   return obj;
 }
@@ -73803,11 +70431,11 @@ function _inheritsLoose$5(subClass, superClass) {
   subClass.prototype.constructor = subClass;
   subClass.__proto__ = superClass;
 }
-function _defineProperty$2(obj, key4, value2) {
-  if (key4 in obj) {
-    Object.defineProperty(obj, key4, { value: value2, enumerable: true, configurable: true, writable: true });
+function _defineProperty$2(obj, key5, value2) {
+  if (key5 in obj) {
+    Object.defineProperty(obj, key5, { value: value2, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key4] = value2;
+    obj[key5] = value2;
   }
   return obj;
 }
@@ -74376,11 +71004,11 @@ function _inheritsLoose$6(subClass, superClass) {
   subClass.prototype.constructor = subClass;
   subClass.__proto__ = superClass;
 }
-function _defineProperty$3(obj, key4, value2) {
-  if (key4 in obj) {
-    Object.defineProperty(obj, key4, { value: value2, enumerable: true, configurable: true, writable: true });
+function _defineProperty$3(obj, key5, value2) {
+  if (key5 in obj) {
+    Object.defineProperty(obj, key5, { value: value2, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key4] = value2;
+    obj[key5] = value2;
   }
   return obj;
 }
@@ -75220,8 +71848,8 @@ var OTLayoutEngine = /* @__PURE__ */ (function() {
     this.shaper = choose(script);
     this.plan = new ShapingPlan(this.font, script, glyphRun.direction);
     this.shaper.plan(this.plan, this.glyphInfos, glyphRun.features);
-    for (var key4 in this.plan.allFeatures) {
-      glyphRun.features[key4] = true;
+    for (var key5 in this.plan.allFeatures) {
+      glyphRun.features[key5] = true;
     }
   };
   _proto.substitute = function substitute(glyphRun) {
@@ -75560,7 +72188,7 @@ var Path = /* @__PURE__ */ (function() {
   };
   _createClass$5(Path2, [{
     key: "cbox",
-    get: function get2() {
+    get: function get3() {
       if (!this._cbox) {
         var cbox = new BBox();
         for (var _iterator2 = _createForOfIteratorHelperLoose$l(this.commands), _step2; !(_step2 = _iterator2()).done; ) {
@@ -75580,7 +72208,7 @@ var Path = /* @__PURE__ */ (function() {
      */
   }, {
     key: "bbox",
-    get: function get2() {
+    get: function get3() {
       if (this._bbox) {
         return this._bbox;
       }
@@ -75701,8 +72329,8 @@ function _createClass$6(Constructor, protoProps, staticProps) {
 }
 function _applyDecoratedDescriptor$3(target, property, decorators, descriptor, context3) {
   var desc = {};
-  Object.keys(descriptor).forEach(function(key4) {
-    desc[key4] = descriptor[key4];
+  Object.keys(descriptor).forEach(function(key5) {
+    desc[key5] = descriptor[key5];
   });
   desc.enumerable = !!desc.enumerable;
   desc.configurable = !!desc.configurable;
@@ -75817,7 +72445,7 @@ var Glyph = (_class$3 = /* @__PURE__ */ (function() {
   };
   _createClass$6(Glyph2, [{
     key: "cbox",
-    get: function get2() {
+    get: function get3() {
       return this._getCBox();
     }
     /**
@@ -75827,7 +72455,7 @@ var Glyph = (_class$3 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "bbox",
-    get: function get2() {
+    get: function get3() {
       return this._getBBox();
     }
     /**
@@ -75836,12 +72464,12 @@ var Glyph = (_class$3 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "path",
-    get: function get2() {
+    get: function get3() {
       return this._getPath();
     }
   }, {
     key: "advanceWidth",
-    get: function get2() {
+    get: function get3() {
       return this._getMetrics().advanceWidth;
     }
     /**
@@ -75850,16 +72478,16 @@ var Glyph = (_class$3 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "advanceHeight",
-    get: function get2() {
+    get: function get3() {
       return this._getMetrics().advanceHeight;
     }
   }, {
     key: "ligatureCaretPositions",
-    get: function get2() {
+    get: function get3() {
     }
   }, {
     key: "name",
-    get: function get2() {
+    get: function get3() {
       return this._getName();
     }
   }]);
@@ -76003,8 +72631,8 @@ var TTFGlyph = /* @__PURE__ */ (function(_Glyph) {
       var flag3 = stream2.readUInt8();
       flags2.push(flag3);
       if (flag3 & REPEAT) {
-        var count = stream2.readUInt8();
-        for (var j = 0; j < count; j++) {
+        var count2 = stream2.readUInt8();
+        for (var j = 0; j < count2; j++) {
           flags2.push(flag3);
         }
       }
@@ -76838,7 +73466,7 @@ var COLRGlyph = /* @__PURE__ */ (function(_Glyph) {
   };
   _createClass$7(COLRGlyph2, [{
     key: "layers",
-    get: function get2() {
+    get: function get3() {
       var cpal = this._font.CPAL;
       var colr = this._font.COLR;
       var low = 0;
@@ -77025,36 +73653,36 @@ var GlyphVariationProcessor = /* @__PURE__ */ (function() {
   };
   _proto.decodePoints = function decodePoints() {
     var stream2 = this.font.stream;
-    var count = stream2.readUInt8();
-    if (count & POINTS_ARE_WORDS) {
-      count = (count & POINT_RUN_COUNT_MASK) << 8 | stream2.readUInt8();
+    var count2 = stream2.readUInt8();
+    if (count2 & POINTS_ARE_WORDS) {
+      count2 = (count2 & POINT_RUN_COUNT_MASK) << 8 | stream2.readUInt8();
     }
-    var points = new Uint16Array(count);
+    var points = new Uint16Array(count2);
     var i = 0;
     var point = 0;
-    while (i < count) {
+    while (i < count2) {
       var run = stream2.readUInt8();
       var runCount = (run & POINT_RUN_COUNT_MASK) + 1;
       var fn = run & POINTS_ARE_WORDS ? stream2.readUInt16 : stream2.readUInt8;
-      for (var j = 0; j < runCount && i < count; j++) {
+      for (var j = 0; j < runCount && i < count2; j++) {
         point += fn.call(stream2);
         points[i++] = point;
       }
     }
     return points;
   };
-  _proto.decodeDeltas = function decodeDeltas(count) {
+  _proto.decodeDeltas = function decodeDeltas(count2) {
     var stream2 = this.font.stream;
     var i = 0;
-    var deltas2 = new Int16Array(count);
-    while (i < count) {
+    var deltas2 = new Int16Array(count2);
+    while (i < count2) {
       var run = stream2.readUInt8();
       var runCount = (run & DELTA_RUN_COUNT_MASK) + 1;
       if (run & DELTAS_ARE_ZERO) {
         i += runCount;
       } else {
         var fn = run & DELTAS_ARE_WORDS ? stream2.readInt16BE : stream2.readInt8;
-        for (var j = 0; j < runCount && i < count; j++) {
+        for (var j = 0; j < runCount && i < count2; j++) {
           deltas2[i++] = fn.call(stream2);
         }
       }
@@ -77419,9 +74047,9 @@ var TTFGlyphEncoder = /* @__PURE__ */ (function() {
   function TTFGlyphEncoder2() {
   }
   var _proto = TTFGlyphEncoder2.prototype;
-  _proto.encodeSimple = function encodeSimple(path, instructions) {
-    if (instructions === void 0) {
-      instructions = [];
+  _proto.encodeSimple = function encodeSimple(path, instructions2) {
+    if (instructions2 === void 0) {
+      instructions2 = [];
     }
     var endPtsOfContours = [];
     var xPoints = [];
@@ -77481,7 +74109,7 @@ var TTFGlyphEncoder = /* @__PURE__ */ (function() {
       xMax: bbox.maxX,
       yMax: bbox.maxY,
       endPtsOfContours,
-      instructions,
+      instructions: instructions2,
       flags: flags2,
       xPoints,
       yPoints
@@ -77783,8 +74411,8 @@ var CFFSubset = /* @__PURE__ */ (function(_Subset) {
     topDict.Encoding = null;
     topDict.CharStrings = this.charstrings;
     for (var _i = 0, _arr = ["version", "Notice", "Copyright", "FullName", "FamilyName", "Weight", "PostScript", "BaseFontName", "FontName"]; _i < _arr.length; _i++) {
-      var key4 = _arr[_i];
-      topDict[key4] = this.addString(this.cff.string(topDict[key4]));
+      var key5 = _arr[_i];
+      topDict[key5] = this.addString(this.cff.string(topDict[key5]));
     }
     topDict.ROS = [this.addString("Adobe"), this.addString("Identity"), 0];
     topDict.CIDCount = this.charstrings.length;
@@ -77851,8 +74479,8 @@ function _createClass$8(Constructor, protoProps, staticProps) {
 }
 function _applyDecoratedDescriptor$4(target, property, decorators, descriptor, context3) {
   var desc = {};
-  Object.keys(descriptor).forEach(function(key4) {
-    desc[key4] = descriptor[key4];
+  Object.keys(descriptor).forEach(function(key5) {
+    desc[key5] = descriptor[key5];
   });
   desc.enumerable = !!desc.enumerable;
   desc.configurable = !!desc.configurable;
@@ -77930,11 +74558,11 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
     this.stream.pos = pos;
     return result2;
   };
-  _proto.getName = function getName(key4, lang) {
+  _proto.getName = function getName(key5, lang) {
     if (lang === void 0) {
       lang = "en";
     }
-    var record2 = this.name.records[key4];
+    var record2 = this.name.records[key5];
     if (record2) {
       return record2[lang];
     }
@@ -78050,7 +74678,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
   };
   _createClass$8(TTFFont2, [{
     key: "postscriptName",
-    get: function get2() {
+    get: function get3() {
       var name6 = this.name.records.postscriptName;
       if (name6) {
         var lang = Object.keys(name6)[0];
@@ -78060,7 +74688,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
     }
   }, {
     key: "fullName",
-    get: function get2() {
+    get: function get3() {
       return this.getName("fullName");
     }
     /**
@@ -78069,7 +74697,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "familyName",
-    get: function get2() {
+    get: function get3() {
       return this.getName("fontFamily");
     }
     /**
@@ -78078,7 +74706,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "subfamilyName",
-    get: function get2() {
+    get: function get3() {
       return this.getName("fontSubfamily");
     }
     /**
@@ -78087,7 +74715,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "copyright",
-    get: function get2() {
+    get: function get3() {
       return this.getName("copyright");
     }
     /**
@@ -78096,7 +74724,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "version",
-    get: function get2() {
+    get: function get3() {
       return this.getName("version");
     }
     /**
@@ -78105,7 +74733,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "ascent",
-    get: function get2() {
+    get: function get3() {
       return this.hhea.ascent;
     }
     /**
@@ -78114,7 +74742,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "descent",
-    get: function get2() {
+    get: function get3() {
       return this.hhea.descent;
     }
     /**
@@ -78123,7 +74751,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "lineGap",
-    get: function get2() {
+    get: function get3() {
       return this.hhea.lineGap;
     }
     /**
@@ -78132,7 +74760,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "underlinePosition",
-    get: function get2() {
+    get: function get3() {
       return this.post.underlinePosition;
     }
     /**
@@ -78141,7 +74769,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "underlineThickness",
-    get: function get2() {
+    get: function get3() {
       return this.post.underlineThickness;
     }
     /**
@@ -78150,7 +74778,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "italicAngle",
-    get: function get2() {
+    get: function get3() {
       return this.post.italicAngle;
     }
     /**
@@ -78160,7 +74788,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "capHeight",
-    get: function get2() {
+    get: function get3() {
       var os2 = this["OS/2"];
       return os2 ? os2.capHeight : this.ascent;
     }
@@ -78171,7 +74799,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "xHeight",
-    get: function get2() {
+    get: function get3() {
       var os2 = this["OS/2"];
       return os2 ? os2.xHeight : 0;
     }
@@ -78181,7 +74809,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "numGlyphs",
-    get: function get2() {
+    get: function get3() {
       return this.maxp.numGlyphs;
     }
     /**
@@ -78190,7 +74818,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "unitsPerEm",
-    get: function get2() {
+    get: function get3() {
       return this.head.unitsPerEm;
     }
     /**
@@ -78199,12 +74827,12 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "bbox",
-    get: function get2() {
+    get: function get3() {
       return Object.freeze(new BBox(this.head.xMin, this.head.yMin, this.head.xMax, this.head.yMax));
     }
   }, {
     key: "_cmapProcessor",
-    get: function get2() {
+    get: function get3() {
       return new CmapProcessor(this.cmap);
     }
     /**
@@ -78213,22 +74841,22 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "characterSet",
-    get: function get2() {
+    get: function get3() {
       return this._cmapProcessor.getCharacterSet();
     }
   }, {
     key: "_layoutEngine",
-    get: function get2() {
+    get: function get3() {
       return new LayoutEngine(this);
     }
   }, {
     key: "availableFeatures",
-    get: function get2() {
+    get: function get3() {
       return this._layoutEngine.getAvailableFeatures();
     }
   }, {
     key: "variationAxes",
-    get: function get2() {
+    get: function get3() {
       var res = {};
       if (!this.fvar) {
         return res;
@@ -78253,7 +74881,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
      */
   }, {
     key: "namedVariations",
-    get: function get2() {
+    get: function get3() {
       var res = {};
       if (!this.fvar) {
         return res;
@@ -78271,7 +74899,7 @@ var TTFFont = (_class$4 = /* @__PURE__ */ (function() {
     }
   }, {
     key: "_variationProcessor",
-    get: function get2() {
+    get: function get3() {
       if (!this.fvar) {
         return null;
       }
@@ -78627,26 +75255,26 @@ function BrotliInput(buffer2) {
   this.buffer = buffer2;
   this.pos = 0;
 }
-BrotliInput.prototype.read = function(buf, i, count) {
-  if (this.pos + count > this.buffer.length) {
-    count = this.buffer.length - this.pos;
+BrotliInput.prototype.read = function(buf, i, count2) {
+  if (this.pos + count2 > this.buffer.length) {
+    count2 = this.buffer.length - this.pos;
   }
-  for (var p = 0; p < count; p++) {
+  for (var p = 0; p < count2; p++) {
     buf[i + p] = this.buffer[this.pos + p];
   }
-  this.pos += count;
-  return count;
+  this.pos += count2;
+  return count2;
 };
 var BrotliInput_1 = BrotliInput;
 function BrotliOutput(buf) {
   this.buffer = buf;
   this.pos = 0;
 }
-BrotliOutput.prototype.write = function(buf, count) {
-  if (this.pos + count > this.buffer.length) throw new Error("Output buffer is not large enough");
-  this.buffer.set(buf.subarray(0, count), this.pos);
-  this.pos += count;
-  return count;
+BrotliOutput.prototype.write = function(buf, count2) {
+  if (this.pos + count2 > this.buffer.length) throw new Error("Output buffer is not large enough");
+  this.buffer.set(buf.subarray(0, count2), this.pos);
+  this.pos += count2;
+  return count2;
 };
 var BrotliOutput_1 = BrotliOutput;
 var streams$1 = {
@@ -78847,12 +75475,12 @@ function HuffmanCode(bits4, value2) {
 }
 var HuffmanCode_1 = HuffmanCode;
 var MAX_LENGTH = 15;
-function GetNextKey(key4, len2) {
+function GetNextKey(key5, len2) {
   var step = 1 << len2 - 1;
-  while (key4 & step) {
+  while (key5 & step) {
     step >>= 1;
   }
-  return (key4 & step - 1) + step;
+  return (key5 & step - 1) + step;
 }
 function ReplicateValue(table10, i, step, end, code3) {
   do {
@@ -78860,10 +75488,10 @@ function ReplicateValue(table10, i, step, end, code3) {
     table10[i + end] = new HuffmanCode(code3.bits, code3.value);
   } while (end > 0);
 }
-function NextTableBitSize(count, len2, root_bits) {
+function NextTableBitSize(count2, len2, root_bits) {
   var left = 1 << len2 - root_bits;
   while (len2 < MAX_LENGTH) {
-    left -= count[len2];
+    left -= count2[len2];
     if (left <= 0) break;
     ++len2;
     left <<= 1;
@@ -78875,7 +75503,7 @@ var BrotliBuildHuffmanTable = function BrotliBuildHuffmanTable2(root_table, tabl
   var code3;
   var len2;
   var symbol;
-  var key4;
+  var key5;
   var step;
   var low;
   var mask;
@@ -78883,15 +75511,15 @@ var BrotliBuildHuffmanTable = function BrotliBuildHuffmanTable2(root_table, tabl
   var table_size;
   var total_size;
   var sorted;
-  var count = new Int32Array(MAX_LENGTH + 1);
+  var count2 = new Int32Array(MAX_LENGTH + 1);
   var offset2 = new Int32Array(MAX_LENGTH + 1);
   sorted = new Int32Array(code_lengths_size);
   for (symbol = 0; symbol < code_lengths_size; symbol++) {
-    count[code_lengths[symbol]]++;
+    count2[code_lengths[symbol]]++;
   }
   offset2[1] = 0;
   for (len2 = 1; len2 < MAX_LENGTH; len2++) {
-    offset2[len2 + 1] = offset2[len2] + count[len2];
+    offset2[len2 + 1] = offset2[len2] + count2[len2];
   }
   for (symbol = 0; symbol < code_lengths_size; symbol++) {
     if (code_lengths[symbol] !== 0) {
@@ -78902,35 +75530,35 @@ var BrotliBuildHuffmanTable = function BrotliBuildHuffmanTable2(root_table, tabl
   table_size = 1 << table_bits;
   total_size = table_size;
   if (offset2[MAX_LENGTH] === 1) {
-    for (key4 = 0; key4 < total_size; ++key4) {
-      root_table[table10 + key4] = new HuffmanCode(0, sorted[0] & 65535);
+    for (key5 = 0; key5 < total_size; ++key5) {
+      root_table[table10 + key5] = new HuffmanCode(0, sorted[0] & 65535);
     }
     return total_size;
   }
-  key4 = 0;
+  key5 = 0;
   symbol = 0;
   for (len2 = 1, step = 2; len2 <= root_bits; ++len2, step <<= 1) {
-    for (; count[len2] > 0; --count[len2]) {
+    for (; count2[len2] > 0; --count2[len2]) {
       code3 = new HuffmanCode(len2 & 255, sorted[symbol++] & 65535);
-      ReplicateValue(root_table, table10 + key4, step, table_size, code3);
-      key4 = GetNextKey(key4, len2);
+      ReplicateValue(root_table, table10 + key5, step, table_size, code3);
+      key5 = GetNextKey(key5, len2);
     }
   }
   mask = total_size - 1;
   low = -1;
   for (len2 = root_bits + 1, step = 2; len2 <= MAX_LENGTH; ++len2, step <<= 1) {
-    for (; count[len2] > 0; --count[len2]) {
-      if ((key4 & mask) !== low) {
+    for (; count2[len2] > 0; --count2[len2]) {
+      if ((key5 & mask) !== low) {
         table10 += table_size;
-        table_bits = NextTableBitSize(count, len2, root_bits);
+        table_bits = NextTableBitSize(count2, len2, root_bits);
         table_size = 1 << table_bits;
         total_size += table_size;
-        low = key4 & mask;
+        low = key5 & mask;
         root_table[start_table + low] = new HuffmanCode(table_bits + root_bits & 255, table10 - start_table - low & 65535);
       }
       code3 = new HuffmanCode(len2 - root_bits & 255, sorted[symbol++] & 65535);
-      ReplicateValue(root_table, table10 + (key4 >> root_bits), step, table_size, code3);
-      key4 = GetNextKey(key4, len2);
+      ReplicateValue(root_table, table10 + (key5 >> root_bits), step, table_size, code3);
+      key5 = GetNextKey(key5, len2);
     }
   }
   return total_size;
@@ -81943,7 +78571,7 @@ var TrueTypeCollection = /* @__PURE__ */ (function() {
   };
   _createClass$9(TrueTypeCollection2, [{
     key: "fonts",
-    get: function get2() {
+    get: function get3() {
       var fonts = [];
       for (var _iterator2 = _createForOfIteratorHelperLoose$s(this.header.offsets), _step2; !(_step2 = _iterator2()).done; ) {
         var offset2 = _step2.value;
@@ -82088,7 +78716,7 @@ var DFont = /* @__PURE__ */ (function() {
   };
   _createClass$a(DFont2, [{
     key: "fonts",
-    get: function get2() {
+    get: function get3() {
       var fonts = [];
       for (var _iterator5 = _createForOfIteratorHelperLoose$t(this.sfnt.refList), _step5; !(_step5 = _iterator5()).done; ) {
         var ref = _step5.value;
@@ -82108,6 +78736,3942 @@ fontkit.registerFormat(TrueTypeCollection);
 fontkit.registerFormat(DFont);
 var fontkit_es_default = fontkit;
 
+// src/display.ts
+var matchStateName = {
+  waiting: "\u5F85\u6A5F",
+  called: "\u547C\u51FA\u6E08",
+  playing: "\u8A66\u5408\u4E2D",
+  completed: "\u7D42\u4E86",
+  bye: "\u521D\u6226\u514D\u9664"
+};
+function playerDirectory(t2) {
+  const people = /* @__PURE__ */ new Map();
+  for (const p of t2.roster ?? []) if (p.id !== p.name || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(p.id)) people.set(p.id, p);
+  for (const e of t2.events) for (const entry of e.entries) {
+    if (e.type === "team") continue;
+    const names = entry.name.split(/[／/]/).map((name6) => name6.trim());
+    entry.players.forEach((id, i) => {
+      if (!people.has(id) && (entry.players.length === 1 || names.length === entry.players.length))
+        people.set(id, { id, name: names[i], club: entry.club });
+    });
+  }
+  return people;
+}
+function playerText(directory, id, teamPlayers = []) {
+  const player = directory.get(id);
+  if (player) return player.name;
+  if (id.startsWith("TEAM-PENDING-")) return "\u9078\u624B\u672A\u767B\u9332";
+  if (/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(id))
+    return teamPlayers.includes(id) ? "\u6C0F\u540D\u672A\u767B\u9332\uFF08\u767B\u9332\u9806 " + (teamPlayers.indexOf(id) + 1) + "\uFF09" : "\u6C0F\u540D\u672A\u767B\u9332";
+  return id || "\u672A\u9078\u629E";
+}
+function playerMatchRows(t2) {
+  const directory = playerDirectory(t2), rows = /* @__PURE__ */ new Map();
+  const events2 = new Map(t2.events.map((e) => [e.id, e])), entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
+  for (const m of t2.matches) {
+    if (m.status === "bye") continue;
+    for (const side of ["left", "right"]) {
+      const entry = entries.get(m[side]), event = events2.get(m.eventId);
+      if (!entry || !event) continue;
+      const team = event.type === "team";
+      const ids = team ? [...new Set(m.rubbers?.flatMap((r) => r[side]) ?? [])] : entry.players;
+      for (const id of ids) {
+        const p = directory.get(id);
+        const row = rows.get(id) ?? { name: playerText(directory, id, entry.players), club: p?.club || entry.club || (team ? entry.name : ""), numbers: /* @__PURE__ */ new Set() };
+        row.numbers.add(String(matchNumber(m, t2)) + (team ? "\uFF08\u78BA\u5B9A\u30AA\u30FC\u30C0\u30FC\uFF09" : ""));
+        rows.set(id, row);
+      }
+    }
+  }
+  return [...rows.values()].map((row) => [row.name, row.club, [...row.numbers].join(" / ")]);
+}
+function rubberReportRows(t2, m, directory = playerDirectory(t2)) {
+  const rows = (m.rubbers ?? []).map((r, i) => [
+    i + 1 + "\u672C\u76EE " + (r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"),
+    r.left.map((id) => playerText(directory, id, entryOf(t2, m.left)?.players)).join(" \uFF0F "),
+    r.right.map((id) => playerText(directory, id, entryOf(t2, m.right)?.players)).join(" \uFF0F "),
+    r.games.map((g) => g.join("-")).join("/"),
+    r.winner ? entryOf(t2, r.winner === "left" ? m.left : m.right)?.name || (r.winner === "left" ? "\u5DE6\u5074" : "\u53F3\u5074") : "\u672A\u78BA\u5B9A"
+  ]);
+  if (m.decision?.games) rows.push(["\u4EE3\u8868\u6226", "", "", m.decision.games.map((g) => g.join("-")).join("/"), entryOf(t2, m.decision.winner)?.name ?? ""]);
+  return rows;
+}
+
+// src/distribution-layout.ts
+function paper(o) {
+  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
+}
+function lines(s2, size, width, measure) {
+  const result2 = [];
+  let line = "";
+  for (const c of s2) {
+    if (c === "\n" || line && measure(line + c, size) > width) {
+      result2.push(line);
+      line = "";
+    }
+    if (c !== "\n") line += c;
+  }
+  result2.push(line);
+  return result2;
+}
+function label(r, x, y, values2, size) {
+  for (const value2 of values2) {
+    r.marks.push({ kind: "text", x, y: y + size, text: value2, size });
+    y += size + 2;
+  }
+}
+function rule(r, x, y, x2, y2, red = false) {
+  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
+}
+function report(id, eventId, stageId) {
+  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
+}
+
+// src/team-order.ts
+var teamOrderLocked = (match) => !match.left || !match.right || match.status !== "waiting" || match.startedAt !== void 0 || !!match.rubbers?.some((r) => r.games.length);
+function orderSizes(t2, match) {
+  return eventOf(t2, match.eventId).team?.orderSizes ?? match.rubbers?.map((r) => r.left.length) ?? [1, 1, 1];
+}
+function orderColumns(sizes) {
+  let singles = 0, doubles = 0;
+  return sizes.map((size) => ({ size, label: size === 2 ? "\u7B2C" + ++doubles + "\u30C0\u30D6\u30EB\u30B9" : "\u7B2C" + ++singles + "\u30B7\u30F3\u30B0\u30EB\u30B9" }));
+}
+function orderRoster(t2, match, side) {
+  return (entryOf(t2, match[side])?.players ?? []).filter((id) => !id.startsWith("TEAM-PENDING-"));
+}
+function orderIssues(t2, match, side, members) {
+  const team = eventOf(t2, match.eventId).team, sizes = orderSizes(t2, match), roster = new Set(orderRoster(t2, match, side));
+  const issues = [], counts = /* @__PURE__ */ new Map(), limit = team?.maxAppearances ?? 9;
+  for (const [index, people] of members.entries()) {
+    if (people.length !== sizes[index]) issues.push(index + 1 + "\u672C\u76EE\uFF1A\u5FC5\u8981 " + sizes[index] + "\u540D\u3001\u9078\u629E " + people.length + "\u540D");
+    if (new Set(people).size !== people.length) issues.push(index + 1 + "\u672C\u76EE\uFF1A\u540C\u3058\u9078\u624B\u3092\u8907\u6570\u9078\u629E\u3057\u3066\u3044\u307E\u3059");
+    for (const id of people) {
+      if (!roster.has(id)) issues.push(index + 1 + "\u672C\u76EE\uFF1A\u6240\u5C5E\u9078\u624B\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
+      try {
+        checkTeamEligibility(team, id);
+      } catch (error2) {
+        issues.push(String(error2));
+      }
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+  const over = [...counts].filter(([, count2]) => count2 > limit).map(([id]) => id);
+  return { issues: [...new Set(issues)], over, unused: [...roster].filter((id) => !counts.has(id)), limit };
+}
+function recordOrder(match, action, before) {
+  const copy2 = (rubbers) => (rubbers ?? []).map((rubber) => ({ left: [...rubber.left], right: [...rubber.right] }));
+  (match.orderHistory ??= []).push({ at: (/* @__PURE__ */ new Date()).toISOString(), action, before: copy2(before), after: copy2(match.rubbers) });
+}
+
+// src/order-sheets.ts
+var rowCount = 8;
+var formHeaders = ["\u8A66\u5408\u756A\u53F7", "\u81EA\u30C1\u30FC\u30E0\u540D", "\u5BFE\u6226\u76F8\u624B\u540D", "\u76E3\u7763\u540D", "\u30B3\u30FC\u30C1\u540D"];
+var instructions = "\u25CB\u5370\u3092\u8A18\u5165\u3057\u3066\u304F\u3060\u3055\u3044";
+function teamOrderFixtures(t2, eventId, entryId) {
+  return t2.matches.filter((match) => match.eventId === eventId && match.status !== "bye" && (match.left === entryId || match.right === entryId)).sort((a, b) => (a.scheduleOrdinal ?? a.number) - (b.scheduleOrdinal ?? b.number) || a.number - b.number);
+}
+function orderSheetPages(t2, eventId, entryId, matchIds, use) {
+  const event = eventOf(t2, eventId), team = event.entries.find((entry) => entry.id === entryId);
+  ensure(event.type === "team" && team, "\u56E3\u4F53\u6226\u306E\u7A2E\u76EE\u3068\u30C1\u30FC\u30E0\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  const selected2 = new Set(matchIds);
+  const matches = teamOrderFixtures(t2, eventId, entryId).filter((match) => selected2.has(match.id));
+  ensure(matches.length && matches.length === selected2.size, "\u3053\u306E\u30C1\u30FC\u30E0\u306E\u78BA\u5B9A\u3057\u305F\u8A66\u5408\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(use === "submit" || use === "copy" || use === "both", "\u63D0\u51FA\u7528\u30FB\u63A7\u3048\u306E\u6307\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
+  const directory = playerDirectory(t2);
+  const names = team.players.filter((id) => !id.startsWith("TEAM-PENDING-")).map((id) => playerText(directory, id, team.players));
+  const parts2 = Math.max(1, Math.ceil(names.length / rowCount));
+  const pages = [];
+  for (const kind of use === "both" ? ["submit", "copy"] : [use]) {
+    for (let part = 0; part < parts2; part++) {
+      const cards = matches.map((match) => {
+        const side = match.left === entryId ? "left" : "right", opponent = entryOf(t2, match[side === "left" ? "right" : "left"]);
+        const staff = matchStaffFor(match, side, team), displayed = String(matchNumber(match, t2)), code3 = event.code;
+        const label4 = code3 && displayed !== code3 && !displayed.startsWith(code3 + "-") ? code3 + " " + displayed : displayed;
+        const columns = orderColumns(orderSizes(t2, match)).map(({ label: label5 }) => label5.replace("\u30B7\u30F3\u30B0\u30EB\u30B9", "S").replace("\u30C0\u30D6\u30EB\u30B9", "D").replace("\u7B2C", ""));
+        return {
+          columns,
+          title: kind === "submit" ? "\u30AA\u30FC\u30C0\u30FC\u7528\u7D19\uFF08\u63D0\u51FA\u7528\uFF09" : "\u30AA\u30FC\u30C0\u30FC\u7528\u7D19\uFF08\u63A7\u3048\uFF09",
+          details: [label4, team.name, opponent?.name ?? "", staff.manager, staff.coach],
+          players: Array.from({ length: rowCount }, (_2, i) => names[part * rowCount + i] ?? ""),
+          part: parts2 > 1 ? (part ? "\u8FFD\u52A0\u9078\u624B\u7528\u7D19 " : "\u9078\u624B\u7528\u7D19 ") + (part + 1) + " / " + parts2 : ""
+        };
+      });
+      for (let start = 0; start < cards.length; start += 4) pages.push({ name: t2.name, cards: cards.slice(start, start + 4) });
+    }
+  }
+  return pages;
+}
+async function orderSheetPdf(pages, fontBytes) {
+  const pdf = await PDFDocument_default.create();
+  pdf.registerFontkit(fontkit_es_default);
+  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
+  const { width, height } = paper("landscape"), margin = 19, cardWidth = (width - 2 * margin) / 4, ink2 = rgb(0.1, 0.1, 0.1);
+  for (const item of pages) {
+    let write4 = function(value2, x, y, w, size, rows = 1, center = false, maxHeight = Infinity) {
+      if (!value2) return;
+      const measure = (s2, n2) => font.widthOfTextAtSize(s2, n2);
+      let wrapped = lines(value2, size, w, measure);
+      while ((wrapped.length > rows || wrapped.length * (size + 1) > maxHeight) && size > 2) {
+        size -= 0.25;
+        wrapped = lines(value2, size, w, measure);
+      }
+      wrapped.forEach((line3, i) => page2.drawText(line3, { x: x + (center ? Math.max(0, (w - measure(line3, size)) / 2) : 0), y: height - y - size - i * (size + 1), size, font, color: ink2 }));
+    }, line2 = function(x, y, endX, endY, cut = false) {
+      page2.drawLine({ start: { x, y: height - y }, end: { x: endX, y: height - endY }, thickness: cut ? 0.7 : 0.5, color: ink2, ...cut ? { dashArray: [4, 4] } : {} });
+    };
+    var write3 = write4, line = line2;
+    const page2 = pdf.addPage([width, height]);
+    for (const [i, card] of item.cards.entries()) {
+      const x = margin + i * cardWidth + 6, w = cardWidth - 12, top = 214, rowHeight = 37;
+      if (i) line2(x - 6, 18, x - 6, height - 18, true);
+      write4(item.name, x, 17, w, 13, 4, true, 35);
+      write4(card.title, x, 55, w, 13, 1, true);
+      for (const [j, label4] of formHeaders.entries()) {
+        const y = 80 + j * 22;
+        write4(label4, x + 3, y, w, 8);
+        write4(card.details[j], x + 51, y, w - 54, 10, 4, false, 19);
+        line2(x, y + 19, x + w, y + 19);
+      }
+      write4(card.part, x + 2, 194, w * 0.36, 7);
+      write4(instructions, x + w * 0.39, 194, w * 0.61, 8);
+      const part = Math.min(23, w * 0.63 / Math.max(1, card.columns.length)), first = w - card.columns.length * part;
+      write4("\u6C0F\u540D", x + 2, top + 5, first - 4, 9, 1, true);
+      for (const [j, label4] of card.columns.entries()) write4(label4, x + first + j * part, top + 5, part, 8, 1, true);
+      for (let j = 0; j <= rowCount + 1; j++) line2(x, top + j * rowHeight, x + w, top + j * rowHeight);
+      line2(x, top, x, top + (rowCount + 1) * rowHeight);
+      for (let j = 0; j <= card.columns.length; j++) line2(x + first + j * part, top, x + first + j * part, top + (rowCount + 1) * rowHeight);
+      card.players.forEach((name6, j) => write4(name6, x + 4, top + (j + 1) * rowHeight + 5, first - 8, 10, 7, false, 29));
+      write4("S\uFF1D\u30B7\u30F3\u30B0\u30EB\u30B9\u3000D\uFF1D\u30C0\u30D6\u30EB\u30B9", x + 2, 554, w - 4, 8);
+    }
+  }
+  return pdf.save();
+}
+async function orderSheetWorkbook(pages) {
+  const book = new import_exceljs.default.Workbook(), rule2 = { style: "thin", color: { argb: "FF222222" } }, dash = { style: "dashed", color: { argb: "FF222222" } };
+  for (const [index, item] of pages.entries()) {
+    const sheet = book.addWorksheet("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19 " + (index + 1), { views: [{ showGridLines: false }], pageSetup: {
+      paperSize: 9,
+      orientation: "landscape",
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 1,
+      margins: { left: 0.22, right: 0.22, top: 0.22, bottom: 0.22, header: 0, footer: 0 }
+    } });
+    const slots = Math.max(...item.cards.map((card) => card.columns.length)), span = slots + 3;
+    for (let i = 0; i < 4; i++) {
+      const start = 1 + i * (span + 1), end = start + span - 1;
+      if (i < 3) sheet.getColumn(end + 1).width = 2;
+      for (let c = start; c <= end; c++) sheet.getColumn(c).width = c === start ? 12 : c <= start + 2 ? 8 : Math.max(3, Math.min(5, 32 / slots));
+      const card = item.cards[i];
+      if (!card) continue;
+      const merge = (row, from, to, value2, center = false) => {
+        if (to > from) sheet.mergeCells(row, from, row, to);
+        const cell = sheet.getCell(row, from);
+        cell.value = value2;
+        cell.alignment = { vertical: "middle", horizontal: center ? "center" : "left", wrapText: true, shrinkToFit: false };
+        return cell;
+      };
+      merge(1, start, end, item.name, true).font = { bold: true, size: item.name.length > 52 ? 6 : item.name.length > 30 ? 9 : 12 };
+      merge(2, start, end, card.title, true).font = { bold: true, size: 12 };
+      for (const [j, label4] of formHeaders.entries()) {
+        merge(j + 3, start, start, label4);
+        merge(j + 3, start + 1, end, card.details[j]).font = { size: card.details[j].length > 55 ? 6 : card.details[j].length > 28 ? 8 : 11 };
+      }
+      merge(8, start, end, [card.part, instructions].filter(Boolean).join("\u3000"), true);
+      const firstMark = end - card.columns.length + 1;
+      for (let row = 9; row <= 17; row++) {
+        const name6 = merge(row, start, firstMark - 1, row === 9 ? "\u6C0F\u540D" : card.players[row - 10], row === 9);
+        if (row > 9) name6.font = { size: card.players[row - 10].length > 48 ? 6 : card.players[row - 10].length > 24 ? 8 : 11 };
+        name6.border = { top: rule2, bottom: rule2, left: rule2, right: rule2 };
+        for (let col = firstMark; col <= end; col++) {
+          const cell = merge(row, col, col, row === 9 ? card.columns[col - firstMark] : "", true);
+          cell.border = { top: rule2, bottom: rule2, left: rule2, right: rule2 };
+        }
+      }
+      merge(18, start, end, "S\uFF1D\u30B7\u30F3\u30B0\u30EB\u30B9\u3000D\uFF1D\u30C0\u30D6\u30EB\u30B9");
+      if (i < item.cards.length - 1) {
+        for (let row = 1; row <= 18; row++) sheet.getCell(row, end + 1).border = { right: dash };
+      }
+    }
+    for (let row = 1; row <= 18; row++) sheet.getRow(row).height = row <= 2 ? 30 : row <= 8 ? 24 : 36;
+    sheet.pageSetup.printArea = "A1:" + sheet.getCell(18, 4 * (span + 1) - 1).address;
+  }
+  return book.xlsx.writeBuffer();
+}
+
+// src/atomic.ts
+function reconcile(target, source) {
+  if (Array.isArray(source)) {
+    const old = Array.isArray(target) ? target : [];
+    const byId = new Map(old.filter((v2) => v2 && typeof v2 === "object" && "id" in v2).map((v2) => [v2.id, v2]));
+    const next = source.map((v2, i) => reconcile(v2 && typeof v2 === "object" && "id" in v2 ? byId.get(v2.id) : old[i], v2));
+    old.splice(0, old.length, ...next);
+    return old;
+  }
+  if (source && typeof source === "object") {
+    const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
+    const row = source;
+    for (const key5 of Object.keys(out)) if (!Object.hasOwn(row, key5)) delete out[key5];
+    for (const [key5, value2] of Object.entries(row)) Object.defineProperty(out, key5, { value: reconcile(Object.hasOwn(out, key5) ? out[key5] : void 0, value2), writable: true, enumerable: true, configurable: true });
+    return out;
+  }
+  return source;
+}
+function atomicMutation(t2, work) {
+  validate(t2);
+  const draft = structuredClone(t2), result2 = work(draft);
+  validate(draft);
+  reconcile(t2, draft);
+  invalidateMatchNumbers(t2);
+  return result2;
+}
+
+// src/roster.ts
+function collectRoster(t2) {
+  const players = new Map((t2.roster ?? []).map((p) => [p.id, p]));
+  const clubs = new Set(t2.clubs ?? []);
+  for (const e of t2.events) for (const entry of e.entries) {
+    if (entry.club.trim() && !(e.type === "doubles" && entry.pairNo !== void 0 && entry.club.includes("\uFF0F"))) clubs.add(entry.club.trim());
+    const separator = /[／/\n]/;
+    const names = entry.name.split(separator.test(entry.name) ? separator : /・/).map((n2) => n2.trim());
+    entry.players.forEach((id, i) => {
+      if (id.startsWith("TEAM-PENDING-")) return;
+      const name6 = e.type === "singles" ? entry.name : e.type === "doubles" && names.length === 2 ? names[i] : id;
+      const old = players.get(id);
+      if (!old || e.type === "singles" && !old.teamId) players.set(id, { ...old, id, name: name6, club: entry.club, kana: old?.kana ?? entry.kana, gender: old?.gender ?? entry.gender, grade: old?.grade ?? entry.grade });
+      else if (!old.club && entry.club) players.set(id, { ...old, club: entry.club });
+    });
+  }
+  return { players: [...players.values()], clubs: [...clubs] };
+}
+function preserveRoster(t2) {
+  const { players, clubs } = collectRoster(t2);
+  if (players.length || t2.roster) t2.roster = players;
+  if (clubs.length || t2.clubs) t2.clubs = clubs;
+}
+function deletionSummary(t2, id) {
+  const event = eventOf(t2, id), matches = t2.matches.filter((m) => m.eventId === id && m.status !== "bye");
+  return { name: event.name, entrants: event.entries.length, players: new Set(event.entries.flatMap((p) => p.players).filter((p) => !p.startsWith("TEAM-PENDING-"))).size, matches: matches.length, results: matches.filter((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)).length };
+}
+function deleteEvent(t2, id) {
+  return atomicMutation(t2, (d) => {
+    eventOf(d, id);
+    preserveRoster(d);
+    const stages = new Set(d.stages.filter((s2) => s2.eventId === id).map((s2) => s2.id));
+    const groups = new Set(d.stages.filter((s2) => stages.has(s2.id)).flatMap((s2) => s2.groups.map((g) => g.id)));
+    const removed = new Set(d.matches.filter((m) => m.eventId === id).map((m) => m.id));
+    for (const a of d.archives ?? []) {
+      for (const s2 of a.stages.filter((s3) => s3.eventId === id)) s2.groups.forEach((g) => groups.add(g.id));
+      for (const m of a.matches.filter((m2) => m2.eventId === id)) removed.add(m.id);
+      a.stages = a.stages.filter((s2) => s2.eventId !== id);
+      a.matches = a.matches.filter((m) => m.eventId !== id);
+      if (a.events) a.events = a.events.filter((e) => e.id !== id);
+    }
+    ensure(d.matches.every((m) => m.eventId === id || m.deps.every((x) => !removed.has(x))), "\u4ED6\u7A2E\u76EE\u306E\u8A66\u5408\u304C\u5BFE\u8C61\u7A2E\u76EE\u3092\u53C2\u7167\u3057\u3066\u3044\u307E\u3059");
+    d.events = d.events.filter((e) => e.id !== id);
+    d.stages = d.stages.filter((s2) => !stages.has(s2.id));
+    d.matches = d.matches.filter((m) => !removed.has(m.id));
+    if (d.rulings) d.rulings = d.rulings.filter((r) => !groups.has(r.groupId));
+    if (d.corrections) d.corrections = d.corrections.filter((c) => !removed.has(c.matchId));
+    if (d.archives) d.archives = d.archives.filter((a) => a.stages.length || a.matches.length || a.events?.length);
+  });
+}
+
+// src/registration.ts
+var key2 = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+function registrationView(t2) {
+  const { players, clubs } = collectRoster(t2);
+  const teams = [...t2.registrationTeams ?? []];
+  for (const name6 of clubs) if (name6.trim() && name6.length <= 120 && !teams.some((x) => key2(x.name) === key2(name6))) {
+    let n2 = teams.length + 1;
+    while (teams.some((x) => x.id === "legacy-club-" + n2)) n2++;
+    teams.push({ id: "legacy-club-" + n2, name: name6 });
+  }
+  const byClub = new Map(teams.map((x) => [key2(x.name), x.id]));
+  return { teams, players: players.map((p) => ({ ...p, teamId: p.teamId ?? byClub.get(key2(p.club)) })) };
+}
+function initializeRegistration(t2) {
+  const { teams, players } = registrationView(t2);
+  t2.registrationTeams = teams;
+  t2.roster = players;
+}
+function registerTeam(t2, name6) {
+  const normalized = name6.trim();
+  ensure(normalized && normalized.length <= 120, "\u6240\u5C5E\u30C1\u30FC\u30E0\u540D\u306F1\u301C120\u6587\u5B57\u3067\u3059");
+  const found = t2.registrationTeams.find((x) => key2(x.name) === key2(normalized));
+  if (found) return found;
+  const team = { id: uid(), name: normalized };
+  t2.registrationTeams.push(team);
+  return team;
+}
+function nextTeamRank(t2, teamId) {
+  return Math.max(0, ...(t2.roster ?? []).filter((p) => p.teamId === teamId).map((p) => p.teamRank ?? 0)) + 1;
+}
+function putParticipant(t2, input4, id) {
+  const name6 = input4.name.trim(), team = t2.registrationTeams.find((x) => x.id === input4.teamId);
+  ensure(name6 && name6.length <= 120 && team, "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const p = t2.roster.find((x) => x.id === id);
+  ensure(!id || p, "\u9078\u624BID\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!p || p.teamId === team.id || !t2.events.some((e) => e.entries.some((x) => x.players.includes(p.id)) || e.pairDrafts?.some((x) => x.players.includes(p.id))), "\u51FA\u5834\u4E2D\u306E\u9078\u624B\u306E\u6240\u5C5E\u5909\u66F4\u306F\u5148\u306B\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+  const peers = t2.roster.filter((x) => x.id !== id && x.teamId === team.id && x.teamRank !== void 0);
+  const value2 = { ...input4, id: p?.id ?? uid(), name: name6, club: team.name, teamRank: input4.teamRank ?? p?.teamRank ?? nextTeamRank(t2, team.id) };
+  if (p && p.teamId === team.id && p.teamRank !== void 0 && value2.teamRank !== p.teamRank) {
+    const old = p.teamRank, next = value2.teamRank;
+    for (const peer of peers) {
+      const rank = peer.teamRank;
+      if (next < old && rank >= next && rank < old) peer.teamRank = rank + 1;
+      if (next > old && rank <= next && rank > old) peer.teamRank = rank - 1;
+    }
+  } else ensure(!peers.some((x) => x.teamRank === value2.teamRank), "\u540C\u3058\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
+  if (p) Object.assign(p, value2);
+  else t2.roster.push(value2);
+  for (const e of t2.events.filter((e2) => !t2.stages.some((s2) => s2.eventId === e2.id))) {
+    if (e.entries.some((entry) => entry.players.includes(value2.id)) || e.pairDrafts?.some((x) => x.players.includes(value2.id))) eligible(e, value2);
+    for (const entry of e.entries.filter((e2) => e2.players.includes(value2.id))) {
+      if (e.type === "singles") Object.assign(entry, { name: value2.name, club: value2.club, kana: value2.kana, gender: value2.gender, grade: value2.grade });
+      if (e.type === "doubles" && entry.pairNo !== void 0) Object.assign(entry, pairDetails(t2, entry.players));
+    }
+  }
+  return value2;
+}
+function eligible(e, p) {
+  const q = e.entryEligibility;
+  ensure(
+    !q || (!q.gender || q.gender === p.gender) && (!q.grade || q.grade === p.grade) && (q.minAge === void 0 || p.age !== void 0 && p.age >= q.minAge) && (q.maxAge === void 0 || p.age !== void 0 && p.age <= q.maxAge),
+    e.name + " \u306E\u53C2\u52A0\u8CC7\u683C\u3092\u6E80\u305F\u3057\u307E\u305B\u3093\uFF1A" + p.name
+  );
+}
+function assertEntryEligibility(t2, e, players, label4) {
+  const { gender, grade, minAge, maxAge } = e.entryEligibility ?? {};
+  if (!gender && !grade && minAge === void 0 && maxAge === void 0) return;
+  const roster = new Map(collectRoster(t2).players.map((player) => [player.id, player]));
+  for (const id of new Set(players)) {
+    if (e.type === "team" && id.startsWith("TEAM-PENDING-")) continue;
+    eligible(e, roster.get(id) ?? { id, name: label4 ?? id, club: "" });
+  }
+}
+function editable(t2, id) {
+  const e = eventOf(t2, id);
+  ensure(!t2.stages.some((s2) => s2.eventId === id), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  return e;
+}
+function pairDetails(t2, players) {
+  const names = players.map((id) => {
+    const p = t2.roster.find((x) => x.id === id);
+    ensure(p, "\u30DA\u30A2\u306E\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+    return p;
+  });
+  const clubs = [...new Set(names.map((p) => p.club))];
+  return { name: names.map((p) => p.name).join("\uFF0F"), club: clubs.length === 1 ? clubs[0] : clubs.join("\uFF0F") };
+}
+function defaultStaff(t2, players) {
+  const saved = players.flatMap((id) => t2.roster?.find((person) => person.id === id)?.defaultStaff ?? []);
+  const names = (field) => [...new Set(saved.map((staff) => staff[field]).filter(Boolean))];
+  const managers = names("manager"), coaches = names("coach");
+  const manager = managers.length === 1 ? managers[0] : "", coach = coaches.length === 1 ? coaches[0] : "";
+  return manager || coach ? { defaultStaff: { manager, coach } } : {};
+}
+function addPair(t2, e, number, players, rank) {
+  ensure(players.length === 2 && players.every(Boolean) && new Set(players).size === 2 && !e.entries.some((p) => p.players.some((id) => players.includes(id))), "\u30C0\u30D6\u30EB\u30B9\u306E\u69CB\u6210\u307E\u305F\u306F\u91CD\u8907\u304C\u4E0D\u6B63\u3067\u3059");
+  for (const id of players) {
+    const p = t2.roster.find((x) => x.id === id);
+    ensure(p, "\u9078\u624B\u672A\u767B\u9332");
+    eligible(e, p);
+  }
+  ensure(!e.entries.some((p) => p.pairNo === number), "\u30DA\u30A2\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  if (rank === void 0) rank = nextPairRank(t2, e, players);
+  e.entries.push({ id: uid(), seed: 0, players, pairNo: number, ...rank === void 0 ? {} : { pairRank: rank }, ...pairDetails(t2, players), ...defaultStaff(t2, players) });
+  e.pairCounter = Math.max(e.pairCounter ?? 1, number + 1);
+}
+function setRegistration(t2, eventId, playerId, selected2) {
+  const e = editable(t2, eventId), p = t2.roster.find((x) => x.id === playerId);
+  ensure(p, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+  const existing = e.entries.find((x) => x.players.includes(playerId));
+  const drafts = e.pairDrafts ?? (e.pairDrafts = []);
+  const pending = drafts.findIndex((d) => d.players.includes(playerId));
+  if (e.type === "team") {
+    if (selected2 && !existing) {
+      eligible(e, p);
+      const team = t2.registrationTeams.find((x) => x.id === p.teamId);
+      ensure(team, "\u56E3\u4F53\u6226\u3067\u306F\u6240\u5C5E\u30C1\u30FC\u30E0\u3092\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044");
+      const row = e.entries.find((r) => r.registrationTeamId === team.id) ?? e.entries.find((r) => key2(r.club || r.name) === key2(team.name));
+      if (row) {
+        row.registrationTeamId = team.id;
+        row.players = row.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
+        row.players.push(p.id);
+        if (!row.defaultStaff) Object.assign(row, defaultStaff(t2, row.players));
+      } else e.entries.push({ id: uid(), name: team.name, club: team.name, seed: 0, players: [p.id], registrationTeamId: team.id, ...defaultStaff(t2, [p.id]) });
+    }
+    if (!selected2 && existing) {
+      existing.players = existing.players.filter((id) => id !== p.id);
+      if (!existing.players.length) e.entries = e.entries.filter((x) => x !== existing);
+    }
+    return;
+  }
+  if (e.type === "singles") {
+    if (selected2 && !existing) {
+      eligible(e, p);
+      e.entries.push({ id: uid(), players: [p.id], name: p.name, club: p.club, seed: 0, kana: p.kana, gender: p.gender, grade: p.grade, ...defaultStaff(t2, [p.id]) });
+    }
+    if (!selected2 && existing) e.entries = e.entries.filter((x) => x !== existing);
+    return;
+  }
+  if (!selected2) {
+    if (existing) {
+      const n2 = existing.pairNo ?? allocatePair(e);
+      const currentRank = pairDisplay(t2, e, { number: existing.pairNo ?? 0, id: existing.id, players: existing.players, pairRank: existing.pairRank });
+      e.entries = e.entries.filter((x) => x !== existing);
+      drafts.push({ number: n2, players: existing.players.filter((id) => id !== playerId), pairRank: pairScope(t2, existing.players) === "@mixed" ? nextPairRank(t2, e, [existing.players.find((id) => id !== playerId)]) : currentRank });
+    } else if (pending >= 0) drafts.splice(pending, 1);
+  } else if (!existing && pending < 0) {
+    eligible(e, p);
+    const candidates2 = drafts.filter((d) => pairScope(t2, d.players) === pairScope(t2, [playerId]));
+    if (candidates2.length) {
+      const first = candidates2.sort((a, b) => a.number - b.number)[0];
+      drafts.splice(drafts.indexOf(first), 1);
+      addPair(t2, e, first.number, [...first.players, playerId], first.pairRank);
+    } else drafts.push({ number: allocatePair(e), players: [playerId], pairRank: nextPairRank(t2, e, [playerId]) });
+  }
+}
+function allocatePair(e) {
+  const n2 = Math.max(e.pairCounter ?? 1, ...e.entries.map((x) => (x.pairNo ?? 0) + 1), ...(e.pairDrafts ?? []).map((x) => x.number + 1));
+  e.pairCounter = n2 + 1;
+  return n2;
+}
+function changePair(t2, eventId, number, ids) {
+  const e = editable(t2, eventId);
+  ensure(e.type === "doubles" && ids.length === 2 && ids.every(Boolean) && new Set(ids).size === 2, "\u5225\u3005\u306E2\u540D\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  const old = e.entries.find((p) => p.pairNo === number);
+  const draft = e.pairDrafts?.find((p) => p.number === number);
+  ensure(old || draft, "\u30DA\u30A2\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(!e.entries.some((p) => p !== old && p.players.some((id) => ids.includes(id))) && !e.pairDrafts?.some((p) => p !== draft && p.players.some((id) => ids.includes(id))), "\u5225\u306E\u30DA\u30A2\u306B\u767B\u9332\u6E08\u307F\u306E\u9078\u624B\u306F\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (old && ids.every((id) => old.players.includes(id))) {
+    Object.assign(old, { players: ids, ...pairDetails(t2, ids) });
+    return;
+  }
+  if (old) e.entries = e.entries.filter((p) => p !== old);
+  if (draft) e.pairDrafts = e.pairDrafts.filter((p) => p !== draft);
+  addPair(t2, e, number, ids, pairScope(t2, old?.players ?? draft.players) === pairScope(t2, ids) ? old?.pairRank ?? draft?.pairRank : void 0);
+}
+function setRegistrationSeed(t2, eventId, entryId, seed) {
+  const e = eventOf(t2, eventId);
+  ensure(!t2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u30B7\u30FC\u30C9\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u5148\u306B\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  const entry = e.entries.find((p) => p.id === entryId);
+  ensure(entry && Number.isSafeInteger(seed) && seed >= 0 && !e.entries.some((p) => p !== entry && seed > 0 && p.seed === seed), "\u30B7\u30FC\u30C9\u9806\u4F4D\u304C\u4E0D\u6B63\u3001\u307E\u305F\u306F\u540C\u4E00\u7A2E\u76EE\u5185\u3067\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  entry.seed = seed;
+}
+function assertNoPendingPairs(e) {
+  ensure(!e.pairDrafts?.length, "\u30C0\u30D6\u30EB\u30B9\u30DA\u30A2\u306B\u6B20\u54E1\u304C\u3042\u308A\u307E\u3059\u30022\u540D\u305A\u3064\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
+}
+function pairScope(t2, players) {
+  const byId = new Map((t2.roster ?? []).map((p) => [p.id, p]));
+  const teams = [...new Set(players.map((id) => byId.get(id)?.teamId ?? ""))];
+  return teams.length === 1 ? teams[0] : "@mixed";
+}
+function pairSlots(e) {
+  return [...e.entries.map((p) => ({ number: p.pairNo ?? 0, players: p.players, pairRank: p.pairRank, id: p.id })), ...e.pairDrafts ?? []].sort((a, b) => a.number - b.number);
+}
+function pairDisplay(t2, e, slot) {
+  const team = pairScope(t2, slot.players);
+  const slots = pairSlots(e).filter((p) => pairScope(t2, p.players) === team);
+  const reserved = new Set(slots.flatMap((p) => p.pairRank ? [p.pairRank] : []));
+  let candidate = 0;
+  for (const p of slots) {
+    if (p.pairRank) {
+      if (p.id ? slot.id === p.id : slot.number === p.number) return p.pairRank;
+    } else {
+      do {
+        candidate++;
+      } while (reserved.has(candidate));
+      if (p.id ? slot.id === p.id : slot.number === p.number) return candidate;
+    }
+  }
+  return candidate + 1;
+}
+function rankPair(t2, eid2, number, rank) {
+  const e = eventOf(t2, eid2);
+  const target = e.entries.find((p) => p.pairNo === number);
+  ensure(target && Number.isSafeInteger(rank) && rank > 0, "\u30DA\u30A2\u3068\u9806\u4F4D\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const scope = pairScope(t2, target.players), peers = pairSlots(e).filter((p) => pairScope(t2, p.players) === scope);
+  ensure(rank <= peers.length, "\u30DA\u30A2\u9806\u4F4D\u306F1\u301C" + peers.length + "\u3067\u3059");
+  const ordered2 = peers.sort((a, b) => pairDisplay(t2, e, a) - pairDisplay(t2, e, b));
+  const index = ordered2.findIndex((p) => p.number === number);
+  const [moved] = ordered2.splice(index, 1);
+  ordered2.splice(rank - 1, 0, moved);
+  for (const [i, p] of ordered2.entries()) {
+    const row = p.id ? e.entries.find((x) => x.id === p.id) : e.pairDrafts?.find((x) => x.number === p.number);
+    if (row) row.pairRank = i + 1;
+  }
+}
+function nextPairRank(t2, e, players) {
+  const scope = pairScope(t2, players);
+  return Math.max(0, ...pairSlots(e).filter((p) => pairScope(t2, p.players) === scope).map((p) => pairDisplay(t2, e, p))) + 1;
+}
+
+// src/ranking-basis.ts
+function rankingSignature(t2, gid, rows) {
+  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid)), group = stage?.groups.find((g) => g.id === gid);
+  const ids = new Set(group?.entries || []);
+  return JSON.stringify({ stats: rows.map(({ id, played, wins, rate, gd, pd, rd }) => ({ id, played, wins, rate, gd, pd, rd })).sort((a, b) => a.id.localeCompare(b.id)), matches: t2.matches.filter((m) => (m.groupId === gid || m.stageId === stage?.source) && ids.has(m.left) && ids.has(m.right)).map((m) => ({ id: m.id, left: m.left, right: m.right, status: m.status, winner: m.winner, games: m.games, rubbers: m.rubbers })).sort((a, b) => a.id.localeCompare(b.id)) });
+}
+
+// src/exchange.ts
+var clubKey = (s2) => s2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+function opposing(a, b) {
+  const x = clubKey(a.competitionClub ?? a.club), y = clubKey(b.competitionClub ?? b.club);
+  return a.id !== b.id && !a.players.some((p) => b.players.includes(p)) && (!x || !y || x !== y);
+}
+var pairKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
+function exchangeSetup(t2, eventId, options2) {
+  return atomicMutation(t2, (d) => {
+    const e = eventOf(d, eventId);
+    assertNoPendingPairs(e);
+    ensure(e.type !== "team" && e.entries.length >= 2 && e.entries.length <= 512, "\u4EA4\u6D41\u6226\u306F\u500B\u4EBA\u6226\u306E2\u301C512\u67A0\u3067\u3059");
+    assertEntryEligibility(d, e, e.entries.flatMap((p) => p.players));
+    ensure(!options2.byLevel || e.entries.every((p) => p.level?.trim()), "\u4EA4\u6D41\u6226\u306E\u5168\u53C2\u52A0\u8005\u306B\u30EC\u30D9\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!d.stages.some((s3) => s3.eventId === eventId), "\u3053\u306E\u7A2E\u76EE\u306B\u306F\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u3059");
+    ensure(new Set(e.entries.flatMap((p) => p.players)).size === e.entries.reduce((n2, p) => n2 + p.players.length, 0), "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u67A0\u306B\u3044\u307E\u3059");
+    const id = uid(), s2 = { id, eventId, name: "\u4EA4\u6D41\u6226\u30FB\u7DF4\u7FD2\u8A66\u5408", kind: "league", excludeClub: true, exchange: structuredClone(options2), groups: [{ id: uid(), name: "\u4EA4\u6D41\u6226", entries: e.entries.map((p) => p.id) }] };
+    d.stages.push(s2);
+    plan(d, s2);
+    return id;
+  });
+}
+function allowed(s2, a, b) {
+  return opposing(a, b) && (!s2.exchange.byLevel || (a.level ?? "") === (b.level ?? ""));
+}
+function canRemove(m) {
+  return m.status === "waiting" && !m.manualSchedule && !m.queueOrder && !m.startedAt && !m.games.length;
+}
+function fixture(s2, a, b, number, duration) {
+  const options2 = s2.exchange;
+  options2.sequence = (options2.sequence ?? 0) + 1;
+  return { id: uid(), exchangeSequence: options2.sequence, eventId: s2.eventId, stageId: s2.id, groupId: s2.groups[0].id, number, round: 1, left: a.id, right: b.id, deps: [], games: [], winner: "", status: "waiting", court: 0, time: 0, duration };
+}
+function plan(t2, s2) {
+  const options2 = s2.exchange, entries = eventOf(t2, s2.eventId).entries.filter((p) => !options2.inactive.includes(p.id));
+  const existing = t2.matches.filter((m) => m.stageId === s2.id);
+  const used = new Set(existing.map((m) => pairKey(m.left, m.right))), counts = new Map(entries.map((p) => [p.id, 0]));
+  for (const m of existing) for (const id of [m.left, m.right]) if (counts.has(id)) counts.set(id, counts.get(id) + 1);
+  const choices = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => allowed(s2, a, b) && !used.has(pairKey(a.id, b.id))).map((b) => [a, b]));
+  const capacity = new Map(entries.map((p) => [p.id, 0]));
+  for (const [a, b] of choices) {
+    capacity.set(a.id, capacity.get(a.id) + 1);
+    capacity.set(b.id, capacity.get(b.id) + 1);
+  }
+  let number = t2.matches.reduce((n2, m) => Math.max(n2, m.number), 0);
+  const append = (a, b) => {
+    ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
+    t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
+    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
+  };
+  if (options2.mode === "all") {
+    for (const [a, b] of choices) append(a, b);
+    return;
+  }
+  const selected2 = /* @__PURE__ */ new Map();
+  function select4(a, b) {
+    selected2.set(pairKey(a.id, b.id), [a, b]);
+    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) + 1);
+  }
+  const viable = choices.filter(([a, b]) => counts.get(a.id) < options2.target && counts.get(b.id) < options2.target);
+  const neighbours = new Map(entries.map((e) => [e.id, /* @__PURE__ */ new Set()]));
+  for (const [a, b] of viable) {
+    neighbours.get(a.id).add(b);
+    neighbours.get(b.id).add(a);
+  }
+  const order = (a, b) => counts.get(a.id) - counts.get(b.id) || neighbours.get(a.id).size - neighbours.get(b.id).size || capacity.get(a.id) - capacity.get(b.id);
+  function remove(a, b) {
+    neighbours.get(a.id).delete(b);
+    neighbours.get(b.id).delete(a);
+  }
+  while (true) {
+    const a = entries.filter((p) => neighbours.get(p.id).size).sort(order)[0];
+    if (!a) break;
+    const b = [...neighbours.get(a.id)].sort(order)[0];
+    select4(a, b);
+    remove(a, b);
+    for (const p of [a, b]) if (counts.get(p.id) >= options2.target) for (const q of neighbours.get(p.id)) remove(p, q);
+  }
+  const eligible2 = new Set(choices.map(([a, b]) => pairKey(a.id, b.id)));
+  for (const [key5, [a, b]] of [...selected2]) {
+    const under = entries.filter((p) => counts.get(p.id) < options2.target).sort(order);
+    if (!under.length) break;
+    const edges = (from) => under.filter((p) => {
+      if (p === a || p === b) return false;
+      const id = pairKey(from.id, p.id);
+      return eligible2.has(id) && !selected2.has(id);
+    });
+    const first = edges(a), second = edges(b);
+    const u = first.find((p) => second.some((q) => p !== q || counts.get(p.id) + 2 <= options2.target));
+    const v2 = u && second.find((q) => q !== u || counts.get(u.id) + 2 <= options2.target);
+    if (!u || !v2) continue;
+    selected2.delete(key5);
+    for (const p of [a, b]) counts.set(p.id, counts.get(p.id) - 1);
+    select4(a, u);
+    select4(b, v2);
+  }
+  ensure(t2.matches.length + selected2.size <= 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
+  for (const [a, b] of selected2.values()) t2.matches.push(fixture(s2, a, b, ++number, options2.duration));
+}
+function exchangeOf(t2, id) {
+  const s2 = t2.stages.find((x) => x.id === id);
+  ensure(s2?.exchange, "\u4EA4\u6D41\u6226\u304C\u3042\u308A\u307E\u305B\u3093");
+  return s2;
+}
+function addExchangeEntry(t2, id, input4) {
+  return atomicMutation(t2, (d) => {
+    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId);
+    ensure(e.entries.length < 512 && input4.players.every((p2) => !e.entries.some((x) => x.players.includes(p2))), "\u9078\u624BID\u304C\u91CD\u8907\u307E\u305F\u306F\u53C2\u52A0\u4E0A\u9650\u3067\u3059");
+    assertEntryEligibility(d, e, input4.players, input4.name);
+    ensure(!s2.exchange.byLevel || input4.level?.trim(), "\u30EC\u30D9\u30EB\u5225\u4EA4\u6D41\u6226\u306B\u306F\u30EC\u30D9\u30EB\u304C\u5FC5\u8981\u3067\u3059");
+    const p = { ...input4, id: uid(), seed: 0, joinedAt: Date.now() };
+    e.entries.push(p);
+    s2.groups[0].entries.push(p.id);
+    plan(d, s2);
+  });
+}
+function leaveExchange(t2, id, entrant2) {
+  return atomicMutation(t2, (d) => {
+    const s2 = exchangeOf(d, id);
+    ensure(s2.groups[0].entries.includes(entrant2) && !s2.exchange.inactive.includes(entrant2), "\u53C2\u52A0\u4E2D\u306E\u9078\u624B\u30FB\u7D44\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    const affected = d.matches.filter((m) => m.stageId === id && (m.left === entrant2 || m.right === entrant2));
+    ensure(!affected.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u6E08\u307F\u30FB\u9032\u884C\u4E2D\u306E\u8A66\u5408\u3092\u5148\u306B\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!affected.some((m) => m.status === "waiting" && !canRemove(m)), "\u4E88\u5B9A\u6E08\u307F\u30FB\u624B\u52D5\u8A2D\u5B9A\u6E08\u307F\u306E\u8A66\u5408\u3092\u5148\u306B\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+    s2.exchange.inactive.push(entrant2);
+    const remove = new Set(affected.filter((m) => canRemove(m)).map((m) => m.id));
+    d.matches = d.matches.filter((m) => !remove.has(m.id));
+    plan(d, s2);
+  });
+}
+function addExchangeMatch(t2, id, left, right) {
+  return atomicMutation(t2, (d) => {
+    const s2 = exchangeOf(d, id), e = eventOf(d, s2.eventId), a = e.entries.find((p) => p.id === left), b = e.entries.find((p) => p.id === right);
+    ensure(a && b && allowed(s2, a, b) && ![left, right].some((p) => s2.exchange.inactive.includes(p)), "\u540C\u6240\u5C5E\u30FB\u96E2\u8131\u6E08\u307F\u30FB\u30EC\u30D9\u30EB\u9055\u3044\u306E\u5BFE\u6226\u306F\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
+    ensure(!d.matches.some((m) => m.stageId === id && pairKey(m.left, m.right) === pairKey(left, right)), "\u4E88\u5B9A\u6E08\u307F\u307E\u305F\u306F\u5BFE\u6226\u6E08\u307F\u3067\u3059");
+    ensure(d.matches.length < 5e4, "\u8A66\u5408\u6570\u4E0A\u9650\uFF0850,000\u4EF6\uFF09\u3092\u8D85\u3048\u307E\u3059");
+    d.matches.push(fixture(s2, a, b, d.matches.reduce((n2, m) => Math.max(n2, m.number), 0) + 1, s2.exchange.duration));
+  });
+}
+function exchangeStats(t2, id, now = Date.now()) {
+  const s2 = exchangeOf(t2, id), rows = new Map(eventOf(t2, s2.eventId).entries.map((p) => [p.id, { entry: p, planned: 0, done: 0, status: "\u5F85\u6A5F", last: 0, wait: 0 }]));
+  for (const m of t2.matches) if (m.stageId === id) for (const key5 of [m.left, m.right]) {
+    const r = rows.get(key5);
+    if (!r) continue;
+    r.planned++;
+    if (m.status === "completed") {
+      r.done++;
+      r.last = Math.max(r.last, m.finishedAt ?? 0);
+    }
+    if (m.status === "called" || m.status === "playing") r.status = m.status === "called" ? "\u547C\u51FA\u6E08" : "\u8A66\u5408\u4E2D";
+  }
+  for (const r of rows.values()) {
+    if (s2.exchange.inactive.includes(r.entry.id)) r.status = "\u96E2\u8131";
+    else if (r.status === "\u5F85\u6A5F" && r.planned === r.done && r.planned > 0) r.status = "\u7D42\u4E86";
+    if (r.status === "\u5F85\u6A5F") r.wait = Math.max(0, Math.floor((now - (r.last || r.entry.joinedAt || s2.exchange.created)) / 6e4));
+  }
+  return [...rows.values()];
+}
+function releaseExchangeBooking(t2, id) {
+  return atomicMutation(t2, (d) => {
+    const m = d.matches.find((m2) => m2.id === id);
+    ensure(m && d.stages.some((s2) => s2.id === m.stageId && s2.exchange) && m.status === "waiting" && !m.startedAt && !m.games.length, "\u672A\u958B\u59CB\u306E\u4EA4\u6D41\u6226\u3060\u3051\u4E88\u5B9A\u3092\u89E3\u9664\u3067\u304D\u307E\u3059");
+    m.court = 0;
+    m.time = 0;
+    delete m.queueOrder;
+    delete m.manualSchedule;
+  });
+}
+
+// src/calendar.ts
+var validDay = (s2) => /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
+var dayOffset = (s2) => Date.parse(s2) / 6e4;
+var clockText = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
+function rangeMatches(t2, m, r) {
+  if (r.eventId && m.eventId !== r.eventId) return false;
+  if (r.kind === "all") return true;
+  if (r.kind === "matches") return r.ids.includes(m.id);
+  const stage = t2.stages.find((s2) => s2.id === m.stageId);
+  if (r.kind === "finals") return !!stage?.source;
+  if (r.kind === "stage") return m.stageId === r.id;
+  if (r.kind === "through-stage") {
+    const stop = t2.stages.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && t2.stages.indexOf(stage) <= t2.stages.indexOf(stop);
+  }
+  if (r.kind === "through-match") {
+    const stop = t2.matches.find((s2) => s2.id === r.id);
+    return !!stop && m.eventId === stop.eventId && (m.scheduleOrdinal ?? m.bracketNo ?? m.number) <= (stop.scheduleOrdinal ?? stop.bracketNo ?? stop.number);
+  }
+  if (r.kind === "round" || r.kind === "after-round") return r.kind === "round" ? m.round <= r.value : m.round > r.value;
+  if ((r.kind === "best" || r.kind === "after-best") && stage?.kind === "bracket") {
+    const g = stage.groups.find((g2) => g2.id === m.groupId);
+    const size = g?.slots?.length ?? 2 ** Math.ceil(Math.log2(Math.max(2, g?.entries.length ?? 2)));
+    const limit = Math.log2(size) - Math.log2(r.value);
+    return r.kind === "best" ? m.round <= limit : m.round > limit;
+  }
+  return false;
+}
+function rangeProblems(t2, r) {
+  if (r.eventId && !t2.events.some((e) => e.id === r.eventId)) return "\u5BFE\u8C61\u7A2E\u76EE\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if ((r.kind === "stage" || r.kind === "through-stage") && !t2.stages.some((m) => m.id === r.id)) return "\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "through-match" && !t2.matches.some((m) => m.id === r.id && m.status !== "bye")) return "\u5206\u5272\u5BFE\u8C61\u8A66\u5408\u304C\u524A\u9664\u3055\u308C\u3066\u3044\u307E\u3059";
+  if (r.kind === "matches" && r.ids.some((id) => !t2.matches.some((m) => m.id === id && m.status !== "bye"))) return "\u624B\u52D5\u6307\u5B9A\u306B\u5931\u52B9\u3057\u305F\u8A66\u5408\u304C\u3042\u308A\u307E\u3059";
+  return "";
+}
+function plannedDate(t2, m) {
+  if (!t2.competitionDays?.length) return t2.date;
+  if (m.scheduledDate) return m.scheduledDate;
+  return t2.competitionDays.find((d) => d.ranges.some((r) => rangeMatches(t2, m, r)))?.date;
+}
+var dayConfig = (t2, date) => t2.competitionDays?.find((d) => d.date === date);
+var calendarCourts = (t2, date) => dayConfig(t2, date)?.courts ?? t2.courts;
+var timetableCourts = (t2) => t2.competitionDays?.length ? Math.max(...t2.competitionDays.map((day) => day.courts)) : t2.courts;
+var protectedFixture = (m) => m.status !== "waiting" && m.status !== "bye" || m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length);
+function moveFixture(t2, id, date) {
+  return atomicMutation(t2, (d) => moveFixtureInto(d, id, date));
+}
+function moveFixtureInto(t2, id, date) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && m.status !== "bye" && !protectedFixture(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u306E\u8A66\u5408\u3060\u3051\u79FB\u52D5\u3067\u304D\u307E\u3059");
+  ensure(dayConfig(t2, date), "\u79FB\u52D5\u5148\u306F\u8A2D\u5B9A\u6E08\u307F\u306E\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  m.scheduledDate = date;
+  m.dateOverride = true;
+  m.court = 0;
+  m.time = 0;
+  m.manualSchedule = false;
+  validateDayOrder(t2);
+}
+function configureCalendar(t2, days2) {
+  return atomicMutation(t2, (d) => configureCalendarInto(d, days2));
+}
+function configureCalendarInto(t2, days2) {
+  const previous = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const sorted = [...days2].sort((a, b) => a.date.localeCompare(b.date));
+  t2.competitionDays = sorted.length ? sorted : void 0;
+  for (const m of t2.matches) {
+    const old = previous.get(m.id);
+    if (protectedFixture(m)) {
+      if (sorted.length) {
+        ensure(old && dayConfig(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u958B\u50AC\u65E5\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+        m.scheduledDate = old;
+      } else {
+        ensure(old === t2.date, "\u8907\u6570\u65E5\u306B\u9032\u884C\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5358\u65E5\u306B\u623B\u305B\u307E\u305B\u3093");
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      ensure(m.court <= calendarCourts(t2, old), "\u9032\u884C\u6E08\u307F\u8A66\u5408\u306E\u30B3\u30FC\u30C8\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+    } else {
+      if (m.scheduledDate && (!m.dateOverride || !dayConfig(t2, m.scheduledDate))) {
+        delete m.scheduledDate;
+        delete m.dateOverride;
+      }
+      if (old !== plannedDate(t2, m) || m.court > calendarCourts(t2, plannedDate(t2, m))) {
+        m.court = 0;
+        m.time = 0;
+        m.manualSchedule = false;
+      }
+    }
+  }
+  validateDayOrder(t2);
+}
+function validateDayOrder(t2) {
+  if (!t2.competitionDays) return;
+  const dates = new Map(t2.matches.map((m) => [m.id, plannedDate(t2, m)]));
+  const matchStages = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const date = dates.get(m.id);
+    if (m.status === "bye" || !date) continue;
+    for (const id of m.deps) {
+      const dependency = dates.get(id);
+      ensure(!dependency || dependency <= date, "\u52DD\u3061\u4E0A\u304C\u308A\u5143\u3088\u308A\u524D\u306E\u65E5\u306B\u79FB\u52D5\u3067\u304D\u307E\u305B\u3093");
+    }
+    if ((matchStages.get(m.stageId) ?? "") < date) matchStages.set(m.stageId, date);
+  }
+  for (const s2 of t2.stages.filter((s3) => s3.source)) {
+    const source = matchStages.get(s2.source);
+    if (source) ensure(t2.matches.filter((m) => m.stageId === s2.id && m.status !== "bye").every((m) => !dates.get(m.id) || dates.get(m.id) >= source), "\u4E88\u9078\u3088\u308A\u524D\u306E\u65E5\u306B\u6C7A\u52DD\u3092\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+  }
+}
+function scheduleOrder(t2, fixtures = t2.matches) {
+  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
+}
+function timetableRows(t2, fixtures = t2.matches, columns = t2.courts) {
+  const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
+  for (const m of scheduleOrder(t2, fixtures)) {
+    const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+    if (!m.court) {
+      const list2 = waiting.get(date) ?? [];
+      list2.push(m);
+      waiting.set(date, list2);
+      continue;
+    }
+    const key5 = date + " " + m.time, rows = byTime.get(key5) ?? [];
+    let row = rows.find((r) => !r.cells[m.court - 1]);
+    if (!row) {
+      row = { date, time: m.time, cells: Array.from({ length: columns }) };
+      rows.push(row);
+      byTime.set(key5, rows);
+    }
+    row.cells[m.court - 1] = m;
+  }
+  for (const rows of byTime.values()) output.push(...rows);
+  for (const [date, ms] of waiting) for (let i = 0; i < ms.length; i += columns) {
+    const cells = Array.from({ length: columns }, (_2, j) => ms[i + j]);
+    output.push({ date, cells });
+  }
+  return output.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? 1440) - (b.time ?? 1440));
+}
+function splitTimetable(t2, split = { kind: "one" }, all = scheduleOrder(t2)) {
+  const pages = [];
+  const add = (title3, fixtures) => {
+    if (fixtures.length) pages.push({ title: title3, fixtures });
+  };
+  if (split.kind === "one") pages.push({ title: "\u5168\u65E5\u7A0B", fixtures: all });
+  else if (split.kind === "boundaries") {
+    const indexes = split.ids.map((id) => all.findIndex((m) => m.id === id));
+    ensure(indexes.every((i) => i > 0) && new Set(indexes).size === indexes.length, "\u5206\u5272\u8A66\u5408\u304C\u7121\u52B9\u30FB\u91CD\u8907\u3001\u307E\u305F\u306F\u5148\u982D\u3067\u3059");
+    const cuts = [0, ...indexes.sort((a, b) => a - b), all.length];
+    for (let i = 1; i < cuts.length; i++) add("\u8A66\u5408\u756A\u53F7 " + matchNumber(all[cuts[i - 1]], t2) + " \u304B\u3089", all.slice(cuts[i - 1], cuts[i]));
+  } else if (split.kind === "times") {
+    const starts = [...split.starts].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time);
+    const locate = (m) => {
+      const date = plannedDate(t2, m);
+      let index = 0;
+      if (date && m.court) {
+        for (const [i, b] of starts.entries()) if (date > b.date || date === b.date && m.time >= b.time) index = i + 1;
+      }
+      return index;
+    };
+    for (let i = 0; i <= starts.length; i++) add(i ? starts[i - 1].date + " " + clockText(starts[i - 1].time) + " \u304B\u3089" : "\u6307\u5B9A\u65E5\u6642\u3088\u308A\u524D\u30FB\u672A\u5272\u5F53", all.filter((m) => locate(m) === i));
+  } else if (split.kind === "ranges") {
+    for (const pg of split.pages) {
+      for (const r of pg.ranges) ensure(!rangeProblems(t2, r), rangeProblems(t2, r));
+      add(pg.title, all.filter((m) => pg.ranges.some((r) => rangeMatches(t2, m, r))));
+    }
+    const specified = new Set(pages.flatMap((p) => p.fixtures.map((m) => m.id)));
+    add("\u672A\u6307\u5B9A\u306E\u8A66\u5408", all.filter((m) => !specified.has(m.id)));
+  } else {
+    const groups = /* @__PURE__ */ new Map();
+    for (const m of all) {
+      const e = t2.events.find((e2) => e2.id === m.eventId), stage = t2.stages.find((s2) => s2.id === m.stageId);
+      const [key5, title3] = split.kind === "days" ? [plannedDate(t2, m) ?? "\u672A\u6307\u5B9A", plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"] : split.kind === "events" ? [e.id, e.name] : split.kind === "stages" ? [stage.id, e.name + " " + stage.name] : [stage.id + ":" + m.round, e.name + " " + stage.name + " \u7B2C" + m.round + "\u30E9\u30A6\u30F3\u30C9"];
+      const g = groups.get(key5) ?? { title: title3, fixtures: [] };
+      g.fixtures.push(m);
+      groups.set(key5, g);
+    }
+    pages.push(...groups.values());
+  }
+  const ids = pages.flatMap((p) => p.fixtures.map((m) => m.id));
+  ensure(new Set(ids).size === ids.length && ids.length === all.length, "\u51FA\u529B\u8A2D\u5B9A\u306B\u8A66\u5408\u306E\u91CD\u8907\u307E\u305F\u306F\u6B20\u843D\u304C\u3042\u308A\u307E\u3059");
+  ensure(pages.length <= 500, "\u51FA\u529B\u7BC4\u56F2\u306F500\u30DA\u30FC\u30B8\u4EE5\u5185\u3067\u3059");
+  return pages.length ? pages : [{ title: "\u5168\u65E5\u7A0B", fixtures: [] }];
+}
+
+// src/planning.ts
+function possiblePlayers(t2, id, seen = /* @__PURE__ */ new Set()) {
+  ensure(!seen.has(id), "\u4F9D\u5B58\u5FAA\u74B0");
+  seen.add(id);
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m, "\u4F9D\u5B58\u8A66\u5408\u306A\u3057");
+  const p = (side, i) => m[side] ? entryOf(t2, m[side]).players : feeder(m, i) ? possiblePlayers(t2, feeder(m, i), new Set(seen)) : [];
+  return [.../* @__PURE__ */ new Set([...p("left", 0), ...p("right", 1)])];
+}
+var localDay = (epoch2) => {
+  const d = new Date(epoch2);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+var actualDateAllowed = (t2, epoch2, date) => dayMinute(t2, epoch2, date) !== void 0 || !!t2.competitionDays && !!dayConfig(t2, localDay(epoch2));
+var actualEndAllowed = (t2, m, date) => {
+  const end = m.finishedAt;
+  if (end === void 0 || !Number.isSafeInteger(end)) return false;
+  if (actualDateAllowed(t2, end, date)) return true;
+  const start = m.startedAt, planned = plannedDate(t2, m);
+  return start !== void 0 && planned === localDay(start) && end >= start && dayOffset(localDay(end)) - dayOffset(planned) === 1440;
+};
+var restFor = (t2, id, date) => t2.playerRest?.find((x) => x.id === id)?.minutes ?? dayConfig(t2, date)?.rest ?? t2.restMinutes ?? 0;
+function dayMinute(t2, epoch2, date = t2.date) {
+  if (epoch2 === void 0 || !Number.isFinite(epoch2) || localDay(epoch2) !== date) return void 0;
+  const d = new Date(epoch2);
+  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 6e4;
+}
+function relativeMinute(t2, epoch2, date) {
+  if (epoch2 === void 0 || !Number.isFinite(epoch2) || !date) return void 0;
+  const day = localDay(epoch2);
+  return dayOffset(day) - dayOffset(date) + (dayMinute(t2, epoch2, day) ?? 0);
+}
+function reservation(t2, m, now) {
+  const date = plannedDate(t2, m);
+  const start = dayMinute(t2, m.startedAt, date);
+  if (start === void 0) return m;
+  let end = m.status === "completed" ? relativeMinute(t2, m.finishedAt, date) : void 0;
+  if (end === void 0) {
+    end = start + m.duration;
+    const minute2 = relativeMinute(t2, now, date);
+    if (m.status === "playing" && minute2 !== void 0 && minute2 >= end) end = minute2 + m.duration;
+  }
+  ensure(end >= start, "\u5B9F\u7D42\u4E86\u65E5\u6642\u304C\u5B9F\u958B\u59CB\u524D\u3067\u3059");
+  return { ...m, time: start, duration: Math.max(1, end - start) };
+}
+var offset = (t2, m) => t2.competitionDays?.length ? dayOffset(plannedDate(t2, m) ?? t2.date) : 0;
+var absolute = (t2, m, now) => {
+  const slot = reservation(t2, m, now);
+  return { ...slot, time: slot.time + offset(t2, m) };
+};
+function progressStatus(t2, now = Date.now()) {
+  return t2.matches.map((m) => {
+    const date = plannedDate(t2, m), minute2 = dayMinute(t2, now, date);
+    const actualStart = ["playing", "completed"].includes(m.status) ? dayMinute(t2, m.startedAt, date) : void 0, rawEnd = m.status === "completed" && actualStart !== void 0 && m.finishedAt !== void 0 ? relativeMinute(t2, m.finishedAt, date) : void 0, actualEnd = rawEnd !== void 0 && rawEnd >= actualStart ? rawEnd : void 0;
+    const delayMinutes = Math.max(0, actualStart !== void 0 ? actualStart - m.time : m.status === "called" && minute2 !== void 0 && m.court > 0 ? minute2 - m.time : 0);
+    const overrunMinutes = m.status === "playing" && actualStart !== void 0 ? Math.max(0, (relativeMinute(t2, now, date) ?? actualStart) - (actualStart + m.duration)) : actualEnd !== void 0 && actualStart !== void 0 ? Math.max(0, actualEnd - (actualStart + m.duration)) : 0;
+    return { id: m.id, number: m.number, status: m.status, scheduledStart: m.time, startedAt: m.startedAt, finishedAt: m.finishedAt, actualTimingKnown: actualStart !== void 0 && (m.status !== "completed" || actualEnd !== void 0), delayMinutes: Math.floor(delayMinutes), overrunMinutes: Math.floor(overrunMinutes) };
+  });
+}
+function startMatch(t2, id, now = Date.now()) {
+  return atomicMutation(t2, (d) => {
+    const m = d.matches.find((m2) => m2.id === id);
+    const date = m && plannedDate(d, m);
+    ensure(m && m.status === "called" && m.court >= 1 && m.court <= calendarCourts(d, date) && m.left && m.right, "\u547C\u51FA\u6E08\u307F\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u6E08\u307F\u306E\u8A66\u5408\u3060\u3051\u958B\u59CB\u3067\u304D\u307E\u3059");
+    ensure(Number.isSafeInteger(now) && now >= 0 && localDay(now) === date, "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u958B\u59CB\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(m.deps.every((id2) => {
+      const dep = d.matches.find((x) => x.id === id2);
+      return !!dep && finished(dep);
+    }), "\u9032\u51FA\u5143\u304C\u5B58\u5728\u3057\u306A\u3044\u304B\u672A\u5B8C\u4E86\u3067\u3059");
+    const stage = d.stages.find((s2) => s2.id === m.stageId);
+    ensure(stage, "\u8A66\u5408\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
+    ensure(!stage.source || d.matches.filter((x) => x.stageId === stage.source).every(finished), "\u4E88\u9078\u304C\u672A\u5B8C\u4E86\u3067\u3059");
+    const players = new Set(possiblePlayers(d, id));
+    for (const other of d.matches) {
+      if (other.id === id) continue;
+      if (other.status === "completed" && other.court === m.court && other.finishedAt !== void 0 && dayMinute(d, other.finishedAt, date) !== void 0) ensure(now >= other.finishedAt, "\u7AEF\u672B\u6642\u8A08\u304C\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u65E5\u6642\u3088\u308A\u524D\u3067\u3059");
+      if (["called", "playing"].includes(other.status)) {
+        ensure(other.court !== m.court, "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059");
+        ensure(!possiblePlayers(d, other.id).some((p) => players.has(p)), "\u9078\u624B\u304C\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u3067\u3059");
+      }
+      if (other.status === "completed" && other.finishedAt !== void 0 && Number.isSafeInteger(other.finishedAt) && actualEndAllowed(d, other, date) && (other.startedAt === void 0 || !actualDateAllowed(d, other.startedAt, date) || other.finishedAt >= other.startedAt) && possiblePlayers(d, other.id).some((p) => players.has(p) && now - other.finishedAt < restFor(d, p, date) * 6e4)) throw Error("\u4F11\u61A9\u4E0D\u8DB3\u3067\u3059");
+    }
+    m.status = "playing";
+    m.startedAt = now;
+    m.finishedAt = void 0;
+  });
+}
+function validateSchedule(t2) {
+  for (const m of t2.matches) {
+    const date = plannedDate(t2, m), day = dayConfig(t2, date);
+    ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(t2, date), "\u30B3\u30FC\u30C8\u756A\u53F7\u304C\u4E0D\u6B63");
+    ensure(Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.time + m.duration <= 1440, "\u4E88\u5B9A\u6642\u523B\u304C\u4E0D\u6B63");
+    if (t2.competitionDays?.length && m.court && m.status !== "bye") {
+      ensure(day, "\u958B\u50AC\u65E5\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      if (m.status === "waiting" && !partialProgress(m)) {
+        ensure(m.time >= day.start && m.time + m.duration <= day.end, "\u8A66\u5408\u304C\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059");
+        ensure(!day.breaks?.some((b) => m.time < b.end && m.time + m.duration > b.start), "\u4F11\u5834\u6642\u9593\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059");
+      }
+    }
+  }
+  const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m));
+  const end = new Map(slots.map((m) => [m.id, m.time + m.duration]));
+  const courts = /* @__PURE__ */ new Map(), players = /* @__PURE__ */ new Map();
+  for (const m of slots) {
+    const local = m.time - offset(t2, m), date = plannedDate(t2, m);
+    ensure(Number.isFinite(local) && local >= 0 && Number.isFinite(m.duration), "\u5B9F\u7E3E\u6642\u523B\u304C\u4E0D\u6B63");
+    const overlaps2 = (x) => m.time < x.time + x.duration && x.time < m.time + m.duration;
+    const cs = courts.get(m.court) || [];
+    ensure(!cs.some(overlaps2), "\u4E88\u5B9A\u306E\u30B3\u30FC\u30C8\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+    cs.push(m);
+    courts.set(m.court, cs);
+    for (const p of possiblePlayers(t2, m.id)) {
+      const ps = players.get(p) || [];
+      ensure(!ps.some((x) => m.time < x.time + x.duration + restFor(t2, p, plannedDate(t2, x)) && x.time < m.time + m.duration + restFor(t2, p, date)), "\u9078\u624B\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5019\u88DC\u306E\u4E88\u5B9A\u307E\u305F\u306F\u4F11\u61A9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+      ps.push(m);
+      players.set(p, ps);
+    }
+    const s2 = t2.stages.find((s3) => s3.id === m.stageId);
+    const deps = [...m.deps, ...t2.matches.filter((x) => x.stageId === s2.source && x.status !== "bye").map((x) => x.id)];
+    for (const id of deps) {
+      const dep = t2.matches.find((x) => x.id === id);
+      ensure(dep, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u8A66\u5408\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
+      if (dep.status !== "bye" && !(dep.status === "completed" && dep.court === 0)) ensure(end.has(id) && end.get(id) <= m.time, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u7D42\u4E86\u524D\u3067\u3059");
+    }
+  }
+  return true;
+}
+var partialProgress = (m) => m.status === "waiting" && (m.startedAt !== void 0 || !!m.rubbers?.some((r) => r.games.length));
+function canEditSchedule(m) {
+  return m.status === "waiting" && !partialProgress(m);
+}
+function scheduleNumberingLocked(t2) {
+  return !!t2.scheduleNumbersLocked || t2.matches.some((m) => m.status !== "bye" && (m.status !== "waiting" || m.startedAt !== void 0 || m.rubbers?.some((r) => r.games.length))) || !!t2.corrections?.length;
+}
+function numberBySchedule(t2) {
+  return atomicMutation(t2, (d) => applyScheduleNumbers(d));
+}
+function applyScheduleNumbers(t2) {
+  ensure(!scheduleNumberingLocked(t2), "\u5927\u4F1A\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  validateSchedule(t2);
+  const counters = /* @__PURE__ */ new Map();
+  const order = scheduleOrder(t2);
+  for (const m of order) {
+    const next = (counters.get(m.eventId) ?? 0) + 1;
+    counters.set(m.eventId, next);
+    m.scheduleOrdinal = next;
+    delete m.displayNumber;
+  }
+  invalidateMatchNumbers(t2);
+}
+function leagueScheduleOrder(t2) {
+  const order = /* @__PURE__ */ new Map();
+  if (scheduleNumberingLocked(t2)) return order;
+  const byStage = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) {
+    const list2 = byStage.get(m.stageId) ?? [];
+    list2.push(m);
+    byStage.set(m.stageId, list2);
+  }
+  const key5 = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+  for (const s2 of t2.stages) {
+    if (s2.kind !== "league" || s2.exchange || s2.excludeClub) continue;
+    const fixtures = byStage.get(s2.id) ?? [];
+    if (fixtures.some((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule || m.queueOrder !== void 0)) continue;
+    const byGroup = /* @__PURE__ */ new Map();
+    for (const m of fixtures) {
+      const list2 = byGroup.get(m.groupId) ?? [];
+      list2.push(m);
+      byGroup.set(m.groupId, list2);
+    }
+    for (const g of s2.groups) {
+      if (g.entries.length < 3) continue;
+      const ms = byGroup.get(g.id) ?? [], n2 = g.entries.length;
+      if (ms.length !== n2 * (n2 - 1) / 2) continue;
+      const pairs = new Map(ms.map((m) => [key5(m.left, m.right), m]));
+      if (pairs.size !== ms.length) continue;
+      const entries = [...g.entries];
+      if (entries.length % 2) entries.push("");
+      const wheel = [...entries.filter((_2, i) => i % 2 === 0), ...entries.filter((_2, i) => i % 2 === 1).reverse()];
+      const rounds = [];
+      for (let round = 0; round < wheel.length - 1; round++) {
+        const current = { bye: -1, matches: [] };
+        for (let i = 0; i < wheel.length / 2; i++) {
+          const a = wheel[i], b = wheel[wheel.length - 1 - i];
+          if (a && b) {
+            const m = pairs.get(key5(a, b));
+            if (m) current.matches.push(m);
+          } else current.bye = g.entries.indexOf(a || b);
+        }
+        rounds.push(current);
+        wheel.splice(1, 0, wheel.pop());
+      }
+      if (n2 % 2) rounds.sort((a, b) => b.bye - a.bye);
+      const sequence = rounds.flatMap((r) => r.matches);
+      if (sequence.length !== ms.length || new Set(sequence.map((m) => m.id)).size !== ms.length) continue;
+      const ranks = ms.map((m) => m.number).sort((a, b) => a - b);
+      sequence.forEach((m, i) => order.set(m.id, ranks[i]));
+    }
+  }
+  return order;
+}
+function replan(t2, start, duration, gap, mode, rest, now = Date.now(), numbering = false) {
+  ensure(Number.isInteger(start) && start >= 0 && start < 1440 && Number.isInteger(duration) && duration > 0 && duration <= 600 && Number.isInteger(gap) && gap >= 0 && gap <= 120 && Number.isInteger(rest) && rest >= 0 && rest <= 120 && ["fixed", "flow"].includes(mode), "\u4E88\u5B9A\u6761\u4EF6\u304C\u4E0D\u6B63");
+  const copy2 = structuredClone(t2);
+  copy2.restMinutes = rest;
+  copy2.scheduleMode = mode;
+  const today = localDay(now);
+  for (const d of copy2.competitionDays ?? []) for (const r of d.ranges) ensure(!rangeProblems(copy2, r), rangeProblems(copy2, r));
+  if (copy2.competitionDays) for (const m of copy2.matches) {
+    if (m.status === "bye") continue;
+    const date = plannedDate(copy2, m);
+    ensure(date, "\u958B\u50AC\u65E5\u304C\u672A\u6307\u5B9A\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u3059");
+    m.scheduledDate = date;
+  }
+  ensure(!copy2.matches.some((m) => ["called", "playing"].includes(m.status) && !m.court), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059");
+  const placed = copy2.matches.filter((m) => (m.status !== "waiting" || (partialProgress(m) || m.manualSchedule)) && m.status !== "bye" && m.court > 0).map((m) => absolute(copy2, m, now));
+  const ready = new Set(copy2.matches.filter((m) => m.status !== "waiting" || partialProgress(m) || m.manualSchedule && m.court > 0).map((m) => m.id));
+  copy2.matches.filter((m) => m.status === "bye").forEach((m) => ready.add(m.id));
+  const playerMap = new Map(copy2.matches.map((m) => [m.id, new Set(possiblePlayers(copy2, m.id))]));
+  const actualNow = copy2.matches.some((x) => dayMinute(copy2, x.startedAt, today) !== void 0) ? dayMinute(copy2, now, today) : void 0;
+  const unavailable = new Map(copy2.stages.filter((s2) => s2.exchange).map((s2) => [s2.id, new Set(s2.exchange.inactive)]));
+  const pending = copy2.matches.filter((m) => m.status === "waiting" && !partialProgress(m) && !(m.manualSchedule && m.court > 0) && ![m.left, m.right].some((id) => unavailable.get(m.stageId)?.has(id)));
+  const leagueOrder = leagueScheduleOrder(copy2);
+  const rank = (m) => m.queueOrder ?? leagueOrder.get(m.id) ?? m.number;
+  const weights = new Map(copy2.events.map((e) => [e.id, e.schedulePriority ?? e.entries.length]));
+  const assigned = /* @__PURE__ */ new Map();
+  const priority = (m) => (assigned.get(m.eventId) || 0) / Math.max(1, weights.get(m.eventId) || 1);
+  const stages = new Map(copy2.stages.map((s2) => [s2.id, s2]));
+  const remaining = /* @__PURE__ */ new Map();
+  for (const m of pending) remaining.set(m.stageId, (remaining.get(m.stageId) || 0) + 1);
+  for (const m of pending) m.court = 0;
+  const byCourt = /* @__PURE__ */ new Map(), byPlayer = /* @__PURE__ */ new Map();
+  const indexPlaced = (m) => {
+    const cs = byCourt.get(m.court) || [];
+    cs.push(m);
+    byCourt.set(m.court, cs);
+    for (const p of playerMap.get(m.id)) {
+      const ps = byPlayer.get(p) || [];
+      ps.push(m);
+      byPlayer.set(p, ps);
+    }
+  };
+  placed.forEach(indexPlaced);
+  while (pending.length) {
+    let index = -1;
+    for (const [i, m2] of pending.entries()) {
+      const stage2 = stages.get(m2.stageId);
+      if (!m2.deps.every((id) => ready.has(id)) || stage2.source && remaining.get(stage2.source)) continue;
+      const best = pending[index];
+      if (!best || priority(m2) < priority(best) || priority(m2) === priority(best) && ((weights.get(m2.eventId) || 0) > (weights.get(best.eventId) || 0) || m2.eventId === best.eventId && rank(m2) < rank(best))) index = i;
+    }
+    ensure(index >= 0, "\u4E88\u5B9A\u306E\u4F9D\u5B58\u95A2\u4FC2\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093");
+    const m = pending.splice(index, 1)[0], stage = copy2.stages.find((s2) => s2.id === m.stageId);
+    const deps = [...m.deps, ...copy2.matches.filter((x) => x.stageId === stage.source).map((x) => x.id)];
+    const date = plannedDate(copy2, m), day = dayConfig(copy2, date), base = offset(copy2, m), open = (day?.start ?? start) + base;
+    const earliest = Math.ceil(Math.max(open, date === today && actualNow !== void 0 ? base + actualNow : open, ...deps.map((id) => {
+      const n2 = copy2.matches.find((m2) => m2.id === id);
+      if (copy2.competitionDays && n2.status !== "bye") ensure(plannedDate(copy2, n2) <= date, "\u4F9D\u5B58\u5143\u3088\u308A\u524D\u306E\u958B\u50AC\u65E5\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+      if (n2.status === "bye" || n2.status === "completed" && n2.court === 0) return open;
+      const slot = placed.find((p) => p.id === id);
+      ensure(slot, "\u4E88\u9078\u30FB\u52DD\u3061\u4E0A\u304C\u308A\u5143\u306E\u4E88\u5B9A\u304C\u672A\u5272\u5F53\u3067\u3059");
+      return slot.time + slot.duration;
+    })));
+    assigned.set(m.eventId, (assigned.get(m.eventId) || 0) + 1);
+    const ps = playerMap.get(m.id);
+    let bestTime = Infinity, bestCourt = 0;
+    for (let court = 1; court <= calendarCourts(copy2, date); court++) {
+      const blocked = (day?.breaks ?? []).map((b) => ({ start: base + b.start, end: base + b.end }));
+      for (const x of byCourt.get(court) || []) blocked.push({ start: x.time - gap, end: x.time + x.duration + gap });
+      for (const p of ps) for (const x of byPlayer.get(p) || []) blocked.push({ start: x.time - restFor(copy2, p, date), end: x.time + x.duration + restFor(copy2, p, plannedDate(copy2, x)) });
+      blocked.sort((a, b) => a.start - b.start || a.end - b.end);
+      let at = earliest;
+      for (const x of blocked) {
+        if (at + duration <= x.start) break;
+        if (at < x.end && x.start < at + duration) at = Math.ceil(x.end);
+      }
+      if (at < bestTime) {
+        bestTime = at;
+        bestCourt = court;
+      }
+    }
+    ensure(bestTime + duration <= base + (day?.end ?? 1440), (date || "") + " \u5F53\u65E5\u4E2D\u306B\u914D\u7F6E\u3067\u304D\u307E\u305B\u3093");
+    m.court = bestCourt;
+    m.time = bestTime - base;
+    m.duration = duration;
+    const position = { ...m, time: bestTime };
+    placed.push(position);
+    indexPlaced(position);
+    ready.add(m.id);
+    remaining.set(m.stageId, remaining.get(m.stageId) - 1);
+  }
+  validateSchedule(copy2);
+  if (numbering && !scheduleNumberingLocked(copy2)) {
+    applyScheduleNumbers(copy2);
+    validate(copy2);
+  }
+  Object.assign(t2, copy2);
+}
+function editSchedule(t2, id, patch) {
+  const copy2 = structuredClone(t2), m = copy2.matches.find((m2) => m2.id === id);
+  ensure(m, "\u8A66\u5408\u306A\u3057");
+  ensure(canEditSchedule(m), "\u672A\u958B\u59CB\u30FB\u5185\u8A33\u672A\u5165\u529B\u8A66\u5408\u3060\u3051\u4E88\u5B9A\u5909\u66F4\u3067\u304D\u307E\u3059");
+  ensure(patch && typeof patch === "object" && !Array.isArray(patch) && Object.getPrototypeOf(patch) === Object.prototype && Reflect.ownKeys(patch).length > 0 && Reflect.ownKeys(patch).every((k) => typeof k === "string" && ["court", "time", "duration", "number", "displayNumber", "queueOrder"].includes(k)), "\u4E88\u5B9A\u5909\u66F4\u9805\u76EE\u304C\u4E0D\u6B63");
+  const originalNumber = m.number, originalLabel = m.displayNumber;
+  ensure(!copy2.scheduleNumbersLocked || (!Object.hasOwn(patch, "number") || patch.number === originalNumber) && (!Object.hasOwn(patch, "displayNumber") || patch.displayNumber === originalLabel), "\u9032\u884C\u958B\u59CB\u5F8C\u306F\u8A66\u5408\u756A\u53F7\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  Object.assign(m, patch);
+  if (copy2.stages.some((s2) => s2.id === m.stageId && s2.exchange)) m.manualSchedule = !!(m.court || m.queueOrder);
+  if (Object.prototype.hasOwnProperty.call(patch, "number") && !Object.prototype.hasOwnProperty.call(patch, "displayNumber") && (originalLabel === void 0 || originalLabel.trim() === String(originalNumber))) m.displayNumber = String(m.number);
+  if (m.displayNumber !== void 0) ensure(typeof m.displayNumber === "string", "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
+  if (typeof m.displayNumber === "string") m.displayNumber = m.displayNumber.trim();
+  ensure(Number.isInteger(m.court) && m.court >= 0 && m.court <= calendarCourts(copy2, plannedDate(copy2, m)) && Number.isInteger(m.time) && m.time >= 0 && m.time < 1440 && Number.isInteger(m.duration) && m.duration > 0 && m.duration <= 1440 && m.time + m.duration <= 1440, "\u30B3\u30FC\u30C8\u30FB\u6642\u9593\u304C\u4E0D\u6B63");
+  ensure(copy2.matches.every((x) => Number.isSafeInteger(x.number) && x.number > 0), "\u8A66\u5408\u756A\u53F7\u306F1\u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(new Set(copy2.matches.map((m2) => m2.number)).size === copy2.matches.length, "\u8A66\u5408\u756A\u53F7\u91CD\u8907");
+  ensure(copy2.matches.every((x) => x.displayNumber === void 0 || typeof x.displayNumber === "string" && x.displayNumber.trim().length > 0 && x.displayNumber.length <= 48 && !/[\u0000-\u001f]/.test(x.displayNumber)), "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u4E0D\u6B63");
+  ensure(new Set(copy2.matches.map((x) => x.displayNumber?.trim() || String(x.number))).size === copy2.matches.length, "\u8868\u793A\u8A66\u5408\u756A\u53F7\u304C\u91CD\u8907");
+  validateSchedule(copy2);
+  Object.assign(t2, copy2);
+}
+function candidates(t2, now = Date.now(), allowEarly = false) {
+  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p])), events2 = new Map(t2.events.map((e) => [e.id, e])), matches = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), memo = /* @__PURE__ */ new Map();
+  const players = (m, seen = /* @__PURE__ */ new Set()) => {
+    const cached = memo.get(m.id);
+    if (cached) return cached;
+    ensure(!seen.has(m.id), "\u4F9D\u5B58\u5FAA\u74B0");
+    seen.add(m.id);
+    const side = (id, dep) => id ? entries.get(id)?.players || [] : dep && matches.has(dep) ? players(matches.get(dep), new Set(seen)) : [];
+    const result2 = [.../* @__PURE__ */ new Set([...side(m.left, feeder(m, 0)), ...side(m.right, feeder(m, 1))])];
+    memo.set(m.id, result2);
+    return result2;
+  };
+  const today = localDay(now);
+  const workload = /* @__PURE__ */ new Map();
+  const busy2 = /* @__PURE__ */ new Set(), occupied = /* @__PURE__ */ new Set(), courtLast = /* @__PURE__ */ new Map(), last2 = /* @__PURE__ */ new Map(), stageDone = new Map(t2.stages.map((s2) => [s2.id, true]));
+  for (const m of t2.matches) {
+    if (["completed", "called", "playing"].includes(m.status)) players(m).forEach((p) => workload.set(p, (workload.get(p) || 0) + 1));
+    if (!finished(m)) stageDone.set(m.stageId, false);
+    if (["called", "playing"].includes(m.status)) {
+      occupied.add(m.court);
+      players(m).forEach((p) => busy2.add(p));
+    }
+    if (m.status === "completed" && m.finishedAt !== void 0 && Number.isSafeInteger(m.finishedAt) && actualEndAllowed(t2, m, today)) {
+      if (dayMinute(t2, m.finishedAt, today) !== void 0) courtLast.set(m.court, Math.max(courtLast.get(m.court) || 0, m.finishedAt));
+      if (m.startedAt === void 0 || !actualDateAllowed(t2, m.startedAt, today) || m.finishedAt >= m.startedAt) for (const p of players(m)) last2.set(p, Math.max(last2.get(p) || 0, m.finishedAt));
+    }
+  }
+  const day = dayConfig(t2, today);
+  const validClock = Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, today) : today === t2.date), minute2 = validClock ? new Date(now).getHours() * 60 + new Date(now).getMinutes() : void 0, free = Array.from({ length: calendarCourts(t2, today) }, (_2, i) => i + 1).filter((c) => !occupied.has(c)), safeFree = free.some((c) => (courtLast.get(c) || 0) <= now), fixed2 = t2.scheduleMode === "fixed";
+  return t2.matches.filter((m) => {
+    const stage = stages.get(m.stageId);
+    return m.status === "waiting" && m.left && m.right && m.deps.every((id) => matches.has(id) && finished(matches.get(id))) && stage && (!stage.source || stageDone.get(stage.source));
+  }).sort((a, b) => {
+    const exchangeA = stages.get(a.stageId)?.exchange, exchangeB = stages.get(b.stageId)?.exchange;
+    if (!!exchangeA !== !!exchangeB) return Number(!!exchangeB) - Number(!!exchangeA);
+    if (exchangeA && exchangeB) {
+      const explicit = (m) => !!m.manualSchedule || !!m.queueOrder;
+      const manual = Number(explicit(b)) - Number(explicit(a));
+      if (manual) return manual;
+      if (explicit(a) && explicit(b)) return (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
+      const load = (m) => players(m).map((p) => workload.get(p) || 0);
+      const aLoad = load(a), bLoad = load(b);
+      const readySince = (m) => Math.max(...[m.left, m.right].flatMap((id) => {
+        const entry = entries.get(id);
+        return entry.players.map((p) => last2.get(p) || entry.joinedAt || stages.get(m.stageId).exchange.created);
+      }));
+      const fairness = Math.max(...aLoad) - Math.max(...bLoad) || aLoad.reduce((n2, x) => n2 + x, 0) - bLoad.reduce((n2, x) => n2 + x, 0) || readySince(a) - readySince(b);
+      if (fairness) return fairness;
+    }
+    return a.time - b.time || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number);
+  }).map((m) => {
+    const ps = players(m), lastPlayed = Math.max(0, ...ps.map((p) => last2.get(p) || 0)), assigned = m.court > 0, reason2 = stages.get(m.stageId)?.exchange?.inactive.some((id) => id === m.left || id === m.right) ? "\u53C2\u52A0\u8005\u304C\u96E2\u8131\u6E08\u307F" : events2.get(m.eventId)?.type === "team" && !m.rubbers ? "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u3092\u5148\u306B\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044" : !validClock || plannedDate(t2, m) !== today ? "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044" : day && minute2 !== void 0 && (minute2 < day.start || minute2 + m.duration > day.end || day.breaks?.some((b) => minute2 < b.end && minute2 + m.duration > b.start)) ? "\u958B\u50AC\u65E5\u306E\u5229\u7528\u6642\u9593\u5916\u3067\u3059" : ps.some((p) => busy2.has(p)) ? "\u9078\u624B\u304C\u8A66\u5408\u4E2D" : lastPlayed > now ? "\u9078\u624B\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : ps.some((p) => last2.has(p) && now - last2.get(p) < restFor(t2, p, today) * 6e4) ? "\u4F11\u61A9\u4E0D\u8DB3" : stages.get(m.stageId)?.exchange?.end && minute2 !== void 0 && minute2 + m.duration > stages.get(m.stageId).exchange.end ? "\u7D42\u4E86\u4E88\u5B9A\u307E\u3067\u306B\u53CE\u307E\u308A\u307E\u305B\u3093" : fixed2 && (!Number.isInteger(m.court) || m.court < 1 || m.court > calendarCourts(t2, today)) ? "\u30B3\u30FC\u30C8\u304C\u672A\u5272\u5F53\u3067\u3059" : (fixed2 || assigned) && occupied.has(m.court) ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : (fixed2 || assigned) && (courtLast.get(m.court) || 0) > now ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !fixed2 && free.length === 0 ? "\u30B3\u30FC\u30C8\u304C\u4F7F\u7528\u4E2D\u3067\u3059" : !fixed2 && !safeFree ? "\u30B3\u30FC\u30C8\u306E\u5B9F\u7D42\u4E86\u6642\u523B\u3088\u308A\u7AEF\u672B\u6642\u8A08\u304C\u524D\u3067\u3059" : !allowEarly && fixed2 && minute2 !== void 0 && m.time > minute2 ? "\u958B\u59CB\u4E88\u5B9A\u524D" : "";
+    const court = reason2 ? void 0 : assigned ? m.court : free.find((c) => (courtLast.get(c) || 0) <= now);
+    return { id: m.id, number: m.number, reason: reason2, court };
+  });
+}
+function callNext(t2, now = Date.now()) {
+  ensure(Number.isSafeInteger(now) && now >= 0 && (t2.competitionDays ? !!dayConfig(t2, localDay(now)) : localDay(now) === t2.date), "\u5927\u4F1A\u958B\u50AC\u65E5\u3068\u547C\u51FA\u65E5\u6642\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  return atomicMutation(t2, (d) => {
+    const free = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).filter((c) => !d.matches.some((m) => m.court === c && ["called", "playing"].includes(m.status)));
+    const matches = new Map(d.matches.map((m) => [m.id, m]));
+    const players = (m) => possiblePlayers(d, m.id);
+    const busy2 = new Set(d.matches.filter((m) => ["called", "playing"].includes(m.status)).flatMap(players));
+    for (const c of candidates(d, now)) {
+      if (c.reason) continue;
+      const m = matches.get(c.id);
+      const ps = players(m);
+      if (ps.some((p) => busy2.has(p))) continue;
+      const safeCourt = (court2) => !d.matches.some((x) => x.id !== m.id && x.court === court2 && x.status === "completed" && x.finishedAt !== void 0 && Number.isFinite(x.finishedAt) && dayMinute(d, x.finishedAt, localDay(now)) !== void 0 && x.finishedAt > now);
+      const court = d.scheduleMode === "fixed" || m.court > 0 ? free.find((n2) => n2 === m.court && safeCourt(n2)) : free.find(safeCourt);
+      if (!court) continue;
+      m.court = court;
+      if (d.competitionDays) m.scheduledDate = localDay(now);
+      m.status = "called";
+      ps.forEach((p) => busy2.add(p));
+      free.splice(free.indexOf(court), 1);
+      if (!free.length) break;
+    }
+  });
+}
+function callSelected(t2, id, now = Date.now()) {
+  return atomicMutation(t2, (d) => {
+    const item = candidates(d, now, true).find((c) => c.id === id);
+    ensure(item, "\u672A\u78BA\u5B9A\u307E\u305F\u306F\u547C\u51FA\u3067\u304D\u306A\u3044\u8A66\u5408\u3067\u3059");
+    ensure(!item.reason, item.reason);
+    const match = d.matches.find((m) => m.id === id);
+    if (!match.court) {
+      const court = Array.from({ length: calendarCourts(d, localDay(now)) }, (_2, i) => i + 1).find((c) => !d.matches.some((m) => m.court === c && (["called", "playing"].includes(m.status) || m.status === "completed" && m.finishedAt !== void 0 && dayMinute(d, m.finishedAt, localDay(now)) !== void 0 && m.finishedAt > now)));
+      ensure(court, "\u4F7F\u7528\u53EF\u80FD\u306A\u30B3\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+      match.court = court;
+    }
+    if (d.competitionDays) match.scheduledDate = localDay(now);
+    match.status = "called";
+  });
+}
+
+// src/rank-draw.ts
+function rankPositions(size) {
+  let order = [1, 2];
+  while (order.length < size) {
+    const complement = 2 * order.length + 1;
+    order = order.flatMap((rank, i) => i % 2 ? [complement - rank, rank] : [rank, complement - rank]);
+  }
+  return order;
+}
+function rankOrder(entries, random = Math.random, useRanks = true) {
+  const seats = Array(entries.length).fill(void 0);
+  const seen = /* @__PURE__ */ new Set(), ranks = /* @__PURE__ */ new Set();
+  for (const e of entries) {
+    if (e.seed) {
+      ensure(Number.isSafeInteger(e.seed) && e.seed >= 1 && e.seed <= entries.length && !seen.has(e.seed), "\u30B7\u30FC\u30C9\u756A\u53F7\u306E\u91CD\u8907\u307E\u305F\u306F\u7BC4\u56F2\u5916\u3067\u3059");
+      seen.add(e.seed);
+      seats[e.seed - 1] = e;
+    }
+    if (useRanks && e.rank !== void 0) {
+      ensure(Number.isSafeInteger(e.rank) && e.rank >= 1 && e.rank <= entries.length, "\u30E9\u30F3\u30AF\u306F\u53C2\u52A0\u4EBA\u6570\u4EE5\u5185\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(!ranks.has(e.rank), "\u30E9\u30F3\u30AF\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059: " + e.rank);
+      ranks.add(e.rank);
+    }
+  }
+  const remaining = entries.filter((e) => !e.seed);
+  const ranked2 = useRanks ? remaining.filter((e) => e.rank !== void 0).sort((a, b) => a.rank - b.rank) : [];
+  const deferred = [];
+  for (const e of ranked2) {
+    if (seats[e.rank - 1]) deferred.push(e);
+    else seats[e.rank - 1] = e;
+  }
+  for (const e of deferred) seats[seats.findIndex((x) => !x)] = e;
+  const randomPool = remaining.filter((e) => !useRanks || e.rank === void 0);
+  for (let i = randomPool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [randomPool[i], randomPool[j]] = [randomPool[j], randomPool[i]];
+  }
+  let next = 0;
+  return seats.map((e) => e ?? randomPool[next++]);
+}
+
+// src/engine.ts
+function addEvent(t2, name6, type, base = 21, wins = 2, deuce = true, cap = 30) {
+  ensure(name6.trim(), "\u7A2E\u76EE\u540D\u304C\u5FC5\u8981\u3067\u3059");
+  const e = { id: uid(), name: name6, type, rule: { base, wins, deuce, cap: deuce ? cap : base }, entries: [] };
+  t2.events.push(e);
+  return e;
+}
+function addEntry(t2, eid2, name6, club, players, seed = 0) {
+  const e = eventOf(t2, eid2);
+  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u53C2\u52A0\u8005\u8FFD\u52A0\u306F\u3067\u304D\u307E\u305B\u3093");
+  ensure(!e.entries.some((p2) => p2.players.length === players.length && p2.players.every((id) => players.includes(id))), "\u540C\u3058\u9078\u624B\u69CB\u6210\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
+  assertEntryEligibility(t2, e, players, name6);
+  const p = { id: uid(), name: name6, club, players, seed };
+  e.entries.push(p);
+  return p;
+}
+var shuffle = (a) => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function ordered(entries, mode) {
+  return mode === "manual" ? [...entries] : mode === "seed" ? [...entries.filter((e) => e.seed > 0).sort((a, b) => a.seed - b.seed), ...shuffle(entries.filter((e) => !e.seed))] : shuffle(entries);
+}
+function newMatch(t2, s2, gid, left, right, round = 1, deps = []) {
+  ensure(t2.matches.length < 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
+  const m = { id: uid(), eventId: s2.eventId, stageId: s2.id, groupId: gid, number: (t2.matches.at(-1)?.number || 0) + 1, round, left, right, deps, games: [], winner: "", status: "waiting", court: 0, time: 0, duration: 20 };
+  t2.matches.push(m);
+  return m;
+}
+function drawInto(t2, eid2, kind, count2 = 1, mode = "seed", entries, source, name6, excludeClub = false) {
+  ensure(!excludeClub || kind === "league" && eventOf(t2, eid2).type !== "team", "\u540C\u30C1\u30FC\u30E0\u9664\u5916\u306F\u500B\u4EBA\u30EA\u30FC\u30B0\u304C\u5BFE\u8C61\u3067\u3059");
+  ensure(["league", "bracket"].includes(kind), "\u7D44\u5408\u305B\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  ensure(["manual", "seed", "random", "rank"].includes(mode), "\u632F\u308A\u5206\u3051\u65B9\u6CD5\u304C\u4E0D\u6B63\u3067\u3059");
+  const e = eventOf(t2, eid2);
+  const pool3 = entries ? entries.map((id) => {
+    const p = e.entries.find((p2) => p2.id === id);
+    ensure(p, "\u53C2\u52A0\u8005\u4E0D\u660E");
+    return p;
+  }) : e.entries;
+  ensure(pool3.length >= 2 && pool3.length <= 512, "\u7D44\u5408\u305B\u306F2\u301C512\u7D44\u3067\u3059");
+  ensure(new Set(pool3.map((p) => p.id)).size === pool3.length, "\u53C2\u52A0ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  ensure(pool3.every((p) => !p.players.some((id) => id.startsWith("TEAM-PENDING-"))), "\u56E3\u4F53\u30E1\u30F3\u30D0\u30FC\u3092\u767B\u9332\u3057\u3066\u304B\u3089\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
+  const players = pool3.flatMap((p) => p.players);
+  assertEntryEligibility(t2, e, players);
+  ensure(new Set(players).size === players.length, "\u540C\u4E00\u9078\u624B\u304C\u8907\u6570\u306E\u53C2\u52A0\u67A0\u306B\u3044\u307E\u3059");
+  ensure(!t2.stages.some((s3) => s3.eventId === eid2 && !source), "\u521D\u671F\u7D44\u5408\u305B\u306F\u4F5C\u6210\u6E08\u307F\u3067\u3059");
+  ensure(Number.isInteger(count2) && count2 >= 1 && count2 <= Math.floor(pool3.length / 2), "\u5404\u30EA\u30FC\u30B02\u7D44\u4EE5\u4E0A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (source) ensure(t2.stages.some((s3) => s3.id === source && s3.eventId === eid2), "\u9032\u51FA\u5143\u30B9\u30C6\u30FC\u30B8\u304C\u4E0D\u6B63\u3067\u3059");
+  if (name6 !== void 0) ensure(typeof name6 === "string" && name6.trim() && name6.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
+  let planned = 0;
+  if (kind === "league" && !excludeClub) {
+    const q = Math.floor(pool3.length / count2), r = pool3.length % count2;
+    planned = r * (q + 1) * q / 2 + (count2 - r) * q * (q - 1) / 2;
+  } else if (kind === "bracket") {
+    for (let i = 0; i < count2; i++) {
+      const n2 = Math.floor(pool3.length / count2) + (i < pool3.length % count2 ? 1 : 0);
+      planned += n2 - 1;
+    }
+  }
+  ensure(t2.matches.length + planned <= 5e4, "\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059\u3002\u30EA\u30FC\u30B0\u3092\u5206\u5272\u3057\u3066\u304F\u3060\u3055\u3044");
+  const s2 = { id: uid(), eventId: eid2, kind, name: name6 || (source ? "\u6C7A\u52DD" : "\u4E88\u9078"), source, groups: [], ...excludeClub ? { excludeClub: true } : {} };
+  t2.stages.push(s2);
+  t2.matches.sort((a, b) => a.number - b.number);
+  const ps = kind === "bracket" && !source && ["rank", "seed"].includes(mode) ? rankOrder(pool3, Math.random, mode === "rank") : ordered(pool3, mode === "rank" ? "seed" : mode);
+  if (kind === "league") {
+    s2.groups = Array.from({ length: count2 }, (_2, i) => ({ id: uid(), name: `${s2.name} ${i + 1}\u7D44`, entries: [] }));
+    ps.forEach((p, i) => {
+      const row = Math.floor(i / count2), col = i % count2;
+      s2.groups[row % 2 ? count2 - 1 - col : col].entries.push(p.id);
+    });
+    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
+  } else {
+    s2.groups = Array.from({ length: count2 }, (_2, i) => ({ id: uid(), name: count2 === 1 ? s2.name : s2.name + " " + (i + 1) + "\u7D44", entries: [] }));
+    ps.forEach((p, i) => s2.groups[i % count2].entries.push(p.id));
+    for (const g of s2.groups) {
+      let size = 2;
+      while (size < g.entries.length) size *= 2;
+      const slots = rankPositions(size).map((n2) => g.entries[n2 - 1] || "");
+      buildBracketGroup(t2, s2, g, slots);
+    }
+    propagate(t2, s2.id);
+    numberBracket(t2, s2.id);
+    if (mode === "rank") s2.rankDraw = true;
+  }
+  return s2;
+}
+function commitDraws(t2, draft) {
+  const stages = new Set(t2.stages.map((s2) => s2.id)), matches = new Map(t2.matches.map((m) => [m.id, m]));
+  t2.stages.push(...draft.stages.filter((s2) => !stages.has(s2.id)));
+  t2.matches = draft.matches.map((m) => matches.get(m.id) || m);
+}
+function draw(t2, eid2, kind, count2 = 1, mode = "seed", entries, source, name6, excludeClub = false) {
+  validate(t2);
+  assertNoPendingPairs(eventOf(t2, eid2));
+  const draft = structuredClone(t2), stage = drawInto(draft, eid2, kind, count2, mode, entries, source, name6, excludeClub);
+  validate(draft);
+  commitDraws(t2, draft);
+  return t2.stages.find((s2) => s2.id === stage.id);
+}
+function numberBracket(t2, sid2) {
+  const matches = t2.matches.filter((m) => m.stageId === sid2).sort((a, b) => a.round - b.round || a.number - b.number);
+  let number = 0;
+  for (const m of matches) {
+    if (m.status === "bye") delete m.bracketNo;
+    else m.bracketNo = ++number;
+  }
+}
+function buildBracketGroup(t2, s2, g, slots) {
+  const old = t2.matches.filter((m) => m.groupId === g.id);
+  const byNode = new Map(old.map((m) => [m.node, m]));
+  const active = /* @__PURE__ */ new Map();
+  const make = [];
+  for (const [i, id] of slots.entries()) if (id) active.set(slots.length + i, { player: id });
+  for (let lane = slots.length / 2, round = 1; lane >= 1; lane /= 2, round++) {
+    for (let node = lane; node < lane * 2; node++) {
+      const a = active.get(node * 2), b = active.get(node * 2 + 1);
+      if (!a || !b) {
+        if (a || b) active.set(node, a || b);
+        continue;
+      }
+      const id = byNode.get(node)?.id ?? uid();
+      make.push({ node, round, left: a.player ?? "", right: b.player ?? "", feeds: [a.match ?? "", b.match ?? ""], id });
+      active.set(node, { match: id });
+    }
+  }
+  const newNodes = new Set(make.map((m) => m.node));
+  ensure(!old.some((m) => (m.court || m.displayNumber) && !newNodes.has(m.node)), "\u5272\u5F53\u6E08\u307F\u30FB\u63A1\u756A\u6E08\u307F\u306E\u67A0\u3092\u89E3\u9664\u3057\u3066\u304B\u3089\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044");
+  let last2 = t2.matches.reduce((max3, m) => Math.max(max3, m.number), 0);
+  t2.matches = t2.matches.filter((m) => m.groupId !== g.id);
+  for (const n2 of make) {
+    const m = byNode.get(n2.node);
+    const existing = m ? { ...m } : void 0;
+    if (existing) delete existing.rubbers;
+    t2.matches.push({
+      ...existing,
+      id: n2.id,
+      eventId: s2.eventId,
+      stageId: s2.id,
+      groupId: g.id,
+      number: m?.number ?? ++last2,
+      round: n2.round,
+      node: n2.node,
+      left: n2.left,
+      right: n2.right,
+      feeds: n2.feeds,
+      deps: n2.feeds.filter(Boolean),
+      games: [],
+      winner: "",
+      status: "waiting",
+      court: m?.court ?? 0,
+      time: m?.time ?? 0,
+      duration: m?.duration ?? 20
+    });
+  }
+  g.slots = [...slots];
+}
+function propagate(t2, sid2) {
+  const matches = t2.matches.filter((m) => m.stageId === sid2);
+  const byId = new Map(matches.map((m) => [m.id, m]));
+  for (const m of matches.sort((a, b) => a.round - b.round)) {
+    for (const side of [0, 1]) {
+      const id = feeder(m, side);
+      if (id) {
+        const d = byId.get(id);
+        m[side === 0 ? "left" : "right"] = finished(d) ? d.winner : "";
+      }
+    }
+    if (!m.feeds && (!m.deps.length || m.deps.every((id) => finished(byId.get(id)))) && !!m.left !== !!m.right) {
+      m.status = "bye";
+      m.winner = m.left || m.right;
+    }
+  }
+}
+function descendants(t2, id) {
+  const out = [];
+  const todo = [id];
+  while (todo.length) {
+    const at = todo.shift();
+    for (const m of t2.matches.filter((m2) => m2.deps.includes(at))) {
+      out.push(m);
+      todo.push(m.id);
+    }
+  }
+  return out;
+}
+function guardCorrection(t2, m, updateFinals = false) {
+  ensure(!descendants(t2, m.id).some((n2) => finished(n2) || protectedFixture(n2)), "\u52DD\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5F8C\u7D9A\u8A66\u5408\u3092\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u53D6\u6D88\u3057\u3066\u304B\u3089\u3001\u5143\u306E\u8A66\u5408\u3092\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (!updateFinals) ensure(!t2.stages.some((s2) => s2.source === m.stageId), "\u6C7A\u52DD\u4F5C\u6210\u5F8C\u306E\u4E88\u9078\u8A02\u6B63\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+}
+function updateQualifications(t2, sourceId) {
+  const source = t2.stages.find((s2) => s2.id === sourceId);
+  const stages = t2.stages.filter((s2) => s2.source === sourceId);
+  let changed = false;
+  for (const stage of stages) {
+    const rule2 = stage.qualification;
+    ensure(rule2, "\u65E7\u7248\u306E\u6C7A\u52DD\u306F\u9032\u51FA\u6761\u4EF6\u3092\u518D\u8A08\u7B97\u3067\u304D\u307E\u305B\u3093\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+    const next = "slots" in rule2 ? rule2.slots.map((slot) => resolveFinalSlot(t2, slot)) : qualifiedGroups(t2, source).flatMap((rows, i) => {
+      if (rule2.place !== void 0) {
+        ensure(!rows.some((r) => r.tied), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+        return rows.filter((r) => r.rank === rule2.place).map((r) => r.id);
+      }
+      const count2 = rule2.counts[i];
+      ensure(!(rows[count2] && rows[count2 - 1].rank === rows[count2].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u9806\u4F4D\u3092\u88C1\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      return rows.slice(0, count2).map((r) => r.id);
+    });
+    ensure(next.length === rule2.previous.length && next.every((id) => !!id) && new Set(next).size === next.length, "\u8A02\u6B63\u5F8C\u306E\u9032\u51FA\u8005\u306B\u6B20\u843D\u3084\u91CD\u8907\u304C\u3042\u308A\u307E\u3059\u3002\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u67A0\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (next.every((id, i) => id === rule2.previous[i])) continue;
+    const matches = t2.matches.filter((n2) => n2.stageId === stage.id);
+    ensure(!stage.locked && !t2.stages.some((s2) => s2.source === stage.id) && matches.every((n2) => !protectedFixture(n2)), "\u6C7A\u52DD\u9032\u51FA\u8005\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u6C7A\u52DD\u5074\u304B\u3089\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u308A\u6D88\u3057\u3066\u304B\u3089\u8A02\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
+    changed = true;
+    const mapping = new Map(rule2.previous.map((id, i) => [id, next[i]]));
+    const replace = (id) => mapping.get(id) ?? id;
+    for (const g of stage.groups) {
+      g.entries = g.entries.map(replace);
+      if (g.slots) g.slots = g.slots.map(replace);
+    }
+    for (const m of matches) {
+      const left = replace(m.left), right = replace(m.right);
+      if (left !== m.left || right !== m.right) delete m.rubbers;
+      m.left = left;
+      m.right = right;
+      m.winner = replace(m.winner);
+    }
+    rule2.previous = next;
+  }
+  if (changed && t2.matches.some((m) => m.court > 0)) validateSchedule(t2);
+}
+function scoreInto(t2, id, games2, walkover = "") {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && m.left && m.right, "\u5BFE\u6226\u8005\u304C\u672A\u78BA\u5B9A\u3067\u3059");
+  ensure(walkover || eventOf(t2, m.eventId).type !== "team", "\u56E3\u4F53\u6226\u306F\u30AA\u30FC\u30C0\u30FC\u5185\u8A33\u304B\u3089\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const win = walkover ? (ensure([m.left, m.right].includes(walkover), "\u4E0D\u6226\u52DD\u8005\u304C\u4E0D\u6B63"), walkover) : m[result(games2, eventOf(t2, m.eventId).rule)];
+  const changed = m.status !== "completed" || m.winner !== win;
+  if (changed) {
+    guardCorrection(t2, m, true);
+    for (const d of descendants(t2, m.id)) delete d.rubbers;
+  }
+  delete m.decision;
+  delete m.termination;
+  delete m.retirementGames;
+  m.draw = false;
+  m.walkover = !!walkover;
+  m.finishedAt = m.status === "completed" && m.finishedAt !== void 0 ? m.finishedAt : Date.now();
+  if (walkover) m.rubbers = void 0;
+  m.games = walkover ? [] : games2;
+  m.winner = win;
+  m.status = "completed";
+  if (walkover) t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "walkover:" + id, revision: t2.revision + 1 });
+  propagate(t2, m.stageId);
+  if (changed) updateQualifications(t2, m.stageId);
+}
+function cancelInto(t2, id) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m, "\u8A66\u5408\u306A\u3057");
+  guardCorrection(t2, m);
+  ensure(m.status !== "bye", "BYE\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
+  delete m.decision;
+  delete m.termination;
+  delete m.retirementGames;
+  m.games = [];
+  m.draw = false;
+  m.walkover = false;
+  m.finishedAt = void 0;
+  m.startedAt = void 0;
+  m.winner = "";
+  m.status = "waiting";
+  m.rubbers = void 0;
+  for (const d of descendants(t2, id)) {
+    d.status = "waiting";
+    d.winner = "";
+    d.games = [];
+    delete d.rubbers;
+  }
+  propagate(t2, m.stageId);
+}
+function standings(t2, gid, applyRuling = true) {
+  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
+  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
+  const ids = s2.groups.find((g) => g.id === gid).entries;
+  const pair = (a, b) => [a, b].sort().join("|");
+  const ms = /* @__PURE__ */ new Map();
+  if (s2.source && t2.stages.find((p) => p.id === s2.source)?.kind === "league") t2.matches.filter((m) => m.stageId === s2.source && finished(m) && ids.includes(m.left) && ids.includes(m.right)).forEach((m) => {
+    const k = pair(m.left, m.right);
+    ensure(!ms.has(k), "\u4E88\u9078\u7D50\u679C\u304C\u91CD\u8907");
+    ms.set(k, m);
+  });
+  t2.matches.filter((m) => m.groupId === gid && finished(m)).forEach((m) => ms.set(pair(m.left, m.right), m));
+  const e = eventOf(t2, s2.eventId);
+  const criteria = e.type === "team" ? e.team?.ranking || ["rate", "rubber", "game", "point"] : ["rate", "game", "point"];
+  const rows = ids.map((id) => {
+    let played = 0, wins = 0, draws = 0, gf = 0, ga = 0, pf = 0, pa = 0, rd = 0;
+    for (const m of ms.values()) {
+      if (m.left !== id && m.right !== id) continue;
+      played++;
+      if (m.draw) draws++;
+      else if (m.winner === id) wins++;
+      const left = m.left === id;
+      const rs = (m.rubbers || []).filter((r) => r.winner);
+      rd += rs.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : -1), 0);
+      const games2 = e.type === "team" ? rs.flatMap((r) => r.games) : m.games;
+      for (const g of games2) {
+        const a = g[left ? 0 : 1], b = g[left ? 1 : 0];
+        pf += a;
+        pa += b;
+        a > b ? gf++ : ga++;
+      }
+    }
+    return { id, played, wins, draws, losses: played - wins - draws, gf, ga, pf, pa, rate: played ? (wins + draws * (e.team?.drawValue ?? 0.5)) / played : 0, gd: gf - ga, pd: pf - pa, rd, rank: 0, tied: false };
+  });
+  const value2 = (r, key5) => key5 === "rate" ? r.rate : key5 === "rubber" ? r.rd : key5 === "game" ? r.gd : r.pd;
+  const cmp = (a, b) => {
+    for (const k of criteria) {
+      const d = value2(b, k) - value2(a, k);
+      if (d) return d;
+    }
+    return 0;
+  };
+  rows.sort(cmp);
+  rows.forEach((r, i) => {
+    r.rank = i && !cmp(r, rows[i - 1]) ? rows[i - 1].rank : i + 1;
+    r.tied = rows.some((o) => o !== r && !cmp(r, o));
+  });
+  if (applyRuling) {
+    const basis = rankingSignature(t2, gid, rows);
+    const ruling = t2.rulings?.find((r) => r.groupId === gid && !r.cancelled && r.basis === basis);
+    if (ruling) {
+      rows.sort((a, b) => ruling.order.indexOf(a.id) - ruling.order.indexOf(b.id));
+      rows.forEach((r, i) => {
+        r.rank = i + 1;
+        r.tied = false;
+      });
+    }
+  }
+  return rows;
+}
+function qualifiedGroups(t2, s2) {
+  ensure(!s2.exchange, "\u4EA4\u6D41\u6226\u304B\u3089\u306E\u9032\u51FA\u306F\u3067\u304D\u307E\u305B\u3093");
+  const groups = s2.groups.map((g) => {
+    if (s2.kind === "league") {
+      const expected = g.entries.reduce((n2, id, i) => n2 + g.entries.slice(i + 1).filter((other) => !s2.excludeClub || opposing(entryOf(t2, id), entryOf(t2, other))).length, 0);
+      ensure(t2.matches.filter((m) => m.groupId === g.id).length === expected, "\u4E88\u9078\u306E\u8A66\u5408\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059");
+      return standings(t2, g.id);
+    }
+    const ms = t2.matches.filter((m) => m.groupId === g.id && m.status === "completed").sort((a, b) => b.round - a.round);
+    ensure(ms.length && ms.every((m) => m.winner), "\u52DD\u8005\u304C\u78BA\u5B9A\u3057\u3066\u3044\u307E\u305B\u3093");
+    const final = ms[0];
+    return [{ id: final.winner, rank: 1, tied: false }, ...ms.map((m) => ({ id: m.winner === m.left ? m.right : m.left, rank: 2 ** (final.round - m.round) + 1, tied: false }))];
+  });
+  return groups;
+}
+function promoteInto(t2, sid2, top, kind, byRank = false) {
+  ensure(["league", "bracket"].includes(kind) && typeof byRank === "boolean", "\u6C7A\u52DD\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2 && !s2.exchange, "\u6C7A\u52DD\u306E\u9032\u51FA\u5143\u306B\u4EA4\u6D41\u6226\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093");
+  ensure(!t2.stages.some((x) => x.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
+  ensure(s2.groups.length && t2.matches.filter((m) => m.stageId === sid2).every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+  const counts = Array.isArray(top) ? top : s2.groups.map(() => top);
+  ensure(counts.length === s2.groups.length && counts.every((n2) => Number.isInteger(n2) && n2 > 0), "\u9032\u51FA\u6570\u304C\u4E0D\u6B63");
+  const groups = qualifiedGroups(t2, s2);
+  for (const [i, r] of groups.entries()) {
+    const n2 = counts[i];
+    ensure(n2 <= r.length, "\u9032\u51FA\u4EBA\u6570\u304C\u591A\u3059\u304E\u307E\u3059");
+    ensure(byRank ? !r.some((x) => x.tied) : !(r[n2] && r[n2 - 1].rank === r[n2].rank), "\u9032\u51FA\u5883\u754C\u304C\u540C\u9806\u4F4D\u3067\u3059\u3002\u81EA\u52D5\u9032\u51FA\u3092\u505C\u6B62\u3057\u307E\u3057\u305F");
+  }
+  const plans = byRank ? Array.from({ length: Math.max(...groups.map((r) => r.length)) }, (_2, i) => ({ ids: groups.flatMap((r) => r.filter((x) => x.rank === i + 1).map((x) => x.id)), kind: "league", name: `${i + 1}\u4F4D\u6C7A\u52DD`, mode: "manual", place: i + 1 })).filter((p) => p.ids.length >= 2) : [{ ids: groups.flatMap((r, i) => r.slice(0, counts[i]).map((x) => x.id)), kind, name: "\u6C7A\u52DD", mode: "seed" }];
+  ensure(plans.length, "\u751F\u6210\u3067\u304D\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
+  let additional = 0;
+  for (const p of plans) {
+    ensure(p.ids.length >= 2 && p.ids.length <= 512 && new Set(p.ids).size === p.ids.length, "\u6C7A\u52DD\u9032\u51FA\u8005\u6570\u30FB\u91CD\u8907\u304C\u4E0D\u6B63");
+    const players = p.ids.flatMap((id) => entryOf(t2, id).players);
+    ensure(new Set(players).size === players.length, "\u6C7A\u52DD\u3067\u540C\u4E00\u9078\u624B\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+    if (p.kind === "league") additional += p.ids.length * (p.ids.length - 1) / 2;
+    else additional += p.ids.length - 1;
+  }
+  ensure(t2.matches.length + additional <= 5e4, "\u6C7A\u52DD\u5168\u4F53\u306E\u8A66\u5408\u6570\u304C50,000\u4EF6\u3092\u8D85\u3048\u307E\u3059");
+  for (const p of plans) {
+    const stage = drawInto(t2, s2.eventId, p.kind, 1, p.mode, p.ids, sid2, p.name);
+    stage.qualification = { previous: p.ids, counts, place: p.place };
+  }
+}
+function promote(t2, sid2, top, kind, byRank = false) {
+  validate(t2);
+  const draft = structuredClone(t2);
+  promoteInto(draft, sid2, top, kind, byRank);
+  validate(draft);
+  commitDraws(t2, draft);
+}
+function moveEntryInto(t2, sid2, pid, target) {
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !t2.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))) && !t2.stages.some((x) => x.source === sid2), "\u958B\u59CB\u524D\u306E\u30EA\u30FC\u30B0\u3060\u3051\u8ABF\u6574\u3067\u304D\u307E\u3059");
+  const dst = s2.groups.find((g) => g.id === target);
+  ensure(dst, "\u79FB\u52D5\u5148\u306A\u3057");
+  const src2 = s2.groups.find((g) => g.entries.includes(pid));
+  ensure(src2 && src2.entries.length > 2 && src2 !== dst, "\u79FB\u52D5\u5143\u306F3\u7D44\u4EE5\u4E0A\u5FC5\u8981\u3067\u3059");
+  src2.entries = src2.entries.filter((x) => x !== pid);
+  dst.entries.push(pid);
+  t2.matches = t2.matches.filter((m) => m.stageId !== sid2).sort((a, b) => a.number - b.number);
+  for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(t2, g.entries[i]), entryOf(t2, g.entries[j]))) newMatch(t2, s2, g.id, g.entries[i], g.entries[j]);
+}
+function teamOrderInto(t2, id, orders) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && m.left && m.right, "\u56E3\u4F53\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(!teamOrderLocked(m), "\u9032\u884C\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u30AA\u30FC\u30C0\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  const tr = eventOf(t2, m.eventId).team;
+  if (tr) ensure(orders.length === tr.rubbers, "\u898F\u5B9A\u306E\u5BFE\u6226\u672C\u6570\u3068\u7570\u306A\u308A\u307E\u3059");
+  for (const side of ["left", "right"]) {
+    const counts = /* @__PURE__ */ new Map();
+    orders.forEach((o, i) => {
+      if (tr) ensure(o[side].length === tr.orderSizes[i], "S/D\u306E\u9806\u756A\u304C\u7570\u306A\u308A\u307E\u3059");
+      for (const p of o[side]) {
+        ensure(p, i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        checkTeamEligibility(tr, p);
+        const count2 = (counts.get(p) || 0) + 1;
+        ensure(count2 <= (tr?.maxAppearances || 9), i + 1 + "\u672C\u76EE\u30FB" + (side === "left" ? "\u5DE6" : "\u53F3") + "\u306E\u30C1\u30FC\u30E0\u3067\u9078\u624B\u304C\u51FA\u5834\u56DE\u6570\u306E\u4E0A\u9650" + (tr?.maxAppearances || 9) + "\u672C\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+        counts.set(p, count2);
+      }
+    });
+  }
+  ensure(orders.length >= 1 && orders.length <= 9 && (tr || orders.length % 2 === 1), "\u56E3\u4F53\u672C\u6570\u306F\u8A2D\u5B9A\u3057\u305F1\u301C9\u672C\u3067\u3059");
+  m.rubbers = orders.map((o) => {
+    ensure(o.left.length >= 1 && o.left.length <= 2 && o.left.length === o.right.length && new Set(o.left).size === o.left.length && new Set(o.right).size === o.right.length, "\u30AA\u30FC\u30C0\u30FC\u4EBA\u6570\u304C\u4E0D\u6B63");
+    ensure(o.left.every((p) => entryOf(t2, m.left).players.includes(p)) && o.right.every((p) => entryOf(t2, m.right).players.includes(p)), "\u767B\u9332\u9078\u624B\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
+    return { ...o, games: [], winner: "" };
+  });
+}
+function refreshTeam(t2, m, priorStatus) {
+  const tr = eventOf(t2, m.eventId).team, rs = m.rubbers;
+  const a = rs.filter((r) => r.winner === "left").length, b = rs.filter((r) => r.winner === "right").length;
+  const complete = rs.every((r) => r.winner), tie = complete && a === b, bracket = t2.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket", pending = tie && (tr?.tieBreak === "representative" || bracket && tr?.tieBreak === "manual");
+  ensure(!tie || pending || tr?.allowDraw === true, "\u56E3\u4F53\u304C\u540C\u70B9\u3067\u3059\u3002\u5F15\u5206\u3051\u3092\u8A31\u53EF\u3059\u308B\u5927\u4F1A\u898F\u5B9A\u304B\u3001\u5225\u9014\u306E\u6C7A\u7740\u898F\u5B9A\u304C\u5FC5\u8981\u3067\u3059");
+  ensure(!tie || !bracket || pending, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306F\u5F15\u5206\u3051\u3067\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002\u5927\u4F1A\u898F\u5B9A\u306B\u5F93\u3063\u3066\u6C7A\u7740\u5F8C\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const won = (tr?.mode !== "all" || complete) && Math.max(a, b) > rs.length / 2, draw2 = tie && !pending, ended = won || draw2;
+  delete m.decision;
+  m.draw = draw2;
+  m.walkover = false;
+  m.winner = won ? a > b ? m.left : m.right : "";
+  m.status = ended ? "completed" : ["called", "playing"].includes(priorStatus) ? priorStatus : "waiting";
+  m.finishedAt = ended ? priorStatus === "completed" ? m.finishedAt : Date.now() : void 0;
+  propagate(t2, m.stageId);
+}
+function teamScoreInto(t2, id, index, games2) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index], "\u30AA\u30FC\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093");
+  guardCorrection(t2, m);
+  const priorStatus = m.status, w = result(games2, eventOf(t2, m.eventId).rule), tr = eventOf(t2, m.eventId).team;
+  ensure(tr?.mode !== "first" || !m.winner || m.rubbers[index].games.length, "\u5148\u53D6\u5236\u306E\u52DD\u6557\u306F\u78BA\u5B9A\u6E08\u307F\u3067\u3059");
+  m.rubbers[index].games = games2;
+  m.rubbers[index].winner = w;
+  refreshTeam(t2, m, priorStatus);
+}
+function teamCancelRubberInto(t2, id, index) {
+  const m = t2.matches.find((m2) => m2.id === id);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index]?.games.length, "\u53D6\u6D88\u3067\u304D\u308B\u5185\u8A33\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093");
+  guardCorrection(t2, m);
+  const priorStatus = m.status;
+  m.rubbers[index].games = [];
+  m.rubbers[index].winner = "";
+  refreshTeam(t2, m, priorStatus);
+}
+function compare(a, b) {
+  ensure(a.origin === b.origin, "\u5225\u5927\u4F1A\u3067\u3059\uFF08\u7531\u6765ID\u4E0D\u4E00\u81F4\uFF09");
+  const diff = [];
+  const check2 = (item, main, sub) => {
+    if (JSON.stringify(main) !== JSON.stringify(sub)) diff.push({ item, main, sub });
+  };
+  const progressSettings = (t2) => ({
+    courts: t2.courts,
+    rest: t2.restMinutes,
+    mode: t2.scheduleMode,
+    playerRest: [...t2.playerRest ?? []].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
+  });
+  const fixture2 = (t2, m) => m && {
+    number: m.number,
+    displayNumber: m.displayNumber,
+    left: m.left,
+    right: m.right,
+    winner: m.winner,
+    draw: m.draw || false,
+    decision: m.decision,
+    startedAt: m.startedAt,
+    finishedAt: m.finishedAt,
+    games: m.games,
+    termination: m.termination,
+    retirementGames: m.retirementGames,
+    status: m.status,
+    rubbers: m.rubbers,
+    scheduledDate: plannedDate(t2, m) ?? "",
+    court: m.court,
+    time: m.time,
+    duration: m.duration,
+    queueOrder: m.queueOrder,
+    manualSchedule: !!m.manualSchedule,
+    referee: m.referee ?? ""
+  };
+  check2("\u7DCF\u8A66\u5408\u6570", a.matches.length, b.matches.length);
+  check2("\u9032\u884C\u8A2D\u5B9A", progressSettings(a), progressSettings(b));
+  check2("\u958B\u50AC\u65E5\u7A0B", a.competitionDays ?? [], b.competitionDays ?? []);
+  check2("\u5165\u529B\u6E08\u307F\u8A66\u5408\u6570", a.matches.filter(finished).length, b.matches.filter(finished).length);
+  const byIdA = new Map(a.matches.map((m) => [m.id, m]));
+  const byIdB = new Map(b.matches.map((m) => [m.id, m]));
+  for (const id of /* @__PURE__ */ new Set([...byIdA.keys(), ...byIdB.keys()])) {
+    const x = byIdA.get(id), y = byIdB.get(id);
+    const label4 = x ? matchNumber(x, a) : matchNumber(y, b);
+    check2(`\u8A66\u5408 ${label4} / ${id}`, fixture2(a, x), fixture2(b, y));
+  }
+  check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
+  for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
+    for (const g of s2.groups) {
+      if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
+    }
+  }
+  return diff;
+}
+function terminateMatch(t2, id, winner, kind, played = []) {
+  return atomicMutation(t2, (d) => {
+    scoreInto(d, id, [], winner);
+    const m = d.matches.find((x) => x.id === id);
+    m.termination = kind;
+    if (played.length) m.retirementGames = structuredClone(played);
+  });
+}
+function score(t2, id, games2, walkover = "") {
+  return atomicMutation(t2, (d) => scoreInto(d, id, games2, walkover));
+}
+function cancel(t2, id) {
+  return atomicMutation(t2, (d) => cancelInto(d, id));
+}
+function teamScore(t2, id, index, games2) {
+  return atomicMutation(t2, (d) => teamScoreInto(d, id, index, games2));
+}
+function teamCancelRubber(t2, id, index) {
+  return atomicMutation(t2, (d) => teamCancelRubberInto(d, id, index));
+}
+function teamOrder(t2, id, orders) {
+  return atomicMutation(t2, (d) => teamOrderInto(d, id, orders));
+}
+function moveEntry(t2, sid2, pid, target) {
+  return atomicMutation(t2, (d) => moveEntryInto(d, sid2, pid, target));
+}
+function teamDecideInto(t2, id, winner, reason2, games2) {
+  const match = t2.matches.find((m) => m.id === id);
+  ensure(match, "\u56E3\u4F53\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  const event = eventOf(t2, match.eventId), bracket = t2.stages.find((s2) => s2.id === match.stageId)?.kind === "bracket";
+  const representative = event.team?.tieBreak === "representative";
+  ensure(event.type === "team" && (games2 !== void 0 ? representative : bracket && event.team?.tieBreak === "manual"), games2 !== void 0 ? "\u4EE3\u8868\u6226\u3092\u7A2E\u76EE\u8A2D\u5B9A\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044" : "\u624B\u52D5\u6C7A\u7740\u3092\u8A2D\u5B9A\u3057\u305F\u56E3\u4F53\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  guardCorrection(t2, match);
+  ensure(typeof reason2 === "string" && reason2.trim() && reason2.length <= 1e3, "\u6C7A\u7740\u7406\u7531\u3068\u5927\u4F1A\u898F\u5B9A\u306E\u6839\u62E0\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\uFF081000\u6587\u5B57\u4EE5\u5185\uFF09");
+  if (games2) winner = match[result(games2, event.rule)];
+  ensure(winner === match.left || winner === match.right, "\u6C7A\u7740\u52DD\u8005\u304C\u5BFE\u6226\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
+  const rubbers = match.rubbers;
+  ensure(rubbers && rubbers.length > 0 && rubbers.every((r) => r.winner) && rubbers.filter((r) => r.winner === "left").length === rubbers.filter((r) => r.winner === "right").length, "\u5168\u672C\u304C\u540C\u70B9\u3067\u7D42\u4E86\u3057\u305F\u56E3\u4F53\u8A66\u5408\u306E\u307F\u6C7A\u7740\u3092\u5165\u529B\u3067\u304D\u307E\u3059");
+  const before = structuredClone(match), at = (/* @__PURE__ */ new Date()).toISOString();
+  match.decision = { winner, reason: reason2.trim(), at, basis: JSON.stringify(rubbers), ...games2 ? { games: structuredClone(games2) } : {} };
+  match.draw = false;
+  match.walkover = false;
+  match.winner = winner;
+  match.finishedAt = match.status === "completed" ? match.finishedAt : Date.now();
+  match.status = "completed";
+  propagate(t2, match.stageId);
+  (t2.corrections ??= []).push({ at, matchId: id, reason: "\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), before, after: structuredClone(match) });
+  t2.history.push({ at, op: uid(), action: "\u56E3\u4F53\u540C\u70B9\u6C7A\u7740\uFF1A" + reason2.trim(), revision: t2.revision + 1 });
+}
+function teamDecide(t2, id, winner, reason2) {
+  return atomicMutation(t2, (d) => teamDecideInto(d, id, winner, reason2));
+}
+function teamRepresentative(t2, id, games2, reason2) {
+  return atomicMutation(t2, (d) => teamDecideInto(d, id, "", reason2, games2));
+}
+function swapEntries(t2, sid2, first, second) {
+  return atomicMutation(t2, (d) => {
+    const s2 = d.stages.find((x) => x.id === sid2);
+    ensure(s2 && s2.kind === "league" && !s2.exchange && !s2.locked && !d.stages.some((x) => x.source === sid2), "\u7DE8\u96C6\u3067\u304D\u308B\u4E88\u9078\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
+    ensure(!d.matches.some((m) => m.stageId === sid2 && (m.status !== "waiting" || protectedFixture(m))), "\u8A66\u5408\u958B\u59CB\u5F8C\u306F\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093");
+    const a = s2.groups.find((g) => g.entries.includes(first)), b = s2.groups.find((g) => g.entries.includes(second));
+    ensure(a && b && first !== second, "\u4EA4\u63DB\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
+    const ai = a.entries.indexOf(first), bi = b.entries.indexOf(second);
+    a.entries[ai] = second;
+    b.entries[bi] = first;
+    d.matches = d.matches.filter((m) => m.stageId !== sid2);
+    for (const g of s2.groups) for (let i = 0; i < g.entries.length; i++) for (let j = i + 1; j < g.entries.length; j++) if (!s2.excludeClub || opposing(entryOf(d, g.entries[i]), entryOf(d, g.entries[j]))) newMatch(d, s2, g.id, g.entries[i], g.entries[j]);
+  });
+}
+function removeEntry(t2, eid2, id) {
+  return atomicMutation(t2, (d) => {
+    const e = eventOf(d, eid2);
+    ensure(!d.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u524A\u9664\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u5148\u306B\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(e.entries.some((p) => p.id === id), "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+    e.entries = e.entries.filter((p) => p.id !== id);
+  });
+}
+function promoteMatchSlots(t2, sid2, slots, name6 = "\u6C7A\u52DD\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8") {
+  return atomicMutation(t2, (d) => {
+    const source = d.stages.find((s2) => s2.id === sid2);
+    ensure(source?.kind === "bracket", "\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(!d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u4F5C\u6210\u6E08\u307F");
+    ensure(slots.length >= 2 && slots.length <= 512, "\u6C7A\u52DD\u306E\u53C2\u52A0\u8005\u67A0\u306F2\u301C512\u3067\u3059");
+    const matches = new Map(d.matches.filter((m) => m.stageId === sid2).map((m) => [m.id, m]));
+    ensure([...matches.values()].every(finished), "\u4E88\u9078\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+    const refs = /* @__PURE__ */ new Set();
+    const ids = slots.map(({ matchId, side }) => {
+      ensure(side === "winner" || side === "loser", "\u9032\u51FA\u6761\u4EF6\u304C\u4E0D\u6B63");
+      ensure(!refs.has(matchId + side), "\u540C\u4E00\u306E\u9032\u51FA\u5143\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+      refs.add(matchId + side);
+      const m = matches.get(matchId);
+      ensure(m?.status === "completed" && m.winner && m.left && m.right, "\u9032\u51FA\u5143\u306E\u5BFE\u6226\u7D50\u679C\u304C\u672A\u78BA\u5B9A\u3067\u3059");
+      return side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
+    });
+    ensure(new Set(ids).size === ids.length, "\u540C\u3058\u9078\u624B\u30FB\u30C1\u30FC\u30E0\u304C\u6C7A\u52DD\u306B\u91CD\u8907\u3057\u307E\u3059");
+    let size = 2;
+    while (size < ids.length) size *= 2;
+    const positions = rankPositions(size).map((n2) => n2 - 1);
+    const order = Array(ids.length);
+    positions.filter((i) => i < ids.length).forEach((i, slot) => order[i] = ids[slot]);
+    const stage = drawInto(d, source.eventId, "bracket", 1, "manual", order, sid2, name6);
+    stage.qualification = { previous: ids, slots: structuredClone(slots) };
+    return stage.id;
+  });
+}
+function saveFinalSlots(t2, sid2, slots) {
+  return atomicMutation(t2, (d) => {
+    const stage = d.stages.find((s2) => s2.id === sid2);
+    ensure(stage?.kind === "bracket" && !d.stages.some((s2) => s2.source === sid2), "\u6C7A\u52DD\u751F\u6210\u524D\u306E\u4E88\u9078\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    stage.finalSlots = slots.map((slot) => ({ ...slot }));
+  });
+}
+function resolveFinalSlot(t2, slot) {
+  const m = t2.matches.find((m2) => m2.id === slot.matchId);
+  if (!m || m.status !== "completed" || !m.winner) return void 0;
+  return slot.side === "winner" ? m.winner : m.winner === m.left ? m.right : m.left;
+}
+
+// src/governance.ts
+function audit(t2, action) {
+  t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action, revision: t2.revision + 1 });
+}
+function stageDependents(t2, sid2) {
+  const ids = /* @__PURE__ */ new Set();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const s2 of t2.stages) if (s2.source && (s2.source === sid2 || ids.has(s2.source)) && !ids.has(s2.id)) {
+      ids.add(s2.id);
+      changed = true;
+    }
+  }
+  return { stages: t2.stages.filter((s2) => ids.has(s2.id)), matches: t2.matches.filter((m) => ids.has(m.stageId)), protected: t2.matches.filter((m) => ids.has(m.stageId) && (m.status === "completed" || ["called", "playing"].includes(m.status) || m.rubbers?.some((r) => r.games.length))) };
+}
+function cancelFinalsInto(t2, sid2, reason2, acknowledgedResults = false) {
+  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const impact = stageDependents(t2, sid2);
+  ensure(impact.stages.length, "\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(!impact.matches.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u6C7A\u52DD\u306F\u5148\u306B\u9032\u884C\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!impact.protected.length || acknowledgedResults, "\u5165\u529B\u6E08\u307F\u6C7A\u52DD\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u5F71\u97FF\u4E00\u89A7\u3092\u78BA\u8A8D\u3057\u7D50\u679C\u4FDD\u7BA1\u3092\u660E\u793A\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  archive(t2, impact.stages.map((s2) => s2.id), reason2);
+  audit(t2, "\u6C7A\u52DD\u53D6\u6D88\uFF1A" + reason2);
+}
+function archiveInto(t2, sids, reason2) {
+  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const ids = new Set(sids);
+  (t2.archives ??= []).push({ id: uid(), at: (/* @__PURE__ */ new Date()).toISOString(), reason: reason2, events: structuredClone(t2.events.filter((e) => t2.stages.some((s2) => ids.has(s2.id) && s2.eventId === e.id))), stages: structuredClone(t2.stages.filter((s2) => ids.has(s2.id))), matches: structuredClone(t2.matches.filter((m) => ids.has(m.stageId))) });
+  t2.stages = t2.stages.filter((s2) => !ids.has(s2.id));
+  t2.matches = t2.matches.filter((m) => !ids.has(m.stageId));
+  for (const r of t2.rulings || []) if (!t2.stages.some((s2) => s2.groups.some((g) => g.id === r.groupId))) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
+}
+function adjudicateInto(t2, gid, order, reason2) {
+  ensure(reason2.trim(), "\u88C1\u5B9A\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
+  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
+  ensure(!stageDependents(t2, s2.id).stages.length, "\u6C7A\u52DD\u3078\u306E\u5F71\u97FF\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u6C7A\u52DD\u53D6\u6D88\u3092\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(t2.matches.filter((m) => m.groupId === gid).every(finished), "\u30EA\u30FC\u30B0\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+  const rows = standings(t2, gid, false);
+  ensure(rows.some((r) => r.tied), "\u540C\u9806\u4F4D\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(order.length === rows.length && new Set(order).size === rows.length && order.every((id) => rows.some((r) => r.id === id)), "\u5168\u53C2\u52A0\u8005\u3092\u91CD\u8907\u306A\u304F\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const positions = order.map((id) => rows.find((r) => r.id === id).rank);
+  ensure(positions.every((r, i) => !i || r >= positions[i - 1]), "\u540C\u9806\u4F4D\u4EE5\u5916\u306E\u9806\u4F4D\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  for (const r of t2.rulings || []) if (r.groupId === gid && !r.cancelled) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
+  (t2.rulings ??= []).push({ id: uid(), groupId: gid, order: [...order], basis: rankingSignature(t2, gid, rows), reason: reason2, at: (/* @__PURE__ */ new Date()).toISOString() });
+  audit(t2, "\u9806\u4F4D\u88C1\u5B9A\uFF1A" + reason2);
+}
+function revokeRulingInto(t2, gid, reason2) {
+  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
+  ensure(s2 && !stageDependents(t2, s2.id).stages.length, "\u5148\u306B\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  const r = t2.rulings?.find((r2) => r2.groupId === gid && !r2.cancelled);
+  ensure(r, "\u6709\u52B9\u306A\u88C1\u5B9A\u306A\u3057");
+  r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
+  audit(t2, "\u88C1\u5B9A\u53D6\u6D88\uFF1A" + reason2);
+}
+function updateEventInto(t2, eid2, patch, reason2) {
+  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const event = eventOf(t2, eid2), stages = t2.stages.filter((s2) => s2.eventId === eid2), matches = t2.matches.filter((m) => m.eventId === eid2);
+  const hasPlay = matches.some((m) => m.status !== "waiting" && m.status !== "bye" || m.rubbers?.some((r) => r.games.length));
+  const changedRule = patch.rule && ["base", "cap", "wins", "deuce"].some((key5) => event.rule[key5] !== patch.rule[key5]);
+  ensure(!patch.type || patch.type === event.type || !stages.length, "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u7AF6\u6280\u5F62\u5F0F\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  if (changedRule) ensure(!matches.some((m) => m.status === "called" || m.status === "playing"), "\u547C\u51FA\u6E08\u307F\u30FB\u8A66\u5408\u4E2D\u306E\u305F\u3081\u5F97\u70B9\u30EB\u30FC\u30EB\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  if (hasPlay && patch.team) {
+    ensure((event.team?.mode ?? "first") === patch.team.mode, "\u547C\u51FA\u30FB\u958B\u59CB\u30FB\u7D50\u679C\u8A18\u9332\u6E08\u307F\u306E\u305F\u3081\u5148\u53D6\u5236\u30FB\u5168\u672C\u6D88\u5316\u3092\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093");
+    ensure((event.team?.allowDraw ?? false) === (patch.team.allowDraw ?? false) && (event.team?.drawValue ?? 0.5) === (patch.team.drawValue ?? 0.5) && (event.team?.tieBreak ?? "") === (patch.team.tieBreak ?? ""), "\u9032\u884C\u5F8C\u306F\u540C\u70B9\u6C7A\u7740\u30FB\u5F15\u5206\u3051\u65B9\u5F0F\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  }
+  const groups = hasPlay ? stages.filter((s2) => s2.kind === "league").flatMap((s2) => s2.groups) : [];
+  const ranks = groups.map((g) => JSON.stringify(standings(t2, g.id)));
+  Object.assign(event, patch);
+  if (patch.type && patch.type !== "team") delete event.team;
+  try {
+    validate(t2);
+  } catch (error2) {
+    throw Error("\u65E2\u5B58\u30C7\u30FC\u30BF\u3068\u306E\u6574\u5408\u6027\u3092\u4FDD\u3066\u306A\u3044\u305F\u3081\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(error2));
+  }
+  ensure(groups.every((g, i) => JSON.stringify(standings(t2, g.id)) === ranks[i]), "\u5909\u66F4\u3059\u308B\u3068\u65E2\u5B58\u9806\u4F4D\u307E\u305F\u306F\u540C\u7387\u88C1\u5B9A\u306B\u5F71\u97FF\u3057\u307E\u3059");
+  audit(t2, "\u7A2E\u76EE\u8A2D\u5B9A\u5909\u66F4\uFF1A" + reason2);
+}
+function regenerateInto(t2, sid2, reason2, ack = false) {
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
+  ensure(!s2.locked, "\u7D44\u5408\u305B\u78BA\u5B9A\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!stageDependents(t2, sid2).stages.length, "\u5148\u306B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  const ms = t2.matches.filter((m) => m.stageId === sid2);
+  ensure(!ms.some((m) => ["called", "playing"].includes(m.status)), "\u9032\u884C\u4E2D\u306F\u518D\u751F\u6210\u3067\u304D\u307E\u305B\u3093");
+  ensure(!ms.some((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)) || ack, "\u65E2\u5B58\u7D50\u679C\u306E\u4FDD\u7BA1\u30FB\u7D44\u5408\u305B\u518D\u751F\u6210\u3078\u306E\u627F\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
+  const old = structuredClone(s2);
+  archive(t2, [sid2], reason2);
+  const next = draw(t2, old.eventId, old.kind, old.groups.length, "seed", old.groups.flatMap((g) => g.entries), old.source, old.name);
+  audit(t2, "\u7D44\u5408\u305B\u518D\u751F\u6210\uFF1A" + reason2);
+  return next;
+}
+function regenerate(t2, sid2, reason2, ack = false) {
+  validate(t2);
+  const draft = structuredClone(t2), next = regenerateInto(draft, sid2, reason2, ack);
+  validate(draft);
+  Object.assign(t2, draft);
+  return t2.stages.find((s2) => s2.id === next.id);
+}
+function recordCorrectionInto(t2, id, reason2, before, after) {
+  ensure(reason2.trim(), "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  (t2.corrections ??= []).push({ at: (/* @__PURE__ */ new Date()).toISOString(), matchId: id, reason: reason2, before: structuredClone(before), after: structuredClone(after) });
+  audit(t2, "\u8A02\u6B63\uFF1A" + reason2);
+}
+function replaceEntryInto(t2, eid2, entry, remove = false) {
+  const e = eventOf(t2, eid2);
+  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3092\u5148\u306B\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (remove) e.entries = e.entries.filter((p) => p.id !== entry.id);
+  else {
+    assertEntryEligibility(t2, e, entry.players, entry.name);
+    const i = e.entries.findIndex((p) => p.id === entry.id);
+    if (i >= 0) e.entries[i] = entry;
+    else e.entries.push(entry);
+  }
+}
+function cancelFinals(t2, sid2, reason2, acknowledgedResults = false) {
+  return atomicMutation(t2, (d) => cancelFinalsInto(d, sid2, reason2, acknowledgedResults));
+}
+function archive(t2, sids, reason2) {
+  return atomicMutation(t2, (d) => archiveInto(d, sids, reason2));
+}
+function adjudicate(t2, gid, order, reason2) {
+  return atomicMutation(t2, (d) => adjudicateInto(d, gid, order, reason2));
+}
+function revokeRuling(t2, gid, reason2) {
+  return atomicMutation(t2, (d) => revokeRulingInto(d, gid, reason2));
+}
+function updateEvent(t2, eid2, patch, reason2) {
+  return atomicMutation(t2, (d) => updateEventInto(d, eid2, patch, reason2));
+}
+function recordCorrection(t2, id, reason2, before, after) {
+  return atomicMutation(t2, (d) => recordCorrectionInto(d, id, reason2, before, after));
+}
+function replaceEntry(t2, eid2, entry, remove = false) {
+  return atomicMutation(t2, (d) => replaceEntryInto(d, eid2, entry, remove));
+}
+
+// src/competition-registration.ts
+var key3 = (value2) => value2.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+var text = (value2, label4, max3 = 120) => {
+  const normalized = value2.trim();
+  ensure(normalized.length <= max3 && !/[\x00-\x1f\x7f]/.test(normalized), label4 + "\u306F\u6539\u884C\u306A\u3057\u3067" + max3 + "\u6587\u5B57\u4EE5\u5185\u3067\u3059");
+  return normalized;
+};
+function correctEntryDisplay(t2, eventId, entryId, details) {
+  const event = eventOf(t2, eventId), entry = event.entries.find((p) => p.id === entryId);
+  ensure(entry, "\u53C2\u52A0\u8005\u304C\u3042\u308A\u307E\u305B\u3093");
+  const name6 = text(details.name, "\u8868\u793A\u540D"), club = text(details.club, "\u6240\u5C5E"), kana = text(details.kana ?? "", "\u30D5\u30EA\u30AC\u30CA");
+  ensure(name6, "\u8868\u793A\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const staff = details.manager === void 0 || details.coach === void 0 ? void 0 : {
+    manager: text(details.manager, "\u76E3\u7763\u540D", 80),
+    coach: text(details.coach, "\u30B3\u30FC\u30C1\u540D", 80)
+  };
+  if (club !== entry.club && entry.competitionClub === void 0 && t2.stages.some((s2) => s2.eventId === eventId))
+    entry.competitionClub = entry.club;
+  if (event.type === "singles" && (name6 !== entry.name || kana !== (entry.kana ?? ""))) {
+    initializeRegistration(t2);
+    correctParticipantDisplay(t2, entry.players[0], name6, kana);
+  }
+  Object.assign(entry, { name: name6, club, kana }, staff ? { defaultStaff: staff } : {});
+  audit(t2, "\u8868\u793A\u60C5\u5831\u8A02\u6B63\uFF1A" + name6);
+}
+function correctParticipantDisplay(t2, id, name6, kana) {
+  const person = t2.roster?.find((p) => p.id === id);
+  ensure(person, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+  const next = text(name6, "\u6C0F\u540D"), reading = text(kana, "\u30D5\u30EA\u30AC\u30CA");
+  ensure(next, "\u6C0F\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  for (const event of t2.events) for (const entry of event.entries.filter((entry2) => entry2.players.includes(id))) {
+    if (event.type === "singles") Object.assign(entry, { name: next, kana: reading });
+    if (event.type === "doubles") {
+      const separator = /[／/\n]/.test(entry.name) ? /[／/\n]/ : /・/;
+      const names = entry.name.split(separator).map((value2) => value2.trim()), index = entry.players.indexOf(id);
+      if (names.length === 2 && names[index] === person.name) {
+        names[index] = next;
+        entry.name = names.join("\uFF0F");
+      }
+    }
+  }
+  Object.assign(person, { name: next, kana: reading });
+  audit(t2, "\u5927\u4F1A\u540D\u7C3F\u306E\u6C0F\u540D\u8A02\u6B63\uFF1A" + next);
+}
+function competitionSummary(event) {
+  const { rule: rule2, team } = event;
+  const scoring = rule2.base + "\u70B9\u30FB" + rule2.wins + "\u30B2\u30FC\u30E0\u5148\u53D6\uFF08" + (rule2.deuce ? "\u30C7\u30E5\u30FC\u30B9\u3042\u308A\u3001\u4E0A\u9650" + rule2.cap + "\u70B9" : "\u30C7\u30E5\u30FC\u30B9\u306A\u3057") + "\uFF09";
+  if (event.type !== "team") return scoring;
+  if (!team) return scoring + "\uFF0F\u56E3\u4F53\u6226\u306E\u7D42\u4E86\u6761\u4EF6\u30FB\u5185\u8A33\u306F\u672A\u8A2D\u5B9A\u3067\u3059";
+  const rank = { rate: "\u52DD\u7387", rubber: "\u5BFE\u6226\u52DD\u6557\u5DEE", game: "\u5F97\u5931\u30B2\u30FC\u30E0", point: "\u5F97\u5931\u70B9" };
+  return [
+    scoring,
+    team.mode === "first" ? "\u5148\u53D6\u5236" : "\u5168\u672C\u6D88\u5316",
+    team.rubbers + "\u672C " + team.orderSizes.map((size) => size === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9").join(" \u2192 "),
+    "\u540C\u4E00\u9078\u624B " + team.maxAppearances + "\u672C\u307E\u3067",
+    "\u9806\u4F4D " + team.ranking.map((item) => rank[item]).join(" \u2192 "),
+    "\u540C\u70B9\u6642 " + (team.tieBreak === "representative" ? "\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3092\u8A18\u9332" : team.tieBreak === "manual" ? "\u6C7A\u7740\u3092\u8A18\u9332" : "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306E\u6C7A\u7740\u672A\u8A2D\u5B9A") + (team.allowDraw ? "\u30FB\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF" : "")
+  ].join("\uFF0F");
+}
+function registerCompetitionRows(t2, eventId, rows) {
+  return atomicMutation(t2, (copy2) => {
+    const event = eventOf(copy2, eventId);
+    ensure(!copy2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u53C2\u52A0\u8005\u3092\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
+    ensure(rows.length > 0 && rows.length <= 500, "1\u301C500\u884C\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    initializeRegistration(copy2);
+    const seen = /* @__PURE__ */ new Set();
+    for (const [index, raw] of rows.entries()) {
+      const team = text(raw.team, "\u56E3\u4F53\u540D"), club = text(raw.club, "\u6240\u5C5E\u540D"), name6 = text(raw.name, "\u6C0F\u540D"), kana = text(raw.kana, "\u30D5\u30EA\u30AC\u30CA");
+      const manager = text(raw.manager, "\u76E3\u7763\u540D", 80), coach = text(raw.coach, "\u30B3\u30FC\u30C1\u540D", 80);
+      ensure(club && name6, index + 1 + "\u884C\u76EE\u306E\u6240\u5C5E\u540D\u3068\u6C0F\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(event.type === "team" || !team, index + 1 + "\u884C\u76EE\u306E\u56E3\u4F53\u540D\u306F\u56E3\u4F53\u6226\u306E\u307F\u6307\u5B9A\u3067\u304D\u307E\u3059");
+      const identifier = key3(club) + "	" + key3(name6) + "	" + key3(kana);
+      ensure(!seen.has(identifier), index + 1 + "\u884C\u76EE\u306B\u91CD\u8907\u304C\u3042\u308A\u307E\u3059");
+      seen.add(identifier);
+      const affiliation = registerTeam(copy2, club);
+      const matches = copy2.roster.filter((p) => p.teamId === affiliation.id && key3(p.name) === key3(name6) && (!kana || key3(p.kana ?? "") === key3(kana)));
+      ensure(matches.length <= 1, index + 1 + "\u884C\u76EE\u306F\u540C\u59D3\u540C\u540D\u5019\u88DC\u304C\u8907\u6570\u3042\u308A\u307E\u3059\u3002\u30D5\u30EA\u30AC\u30CA\u3067\u533A\u5225\u3057\u3066\u304F\u3060\u3055\u3044");
+      const person = matches[0] ?? putParticipant(copy2, { teamId: affiliation.id, name: name6, kana });
+      const staff = { manager: manager || person.defaultStaff?.manager || "", coach: coach || person.defaultStaff?.coach || "" };
+      ensure(!event.entries.some((entry2) => entry2.players.includes(person.id)) && !event.pairDrafts?.some((entry2) => entry2.players.includes(person.id)), name6 + "\u306F\u3053\u306E\u7A2E\u76EE\u306B\u767B\u9332\u6E08\u307F\u3067\u3059");
+      let entry;
+      if (event.type === "team") {
+        const teamName = team || affiliation.name;
+        entry = event.entries.find((entry2) => key3(entry2.name) === key3(teamName) && key3(entry2.club) === key3(affiliation.name));
+        if (!entry) {
+          entry = { id: uid(), name: teamName, club: affiliation.name, players: [], seed: 0, registrationTeamId: affiliation.id };
+          event.entries.push(entry);
+        }
+        assertEntryEligibility(copy2, event, [person.id]);
+        entry.players = entry.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
+        entry.players.push(person.id);
+      } else {
+        setRegistration(copy2, event.id, person.id, true);
+        entry = event.entries.find((entry2) => entry2.players.includes(person.id));
+      }
+      if (staff.manager || staff.coach) {
+        const { manager: manager2, coach: coach2 } = staff;
+        if (entry) {
+          const existing = entry.defaultStaff;
+          ensure(!existing || (!manager2 || !existing.manager || manager2 === existing.manager) && (!coach2 || !existing.coach || coach2 === existing.coach), "\u540C\u3058\u53C2\u52A0\u67A0\u306E\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+          entry.defaultStaff = { manager: manager2 || existing?.manager || "", coach: coach2 || existing?.coach || "" };
+        } else person.defaultStaff = { manager: manager2, coach: coach2 };
+      }
+      if (event.type === "doubles" && entry) {
+        for (const id of entry.players) {
+          const staff2 = copy2.roster.find((p) => p.id === id)?.defaultStaff;
+          if (!staff2) continue;
+          const existing = entry.defaultStaff;
+          ensure(!existing || (!staff2.manager || !existing.manager || staff2.manager === existing.manager) && (!staff2.coach || !existing.coach || staff2.coach === existing.coach), "\u540C\u3058\u30DA\u30A2\u306E\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+          entry.defaultStaff = { manager: existing?.manager || staff2.manager, coach: existing?.coach || staff2.coach };
+        }
+      }
+    }
+    return rows.length;
+  });
+}
+
+// src/pwa-update.ts
+var buildOf = (value2) => {
+  const b = value2;
+  if (!b || typeof b.version !== "string" || !/^1\.0\.0-rc\.\d+(?:\.\d+)*$/.test(b.version) || typeof b.assets !== "string" || !/^[a-f0-9]{16}$/.test(b.assets)) throw Error("\u66F4\u65B0\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059");
+  return { version: b.version, assets: b.assets };
+};
+var label2 = (b) => b.version.replace("1.0.0-rc.", "RC") + " (" + b.assets.slice(0, 8) + ")";
+function ask(worker, message, timeout = 15e3) {
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    const finish = () => {
+      clearTimeout(timer);
+      channel.port1.close();
+    };
+    const timer = setTimeout(() => {
+      finish();
+      reject(Error("\u66F4\u65B0\u78BA\u8A8D\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F"));
+    }, timeout);
+    channel.port1.onmessage = (e) => {
+      finish();
+      resolve(e.data);
+    };
+    channel.port1.onmessageerror = () => {
+      finish();
+      reject(Error("\u66F4\u65B0\u60C5\u5831\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093"));
+    };
+    try {
+      worker.postMessage(message, [channel.port2]);
+    } catch (e) {
+      finish();
+      reject(e);
+    }
+  });
+}
+async function metadata(network2 = false) {
+  const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 1e4);
+  try {
+    const r = await fetch("./build.json" + (network2 ? "?bdmt-update=1" : ""), { cache: "no-store", signal: abort.signal });
+    if (!r.ok) throw Error("\u516C\u958B\u60C5\u5831\u53D6\u5F97\u5931\u6557");
+    return buildOf(await r.json());
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function mountPwaUpdate(reg, prepare) {
+  const element = (id) => document.getElementById(id);
+  const panel = element("pwa-update"), summary = element("pwa-summary"), status2 = element("pwa-status");
+  const current = element("pwa-current"), latest = element("pwa-latest"), checkButton = element("pwa-check"), applyButton = element("pwa-apply");
+  const version3 = panel.dataset.release, service = navigator.serviceWorker;
+  let loaded, waiting;
+  let checking = false, applying = false, reconnectPending = false, lastCheck = 0, sequence = 0;
+  const note = (s2) => {
+    status2.textContent = s2;
+  };
+  const display = () => {
+    applyButton.hidden = !waiting;
+    applyButton.disabled = applying;
+    summary.textContent = waiting ? "\u30B7\u30B9\u30C6\u30E0\u66F4\u65B0 \xB7 \u66F4\u65B0\u6E96\u5099\u5B8C\u4E86" : "\u30B7\u30B9\u30C6\u30E0\u66F4\u65B0 \xB7 " + version3.replace("1.0.0-rc.", "RC");
+  };
+  async function refresh() {
+    if (applying) return;
+    const ticket = ++sequence, worker = reg.waiting;
+    if (!worker) {
+      waiting = void 0;
+      display();
+      if (reg.installing) note("\u66F4\u65B0\u30C7\u30FC\u30BF\u3092\u53D6\u5F97\u30FB\u691C\u8A3C\u4E2D\u2026");
+      return;
+    }
+    try {
+      const r = await ask(worker, "UPDATE_INFO");
+      if (ticket !== sequence || applying || reg.waiting !== worker) return;
+      if (!r.ok) throw Error(r.error || "\u66F4\u65B0\u60C5\u5831\u53D6\u5F97\u5931\u6557");
+      waiting = { worker, build: buildOf(r.build) };
+      latest.textContent = "\u66F4\u65B0\u6E96\u5099\u6E08\u307F\uFF1A" + label2(waiting.build);
+      note("\u66F4\u65B0\u30C7\u30FC\u30BF\u53D6\u5F97\u6E08\u307F\u3002\u5927\u4F1A\u4E00\u89A7\u306B\u623B\u3063\u3066\u66F4\u65B0\u3067\u304D\u307E\u3059\u3002");
+      display();
+    } catch (e) {
+      if (ticket === sequence && !applying) {
+        waiting = void 0;
+        display();
+        note("\u66F4\u65B0\u6E96\u5099\u78BA\u8A8D\u5931\u6557\uFF1A" + String(e) + "\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      }
+    }
+  }
+  const watched = /* @__PURE__ */ new WeakSet();
+  function watch(worker) {
+    if (!worker || watched.has(worker)) return;
+    watched.add(worker);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "redundant" && !reg.waiting && !reg.installing) note("\u66F4\u65B0\u306E\u53D6\u5F97\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      void refresh();
+    });
+  }
+  reg.addEventListener("updatefound", () => {
+    watch(reg.installing);
+    if (!applying) note("\u66F4\u65B0\u30C7\u30FC\u30BF\u3092\u53D6\u5F97\u30FB\u691C\u8A3C\u4E2D\u2026");
+  });
+  watch(reg.installing);
+  watch(reg.waiting);
+  async function check2(manual = false) {
+    if (checking || applying || !manual && Date.now() - lastCheck < 3e4) return;
+    checking = true;
+    lastCheck = Date.now();
+    checkButton.disabled = true;
+    try {
+      if (!navigator.onLine) {
+        note("\u30AA\u30D5\u30E9\u30A4\u30F3\uFF1A\u6700\u65B0\u7248\u306F\u672A\u78BA\u8A8D\u3067\u3059\u3002");
+        await refresh();
+        return;
+      }
+      note("\u6700\u65B0\u7248\u3092\u78BA\u8A8D\u4E2D\u2026");
+      let remote;
+      try {
+        remote = await metadata(true);
+        latest.textContent = "\u516C\u958B\u6700\u65B0\u7248\uFF1A" + label2(remote);
+      } catch {
+        latest.textContent = "\u516C\u958B\u6700\u65B0\u7248\uFF1A\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093";
+        note("\u516C\u958B\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002\u901A\u4FE1\u5FA9\u5E30\u5F8C\u306B\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+        await refresh();
+        return;
+      }
+      await reg.update();
+      watch(reg.installing);
+      watch(reg.waiting);
+      if (!reg.waiting && !reg.installing) {
+        note(!remote ? "\u516C\u958B\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : loaded && remote.assets === loaded.assets ? "\u73FE\u5728\u306E\u7248\u306F\u6700\u65B0\u3067\u3059\u3002" : "\u516C\u958B\u60C5\u5831\u304C\u7570\u306A\u308A\u307E\u3059\u3002\u66F4\u65B0\u30C7\u30FC\u30BF\u304C\u6E96\u5099\u3055\u308C\u308B\u307E\u3067\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      }
+      await refresh();
+    } catch (e) {
+      note("\u66F4\u65B0\u78BA\u8A8D\u5931\u6557\uFF1A" + String(e) + "\u3002\u73FE\u5728\u306E\u7248\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002");
+      await refresh();
+    } finally {
+      checking = false;
+      checkButton.disabled = false;
+      if (reconnectPending && !applying) {
+        reconnectPending = false;
+        void check2(true);
+      }
+    }
+  }
+  checkButton.onclick = () => void check2(true);
+  applyButton.onclick = async () => {
+    if (applying || !waiting) return;
+    const target = waiting;
+    applying = true;
+    checkButton.disabled = true;
+    applyButton.disabled = true;
+    let unlock;
+    let changed, timer;
+    try {
+      unlock = await prepare();
+      if (!unlock) return;
+      if (reg.waiting !== target.worker) throw Error("\u66F4\u65B0\u5BFE\u8C61\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+      note("\u914D\u5E03\u8CC7\u7523\u3092\u518D\u691C\u8A3C\u3057\u3001\u66F4\u65B0\u3092\u9069\u7528\u4E2D\u2026");
+      const activation = new Promise((resolve, reject) => {
+        changed = () => {
+          if (service.controller === target.worker || target.worker.state === "activated" && service.controller?.scriptURL === target.worker.scriptURL) resolve();
+        };
+        service.addEventListener("controllerchange", changed);
+        timer = setTimeout(() => reject(Error("\u5207\u66FF\u78BA\u8A8D\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F\u3002\u5927\u4F1A\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u305B\u305A\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044")), 45e3);
+      });
+      void activation.catch(() => {
+      });
+      const r = await ask(target.worker, { type: "ACTIVATE_VERIFIED", assets: target.build.assets }, 4e4);
+      if (!r.ok || buildOf(r.build).assets !== target.build.assets) throw Error(r.error || "\u66F4\u65B0\u306E\u9069\u7528\u306B\u5931\u6557\u3057\u307E\u3057\u305F");
+      changed?.();
+      await activation;
+      const controller = service.controller;
+      if (!controller) throw Error("\u66F4\u65B0\u5F8C\u306E\u5236\u5FA1\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093");
+      const active = await ask(controller, "UPDATE_INFO");
+      if (!active.ok || buildOf(active.build).assets !== target.build.assets) throw Error("\u66F4\u65B0\u5F8C\u306E\u7248\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      location.reload();
+    } catch (e) {
+      note("\u66F4\u65B0\u3092\u5B8C\u4E86\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(e) + "\u3002\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u305B\u305A\u518D\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+    } finally {
+      if (changed) service.removeEventListener("controllerchange", changed);
+      if (timer) clearTimeout(timer);
+      unlock?.();
+      applying = false;
+      checkButton.disabled = false;
+      applyButton.disabled = false;
+      if (reconnectPending && !checking) {
+        reconnectPending = false;
+        void check2(true);
+      }
+    }
+  };
+  service.addEventListener("controllerchange", () => {
+    if (!applying) void refresh();
+  });
+  window.addEventListener("online", () => {
+    if (checking || applying) reconnectPending = true;
+    else void check2(true);
+  });
+  window.addEventListener("pageshow", () => void check2());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void check2();
+  });
+  void (async () => {
+    try {
+      const b = await metadata();
+      if (b.version === version3) {
+        loaded = b;
+        current.textContent = "\u73FE\u5728\uFF1A" + label2(b);
+      }
+    } catch {
+    }
+    await refresh();
+    await check2();
+  })();
+}
+
+// src/distribution-xlsx.ts
+var import_exceljs2 = __toESM(require_exceljs_min(), 1);
+
+// src/distribution-label.ts
+function readableLabel(text3, width, measure, base = 9, min2 = 8) {
+  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text3, base)) * 10) / 10));
+  if (measure(text3, size) <= span && !text3.includes("\n")) return { rows: [text3], size };
+  const rows = [];
+  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
+  for (const paragraph of text3.split("\n")) {
+    let rest = paragraph;
+    while (rest) {
+      const chars3 = [...rest];
+      let fit = 0;
+      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
+      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      if (fit === chars3.length) {
+        rows.push(rest);
+        break;
+      }
+      let cut = fit;
+      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
+        cut = j;
+        break;
+      }
+      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
+      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
+      rows.push(chars3.slice(0, cut).join(""));
+      rest = chars3.slice(cut).join("");
+    }
+  }
+  return { rows: rows.length ? rows : [""], size: min2 };
+}
+
+// src/distribution-league-reflow.ts
+var DEFAULT_FONT_MINIMUMS = { body: 8, number: 7 };
+function validFontMinimums(v2) {
+  if (!v2 || typeof v2 !== "object" || Array.isArray(v2)) return false;
+  const m = v2;
+  return Number.isFinite(m.body) && Number.isFinite(m.number) && m.body >= 5 && m.body <= 8 && m.number >= 5 && m.number <= 7 && Number.isInteger(m.body * 2) && Number.isInteger(m.number * 2);
+}
+function fontMinimums(v2) {
+  if (v2 === void 0) return { ...DEFAULT_FONT_MINIMUMS };
+  if (!validFontMinimums(v2)) throw Error("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF08\u672C\u65875\u301C8pt\u30FB\u8A66\u5408\u756A\u53F75\u301C7pt\uFF09");
+  return v2;
+}
+var eps = 1e-6;
+function allocateLeagueWidth(original, minimum, target) {
+  if (original.length < 2 || original.length !== minimum.length || !Number.isFinite(target) || original.some((v2, i) => !Number.isFinite(v2) || !Number.isFinite(minimum[i]) || minimum[i] <= 0 || v2 < minimum[i] - eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u5E45\u304C\u4E0D\u6B63\u3067\u3059");
+  const min2 = minimum.reduce((a, b) => a + b, 0), total = original.reduce((a, b) => a + b, 0);
+  if (target < min2 - eps) throw Error("\u5F97\u70B9\u6B04\u30FB\u6587\u5B57\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const result2 = [...original];
+  if (target >= total) {
+    result2[0] += target - total;
+    return result2;
+  }
+  let remaining = total - target;
+  const first = Math.min(remaining, Math.max(0, result2[0] - minimum[0]));
+  result2[0] -= first;
+  remaining -= first;
+  if (remaining > eps) {
+    const capacity = original.slice(1).reduce((n2, w, i) => n2 + Math.max(0, w - minimum[i + 1]), 0);
+    if (capacity + eps < remaining) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+    for (let i = 1; i < result2.length; i++) result2[i] -= remaining * Math.max(0, original[i] - minimum[i]) / capacity;
+  }
+  return result2;
+}
+function wrapLeagueIdentity(names, club, innerWidth, measure, size, mode = "auto", minSize = 8) {
+  if (!names.length || !Number.isFinite(innerWidth) || innerWidth <= 0 || !Number.isFinite(size) || !Number.isFinite(minSize) || minSize < 5 || size < minSize) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6587\u5B57\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
+  const affiliation = club ? "(" + club + ")" : "";
+  const wrap2 = (text3) => readableLabel(text3, innerWidth, measure, size, size).rows;
+  let groups = [...names];
+  if (affiliation) {
+    const combined = names.length === 1 ? names[0] + affiliation : "";
+    if (mode === "auto" && combined && measure(combined, size) <= innerWidth) groups = [combined];
+    else groups.push(affiliation);
+  }
+  const rows = groups.flatMap(wrap2);
+  if (rows.some((row) => measure(row, size) > innerWidth + eps)) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+  return { rows, size, height: rows.length * (size + 2) };
+}
+function columnGeometry(source, bodyFactor = 1, numberFactor = 1) {
+  const data2 = source.leagueReflow, glyph2 = Math.max(1, ...Object.values(data2.glyphWidths));
+  const nameMin = Math.min(data2.nameWidth, Math.max(32, 48 * bodyFactor, glyph2 * 9 * bodyFactor * 1.04 + 6));
+  const original = data2.columnWidths ?? [data2.nameWidth, source.width - data2.nameWidth];
+  const minimum = [nameMin, ...(data2.minimumWidths ?? original).slice(1)];
+  if (data2.columnMetrics && bodyFactor < 1 || data2.columnMetrics && numberFactor < 1) {
+    for (let i = 1; i < original.length; i++) {
+      const m = data2.columnMetrics[i];
+      if (!m) throw Error("\u5217\u5E45\u8A08\u6E2C\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+      minimum[i] = Math.min(original[i], Math.max(m.floor, m.pdfBody * bodyFactor + 6, m.pdfNumber * numberFactor + 6, (m.excelBody * bodyFactor + 3) / 0.86, (m.excelNumber * numberFactor + 3) / 0.86));
+    }
+    const n2 = data2.opponentCount ?? 0;
+    if (n2) {
+      const w = Math.max(...minimum.slice(1, n2 + 1));
+      for (let i = 1; i <= n2; i++) minimum[i] = Math.min(original[i], w);
+    }
+  }
+  if (original.length !== minimum.length || Math.abs(original[0] - data2.nameWidth) > eps || Math.abs(original.reduce((a, b) => a + b, 0) - source.width) > eps) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  return { original, minimum };
+}
+function leagueMinimumWidth(source, settings) {
+  const floor = fontMinimums(settings);
+  return columnGeometry({ ...source, height: 0 }, floor.body / 8, floor.number / 7).minimum.reduce((a, b) => a + b, 0);
+}
+function chooseFontFactors(source, target, settings) {
+  const floor = fontMinimums(settings), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
+  if (target >= sum2(1) - eps) return { body: 1, number: 1 };
+  let low = 0, high = 1;
+  for (let i = 0; i < 32; i++) {
+    const mid2 = (low + high) / 2;
+    if (sum2(mid2) <= target + eps) low = mid2;
+    else high = mid2;
+  }
+  return { body: floor.body / 8 + (1 - floor.body / 8) * low, number: floor.number / 7 + (1 - floor.number / 7) * low };
+}
+function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings) {
+  const { leagueReflow: data2 } = source;
+  if (mode !== "auto" && mode !== "separate") throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  if (!data2.rows.length || data2.rows[0].top !== 0 || Math.abs(data2.rows.at(-1).bottom - source.height) > eps || data2.rows.some((r, i) => r.bottom <= r.top || i > 0 && Math.abs(r.top - data2.rows[i - 1].bottom) > eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u884C\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  const factors = chooseFontFactors(source, targetWidth, settings);
+  const { original, minimum } = columnGeometry(source, factors.body, factors.number), widths = allocateLeagueWidth(original, minimum, targetWidth), nameWidth = widths[0];
+  const edges = (ws) => ws.reduce((a, v2) => [...a, a.at(-1) + v2], [0]);
+  const oldEdges = edges(original), newEdges = edges(widths);
+  const measure = (text3, size) => [...text3].reduce((n2, c) => n2 + (c === "\n" ? 0 : Math.max((data2.glyphWidths[c] ?? 1.2) * 1.04, /^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * size), 0);
+  const rows = data2.rows.map((row) => {
+    const wrapped = wrapLeagueIdentity(row.names, row.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings).body);
+    return { old: row, wrapped, minHeight: Math.max(row.bottom - row.top, Math.max(wrapped.height + 8, wrapped.rows.length * wrapped.size * 1.32 + 4)), top: 0, bottom: 0 };
+  });
+  const naturalHeight = rows.reduce((n2, r) => n2 + r.minHeight, 0);
+  const height = targetHeight ?? naturalHeight;
+  if (!Number.isFinite(height) || height < naturalHeight - eps || height > 4e3) throw Error("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044");
+  let cursor = 0;
+  for (const row of rows) {
+    row.top = cursor;
+    cursor += row.minHeight + (height - naturalHeight) / rows.length;
+    row.bottom = cursor;
+  }
+  return { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors };
+}
+function leagueNaturalHeight(source, targetWidth, mode = "auto", settings) {
+  return leagueGeometry(source, targetWidth, mode, void 0, settings).naturalHeight;
+}
+function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings) {
+  const { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings);
+  const data2 = source.leagueReflow;
+  const findRow = (y) => rows.find((r) => y >= r.old.top - eps && y < r.old.bottom - eps) ?? rows.at(-1);
+  const mapY = (y) => {
+    const row = findRow(y);
+    return row.top + (y - row.old.top) * (row.bottom - row.top) / (row.old.bottom - row.old.top);
+  };
+  const col = (x) => Math.max(0, oldEdges.findIndex((left, i) => i < original.length && x >= left - eps && x < oldEdges[i + 1] - eps));
+  const moveX = (x) => {
+    if (Math.abs(x - source.width) < eps) return targetWidth;
+    const i = col(x);
+    return newEdges[i] + (x - oldEdges[i]) * widths[i] / original[i];
+  };
+  const textX = (mark) => {
+    const i = col(mark.x), offset2 = mark.x - oldEdges[i];
+    if (Math.abs(widths[i] - original[i]) < eps) return newEdges[i] + offset2;
+    const textWidth = [...mark.text].reduce((n2, c) => n2 + (data2.glyphWidths[c] ?? 1.2) * mark.size, 0);
+    const centered = rows[0].old.bottom > mark.y - mark.size / 2 || i >= original.length - 2 || mark.text === "\u2014";
+    const preferred = centered ? (widths[i] - textWidth) / 2 : offset2;
+    return newEdges[i] + Math.max(3, Math.min(preferred, widths[i] - textWidth - 3));
+  };
+  const marks = [];
+  for (const mark of source.marks) {
+    if (mark.kind === "text") {
+      if (mark.x < data2.nameWidth - eps) continue;
+      const row = findRow(mark.y - mark.size / 2), area = mark.excelTextArea;
+      const size = mark.size * (mark.size < 8 ? factors.number : factors.body);
+      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings).number : fontMinimums(settings).body, x: textX({ ...mark, size }), y: mark.y + row.top - row.old.top, ...area ? { excelTextArea: { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y: mapY(area.y), height: mapY(area.y + area.height) - mapY(area.y) } } : {} });
+    } else marks.push({ ...mark, x: moveX(mark.x), x2: moveX(mark.x2), y: mapY(mark.y), y2: mapY(mark.y2) });
+  }
+  for (const row of rows) {
+    const { rows: wrapped, size, height: labelHeight } = row.wrapped;
+    const top = row.top + (row.bottom - row.top - labelHeight) / 2;
+    wrapped.forEach((text3, i) => marks.push({ kind: "text", text: text3, size, minimumFontPt: fontMinimums(settings).body, x: row.old.header ? (nameWidth - measure(text3, size)) / 2 : 3, y: top + i * (size + 2) + size }));
+  }
+  const areas = (list2) => list2?.map((area) => {
+    const row = findRow(area.y), y = area.y + row.top - row.old.top;
+    return { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y, height: row.bottom - y };
+  });
+  return { width: targetWidth, height, naturalHeight, nameWidth, columnWidths: widths, marks, resultAreas: areas(source.resultAreas), excelScoreAreas: areas(source.excelScoreAreas), rowBounds: rows.map(({ top, bottom }) => ({ top, bottom })) };
+}
+
+// src/distribution-bracket-fit.ts
+var eps2 = 1e-6;
+function buildBracketFit(width, height, edge, top, marks, areas, measure) {
+  const texts = marks.flatMap((m, index) => m.kind === "text" ? [{ index, x: m.x, y: m.y, size: m.size, width: measure(m.text, m.size), excelWidth: [...m.text].reduce((n2, c) => n2 + (/^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * m.size, 0), number: m.matchNumber ?? (m.y >= top && m.size === 8), area: m.excelTextArea, align: m.excelTextArea?.align }] : []);
+  return { width, height, edge, top, texts, areas: structuredClone(areas), segments: marks.filter((m) => m.kind === "line") };
+}
+function axis(total, spans, breaks) {
+  const e = [...new Set([0, total, ...breaks, ...spans.flatMap((s2) => [s2.a, s2.b])].filter((v2) => v2 >= -eps2 && v2 <= total + eps2).map((v2) => Math.abs(v2 - total) < eps2 ? total : Math.abs(v2) < eps2 ? 0 : Math.max(0, Math.min(total, Math.round(v2 * 1e6) / 1e6))))].sort((a, b) => a - b);
+  const lengths2 = e.slice(1).map((v2, i) => v2 - e[i]), min2 = lengths2.map((v2) => Math.min(v2, 0.35));
+  for (const s2 of spans) {
+    const size = s2.b - s2.a;
+    if (size <= eps2) continue;
+    const required = Math.min(size, s2.need);
+    for (let i = 0; i < lengths2.length; i++) if (e[i] >= s2.a - eps2 && e[i + 1] <= s2.b + eps2) min2[i] = Math.max(min2[i], required * lengths2[i] / size);
+  }
+  return { total, e, lengths: lengths2, min: min2, minimum: min2.reduce((a, b) => a + b, 0) };
+}
+function metrics(data2, settings, fraction = 1) {
+  const floor = fontMinimums(settings), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
+  const factor = (t2) => t2.number ? number : Math.max(floor.body / t2.size, body);
+  const xs = [], ys = [];
+  for (const t2 of data2.texts) {
+    const sf = factor(t2), a = t2.area;
+    if (a) {
+      xs.push({ a: a.x, b: a.x + a.width, need: Math.max(t2.width * sf + 4, (t2.excelWidth * sf + 3) / 0.86) });
+      ys.push({ a: a.y, b: a.y + a.height, need: Math.max(1, t2.size * sf + 2) });
+    } else {
+      xs.push({ a: t2.x, b: Math.min(data2.width, t2.x + t2.width + 4), need: t2.width * sf + 4 });
+      ys.push({ a: Math.max(0, t2.y - t2.size), b: Math.min(data2.height, t2.y + 2), need: t2.size * sf + 2 });
+    }
+  }
+  const groups = /* @__PURE__ */ new Map();
+  for (const t2 of data2.texts) if (t2.area) {
+    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
+    const list2 = groups.get(k) ?? [];
+    list2.push(t2);
+    groups.set(k, list2);
+  }
+  for (const list2 of groups.values()) {
+    const a = list2[0].area;
+    ys.push({ a: a.y, b: a.y + a.height, need: list2.reduce((n2, t2) => n2 + t2.size * factor(t2) + 2, 0) });
+  }
+  for (const a of data2.areas) {
+    xs.push({ a: a.x, b: a.x + a.width, need: Math.min(a.width, 28.35) });
+    ys.push({ a: a.y, b: a.y + a.height, need: Math.min(a.height, 11.34) });
+  }
+  for (const l of data2.segments) {
+    if (Math.abs(l.y - l.y2) < eps2 && Math.abs(l.x - l.x2) > eps2) xs.push({ a: Math.min(l.x, l.x2), b: Math.max(l.x, l.x2), need: Math.min(8, Math.abs(l.x - l.x2)) });
+    if (Math.abs(l.x - l.x2) < eps2 && Math.abs(l.y - l.y2) > eps2) ys.push({ a: Math.min(l.y, l.y2), b: Math.max(l.y, l.y2), need: Math.min(8, Math.abs(l.y - l.y2)) });
+  }
+  for (const side of [0, 1]) {
+    const players = [...groups.values()].filter((g) => side === 0 ? g[0].area.x < data2.edge : g[0].area.x >= data2.width - data2.edge).map((g) => g[0].area).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < players.length; i++) {
+      const a = players[i - 1], b = players[i], end = a.y + a.height;
+      if (b.y > end + eps2) ys.push({ a: end, b: b.y, need: Math.min(3, b.y - end) });
+    }
+  }
+  return { x: axis(data2.width, xs, [data2.edge, data2.width - data2.edge]), y: axis(data2.height, ys, [data2.top]), factor, floor };
+}
+function allocate(a, target) {
+  if (!Number.isFinite(target) || target < a.minimum - eps2) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const spare = a.total - a.minimum;
+  const next = [0];
+  a.lengths.forEach((v2, i) => next.push(next.at(-1) + (target >= a.total ? v2 * target / a.total : spare > eps2 ? a.min[i] + (v2 - a.min[i]) * (target - a.minimum) / spare : v2)));
+  return (v2) => {
+    if (v2 <= 0) return v2;
+    if (v2 >= a.total - eps2) return target + (v2 - a.total);
+    const i = a.e.findIndex((x, j) => j < a.lengths.length && v2 >= x - eps2 && v2 < a.e[j + 1] - eps2);
+    if (i < 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+    return next[i] + (v2 - a.e[i]) * (next[i + 1] - next[i]) / a.lengths[i];
+  };
+}
+function bracketFitLimits(data2, settings) {
+  const m = metrics(data2, settings, 0);
+  return { width: m.x.minimum, height: m.y.minimum };
+}
+function bracketFitGeometry(data2, width, height, settings) {
+  const valid = (m2) => width >= m2.x.minimum - eps2 && height >= m2.y.minimum - eps2;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let m = metrics(data2, settings, 1);
+  if (!valid(m)) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) {
+      const mid2 = (lo + hi) / 2;
+      if (valid(metrics(data2, settings, mid2))) lo = mid2;
+      else hi = mid2;
+    }
+    m = metrics(data2, settings, lo);
+  }
+  return { x: allocate(m.x, width), y: allocate(m.y, height), factor: m.factor, floor: m.floor };
+}
+function resizeBracket(data2, marks, width, height, settings) {
+  const g = bracketFitGeometry(data2, width, height, settings), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
+  const area = (a) => ({ ...a, x: g.x(a.x), y: g.y(a.y), width: g.x(a.x + a.width) - g.x(a.x), height: g.y(a.y + a.height) - g.y(a.y) });
+  const groups = /* @__PURE__ */ new Map();
+  for (const t2 of data2.texts) if (t2.area) {
+    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
+    const list2 = groups.get(k) ?? [];
+    list2.push(t2);
+    groups.set(k, list2);
+  }
+  const baselines = /* @__PURE__ */ new Map();
+  for (const list2 of groups.values()) {
+    list2.sort((a2, b) => a2.y - b.y);
+    const a = area(list2[0].area), heights = list2.map((t2) => t2.size * g.factor(t2)), block = heights.reduce((n2, h) => n2 + h + 2, 0);
+    let y = a.y + (a.height - block) / 2;
+    for (const [i, t2] of list2.entries()) {
+      baselines.set(t2.index, y + heights[i]);
+      y += heights[i] + 2;
+    }
+  }
+  const out = marks.map((m, i) => {
+    if (m.kind === "line") return { ...m, x: g.x(m.x), y: g.y(m.y), x2: g.x(m.x2), y2: g.y(m.y2) };
+    const t2 = byIndex.get(i);
+    const sf = g.factor(t2), size = m.size * sf, a = m.excelTextArea;
+    const mapped = a ? area(a) : void 0;
+    const spare = mapped ? mapped.width - t2.width * sf : 0;
+    const x = mapped ? a.align === "right" ? mapped.x + Math.max(0, spare - Math.min(2, spare / 2)) : a.align === "center" ? mapped.x + spare / 2 : mapped.x + Math.min(2, Math.max(0, spare / 2)) : g.x(m.x);
+    return { ...m, x, y: baselines.get(i) ?? g.y(m.y), size, minimumFontPt: t2.number ? g.floor.number : g.floor.body, ...mapped ? { excelTextArea: mapped } : {} };
+  });
+  return { marks: out, resultAreas: data2.areas.map(area) };
+}
+
+// src/distribution-timetable-fit.ts
+var eps3 = 1e-6;
+function buildTimetableFit(width, height, marks) {
+  const cells = marks.filter((m) => m.kind === "rect").map((m) => ({ x: m.x, y: m.y, width: m.width, height: m.height, labels: [] }));
+  const top = Math.min(...cells.map((c) => c.y));
+  if (!cells.length || !Number.isFinite(top)) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u30BB\u30EB\u304C\u3042\u308A\u307E\u305B\u3093");
+  const caption = { x: 0, y: 0, width, height: top, labels: [], caption: true };
+  cells.unshift(caption);
+  for (const [index, m] of marks.entries()) if (m.kind === "text") {
+    const y = m.y - m.size / 2;
+    const c = cells.find((c2) => m.x >= c2.x - eps3 && m.x < c2.x + c2.width - eps3 && y >= c2.y - eps3 && y < c2.y + c2.height - eps3);
+    if (!c || !Number.isFinite(m.textWidth) || m.textWidth < 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u8A08\u6E2C\u304C\u4E0D\u6B63\u3067\u3059");
+    const excelWidth = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
+    c.labels.push({ index, size: m.size, width: m.textWidth, excelWidth, number: !!m.matchNumber });
+  }
+  return { width, height, cells };
+}
+function constraints(data2, factors, axis2) {
+  const total = axis2 === "x" ? data2.width : data2.height;
+  const start = (c) => axis2 === "x" ? c.x : c.y, span = (c) => axis2 === "x" ? c.width : c.height;
+  const edges = [.../* @__PURE__ */ new Set([0, total, ...data2.cells.flatMap((c) => [start(c), start(c) + span(c)]).map((v2) => Math.abs(v2 - total) < eps3 ? total : Math.abs(v2) < eps3 ? 0 : Math.round(v2 * 1e6) / 1e6)])].sort((a, b) => a - b);
+  const original = edges.slice(1).map((v2, i) => v2 - edges[i]), minimum = original.map((v2) => Math.min(v2, axis2 === "x" ? 8 : 6));
+  const factor = (l) => l.number ? factors.number : Math.max(factors.body, 8 * factors.body / l.size);
+  for (const c of data2.cells) {
+    const from = start(c), to = from + span(c), labels = c.labels;
+    const need = axis2 === "x" ? Math.max(c.caption ? 0 : 12, ...labels.map((l) => Math.max(l.width * factor(l) + 6, (l.excelWidth * factor(l) + 3) / 0.86))) : Math.max(c.caption ? 0 : 12, labels.reduce((n2, l) => n2 + l.size * factor(l) * 1.32, 0) + 6);
+    const required = Math.min(span(c), need);
+    for (let i = 0; i < original.length; i++) if (edges[i] >= from - eps3 && edges[i + 1] <= to + eps3) {
+      minimum[i] = Math.max(minimum[i], required * original[i] / span(c));
+    }
+  }
+  return { edges, original, minimum, min: minimum.reduce((a, b) => a + b, 0), total };
+}
+function timetableFitLimits(data2, settings) {
+  const floor = fontMinimums(settings), factors = { body: floor.body / 8, number: floor.number / 8 };
+  return { width: constraints(data2, factors, "x").min, height: constraints(data2, factors, "y").min };
+}
+function allocate2(c, target) {
+  if (!Number.isFinite(target) || target < c.min - eps3) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const capacity = c.total - c.min;
+  const widths = c.original.map((v2, i) => target >= c.total ? v2 * target / c.total : capacity > eps3 ? c.minimum[i] + (v2 - c.minimum[i]) * (target - c.min) / capacity : v2);
+  const next = [0];
+  for (const w of widths) next.push(next.at(-1) + w);
+  return (v2) => {
+    if (Math.abs(v2 - c.total) < eps3) return target;
+    const i = c.edges.findIndex((e, j) => j < c.original.length && v2 >= e - eps3 && v2 < c.edges[j + 1] - eps3);
+    if (i < 0) throw Error("\u30BB\u30EB\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+    return next[i] + (v2 - c.edges[i]) * widths[i] / c.original[i];
+  };
+}
+function timetableFitGeometry(data2, width, height, settings) {
+  const floor = fontMinimums(settings), fits = (n2) => {
+    const factors = { body: floor.body / 8 + (1 - floor.body / 8) * n2, number: floor.number / 8 + (1 - floor.number / 8) * n2 };
+    return { factors, x: constraints(data2, factors, "x"), y: constraints(data2, factors, "y") };
+  };
+  const valid = (g2) => width >= g2.x.min - eps3 && height >= g2.y.min - eps3;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(fits(0))) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let g = fits(1);
+  if (!valid(g)) {
+    let low = 0, high = 1;
+    for (let i = 0; i < 32; i++) {
+      const mid2 = (low + high) / 2;
+      if (valid(fits(mid2))) low = mid2;
+      else high = mid2;
+    }
+    g = fits(low);
+  }
+  return { x: allocate2(g.x, width), y: allocate2(g.y, height), factors: g.factors, floor };
+}
+function resizeTimetable(data2, marks, width, height, settings) {
+  const g = timetableFitGeometry(data2, width, height, settings);
+  const labels = /* @__PURE__ */ new Map();
+  for (const c of data2.cells) {
+    const left = g.x(c.x), right = g.x(c.x + c.width), top = g.y(c.y), bottom = g.y(c.y + c.height);
+    const ordered2 = [...c.labels].sort((a, b) => marks[a.index].y - marks[b.index].y);
+    const sizes = ordered2.map((l) => l.size * (l.number ? g.factors.number : g.factors.body));
+    const block = sizes.reduce((n2, s2) => n2 + s2 + 2, 0);
+    let cursor = top + (bottom - top - block) / 2;
+    for (const [i, l] of ordered2.entries()) {
+      const size = sizes[i], factor = l.number ? g.factors.number : g.factors.body;
+      labels.set(l.index, { x: c.caption ? left + Math.min(3, (right - left - l.width * factor) / 2) : left + (right - left - l.width * factor) / 2, y: cursor + size, size, minimumFontPt: l.number ? g.floor.number : g.floor.body });
+      cursor += size + 2;
+    }
+  }
+  return marks.map((m, i) => m.kind === "rect" ? { ...m, x: g.x(m.x), y: g.y(m.y), width: g.x(m.x + m.width) - g.x(m.x), height: g.y(m.y + m.height) - g.y(m.y) } : { ...m, ...labels.get(i) });
+}
+
+// src/distribution-editor.ts
+var mmToPt = (mm) => mm * 72 / 25.4;
+var ptToMm = (pt) => pt * 25.4 / 72;
+var eps4 = 1e-6;
+var finite = (...ns) => ns.every(Number.isFinite);
+var copy = structuredClone;
+var assert = (ok, msg) => {
+  if (!ok) throw Error(msg);
+};
+var verticalScale = (a) => a.scaleY ?? a.scale;
+var fontScale = (a) => Math.min(a.scale, verticalScale(a));
+function validateLayout(layout, items) {
+  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
+  if (byId.size !== items.length) errors.push("duplicate source item");
+  if (!layout.pages.length) errors.push("no pages");
+  for (const [index, p] of layout.pages.entries()) {
+    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
+      errors.push("invalid page " + index);
+      continue;
+    }
+    const bottom = p.height - 24 - mmToPt(p.blankMm);
+    if (bottom <= p.top) errors.push("no printable space " + index);
+    for (const a of p.items) {
+      const source = byId.get(a.id);
+      if (!source) {
+        errors.push("unknown item " + a.id);
+        continue;
+      }
+      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
+      seen.add(a.id);
+      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
+        errors.push("invalid geometry " + a.id);
+        continue;
+      }
+      if (a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) {
+        errors.push("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+        continue;
+      }
+      const floor = fontMinimums(a.fontMinimums), w = source.width * a.scale, h = source.height * verticalScale(a);
+      if (a.x < 24 - eps4 || a.y < p.top - eps4 || a.x + w > p.width - 24 + eps4 || a.y + h > bottom + eps4) errors.push("outside printable bounds " + a.id);
+      if (a.bracketFit !== void 0) {
+        if (a.bracketFit !== true || !source.bracketFit || a.timetableFit !== void 0 || a.leagueWrap !== void 0) {
+          errors.push("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          bracketFitGeometry(source.bracketFit, w, h, a.fontMinimums);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else if (a.timetableFit !== void 0) {
+        if (a.timetableFit !== true || !source.timetableFit || a.leagueWrap !== void 0) {
+          errors.push("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          timetableFitGeometry(source.timetableFit, w, h, a.fontMinimums);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else if (a.leagueWrap !== void 0) {
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
+        if (!source.leagueReflow || !["auto", "separate"].includes(a.leagueWrap)) {
+          errors.push("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          const minHeight = leagueNaturalHeight({ width: source.width, height: source.height, leagueReflow: source.leagueReflow }, w, a.leagueWrap, a.fontMinimums);
+          if (h < minHeight - eps4) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else {
+        if (source.bodyPt * fontScale(a) < floor.body - eps4 || source.numberPt * fontScale(a) < floor.number - eps4) errors.push("font too small " + a.id);
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
+      }
+    }
+    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
+      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
+      if (!sa || !sb) continue;
+      if (a.x < b.x + sb.width * b.scale - eps4 && b.x < a.x + sa.width * a.scale - eps4 && a.y < b.y + sb.height * verticalScale(b) - eps4 && b.y < a.y + sa.height * verticalScale(a) - eps4) errors.push("overlap " + a.id + " " + b.id);
+    }
+  }
+  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
+  return errors;
+}
+function clampPlacement(p, x, y, w, h) {
+  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
+  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps4 || bottom < p.top - eps4) return void 0;
+  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
+}
+function createEditor(initial, items) {
+  const source = copy(items), original = copy(initial), past = [], future = [];
+  let current = copy(original);
+  const check2 = (next) => validateLayout(next, source);
+  const commit = (next) => {
+    const errors = check2(next);
+    if (errors.length) return { ok: false, errors };
+    past.push(copy(current));
+    if (past.length > 100) past.shift();
+    current = copy(next);
+    future.length = 0;
+    return { ok: true, errors: [] };
+  };
+  const apply3 = (fn) => {
+    const next = copy(current);
+    fn(next);
+    return commit(next);
+  };
+  const locate = (state, id) => {
+    for (const [index, p] of state.pages.entries()) {
+      const item = p.items.find((a) => a.id === id);
+      if (item) return { item, index, p };
+    }
+    throw Error("unknown item " + id);
+  };
+  return {
+    state: () => copy(current),
+    errors: () => check2(current),
+    // Apply position and size together so intermediate collisions do not block a valid final layout.
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings, timetableFit, bracketFit) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
+        p.items = p.items.filter((a) => a.id !== id);
+        const scale2 = mmToPt(widthMm) / s2.width;
+        let sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
+        if (leagueWrap) {
+          assert(s2.leagueReflow, "\u30EA\u30FC\u30B0\u8868\u4EE5\u5916\u306F\u81EA\u52D5\u6539\u884C\u3067\u304D\u307E\u305B\u3093");
+          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings ?? item.fontMinimums);
+          if (heightMm === void 0) sy2 = natural / s2.height;
+        }
+        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
+        const selected2 = fontMinimums(settings ?? item.fontMinimums);
+        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, timetableFit: _oldFit, bracketFit: _oldBracket, ...rest } = item;
+        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps4 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...timetableFit ? { timetableFit } : {}, ...bracketFit ? { bracketFit } : {}, ...selected2.body !== 8 || selected2.number !== 7 ? { fontMinimums: { ...selected2 } } : {} });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
+      });
+    },
+    move(id, page2, xMm, yMm) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p } = locate(next, id);
+        p.items = p.items.filter((a) => a.id !== id);
+        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
+      });
+    },
+    moveClamped(id, page2, x, y, removeEmpty = false) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
+        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
+        assert(pos, "outside printable bounds " + id);
+        p.items = p.items.filter((a) => a.id !== id);
+        target.items.push({ ...item, ...pos });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
+      });
+    },
+    arrange(ids, action, dx = 0, dy = 0, destination) {
+      return apply3((next) => {
+        const unique = [...new Set(ids)];
+        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const boxes = unique.map((id) => {
+          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
+          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
+        });
+        const page2 = boxes[0].index;
+        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
+        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
+        const horizontal2 = ["left", "right", "center", "space-x"].includes(action);
+        const pos = horizontal2 ? "x" : "y", dimension = horizontal2 ? "w" : "h";
+        if (action === "move") {
+          const target = next.pages[destination ?? page2];
+          assert(target, "unknown page");
+          for (const b of boxes) {
+            b.item.x += dx;
+            b.item.y += dy;
+          }
+          const start = next.pages[page2];
+          if (target !== start) {
+            start.items = start.items.filter((i) => !unique.includes(i.id));
+            target.items.push(...boxes.map((b) => b.item));
+          }
+        } else if (action === "space-x" || action === "space-y") {
+          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
+          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
+          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
+          let cursor = start;
+          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
+            b.item[pos] = cursor;
+            cursor += b[dimension] + gap;
+          }
+        } else {
+          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
+          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
+          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
+        }
+      });
+    },
+    movePage(from, to) {
+      return apply3((next) => {
+        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
+        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
+      });
+    },
+    insertPage(template, at) {
+      return apply3((next) => {
+        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
+        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
+      });
+    },
+    resize(id, widthMm) {
+      return apply3((next) => {
+        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
+        item.scale = mmToPt(widthMm) / s2.width;
+        delete item.scaleY;
+        delete item.leagueWrap;
+        delete item.timetableFit;
+        delete item.bracketFit;
+      });
+    },
+    blank(page2, mm) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        next.pages[page2].blankMm = mm;
+      });
+    },
+    addPage(templateIndex = 0) {
+      return apply3((next) => {
+        assert(next.pages[templateIndex], "unknown page");
+        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
+      });
+    },
+    removePage(page2) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        assert(!next.pages[page2].items.length, "page is not empty");
+        next.pages.splice(page2, 1);
+      });
+    },
+    undo() {
+      if (!past.length) return false;
+      future.push(copy(current));
+      current = past.pop();
+      return true;
+    },
+    redo() {
+      if (!future.length) return false;
+      past.push(copy(current));
+      current = future.pop();
+      return true;
+    },
+    reset() {
+      return commit(original);
+    },
+    restore(layout) {
+      return commit(layout);
+    }
+  };
+}
+function placeItems(page2, remaining, byId, existing = []) {
+  const placed = [...existing];
+  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
+  for (const item of remaining) {
+    const source = byId.get(item.id);
+    const w = source.width * item.scale, h = source.height * verticalScale(item);
+    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
+    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
+    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
+    const last2 = placed.at(-1);
+    let position;
+    for (const y of ys) {
+      if (y + h > bottom + eps4) break;
+      if (existing.length && last2 && y < last2.y - eps4) continue;
+      for (const x of xs) {
+        if (x + w > page2.width - 24 + eps4) break;
+        if (existing.length && last2 && Math.abs(y - last2.y) < eps4 && x < last2.x - eps4) continue;
+        if (boxes.every((b) => x + w + gap <= b.x + eps4 || b.right + gap <= x + eps4 || y + h + gap <= b.y + eps4 || b.bottom + gap <= y + eps4)) {
+          position = { x, y };
+          break;
+        }
+      }
+      if (position) break;
+    }
+    if (!position) return void 0;
+    placed.push({ ...item, ...position });
+  }
+  return placed;
+}
+function compactEditorLayout(layout, sources) {
+  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
+  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
+  return validateLayout(result2, sources).length ? layout : result2;
+}
+function aggregateEditorLayout(layout, sources) {
+  if (validateLayout(layout, sources).length) return layout;
+  const result2 = copy(layout);
+  const byId = new Map(sources.map((s2) => [s2.id, s2]));
+  const series = (page2) => {
+    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
+    return first && page2.items.every(({ id }) => {
+      const source = byId.get(id);
+      return !source.dedicated && source.series === first;
+    }) ? first : void 0;
+  };
+  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
+  const pages = [];
+  for (const page2 of result2.pages) {
+    const target = pages.at(-1), key5 = series(page2);
+    const merged = target && key5 && key5 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
+    if (target && merged) target.items = merged;
+    else pages.push(page2);
+  }
+  return validateLayout({ pages }, sources).length ? layout : { pages };
+}
+
+// src/distribution-editor-adapter.ts
+var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
+function drawEditorInput(reports, sheets2, top) {
+  const items = reports.map((r) => {
+    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
+    return {
+      id: r.id,
+      series: JSON.stringify([r.eventId, r.stageId]),
+      dedicated: r.dedicated,
+      width: r.width,
+      height: r.height,
+      numberPt: min(sizes, r.fontSize),
+      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
+      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
+      marks: structuredClone(r.marks),
+      resultAreas: structuredClone(r.resultAreas),
+      excelScoreAreas: structuredClone(r.excelScoreAreas),
+      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {},
+      ...r.bracketFit ? { bracketFit: structuredClone(r.bracketFit) } : {}
+    };
+  });
+  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
+}
+function timetableEditorInput(plan2, previews) {
+  const items = [], pages = [];
+  for (const [i, p] of plan2.pages.entries()) {
+    const top = p.top - 18, id = "timetable-page-" + p.number;
+    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
+    const last2 = p.rows.at(-1);
+    if (!last2) throw Error("empty timetable page");
+    const local = marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top }));
+    const width = p.width - 48, height = last2.y + last2.height - top;
+    items.push({ id, width, height, bodyPt: 8, numberPt: 8, marks: local, timetableFit: buildTimetableFit(width, height, local), day: p.day, section: p.section });
+    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
+  }
+  return { items, layout: { pages } };
+}
+function reflowed(item, placement) {
+  if (!placement.leagueWrap) return void 0;
+  if (!item.leagueReflow || item.width === void 0 || item.height === void 0 || item.marks.some((m) => m.kind === "rect")) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u81EA\u52D5\u6539\u884C\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093");
+  return reflowLeagueTable({ width: item.width, height: item.height, leagueReflow: item.leagueReflow, marks: item.marks, resultAreas: item.resultAreas, excelScoreAreas: item.excelScoreAreas }, item.width * placement.scale, placement.leagueWrap, item.height * verticalScale(placement), placement.fontMinimums);
+}
+function transformAreas(item, placement, kind) {
+  if (placement.bracketFit && item.bracketFit && item.width !== void 0 && item.height !== void 0) {
+    const b = resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums);
+    return (kind === "resultAreas" ? b.resultAreas : []).map((a) => ({ ...a, x: a.x + placement.x, y: a.y + placement.y }));
+  }
+  const r = reflowed(item, placement), s2 = r ? 1 : placement.scale, sy2 = r ? 1 : verticalScale(placement);
+  return ((r ? r[kind] : item[kind]) ?? []).map((a) => ({ x: placement.x + a.x * s2, y: placement.y + a.y * sy2, width: a.width * s2, height: a.height * sy2 }));
+}
+function transformMarks(item, placement) {
+  if (placement.bracketFit) {
+    if (!item.bracketFit || item.width === void 0 || item.height === void 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+    return transformMarks({ marks: resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums).marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  }
+  if (placement.timetableFit) {
+    if (!item.timetableFit || item.width === void 0 || item.height === void 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+    return transformMarks({ marks: resizeTimetable(item.timetableFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums) }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  }
+  const r = reflowed(item, placement);
+  if (r) return transformMarks({ marks: r.marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
+  return item.marks.map((m) => {
+    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
+    if (m.kind === "text") {
+      const area = "excelTextArea" in m ? m.excelTextArea : void 0;
+      return { ...m, ...base, size: m.size * sf, ...placement.fontMinimums ? { minimumFontPt: m.size < 8 ? fontMinimums(placement.fontMinimums).number : fontMinimums(placement.fontMinimums).body } : {}, ...area ? { excelTextArea: { ...area, x: placement.x + area.x * s2, y: placement.y + area.y * sy2, width: area.width * s2, height: area.height * sy2 } } : {} };
+    }
+    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
+    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
+  });
+}
+function compactTimetableLayout(input4) {
+  const layout = structuredClone(input4.layout), byId = new Map(input4.items.map((i) => [i.id, i]));
+  for (let i = 1; i < layout.pages.length; ) {
+    const target = layout.pages[i - 1], source = layout.pages[i];
+    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
+    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
+    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
+      i++;
+      continue;
+    }
+    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
+    const candidate = structuredClone(layout);
+    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
+    candidate.pages.splice(i, 1);
+    if (validateLayout(candidate, input4.items).length) {
+      i++;
+      continue;
+    }
+    layout.pages = candidate.pages;
+  }
+  return layout;
+}
+
+// src/distribution-xlsx.ts
+var coordinate = (value2) => Math.round(value2 * 10) / 10;
+var box = (left, top, right, bottom) => ({ left: coordinate(left), top: coordinate(top), right: coordinate(right), bottom: coordinate(bottom) });
+var within = (value2, a, b) => value2 >= Math.min(a, b) - 0.11 && value2 <= Math.max(a, b) + 0.11;
+var horizontal = (rule2) => coordinate(rule2.y) === coordinate(rule2.y2);
+var vertical = (rule2) => coordinate(rule2.x) === coordinate(rule2.x2);
+var overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+function fitWrappedFont(value2, width, height, preferred, minimum = 5) {
+  const usableWidth = Math.max(1, width * 0.86 - 3);
+  const usableHeight = Math.max(1, height - 3);
+  const linesAt = (size2) => value2.split("\n").reduce((sum2, line) => {
+    let count2 = 1, used = 0;
+    for (const ch of line) {
+      const unit = /^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08;
+      const advance = unit * size2;
+      if (used > 0 && used + advance > usableWidth) {
+        count2++;
+        used = 0;
+      }
+      used += advance;
+    }
+    return sum2 + count2;
+  }, 0);
+  let size = Math.max(minimum, preferred);
+  while (size > minimum && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(minimum, Math.round((size - 0.25) * 100) / 100);
+  return size;
+}
+function tableCell(mark, rows, columns) {
+  const x = mark.x + 0.2;
+  const y = mark.y - mark.size / 2;
+  const rowEdges = rows.filter((line) => within(x, line.x, line.x2)).map((line) => line.y);
+  const columnEdges = columns.filter((line) => within(y, line.y, line.y2)).map((line) => line.x);
+  const left = Math.max(...columnEdges.filter((edge) => edge <= x));
+  const right = Math.min(...columnEdges.filter((edge) => edge > x));
+  const top = Math.max(...rowEdges.filter((edge) => edge <= y));
+  const bottom = Math.min(...rowEdges.filter((edge) => edge > y));
+  if ([left, right, top, bottom].every(Number.isFinite) && [top, bottom].every((edge) => rows.some((line) => line.y === edge && within(left, line.x, line.x2) && within(right, line.x, line.x2)))) {
+    return box(left, top, right, bottom);
+  }
+}
+function worksheetContent(marks, scoreAreas, bracketEntries, pageRight, headingBottom, title3) {
+  const rules = [];
+  const rectangles = [];
+  for (const mark of marks) {
+    if (mark.kind === "line") rules.push(mark);
+    if (mark.kind === "rect") {
+      const { x, y, width, height } = mark;
+      const right = x + width, bottom = y + height;
+      rectangles.push({ box: box(x, y, right, bottom), head: !!mark.head });
+      rules.push(
+        { kind: "line", x, y, x2: right, y2: y },
+        { kind: "line", x, y: bottom, x2: right, y2: bottom },
+        { kind: "line", x, y, x2: x, y2: bottom },
+        { kind: "line", x: right, y, x2: right, y2: bottom }
+      );
+    }
+  }
+  const rows = rules.filter(horizontal), columns = rules.filter(vertical);
+  const texts = marks.filter((mark) => mark.kind === "text" && !!mark.text);
+  const scoreColumns = /* @__PURE__ */ new Map();
+  for (const area of scoreAreas) {
+    const list2 = scoreColumns.get(area.left) ?? [];
+    list2.push(area);
+    scoreColumns.set(area.left, list2);
+  }
+  const grouped = /* @__PURE__ */ new Map();
+  for (const area of scoreAreas) grouped.set(JSON.stringify(area), { box: area, marks: [], align: "left" });
+  const floating = [];
+  for (const mark of texts) {
+    const caption = "excelTextArea" in mark ? mark.excelTextArea : void 0;
+    let cell = caption ? box(caption.x, caption.y, caption.x + caption.width, caption.y + caption.height) : rectangles.find(({ box: b }) => mark.x >= b.left - 0.11 && mark.x < b.right && mark.y > b.top && mark.y <= b.bottom)?.box ?? tableCell(mark, rows, columns);
+    if (cell) {
+      const score2 = scoreColumns.get(cell.left)?.find((area) => area.right === cell.right && area.top > cell.top && area.bottom === cell.bottom);
+      if (score2) cell = mark.y - mark.size / 2 >= score2.top ? score2 : { ...cell, bottom: score2.top };
+    }
+    if (!cell) {
+      floating.push(mark);
+      continue;
+    }
+    const key5 = JSON.stringify(cell);
+    const existing = grouped.get(key5);
+    if (existing) existing.marks.push(mark);
+    else grouped.set(key5, { box: cell, marks: [mark], align: caption?.align ?? (rectangles.length ? "center" : "left"), caption: !!caption });
+  }
+  const diagonalCells = rules.filter((line) => !horizontal(line) && !vertical(line)).map((line) => ({
+    box: box(Math.min(line.x, line.x2), Math.min(line.y, line.y2), Math.max(line.x, line.x2), Math.max(line.y, line.y2)),
+    marks: [],
+    align: "left"
+  }));
+  const blocks = [...diagonalCells, ...grouped.values()];
+  for (const mark of floating) {
+    const top = mark.y - mark.size;
+    const bottom = mark.y;
+    const right = Math.min(pageRight, ...texts.filter((other) => other.x > mark.x + 0.11 && other.y - other.size < bottom - 0.1 && other.y > top + 0.1).map((other) => other.x));
+    blocks.push({ box: box(mark.x, top, right, bottom), marks: [mark], align: "left" });
+  }
+  blocks.push({ box: box(24, 3, pageRight, headingBottom), marks: [{ kind: "text", x: 24, y: 17, size: 12, text: title3 }], align: "left" });
+  for (const area of bracketEntries) {
+    const crossesRule = rules.some((line) => horizontal(line) ? line.y > area.top && line.y < area.bottom && Math.min(line.x, line.x2) < area.right && Math.max(line.x, line.x2) > area.left : vertical(line) && line.x > area.left && line.x < area.right && Math.min(line.y, line.y2) < area.bottom && Math.max(line.y, line.y2) > area.top);
+    if (area.left >= 24 && area.right <= pageRight && area.bottom > area.top && !crossesRule && !blocks.some((block) => overlaps(block.box, area))) {
+      blocks.push({ box: area, marks: [], entry: true, align: "left" });
+    }
+  }
+  return { rules, rectangles, blocks };
+}
+async function distributionWorkbook(title3, input4, layout = input4.layout, onPage) {
+  const errors = validateLayout(layout, input4.items);
+  if (errors.length) throw Error(errors.join(" / "));
+  const workbook = new import_exceljs2.default.Workbook();
+  const items = new Map(input4.items.map((item) => [item.id, item]));
+  for (const [index, page2] of layout.pages.entries()) {
+    const right = coordinate(page2.width - 24), bottom = coordinate(page2.height - 25);
+    const marks = page2.items.flatMap((placement) => transformMarks(items.get(placement.id), placement));
+    const areas = (kind) => page2.items.flatMap((placement) => {
+      const item = items.get(placement.id);
+      if (kind === "resultAreas" && item.excelScoreAreas?.length) return [];
+      return transformAreas(item, placement, kind).map((area) => box(area.x, area.y, area.x + area.width, area.y + area.height));
+    });
+    const { rules, rectangles, blocks } = worksheetContent(marks, areas("excelScoreAreas"), areas("resultAreas"), right, Math.min(page2.top, 31), title3);
+    const xs = /* @__PURE__ */ new Set([24, right]), ys = /* @__PURE__ */ new Set([0, bottom]);
+    for (const { box: b } of blocks) {
+      xs.add(b.left);
+      xs.add(b.right);
+      ys.add(b.top);
+      ys.add(b.bottom);
+    }
+    for (const line of rules) {
+      xs.add(coordinate(line.x));
+      xs.add(coordinate(line.x2));
+      ys.add(coordinate(line.y));
+      ys.add(coordinate(line.y2));
+    }
+    const xEdges = [...xs].sort((a, b) => a - b);
+    const stops = [...ys].sort((a, b) => a - b);
+    const yEdges = [stops[0]];
+    for (const edge of stops.slice(1)) {
+      for (let next = yEdges.at(-1) + 300; next < edge; next += 300) yEdges.push(coordinate(next));
+      yEdges.push(edge);
+    }
+    const xIndex = new Map(xEdges.map((value2, i) => [value2, i]));
+    const yIndex = new Map(yEdges.map((value2, i) => [value2, i]));
+    const col = (x) => xIndex.get(coordinate(x));
+    const row = (y) => yIndex.get(coordinate(y));
+    const sheet = workbook.addWorksheet("\u30DA\u30FC\u30B8 " + (index + 1), {
+      views: [{ showGridLines: false }],
+      pageSetup: {
+        paperSize: 9,
+        orientation: page2.width > page2.height ? "landscape" : "portrait",
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 1,
+        margins: { left: 24 / 72, right: 24 / 72, top: 0.03, bottom: 22 / 72, header: 0, footer: 6 / 72 }
+      },
+      headerFooter: { oddFooter: "&R" + (index + 1) + " / " + layout.pages.length }
+    });
+    xEdges.slice(1).forEach((edge, i) => {
+      sheet.getColumn(i + 1).width = Math.max(0.1, (edge - xEdges[i]) / 5.25);
+    });
+    yEdges.slice(1).forEach((edge, i) => {
+      sheet.getRow(i + 1).height = edge - yEdges[i];
+    });
+    sheet.pageSetup.printArea = "A1:" + sheet.getCell(yEdges.length - 1, xEdges.length - 1).address;
+    for (const { box: b, head: head2 } of rectangles) {
+      if (!head2) continue;
+      for (let r = row(b.top); r < row(b.bottom); r++) {
+        for (let c = col(b.left); c < col(b.right); c++) {
+          sheet.getCell(r + 1, c + 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
+        }
+      }
+    }
+    const occupied = /* @__PURE__ */ new Set();
+    for (const { box: b, marks: labels, align, caption, entry } of blocks) {
+      const r = row(b.top) + 1, c = col(b.left) + 1, endR = row(b.bottom), endC = col(b.right);
+      const start = sheet.getCell(r, c);
+      const range3 = [];
+      for (let rr = r; rr <= endR; rr++) for (let cc = c; cc <= endC; cc++) range3.push(rr + ":" + cc);
+      if (range3.length && range3.every((address) => !occupied.has(address))) {
+        if (endR > r || endC > c) sheet.mergeCells(r, c, endR, endC);
+        range3.forEach((address) => occupied.add(address));
+      }
+      const cell = start.master;
+      if (!labels.length) {
+        cell.font = { name: "Yu Gothic", size: 8 };
+        cell.alignment = { vertical: "top", wrapText: true };
+        if (entry) cell.border = { ...cell.border, bottom: { style: "dotted", color: { argb: "FF777777" } } };
+        continue;
+      }
+      const value2 = labels.sort((a, b2) => a.y - b2.y || a.x - b2.x).map((mark) => mark.text).join("\n");
+      cell.value = cell.value == null ? value2 : String(cell.value) + "\n" + value2;
+      const preferred = Math.max(...labels.map((mark) => mark.size));
+      const minimum = Math.max(5, ...labels.map((mark) => mark.minimumFontPt ?? 5));
+      const protectedFont = labels.some((mark) => mark.minimumFontPt !== void 0);
+      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? Math.max(preferred, minimum) : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred, minimum) };
+      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 && !protectedFont ? { shrinkToFit: true } : { wrapText: true } };
+    }
+    for (const line of rules) {
+      const r = row(line.y), c = col(line.x), endR = row(line.y2), endC = col(line.x2);
+      const style = { style: line.red ? "medium" : "thin", color: { argb: line.red ? "FFC31329" : "FF252525" } };
+      if (horizontal(line)) {
+        for (let i = Math.min(c, endC); i < Math.max(c, endC); i++) {
+          const cell = sheet.getCell(Math.max(1, r), i + 1);
+          const edge = r ? "bottom" : "top";
+          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
+        }
+      } else if (vertical(line)) {
+        for (let i = Math.min(r, endR); i < Math.max(r, endR); i++) {
+          const cell = sheet.getCell(i + 1, Math.max(1, c));
+          const edge = c ? "right" : "left";
+          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
+        }
+      } else {
+        const cell = sheet.getCell(Math.min(r, endR) + 1, Math.min(c, endC) + 1).master;
+        cell.border = { ...cell.border, diagonal: { ...style, down: (c - endC) * (r - endR) > 0, up: (c - endC) * (r - endR) < 0 } };
+      }
+    }
+    await onPage?.(index + 1, layout.pages.length);
+  }
+  return workbook;
+}
+
+// src/distribution-xlsx-ui.ts
+var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+var paint = () => new Promise((resolve) => setTimeout(resolve, 16));
+function offerWorkbook(bytes, title3) {
+  const filename = (title3.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/, "").slice(0, 100) || "\u914D\u5E03\u7528\u5E33\u7968") + ".xlsx";
+  const file = new File([new Uint8Array(bytes)], filename, { type: mime });
+  const url = URL.createObjectURL(file);
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "player-picker";
+  dialog2.innerHTML = '<h2>Excel\u306E\u4FDD\u5B58\u30FB\u5171\u6709</h2><p role="status"></p><div class="actions"><button type="button" data-share>\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58</button><a class="file">\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a><button type="button" data-close>\u9589\u3058\u308B</button></div>';
+  const download2 = dialog2.querySelector("a");
+  download2.href = url;
+  download2.download = filename;
+  const share = dialog2.querySelector("[data-share]");
+  const status2 = dialog2.querySelector("p");
+  share.hidden = !navigator.share || !navigator.canShare?.({ files: [file] });
+  status2.textContent = filename;
+  share.onclick = async () => {
+    share.disabled = true;
+    try {
+      await navigator.share({ files: [file], title: filename });
+      status2.textContent = "\u5171\u6709\u5148\u3067\u4FDD\u5B58\u7D50\u679C\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+    } catch (error2) {
+      status2.textContent = error2.name === "AbortError" ? "\u5171\u6709\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F\u3002" : "\u5171\u6709\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002";
+    } finally {
+      share.disabled = false;
+    }
+  };
+  dialog2.querySelector("[data-close]").onclick = () => dialog2.close();
+  dialog2.addEventListener("close", () => {
+    dialog2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }, { once: true });
+  document.body.append(dialog2);
+  dialog2.showModal();
+}
+async function saveDistributionExcel(title3, input4, layout, status2, active) {
+  status2.textContent = "Excel\u5E33\u7968\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u2026";
+  await paint();
+  try {
+    const workbook = await distributionWorkbook(title3, input4, layout, async (done3, total) => {
+      if (!active()) throw Error("\u51FA\u529B\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F");
+      status2.textContent = "Excel\u5E33\u7968\u3092\u4F5C\u6210\u4E2D\uFF08" + done3 + " / " + total + "\u30DA\u30FC\u30B8\uFF09";
+      await paint();
+    });
+    status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3057\u3066\u3044\u307E\u3059\u2026";
+    await paint();
+    const bytes = await workbook.xlsx.writeBuffer();
+    if (active()) {
+      offerWorkbook(new Uint8Array(bytes), title3);
+      status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002";
+    }
+  } catch (error2) {
+    if (active()) status2.textContent = "Excel\u51FA\u529B\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u518D\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002 " + error2.message;
+  }
+}
+function bindDistributionExcel(panel, title3, input4, layout) {
+  const button5 = panel.querySelector("[data-distribution-xlsx]");
+  const status2 = panel.querySelector("[data-distribution-xlsx-status]");
+  button5.onclick = async () => {
+    if (button5.disabled) return;
+    button5.disabled = true;
+    try {
+      const report2 = input4();
+      await saveDistributionExcel(title3, report2, layout ?? report2.layout, status2, () => panel.open);
+    } finally {
+      button5.disabled = false;
+    }
+  };
+}
+
+// src/distribution-results.ts
+var resultPair = (a, b) => JSON.stringify([a, b].sort());
+function pendingResultLabel(match) {
+  return match.left && match.right && !match.games.length && !match.rubbers?.some((r) => r.games.length) ? "\u672A\u5165\u529B" : "\u672A\u78BA\u5B9A";
+}
+function resultLines(m, id, e) {
+  if (id !== m.left && id !== m.right) throw Error("\u5BFE\u6226\u9078\u624B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+  if (m.status !== "completed") return [pendingResultLabel(m)];
+  const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
+  const termination = terminationName(m);
+  if (m.termination || m.walkover) {
+    const status2 = m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover || m.termination === "walkover" ? "\u4E0D\u6226" : termination;
+    return [marker, status2, ...(m.retirementGames ?? []).map((g) => (left ? g : [g[1], g[0]]).join("-"))];
+  }
+  if (e.type === "team") {
+    const rubbers = m.rubbers ?? [], a = rubbers.filter((r) => r.winner === (left ? "left" : "right")).length, b = rubbers.filter((r) => r.winner === (left ? "right" : "left")).length;
+    return [marker, a + "-" + b, ...m.decision?.games ? ["\u4EE3\u8868\u6226", ...m.decision.games.map((g) => (left ? g : [g[1], g[0]]).join("-"))] : m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
+  }
+  return [marker, ...m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")), ...m.decision?.games ? ["\u4EE3\u8868\u6226", ...m.decision.games.map((g) => (left ? g : [g[1], g[0]]).join("-"))] : m.decision ? ["\u5F79\u54E1\u6C7A\u7740"] : []];
+}
+function leagueResultProjection(t2, e, s2, g) {
+  const ids = g.entries, own = /* @__PURE__ */ new Map(), prior = /* @__PURE__ */ new Map(), members = new Set(ids);
+  const valid = (m) => m.status !== "bye" && members.has(m.left) && members.has(m.right) && m.left !== m.right;
+  if (s2.source && t2.stages.find((x) => x.id === s2.source)?.kind === "league") {
+    for (const m of t2.matches) if (m.stageId === s2.source && valid(m) && finished(m)) prior.set(resultPair(m.left, m.right), m);
+  }
+  for (const m of t2.matches) if (m.stageId === s2.id && m.groupId === g.id && valid(m)) own.set(resultPair(m.left, m.right), m);
+  const pairs = /* @__PURE__ */ new Map();
+  const entries = new Map(e.entries.map((x) => [x.id, x]));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = ids[i], b = ids[j], key5 = resultPair(a, b), m = own.get(key5), p = prior.get(key5), excluded = !!(s2.excludeClub && entries.has(a) && entries.has(b) && !opposing(entries.get(a), entries.get(b)));
+    const result2 = m && finished(m) ? m : p;
+    pairs.set(key5, { result: result2, pending: m && !finished(m) ? m : void 0, carried: !!result2 && result2 === p, excluded: !m && !p && excluded });
+  }
+  const complete = [...pairs.values()].every((p) => p.excluded || !!p.result && !p.pending) && [...pairs.values()].some((p) => !!p.result);
+  const ranked2 = !s2.exchange || !!s2.exchange.ranked;
+  const ranks = new Map(ranked2 ? standings(t2, g.id).map((r) => [r.id, r]) : []);
+  return { pairs, complete, ranked: ranked2, ranks };
+}
+
+// src/distribution-league.ts
+function entrant(t2, e, a, grades, right = false) {
+  const person = (name6, grade) => {
+    const digit = grades && grade?.normalize("NFKC").trim().match(/^(?:小学校|小学|小|中学校|中学|中|高等学校|高校|高)?\s*([1-6])(?:\s*年生?)?$/)?.[1];
+    const mark = digit ? "\u2460\u2461\u2462\u2463\u2464\u2465"[Number(digit) - 1] : "";
+    return right ? name6 + mark : mark + name6;
+  };
+  const members = a.players.map((id) => t2.roster?.find((p) => p.id === id));
+  if (e.type === "doubles" && members.length === 2 && members.every((p) => p)) {
+    const shared = members[0].club === members[1].club;
+    return { names: members.map((p) => person(p.name, p.grade) + (!shared && p.club ? "(" + p.club + ")" : "")), club: shared ? members[0].club || a.club : "" };
+  }
+  if (e.type === "doubles") {
+    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
+    if (pair.length === 2 && pair.every(Boolean)) return { names: pair.map((n2, i) => person(members[i]?.name || n2, members[i]?.grade)), club: a.club };
+  }
+  return { names: [person(a.name, e.type === "singles" ? a.grade || members[0]?.grade : void 0)], club: a.club };
+}
+function opponentHeadings(t2, e, ids) {
+  const entries = new Map(e.entries.map((a) => [a.id, a]));
+  const full = ids.map((id) => {
+    const a = entries.get(id);
+    if (!a) return ["\u672A\u78BA\u5B9A"];
+    if (e.type === "team") return [a.name];
+    if (e.type === "singles") return [a.name];
+    const members = a.players.map((id2) => t2.roster?.find((p) => p.id === id2));
+    if (members.length === 2 && members.every((p) => p)) return members.map((p) => p.name);
+    const pair = a.name.split(/[／/]/).map((n2) => n2.trim());
+    return pair.length === 2 && pair.every(Boolean) ? pair : [a.name];
+  });
+  const short = full.map((names) => e.type === "team" ? names : names.map((n2) => {
+    const parts2 = n2.trim().split(/\s+/u);
+    return parts2.length === 2 ? parts2[0] : n2;
+  }));
+  const key5 = (a) => a.map((n2) => n2.normalize("NFKC").replace(/\s/g, "")).join("\uFF0F");
+  const collision = (list2, i) => list2.some((v2, j) => j !== i && key5(v2) === key5(list2[i]));
+  const expanded = short.map((v2, i) => collision(short, i) ? full[i] : v2);
+  const numbered = expanded.map((v2, i) => collision(expanded, i));
+  return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
+}
+function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
+  const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
+  if (!ids.length) return [];
+  const headings2 = opponentHeadings(t2, e, ids);
+  const labels = ids.map((id, i) => {
+    const a = entries.get(id);
+    const v2 = a ? entrant(t2, e, a, grades) : { names: ["\u672A\u78BA\u5B9A"], club: "" };
+    return { ...v2, names: v2.names.map((n2, j) => j === 0 ? headings2[i].reference + n2 : n2) };
+  });
+  const fit = (text3, span) => readableLabel(text3, span, measure);
+  const stack = (names, span) => {
+    const items = names.map((n2) => fit(n2, span)), size = Math.min(...items.map((v2) => v2.size));
+    return { size, rows: names.flatMap((n2) => readableLabel(n2, span, measure, size, size).rows) };
+  };
+  function cellLabel(index, width) {
+    const v2 = labels[index], club = v2.club ? "(" + v2.club + ")" : "", span = width - 6;
+    if (v2.names.length === 1) {
+      const n2 = v2.names[0];
+      if (!club || measure(n2 + club, 8) <= span) return [{ x: 0, ...fit(n2 + club, span) }];
+      return [{ x: 0, ...stack([n2, club], span) }];
+    }
+    if (!club) return [{ x: 0, ...stack(v2.names, span) }];
+    const nameNeed2 = Math.max(...v2.names.map((n2) => measure(n2, 8)));
+    const clubWidth = Math.min(width * 0.45, measure(club, 9) + 2, width - nameNeed2 - 9);
+    if (clubWidth < Math.min(measure(club, 8), measure("\uFF08\u6240\u5C5E", 8))) return [{ x: 0, ...stack([...v2.names, club], span) }];
+    return [{ x: 0, ...stack(v2.names, width - clubWidth - 7) }, { x: width - clubWidth - 6, ...fit(club, clubWidth) }];
+  }
+  function headerLabel(index, width) {
+    return [{ x: 0, ...stack(headings2[index].names, width - 6) }];
+  }
+  const partHeight = (p) => p.rows.length * (p.size + 2);
+  function drawParts(r, parts2, x, y, height, width, center = false) {
+    for (const p of parts2) {
+      const top = y + (height - partHeight(p)) / 2;
+      if (center) {
+        p.rows.forEach((v2, i) => label(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
+      } else label(r, x + 3 + p.x, top, p.rows, p.size);
+    }
+  }
+  const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
+  const key5 = (a, b) => JSON.stringify([a, b].sort());
+  const numbers = /* @__PURE__ */ new Map();
+  for (const m of t2.matches) if (m.groupId === g.id && m.status !== "bye") {
+    const k = key5(m.left, m.right);
+    numbers.set(k, [numbers.get(k), String(matchNumber(m, t2))].filter(Boolean).join(" / "));
+  }
+  if (s2.source) {
+    const members = new Set(ids);
+    for (const m of t2.matches) if (m.stageId === s2.source && finished(m) && members.has(m.left) && members.has(m.right)) {
+      const k = key5(m.left, m.right);
+      if (!numbers.has(k)) numbers.set(k, String(matchNumber(m, t2)) + "\uFF08\u4E88\u9078\uFF09");
+    }
+  }
+  const projection = results ? leagueResultProjection(t2, e, s2, g) : void 0;
+  const titleParts = [e.name, s2.name + " \uFF0F " + g.name, ...projection ? [projection.ranked ? projection.complete ? "\u7D50\u679C" : "\u66AB\u5B9A\u7D50\u679C" : "\u4EA4\u6D41\u6226\u7D50\u679C\uFF08\u9806\u4F4D\u306A\u3057\uFF09"] : []];
+  const glyphWidths = /* @__PURE__ */ Object.create(null);
+  for (const text3 of [...titleParts, ...labels.flatMap((v2) => [...v2.names, v2.club ? "(" + v2.club + ")" : ""])])
+    for (const char of text3) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
+  const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
+  const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
+  const summary = results ? [35, 33] : [26, 22], summaryW = summary[0] + summary[1];
+  const minCell = results ? Math.max(42, e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29) : e.type === "team" ? 42 : e.type === "doubles" ? 36 : 29;
+  const half = (w - 10) / 2;
+  const preferredName = Math.min(e.type === "team" ? 160 : 145, Math.max(84, nameNeed + 6));
+  const halfCell = e.type === "team" ? Math.max(minCell, Math.min(76, headerNeed + 6)) : minCell;
+  const halfName = e.type === "team" ? Math.min(preferredName, 120) : 84;
+  const canHalf = ids.length * halfCell + halfName + summaryW <= half;
+  const target = canHalf ? half : w;
+  const nameW = Math.min(preferredName, Math.max(84, target - summaryW - ids.length * minCell));
+  const preferredCell = Math.min(e.type === "team" ? 112 : 74, Math.max(minCell, headerNeed + 6, 36));
+  const cell = Math.max(minCell, Math.min(preferredCell, (target - nameW - summaryW) / ids.length));
+  const count2 = Math.max(1, Math.floor((target - nameW - summaryW + 1e-5) / cell)), out = [];
+  for (let c = 0; c < ids.length; c += count2) {
+    const cols = ids.slice(c, c + count2), widths = [nameW, ...cols.map(() => cell), ...summary], width = widths.reduce((a, b) => a + b, 0);
+    const title3 = { x: 0, ...stack(titleParts, nameW - 6) };
+    const heads = cols.map((_2, j) => headerLabel(c + j, cell));
+    const stats = ["\u52DD\u6557", "\u9806\u4F4D"].map((v2, i) => ({ x: 0, ...fit(v2, summary[i] - 6) }));
+    const headH = Math.max(22, partHeight(title3) + 6, ...heads.flat().map((p) => partHeight(p) + 6), ...stats.map((p) => partHeight(p) + 6));
+    let start = 0;
+    while (start < ids.length) {
+      const r = report(JSON.stringify([s2.id, g.id, c, start]), e.id, s2.id);
+      r.groupId = g.id;
+      r.width = width;
+      r.columnWidths = widths;
+      r.leagueReflow = { nameWidth: nameW, rows: [{ top: 0, bottom: headH, names: titleParts, club: "", header: true }], glyphWidths, columnWidths: [...widths] };
+      let x = 0, y = 0;
+      rule(r, 0, y, width, y);
+      drawParts(r, [title3], 0, y, headH, nameW, true);
+      x += nameW;
+      heads.forEach((parts2) => {
+        drawParts(r, parts2, x, y, headH, cell, true);
+        x += cell;
+      });
+      stats.forEach((p, i) => {
+        drawParts(r, [p], x, y, headH, summary[i], true);
+        x += summary[i];
+      });
+      y += headH;
+      rule(r, 0, y, width, y);
+      let row = start;
+      for (; row < ids.length; row++) {
+        const nums = cols.map((other, j) => {
+          if (!projection) return lines(numbers.get(key5(ids[row], ids[c + j])) || "", 7, cell - 6, measure);
+          const pair = projection.pairs.get(key5(ids[row], other)), m = pair?.result ?? pair?.pending;
+          return m ? lines(String(matchNumber(m, t2)), 7, cell - 6, measure) : [];
+        });
+        const reserve = Math.max(20, 10 * (e.team?.rubbers ?? 2 * e.rule.wins - 1));
+        const scores = cols.map((other, j) => {
+          if (!projection || row === c + j) return [];
+          const pair = projection.pairs.get(key5(ids[row], other));
+          const values2 = pair?.result ? [...resultLines(pair.result, ids[row], e), ...pair.carried ? ["\u4E88\u9078"] : [], ...pair.pending ? ["\u518D\u8A66\u5408\u672A\u78BA\u5B9A"] : []] : [pair?.excluded ? "\u5BFE\u8C61\u5916" : pair?.pending ? pendingResultLabel(pair.pending) : "\u672A\u8A2D\u5B9A"];
+          return values2.flatMap((v2) => lines(v2, 8, cell - 6, measure));
+        });
+        const rank = projection?.ranks.get(ids[row]);
+        const win = rank ? [rank.wins + "\u52DD", rank.losses + "\u6557", ...rank.draws ? [rank.draws + "\u5206"] : []] : [];
+        const rankText = rank ? [String(rank.rank), ...!projection.complete ? ["\u66AB\u5B9A"] : rank.tied ? ["\u88C1\u5B9A\u5F85\u3061"] : []] : [];
+        const winRows = win.flatMap((v2) => lines(v2, 8, summary[0] - 6, measure)), rankRows = rankText.flatMap((v2) => lines(v2, 8, summary[1] - 6, measure));
+        const rh = Math.max(cellHeight(row, nameW), Math.max(...nums.map((v2, j) => v2.length * 9 + Math.max(reserve, scores[j].length * 10) + 5)), Math.max(winRows.length, rankRows.length) * 10 + 8);
+        if (y + rh > h) {
+          if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+          break;
+        }
+        r.leagueReflow.rows.push({ top: y, bottom: y + rh, names: [...labels[row].names], club: labels[row].club });
+        r.rowHeight = Math.max(r.rowHeight, rh);
+        drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
+        cols.forEach((_2, j) => {
+          const left = nameW + j * cell;
+          if (row === c + j) rule(r, left, y, left + cell, y + rh);
+          else if (projection) {
+            const no = nums[j], top = y + no.length * 9 + 2;
+            if (no.length) {
+              label(r, left + 3, y + 1, no, 7);
+              (r.excelScoreAreas ??= []).push({ x: left, y: top, width: cell, height: y + rh - top });
+            }
+            label(r, left + 3, top, scores[j], 8);
+          } else if (!numbers.has(key5(ids[row], ids[c + j]))) {
+            label(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
+          } else {
+            label(r, left + 3, y + 1, nums[j], 7);
+            const area = { x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 };
+            r.resultAreas.push(area);
+            (r.excelScoreAreas ??= []).push(area);
+          }
+        });
+        if (projection) {
+          const x2 = nameW + cols.length * cell;
+          drawParts(r, [{ x: 0, rows: winRows, size: 8 }], x2, y, rh, summary[0], true);
+          drawParts(r, [{ x: 0, rows: rankRows, size: 8 }], x2 + summary[0], y, rh, summary[1], true);
+        }
+        y += rh;
+        rule(r, 0, y, width, y);
+      }
+      x = 0;
+      for (const v2 of widths) {
+        rule(r, x, 0, x, y);
+        x += v2;
+      }
+      rule(r, x, 0, x, y);
+      r.height = y;
+      const edges = [0];
+      for (const v2 of widths) edges.push(edges.at(-1) + v2);
+      const minimum = widths.map((v2, i) => i === 0 ? Math.min(v2, 48) : Math.min(v2, i <= cols.length ? 72 * 10 / 25.4 : 19));
+      const metrics2 = minimum.map((floor) => ({ floor, pdfBody: 0, excelBody: 0, pdfNumber: 0, excelNumber: 0 }));
+      for (const m of r.marks) if (m.kind === "text") {
+        for (const char of m.text) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
+        const i = edges.findIndex((left, j) => j < widths.length && m.x >= left - 1e-6 && m.x < edges[j + 1] - 1e-6);
+        if (i <= 0) continue;
+        const actual = measure(m.text, m.size);
+        const excel = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
+        const metric = metrics2[i];
+        if (m.size < 8) {
+          metric.pdfNumber = Math.max(metric.pdfNumber, actual);
+          metric.excelNumber = Math.max(metric.excelNumber, excel);
+        } else {
+          metric.pdfBody = Math.max(metric.pdfBody, actual);
+          metric.excelBody = Math.max(metric.excelBody, excel);
+        }
+        const required = Math.max(actual + 6, (excel + 3) / 0.86);
+        minimum[i] = Math.min(widths[i], Math.max(minimum[i], required));
+      }
+      const opponentMin = Math.max(...minimum.slice(1, cols.length + 1));
+      for (let j = 1; j <= cols.length; j++) minimum[j] = Math.min(widths[j], opponentMin);
+      r.leagueReflow.minimumWidths = minimum;
+      r.leagueReflow.columnMetrics = metrics2;
+      r.leagueReflow.opponentCount = cols.length;
+      out.push(r);
+      start = row;
+    }
+  }
+  return out;
+}
+
+// src/distribution-bracket-results.ts
+function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w, h, measure) {
+  const entries = new Map(e.entries.map((a) => [a.id, a]));
+  const name6 = (id) => {
+    const a = entries.get(id);
+    if (!a) return "\u672A\u78BA\u5B9A";
+    const v2 = entrant(t2, e, a, grades);
+    return [...v2.names, ...v2.club ? ["(" + v2.club + ")"] : []].join("\n");
+  };
+  const widths = [w * 0.13, w * 0.25, w * 0.25, w * 0.19, w * 0.18], heads = ["\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u56E3\u4F53", "\u53F3\u9078\u624B\u30FB\u56E3\u4F53", "\u5F97\u70B9\uFF08\u5DE6-\u53F3\uFF09", "\u7D50\u679C"];
+  const team = e.type === "team";
+  const directory = team ? playerDirectory(t2) : void 0;
+  const head2 = lines(e.name + " \uFF0F " + s2.name + (groupName ? " \uFF0F " + groupName : "") + "\u3000" + (s2.kind === "league" ? "\u56E3\u4F53\u5BFE\u6226\u5185\u8A33" : "\u8A66\u5408\u7D50\u679C\u4E00\u89A7"), 11, w - 4, measure);
+  const rows = [...matches].sort((a, b) => a.round - b.round || a.number - b.number).flatMap((m) => {
+    const score2 = m.status === "bye" ? ["\u521D\u6226\u514D\u9664"] : m.status === "completed" && m.left && m.right ? resultLines(m, m.left, e).slice(1) : [pendingResultLabel(m)];
+    const winner = m.status === "bye" ? "\u521D\u6226\u514D\u9664" : m.status !== "completed" ? "\u672A\u78BA\u5B9A" : m.draw ? "\u5F15\u5206\u3051" : m.winner ? "\u52DD\u8005\uFF1A" + name6(m.winner) : "\u52DD\u8005\u672A\u78BA\u5B9A";
+    const number = String(matchNumber(m, t2));
+    const summary = [number, name6(m.left), name6(m.right), score2.join("\n"), winner];
+    if (!directory || !m.rubbers?.length) return [summary];
+    const playerNames = (ids, entryId) => ids?.map((id) => playerText(directory, id, entries.get(entryId)?.players)).join("\uFF0F") || "\u672A\u767B\u9332";
+    const detail = m.rubbers.map((rubber, index2) => [
+      number + " " + (index2 + 1) + "\u672C\u76EE",
+      playerNames(rubber.left, m.left),
+      playerNames(rubber.right, m.right),
+      rubber.games.map((g) => g.join("-")).join("\n") || (m.status === "completed" ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B"),
+      rubber.winner === "left" ? "\u25CB \u5DE6" : rubber.winner === "right" ? "\u53F3 \u25CB" : m.status === "completed" ? "\u5BFE\u8C61\u5916" : "\u672A\u78BA\u5B9A"
+    ]);
+    return [summary, ...detail];
+  });
+  const result2 = [];
+  let index = 0;
+  while (index < rows.length) {
+    const r = report(JSON.stringify([s2.id, groupId ?? null, "result-detail", index]), e.id, s2.id);
+    r.groupId = groupId;
+    r.width = w;
+    r.columnWidths = widths;
+    r.fontSize = 8;
+    r.dedicated = true;
+    label(r, 2, 0, head2, 11);
+    const start = head2.length * 13 + 8;
+    let y = start;
+    const writeRow = (values2, header = false) => {
+      const cells = values2.map((v2, i) => readableLabel(v2, widths[i] - 8, measure, 8, 8).rows);
+      const rh = Math.max(24, ...cells.map((v2) => v2.length * 10 + 8));
+      if (y + rh > h) {
+        if (header) throw Error("\u7D50\u679C\u4E00\u89A7\u306E\u898B\u51FA\u3057\u304C\u53CE\u307E\u308A\u307E\u305B\u3093");
+        return false;
+      }
+      let x2 = 0;
+      rule(r, 0, y, w, y);
+      for (const [i, c] of cells.entries()) {
+        label(r, x2 + 4, y + 4, c, 8);
+        x2 += widths[i];
+      }
+      y += rh;
+      return true;
+    };
+    writeRow(heads, true);
+    const first = index;
+    while (index < rows.length && writeRow(rows[index])) index++;
+    if (index === first) throw Error("\u8A66\u5408\u7D50\u679C\u4E00\u89A7\u306E1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
+    rule(r, 0, y, w, y);
+    let x = 0;
+    for (const width of widths) {
+      rule(r, x, start, x, y);
+      x += width;
+    }
+    rule(r, w, start, w, y);
+    r.height = y;
+    result2.push(r);
+  }
+  return result2;
+}
+
 // src/bracket-layout.ts
 function bracketLayout(t2, matches, results = true, resultNumbers = false) {
   const segments = [], captions = [];
@@ -82121,10 +82685,11 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
   const leaves = new Set(matches.flatMap((m) => [m.left, m.right]).filter(Boolean));
   const labelHeight = Math.max(32, ...[...leaves].map((id) => {
     const entry = entries.get(id);
-    return [entry?.name, entry?.club].filter(Boolean).reduce((height2, text2) => height2 + 16 * Math.ceil([...text2].length / 12), 0);
+    return [entry?.name, entry?.club].filter(Boolean).reduce((height2, text3) => height2 + 16 * Math.ceil([...text3].length / 12), 0);
   }));
   const padding = Math.max(42, labelHeight / 2 + 8);
-  const pitch = Math.max(resultNumbers ? 78 : 64, (team?.rubbers ?? 0) * 16 + 16, labelHeight + 14);
+  const hasRepresentative = results && matches.some((m) => m.decision?.games);
+  const pitch = Math.max(resultNumbers ? 78 : 64, ((team?.rubbers ?? 0) + Number(hasRepresentative)) * 16 + 16, labelHeight + 14);
   function line(x1, y1, x2, y2, red = false) {
     if (x1 !== x2 || y1 !== y2) segments.push({ x1, y1, x2, y2, red });
   }
@@ -82147,7 +82712,11 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
     return { x, y: y2, red: false };
   }
   function games2(m) {
-    if (m.rubbers?.length) return m.rubbers.map((r, i) => i + 1 + "\u672C " + r.games.map((g) => g.join("-")).join("/"));
+    if (m.rubbers?.length) {
+      const scores = m.rubbers.map((r, i) => i + 1 + "\u672C " + r.games.map((g) => g.join("-")).join("/"));
+      if (m.decision?.games) scores.push("\u4EE3\u8868\u6226 " + m.decision.games.map((g) => g.join("-")).join("/"));
+      return scores;
+    }
     return (m.retirementGames ?? m.games).map((g) => (m.winner === m.right ? [g[1], g[0]] : g).join("-"));
   }
   function counts(m) {
@@ -82189,8 +82758,8 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
       line(p.x, p.y, x, p.y, done3 ? won : p.red);
       line(x, p.y, x, joint, won);
       if (done3) {
-        const text2 = counts(m)[i];
-        if (text2) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text2], match: m.walkover ? m : void 0 });
+        const text3 = counts(m)[i];
+        if (text3) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text3], match: m.walkover ? m : void 0 });
       }
     });
     caption(m, x, y2, side);
@@ -82220,11 +82789,12 @@ function bracketLayout(t2, matches, results = true, resultNumbers = false) {
     const won = finished4 && !!final.winner && final.winner === (i === 0 ? final.left : final.right);
     const red = finished4 ? won : p.red;
     line(p.x, p.y, center, p.y, red);
-    const count = finished4 ? counts(final)[i] : "";
-    if (count) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count], match: final.walkover ? final : void 0 });
+    const count2 = finished4 ? counts(final)[i] : "";
+    if (count2) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count2], match: final.walkover ? final : void 0 });
   });
   line(center, y, center, y - 35, finished4 && !!final.winner);
   caption(final, center, y, 0);
+  if (hasRepresentative) for (const item of captions) height = Math.max(height, item.y + 16 * (item.lines.length - 1) + 12);
   return { width: w, height, segments, captions };
 }
 
@@ -82285,12 +82855,12 @@ function bracketReports(t2, e, s2, grades, w, h, measure, results = false) {
     });
     if (slots.length) {
       const r = report(JSON.stringify([s2.id, "qualification"]), e.id, s2.id);
-      const text2 = lines(e.name + " \uFF0F \u6C7A\u52DD\u9032\u51FA\u6761\u4EF6\uFF08\u7D44\u5408\u305B\u672A\u78BA\u5B9A\uFF09", 11, w - 6, measure);
-      label2(r, 2, 0, text2, 11);
+      const text3 = lines(e.name + " \uFF0F \u6C7A\u52DD\u9032\u51FA\u6761\u4EF6\uFF08\u7D44\u5408\u305B\u672A\u78BA\u5B9A\uFF09", 11, w - 6, measure);
+      label(r, 2, 0, text3, 11);
       const values2 = lines(slots.join("\u3001"), 9, w - 6, measure);
-      label2(r, 2, text2.length * 13 + 4, values2, 9);
+      label(r, 2, text3.length * 13 + 4, values2, 9);
       r.width = w;
-      r.height = text2.length * 13 + 8 + values2.length * 11;
+      r.height = text3.length * 13 + 8 + values2.length * 11;
       reports.push(r);
     }
   }
@@ -82329,7 +82899,7 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
   const reports = parts2.map(({ title: title3, layout }, i) => {
     const r = report(JSON.stringify([s2.id, groupId ?? null, i]), e.id, s2.id), head2 = heading(title3), top = head2.length * 13 + 8;
     r.groupId = groupId;
-    label2(r, 2, 0, head2, 11);
+    label(r, 2, 0, head2, 11);
     const inner = layout.width - 400;
     const scale2 = (w - 2 * edge) / inner;
     const X2 = (v2) => edge + (v2 - 200) * scale2;
@@ -82345,14 +82915,14 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
         if (single) {
           const top2 = y - names.length * 11 / 2;
           const excelTextArea = { x, y: top2, width: edge - 6, height: names.length * 11, align: right ? "left" : "right" };
-          for (const [i2, text2] of names.entries()) {
-            r.marks.push({ kind: "text", x: right ? x : edge - 4 - measure(text2, 9), y: top2 + i2 * 11 + 9, text: text2, size: 9, excelTextArea });
+          for (const [i2, text3] of names.entries()) {
+            r.marks.push({ kind: "text", x: right ? x : edge - 4 - measure(text3, 9), y: top2 + i2 * 11 + 9, text: text3, size: 9, excelTextArea });
           }
         } else {
           for (const part of [{ x, values: names, width: nw }, { x: x + nw + 2, values: clubs, width: edge - nw - 8 }]) {
             const top2 = y - part.values.length * 11 / 2;
             const excelTextArea = { x: part.x, y: top2, width: part.width, height: part.values.length * 11, align: "left" };
-            part.values.forEach((text2, i2) => r.marks.push({ kind: "text", x: part.x, y: top2 + i2 * 11 + 9, text: text2, size: 9, excelTextArea }));
+            part.values.forEach((text3, i2) => r.marks.push({ kind: "text", x: part.x, y: top2 + i2 * 11 + 9, text: text3, size: 9, excelTextArea }));
           }
         }
       } else {
@@ -82443,7 +83013,7 @@ async function distribution(t2, eventId, o, grades, fontBytes, results = false) 
     };
     var draw2 = draw3;
     const page2 = pdf.addPage([width, height]), svg = [];
-    title3.forEach((text2, i) => draw3({ kind: "text", x: 24, y: 22 + i * 15, text: text2, size: 13 }));
+    title3.forEach((text3, i) => draw3({ kind: "text", x: 24, y: 22 + i * 15, text: text3, size: 13 }));
     draw3({ kind: "text", x: 24, y: height - 9, text: sheet.number + " / " + sheets2.length, size: 8 });
     for (const item of sheet.items) for (const m of byId.get(item.id).marks) draw3(m, item.x, item.y);
     previews.push('<svg role="img" aria-label="' + sheet.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + width + " " + height + '">' + svg.join("") + "</svg>");
@@ -82480,7 +83050,7 @@ async function renderEditedDistribution(title3, layout, items, fontBytes) {
     const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
     const headings2 = lines(title3, 12, p.width - 48, measure);
     if (17 + 14 * (headings2.length - 1) > p.top - 5) throw Error("\u5927\u4F1A\u540D\u304C\u7DE8\u96C6\u7528\u30BF\u30A4\u30C8\u30EB\u6B04\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
-    headings2.forEach((text2, i) => draw3({ kind: "text", text: text2, x: 24, y: 17 + i * 14, size: 12 }));
+    headings2.forEach((text3, i) => draw3({ kind: "text", text: text3, x: 24, y: 17 + i * 14, size: 12 }));
     for (const a of p.items) for (const m of transformMarks(byId.get(a.id), a)) draw3(m);
     draw3({ kind: "text", text: index + 1 + " / " + layout.pages.length, x: 24, y: p.height - 9, size: 8 });
     previews.push({ svg: '<svg role="img" aria-label="' + (index + 1) + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
@@ -82499,21 +83069,21 @@ async function digest(s2) {
 }
 async function layoutIdentity(context3, input4) {
   if (!context3.tournamentId || !["draw", "time", "result"].includes(context3.kind)) throw Error("\u4FDD\u5B58\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
-  const key4 = prefix2 + await digest(JSON.stringify([context3.tournamentId, context3.kind, context3.scope]));
+  const key5 = prefix2 + await digest(JSON.stringify([context3.tournamentId, context3.kind, context3.scope]));
   const fingerprint = await digest(JSON.stringify([context3.structure, input4.layout, input4.items.map(({ id, width, height, bodyPt, numberPt, resultHeight }) => ({ id, width, height, bodyPt, numberPt, resultHeight }))]));
-  return { key: key4, fingerprint };
+  return { key: key5, fingerprint };
 }
 function shape(value2, input4) {
   if (!record(value2) || !Array.isArray(value2.pages) || value2.pages.length < 1 || value2.pages.length > Math.max(input4.layout.pages.length + 100, 100)) return false;
-  let count = 0;
+  let count2 = 0;
   for (const p of value2.pages) {
     if (!record(p) || !finite2(p.width) || !finite2(p.height) || !finite2(p.top) || !finite2(p.blankMm) || !Array.isArray(p.items)) return false;
     if (!input4.layout.pages.some((a) => a.width === p.width && a.height === p.height && a.top === p.top)) return false;
-    count += p.items.length;
-    if (count > input4.items.length) return false;
+    count2 += p.items.length;
+    if (count2 > input4.items.length) return false;
     for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY) || a.leagueWrap !== void 0 && a.leagueWrap !== "auto" && a.leagueWrap !== "separate" || a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums) || a.timetableFit !== void 0 && a.timetableFit !== true || a.bracketFit !== void 0 && a.bracketFit !== true) return false;
   }
-  return count === input4.items.length;
+  return count2 === input4.items.length;
 }
 function createLayoutStorage(storage, identity, input4) {
   const check2 = (layout) => shape(layout, input4) && validateLayout(layout, input4.items).length === 0;
@@ -82599,10 +83169,10 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     return saved && saved.shown === shown ? saved.value : number(id);
   };
   const addOption = (s2, value2, label4) => {
-    const option = document.createElement("option");
-    option.value = value2;
-    option.textContent = label4;
-    s2.append(option);
+    const option2 = document.createElement("option");
+    option2.value = value2;
+    option2.textContent = label4;
+    s2.append(option2);
   };
   let busy2 = false, closed = false, bytes;
   let namedKey = "";
@@ -82762,7 +83332,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     if (!overlay) return;
     function guide(x1, y1, x2, y2) {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      for (const [key4, value2] of Object.entries({ x1, y1, x2, y2 })) line.setAttribute(key4, String(value2));
+      for (const [key5, value2] of Object.entries({ x1, y1, x2, y2 })) line.setAttribute(key5, String(value2));
       line.setAttribute("stroke", "#1565c0");
       line.setAttribute("stroke-dasharray", "4 3");
       line.setAttribute("pointer-events", "none");
@@ -83195,9 +83765,9 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     named.replaceChildren(new Option("\u5F93\u6765\u306E\u4FDD\u5B58\u67A0", ""));
     const prefix3 = namedPrefix();
     const keys4 = Array.from({ length: localStorage.length }, (_2, i) => localStorage.key(i)).filter((k) => !!k && k.startsWith(prefix3)).sort();
-    for (const key4 of keys4) {
-      const saved = createLayoutStorage(localStorage, { ...namedIdentity, key: key4 }, input4).read();
-      const name6 = key4.slice(prefix3.length);
+    for (const key5 of keys4) {
+      const saved = createLayoutStorage(localStorage, { ...namedIdentity, key: key5 }, input4).read();
+      const name6 = key5.slice(prefix3.length);
       named.add(new Option(name6 + (saved.status === "ok" ? " \uFF0F " + new Date(saved.at).toLocaleString("ja-JP") : " \uFF0F " + (saved.status === "stale" ? "\u5BFE\u8C61\u5909\u66F4" : "\u8AAD\u8FBC\u4E0D\u53EF")), name6));
     }
     named.value = namedKey;
@@ -83361,8 +83931,8 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
       row.cells[m.court - 1] = m;
     }
     const panels = Array.from({ length: Math.ceil(n2 / max3) }, (_2, k) => {
-      const start = k * max3, count = Math.min(max3, n2 - start);
-      return { start, courts: Array.from({ length: count }, (_3, j) => start + j + 1), cellWidth: (width - axis2) / count };
+      const start = k * max3, count2 = Math.min(max3, n2 - start);
+      return { start, courts: Array.from({ length: count2 }, (_3, j) => start + j + 1), cellWidth: (width - axis2) / count2 };
     });
     const aligned = rows.map((r, rowKey) => ({ ...r, rowKey, height: Math.max(22, ...panels.flatMap((p2) => r.cells.slice(p2.start, p2.start + p2.courts.length).filter((m) => m !== null).map((m) => wrap2(String(matchNumber(m, t2)), p2.cellWidth - 2 * gap).length * (font + 2) + 2 * gap))) }));
     const bands = [{ label: "\u7A2E\u76EE\u533A\u5206", values: courtGroups, merge: true }, { label: "\u5BE9\u5224\u88DC\u52A9", values: refereeHelpers, merge: false }].filter((b) => Array.from({ length: n2 }, (_2, i) => b.values[i + 1]).some(Boolean));
@@ -83389,9 +83959,9 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
       addRows(day, "assigned", panel.courts, aligned.map((r) => ({ ...r, cells: r.cells.slice(panel.start, panel.start + panel.courts.length) })), panel.cellWidth, panelHeaders[i]);
     }
     if (unassigned.length) {
-      const count = Math.min(6, Math.max(1, Math.floor(width / 90))), rows2 = [];
-      for (let i = 0; i < unassigned.length; i += count) rows2.push({ time: null, cells: unassigned.slice(i, i + count) });
-      addRows(day, "unassigned", [], rows2, width / count);
+      const count2 = Math.min(6, Math.max(1, Math.floor(width / 90))), rows2 = [];
+      for (let i = 0; i < unassigned.length; i += count2) rows2.push({ time: null, cells: unassigned.slice(i, i + count2) });
+      addRows(day, "unassigned", [], rows2, width / count2);
     }
   }
   return { pages, mode: t2.scheduleMode ?? "flow", approximateTime: t2.scheduleMode !== "fixed", fixtures: pages.flatMap((p2) => p2.rows.flatMap((r) => r.cells.filter((c) => c !== null))) };
@@ -83408,7 +83978,7 @@ async function distributionTimetable(t2, options2, fontBytes) {
   for (const p of plan2.pages) {
     const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
     const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    const text2 = (s2, x, y, size, centerWidth = 0, matchNumber2 = false) => {
+    const text3 = (s2, x, y, size, centerWidth = 0, matchNumber2 = false) => {
       if (centerWidth) x += (centerWidth - measure(s2, size)) / 2;
       if (!s2) return;
       if (x < 23.99 || x + measure(s2, size) > p.width - 23.99 || y - size < 0 || y > p.height) throw Error("text outside page: " + s2);
@@ -83425,37 +83995,37 @@ async function distributionTimetable(t2, options2, fontBytes) {
     const title3 = t2.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
     const titleLines = lines(title3, 12, width, measure);
     if (titleLines.length > 2) throw Error("\u5927\u4F1A\u540D\u304C\u9577\u3059\u304E\u307E\u3059");
-    titleLines.forEach((v2, i) => text2(v2, 24, 17 + i * 14, 12));
-    text2(p.day + "\u3000" + (assigned ? plan2.approximateTime ? "\u6D41\u3057\u8FBC\u307F\uFF08\u6642\u523B\u306F\u76EE\u5B89\uFF09" : "\u56FA\u5B9A\u6642\u523B" : "\u30B3\u30FC\u30C8\u672A\u5272\u5F53"), 24, 49, 9);
+    titleLines.forEach((v2, i) => text3(v2, 24, 17 + i * 14, 12));
+    text3(p.day + "\u3000" + (assigned ? plan2.approximateTime ? "\u6D41\u3057\u8FBC\u307F\uFF08\u6642\u523B\u306F\u76EE\u5B89\uFF09" : "\u56FA\u5B9A\u6642\u523B" : "\u30B3\u30FC\u30C8\u672A\u5272\u5F53"), 24, 49, 9);
     const cols = assigned ? p.courts.length : Math.max(...p.rows.map((r) => r.cells.length));
     const cellWidth = assigned ? (width - axis2) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
     if (assigned) {
       rect(24, p.top, axis2, 24, true);
-      text2(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis2);
+      text3(options2.showTime === false ? "\u9806" : "\u6642\u523B", 24, p.top + 16, 8, axis2);
     }
-    const count = assigned ? cols : Math.round(width / cellWidth);
-    for (let c = 0; c < count; c++) {
+    const count2 = assigned ? cols : Math.round(width / cellWidth);
+    for (let c = 0; c < count2; c++) {
       const x = 24 + (assigned ? axis2 : 0) + c * cellWidth;
       rect(x, p.top, cellWidth, 24, true);
-      if (assigned) text2(String(p.courts[c]) + "\u30B3\u30FC\u30C8", x, p.top + 16, 8, cellWidth);
-      else if (c === 0) text2("\u8A66\u5408\u756A\u53F7", x, p.top + 16, 8, cellWidth);
+      if (assigned) text3(String(p.courts[c]) + "\u30B3\u30FC\u30C8", x, p.top + 16, 8, cellWidth);
+      else if (c === 0) text3("\u8A66\u5408\u756A\u53F7", x, p.top + 16, 8, cellWidth);
     }
     for (const band of p.extraHeaders) for (const cell of band.cells) {
       rect(cell.x, band.y, cell.width, band.height, true);
-      cell.lines.forEach((v2, i) => text2(v2, cell.x, band.y + (band.height - cell.lines.length * (cell.size + 2)) / 2 + cell.size + i * (cell.size + 2), cell.size, cell.width));
+      cell.lines.forEach((v2, i) => text3(v2, cell.x, band.y + (band.height - cell.lines.length * (cell.size + 2)) / 2 + cell.size + i * (cell.size + 2), cell.size, cell.width));
     }
     for (const row of p.rows) {
       if (assigned) {
         rect(24, row.y, axis2, row.height);
-        text2(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis2);
+        text3(options2.showTime === false ? String((row.rowKey ?? 0) + 1) : row.timeLabel, 24, row.y + (row.height + 8) / 2, 8, axis2);
       }
-      for (let c = 0; c < count; c++) {
+      for (let c = 0; c < count2; c++) {
         const x = 24 + (assigned ? axis2 : 0) + c * cellWidth, m = row.cells[c];
         rect(x, row.y, cellWidth, row.height);
-        if (m) m.lines.forEach((v2, i) => text2(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth, true));
+        if (m) m.lines.forEach((v2, i) => text3(v2, x, row.y + (row.height - m.lines.length * (m.font + 2)) / 2 + m.font + i * (m.font + 2), m.font, cellWidth, true));
       }
     }
-    text2(p.number + " / " + plan2.pages.length, 24, p.height - 9, 8);
+    text3(p.number + " / " + plan2.pages.length, 24, p.height - 9, 8);
     previews.push({ svg: '<svg role="img" aria-label="' + p.number + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
   }
   return { plan: plan2, previews, bytes: await pdf.save() };
@@ -83552,7 +84122,7 @@ function matchScore(m) {
   if (m.status === "bye") return "\u521D\u6226\u514D\u9664";
   if (m.termination) return [terminationName(m), ...(m.retirementGames ?? []).map((g) => g.join("-"))].join(" ");
   if (m.walkover || m.status === "completed" && m.winner && !m.games.length && !m.rubbers) return "\u4E0D\u6226\u52DD";
-  if (m.rubbers) return m.rubbers.filter((r) => r.winner === "left").length + "-" + m.rubbers.filter((r) => r.winner === "right").length + (m.decision ? "\uFF08\u5F79\u54E1\u6C7A\u7740\uFF09" : !finished(m) ? "\uFF08\u9014\u4E2D\uFF09" : "");
+  if (m.rubbers) return m.rubbers.filter((r) => r.winner === "left").length + "-" + m.rubbers.filter((r) => r.winner === "right").length + (m.decision?.games ? "\uFF08\u4EE3\u8868\u6226 " + m.decision.games.map((g) => g.join("-")).join(" / ") + "\uFF09" : m.decision ? "\uFF08\u5F79\u54E1\u6C7A\u7740\uFF09" : !finished(m) ? "\uFF08\u9014\u4E2D\uFF09" : "");
   return m.games.map((g) => g.join("-")).join("/");
 }
 function leagueCrossTable(t2, gid, pendingNumbers = false) {
@@ -83561,8 +84131,8 @@ function leagueCrossTable(t2, gid, pendingNumbers = false) {
   const group = stage.groups.find((g) => g.id === gid), ids = group.entries, pair = (a, b) => [a, b].sort().join("|"), selected2 = /* @__PURE__ */ new Map();
   if (stage.source && t2.stages.find((s2) => s2.id === stage.source)?.kind === "league") for (const m of t2.matches.filter((m2) => m2.stageId === stage.source && finished(m2) && ids.includes(m2.left) && ids.includes(m2.right))) selected2.set(pair(m.left, m.right), m);
   for (const m of t2.matches.filter((m2) => m2.groupId === gid)) {
-    const key4 = pair(m.left, m.right);
-    if (finished(m) || !selected2.has(key4)) selected2.set(key4, m);
+    const key5 = pair(m.left, m.right);
+    if (finished(m) || !selected2.has(key5)) selected2.set(key5, m);
   }
   const members = ids.map((id, i) => ({ id, number: i + 1, name: entryOf(t2, id)?.name || "\u672A\u767B\u9332" }));
   const rows = ids.map((id, i) => [String(i + 1), ...ids.map((other) => {
@@ -83572,6 +84142,7 @@ function leagueCrossTable(t2, gid, pendingNumbers = false) {
     if (!finished(m)) return pendingNumbers ? String(matchNumber(m, t2)) : "\u672A\u5165\u529B";
     const left = m.left === id, marker = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
     let score2 = m.walkover ? "\u4E0D\u6226\u52DD" : m.rubbers ? m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : 0), 0) + "-" + m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "right" : "left") ? 1 : 0), 0) : m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join("/");
+    if (m.decision?.games) score2 += "\uFF08\u4EE3\u8868\u6226 " + m.decision.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join(" / ") + "\uFF09";
     return marker + " " + score2 + (m.stageId !== stage.id ? "\uFF08\u4E88\u9078\uFF09" : "");
   })]);
   return { members, headers: ["\u9078\u624B\u756A\u53F7 / \u5BFE\u6226\u76F8\u624B", ...ids.map((_2, i) => String(i + 1))], rows, matches: [...selected2.values()], note: "\u5404\u884C\u304B\u3089\u898B\u305F\u5F97\u70B9\u3002\u25CB\u306F\u52DD\u3061\u3001\xD7\u306F\u8CA0\u3051\u3001\u5206\u306F\u5F15\u5206\u3051\u3002\u5BFE\u8C61\u5916\u306F\u540C\u6240\u5C5E\u7B49\u306B\u3088\u308B\u9664\u5916\u3001\u2014\u306F\u81EA\u5DF1\u5BFE\u6226\u3002\u4E88\u9078\u7D50\u679C\u306F\u6C7A\u52DD\u306E\u518D\u8A66\u5408\u304C\u78BA\u5B9A\u3059\u308B\u307E\u3067\u63A1\u7528\u3057\u307E\u3059\u3002" };
@@ -83600,8 +84171,8 @@ function diagramReport(t2, sid2) {
   const stage = t2.stages.find((s2) => s2.id === sid2);
   return stage.groups.flatMap((g) => printableBrackets(t2, t2.matches.filter((m) => m.groupId === g.id), true).map(({ title: title3, layout }) => {
     const lines2 = [...layout.segments].sort((a, b) => Number(a.red) - Number(b.red)).map((p) => `<path d="M ${p.x1} ${p.y1} L ${p.x2} ${p.y2}" stroke="${p.red ? "#c31329" : "#000"}" stroke-width="${p.red ? 3.5 : 1.2}"/>`).join("");
-    const text2 = layout.captions.flatMap((p) => p.lines.map((value2, i) => `<text x="${p.x}" y="${p.y + i * 16}" text-anchor="${p.align}" font-size="14">${escapeHtml(value2)}</text>`)).join("");
-    return `<div class="table"><h4>${escapeHtml(g.name + " " + title3)}</h4><svg role="img" aria-label="\u5BFE\u6226\u8868" viewBox="0 0 ${layout.width} ${layout.height}" width="100%">${lines2}${text2}</svg></div>`;
+    const text3 = layout.captions.flatMap((p) => p.lines.map((value2, i) => `<text x="${p.x}" y="${p.y + i * 16}" text-anchor="${p.align}" font-size="14">${escapeHtml(value2)}</text>`)).join("");
+    return `<div class="table"><h4>${escapeHtml(g.name + " " + title3)}</h4><svg role="img" aria-label="\u5BFE\u6226\u8868" viewBox="0 0 ${layout.width} ${layout.height}" width="100%">${lines2}${text3}</svg></div>`;
   })).join("");
 }
 function reportHtml(t2) {
@@ -86901,8 +87472,8 @@ var CFB = /* @__PURE__ */ (function _CFB() {
     for (var i2 = 0; i2 < data2.length; i2 += 76) o.push(data2.slice(i2, i2 + 76));
     return o.join("\r\n") + "\r\n";
   }
-  function write_quoted_printable(text2) {
-    var encoded = text2.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7E-\xFF=]/g, function(c) {
+  function write_quoted_printable(text3) {
+    var encoded = text3.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7E-\xFF=]/g, function(c) {
       var w = c.charCodeAt(0).toString(16).toUpperCase();
       return "=" + (w.length == 1 ? "0" + w : w);
     });
@@ -87674,8 +88245,8 @@ var encodings2 = {
 var rencoding = /* @__PURE__ */ evert(encodings2);
 var unescapexml = /* @__PURE__ */ (function() {
   var encregex = /&(?:quot|apos|gt|lt|amp|#x?([\da-fA-F]+));/ig, coderegex = /_x([\da-fA-F]{4})_/ig;
-  function raw_unescapexml(text2) {
-    var s2 = text2 + "", i = s2.indexOf("<![CDATA[");
+  function raw_unescapexml(text3) {
+    var s2 = text3 + "", i = s2.indexOf("<![CDATA[");
     if (i == -1) return s2.replace(encregex, function($$, $1) {
       return encodings2[$$] || String.fromCharCode(parseInt($1, $$.indexOf("x") > -1 ? 16 : 10)) || $$;
     }).replace(coderegex, function(m, c) {
@@ -87684,15 +88255,15 @@ var unescapexml = /* @__PURE__ */ (function() {
     var j = s2.indexOf("]]>");
     return raw_unescapexml(s2.slice(0, i)) + s2.slice(i + 9, j) + raw_unescapexml(s2.slice(j + 3));
   }
-  return function unescapexml2(text2, xlsx) {
-    var out = raw_unescapexml(text2);
+  return function unescapexml2(text3, xlsx) {
+    var out = raw_unescapexml(text3);
     return xlsx ? out.replace(/\r\n/g, "\n") : out;
   };
 })();
 var decregex = /[&<>'"]/g;
 var htmlcharegex = /[\u0000-\u001f]/g;
-function escapehtml(text2) {
-  var s2 = text2 + "";
+function escapehtml(text3) {
+  var s2 = text3 + "";
   return s2.replace(decregex, function(y) {
     return rencoding[y];
   }).replace(/\n/g, "<br/>").replace(htmlcharegex, function(s3) {
@@ -89547,15 +90118,15 @@ function parse_cust_props(data2, opts2) {
       default:
         if (x.indexOf("<vt:") === 0) {
           var toks = x.split(">");
-          var type = toks[0].slice(4), text2 = toks[1];
+          var type = toks[0].slice(4), text3 = toks[1];
           switch (type) {
             case "lpstr":
             case "bstr":
             case "lpwstr":
-              p[name6] = unescapexml(text2);
+              p[name6] = unescapexml(text3);
               break;
             case "bool":
-              p[name6] = parsexmlbool(text2);
+              p[name6] = parsexmlbool(text3);
               break;
             case "i1":
             case "i2":
@@ -89563,20 +90134,20 @@ function parse_cust_props(data2, opts2) {
             case "i8":
             case "int":
             case "uint":
-              p[name6] = parseInt(text2, 10);
+              p[name6] = parseInt(text3, 10);
               break;
             case "r4":
             case "r8":
             case "decimal":
-              p[name6] = parseFloat(text2);
+              p[name6] = parseFloat(text3);
               break;
             case "filetime":
             case "date":
-              p[name6] = parseDate2(text2);
+              p[name6] = parseDate2(text3);
               break;
             case "cy":
             case "error":
-              p[name6] = unescapexml(text2);
+              p[name6] = unescapexml(text3);
               break;
             default:
               if (type.slice(-1) == "/") break;
@@ -96499,9 +97070,9 @@ function parse_SerAr(blob, biff) {
   return val3;
 }
 function parse_PtgExtraMem(blob, cce, opts2) {
-  var count = blob.read_shift(opts2.biff == 12 ? 4 : 2);
+  var count2 = blob.read_shift(opts2.biff == 12 ? 4 : 2);
   var out = [];
-  for (var i = 0; i != count; ++i) out.push((opts2.biff == 12 ? parse_UncheckedRfX : parse_Ref8U)(blob, 8));
+  for (var i = 0; i != count2; ++i) out.push((opts2.biff == 12 ? parse_UncheckedRfX : parse_Ref8U)(blob, 8));
   return out;
 }
 function parse_PtgExtraArray(blob, length, opts2) {
@@ -100296,7 +100867,7 @@ function xlml_format(format3, value2, date1904) {
   if (fmt === "General") return SSF_general(value2);
   return SSF_format(fmt, value2, { date1904: !!date1904 });
 }
-function xlml_set_custprop(Custprops, key4, cp, val3) {
+function xlml_set_custprop(Custprops, key5, cp, val3) {
   var oval = val3;
   switch ((cp[0].match(/dt:dt="([\w.]+)"/) || ["", ""])[1]) {
     case "boolean":
@@ -100323,7 +100894,7 @@ function xlml_set_custprop(Custprops, key4, cp, val3) {
     default:
       throw new Error("bad custprop:" + cp[0]);
   }
-  Custprops[unescapexml(key4)] = oval;
+  Custprops[unescapexml(key5)] = oval;
 }
 function safe_format_xlml(cell, nf, o, date1904) {
   if (cell.t === "z") return;
@@ -107408,8 +107979,8 @@ function get_get_computed_style_function(element) {
   if (typeof getComputedStyle === "function") return getComputedStyle;
   return null;
 }
-function parse_text_p(text2) {
-  var fixed2 = text2.replace(/[\t\r\n]/g, " ").trim().replace(/ +/g, " ").replace(/<text:s\/>/g, " ").replace(/<text:s text:c="(\d+)"\/>/g, function($$, $1) {
+function parse_text_p(text3) {
+  var fixed2 = text3.replace(/[\t\r\n]/g, " ").trim().replace(/ +/g, " ").replace(/<text:s\/>/g, " ").replace(/<text:s text:c="(\d+)"\/>/g, function($$, $1) {
     return Array(parseInt($1, 10) + 1).join(" ");
   }).replace(/<text:tab[^<>]*\/>/g, "	").replace(/<text:line-break\/>/g, "\n");
   var v2 = unescapexml(fixed2.replace(/<[^<>]*>/g, ""));
@@ -109150,10 +109721,10 @@ function parse_TST_TableDataList(M2, root) {
     var le = parse_shallow(entry.data);
     if (!le[1])
       return;
-    var key4 = varint_to_i32(le[1][0].data) >>> 0;
+    var key5 = varint_to_i32(le[1][0].data) >>> 0;
     switch (type) {
       case 1:
-        data2[key4] = u8str(le[3][0].data);
+        data2[key5] = u8str(le[3][0].data);
         break;
       case 8:
         {
@@ -109167,7 +109738,7 @@ function parse_TST_TableDataList(M2, root) {
           var richtext = { v: tswpsa[3].map(function(x) {
             return u8str(x.data);
           }).join("") };
-          data2[key4] = richtext;
+          data2[key5] = richtext;
           sfields:
             if ((_a2 = tswpsa == null ? void 0 : tswpsa[11]) == null ? void 0 : _a2[0]) {
               var smartfields = (_b2 = parse_shallow(tswpsa[11][0].data)) == null ? void 0 : _b2[1];
@@ -109196,15 +109767,15 @@ function parse_TST_TableDataList(M2, root) {
         }
         break;
       case 2:
-        data2[key4] = parse_shallow(le[6][0].data);
+        data2[key5] = parse_shallow(le[6][0].data);
         break;
       case 3:
-        data2[key4] = parse_shallow(le[5][0].data);
+        data2[key5] = parse_shallow(le[5][0].data);
         break;
       case 10:
         {
           var cs = M2[parse_TSP_Reference(le[10][0].data)][0];
-          data2[key4] = parse_TSD_CommentStorageArchive(M2, cs.data);
+          data2[key5] = parse_TSD_CommentStorageArchive(M2, cs.data);
         }
         break;
       default:
@@ -110423,9 +110994,9 @@ function cell_set_hyperlink(cell, target, tooltip) {
 function cell_set_internal_link(cell, range3, tooltip) {
   return cell_set_hyperlink(cell, "#" + range3, tooltip);
 }
-function cell_add_comment(cell, text2, author) {
+function cell_add_comment(cell, text3, author) {
   if (!cell.c) cell.c = [];
-  cell.c.push({ t: text2, a: author || "SheetJS" });
+  cell.c.push({ t: text3, a: author || "SheetJS" });
 }
 function sheet_set_array_formula(ws, range3, formula, dynamic) {
   var rng = typeof range3 != "string" ? range3 : safe_decode_range(range3);
@@ -110491,7 +111062,7 @@ var utils2 = {
 var version2 = XLSX.version;
 
 // src/io.ts
-var import_exceljs2 = __toESM(require_exceljs_min(), 1);
+var import_exceljs3 = __toESM(require_exceljs_min(), 1);
 
 // node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
@@ -110909,17 +111480,17 @@ function inspectZip(buffer2, maxExpanded = 30 * 1024 * 1024, maxEntries = 2e3) {
   }
   ensure(end >= 0, "ZIP\u7D42\u7AEF\u30FB\u30B3\u30E1\u30F3\u30C8\u9577\u30FB\u672B\u5C3E\u30C7\u30FC\u30BF\u304C\u4E0D\u6B63");
   ensure(v2.getUint16(end + 4, true) === 0 && v2.getUint16(end + 6, true) === 0, "\u5206\u5272ZIP\u306F\u975E\u5BFE\u5FDC");
-  const count = v2.getUint16(end + 10, true), offset2 = v2.getUint32(end + 16, true), size = v2.getUint32(end + 12, true);
-  ensure(count > 0 && count <= maxEntries && count !== 65535 && v2.getUint16(end + 8, true) === count && offset2 + size === end, "ZIP\u4EF6\u6570\u30FB\u7D22\u5F15\u5883\u754C\u304C\u4E0D\u6B63");
+  const count2 = v2.getUint16(end + 10, true), offset2 = v2.getUint32(end + 16, true), size = v2.getUint32(end + 12, true);
+  ensure(count2 > 0 && count2 <= maxEntries && count2 !== 65535 && v2.getUint16(end + 8, true) === count2 && offset2 + size === end, "ZIP\u4EF6\u6570\u30FB\u7D22\u5F15\u5883\u754C\u304C\u4E0D\u6B63");
   let at = offset2, total = 0;
   const names = /* @__PURE__ */ new Set(), ranges = [];
-  const text2 = (start, len2) => new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(start, start + len2));
-  for (let i = 0; i < count; i++) {
+  const text3 = (start, len2) => new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(start, start + len2));
+  for (let i = 0; i < count2; i++) {
     ensure(at + 46 <= end && v2.getUint32(at, true) === 33639248, "ZIP\u7D22\u5F15\u304C\u4E0D\u6B63");
     const flags2 = v2.getUint16(at + 8, true), method = v2.getUint16(at + 10, true), crc = v2.getUint32(at + 16, true), packed = v2.getUint32(at + 20, true), expanded = v2.getUint32(at + 24, true), nameLen = v2.getUint16(at + 28, true), extra = v2.getUint16(at + 30, true), comment = v2.getUint16(at + 32, true), local = v2.getUint32(at + 42, true);
     ensure(!(flags2 & ~(2048 | 8 | 2 | 4)) && [0, 8].includes(method) && expanded !== 4294967295 && packed !== 4294967295 && v2.getUint16(at + 34, true) === 0, "ZIP\u6697\u53F7\u5316\u30FB\u65B9\u5F0F\u30FBZIP64\u306F\u975E\u5BFE\u5FDC");
     ensure(at + 46 + nameLen + extra + comment <= end, "ZIP\u7D22\u5F15\u304C\u9014\u5207\u308C\u3066\u3044\u307E\u3059");
-    const name6 = text2(at + 46, nameLen);
+    const name6 = text3(at + 46, nameLen);
     const segments = name6.replace(/\/$/, "").split("/");
     ensure(name6.length > 0 && !/[\x00-\x1f\x7f\\:]/.test(name6) && segments.every((s2) => s2 && s2 !== "." && s2 !== "..") && !names.has(name6), "ZIP\u30D5\u30A1\u30A4\u30EB\u540D\u304C\u4E0D\u6B63");
     names.add(name6);
@@ -110929,7 +111500,7 @@ function inspectZip(buffer2, maxExpanded = 30 * 1024 * 1024, maxEntries = 2e3) {
     ensure(local + 30 <= offset2 && v2.getUint32(local, true) === 67324752, "ZIP\u30ED\u30FC\u30AB\u30EB\u30D8\u30C3\u30C0\u4E0D\u6B63");
     const lf = v2.getUint16(local + 6, true), lm = v2.getUint16(local + 8, true), ln = v2.getUint16(local + 26, true), le = v2.getUint16(local + 28, true);
     const data2 = local + 30 + ln + le, dataEnd = data2 + packed;
-    ensure(lf === flags2 && lm === method && ln === nameLen && dataEnd <= offset2 && text2(local + 30, ln) === name6, "ZIP\u30ED\u30FC\u30AB\u30EB\u540D\u30FB\u65B9\u5F0F\u30FB\u5883\u754C\u304C\u7D22\u5F15\u3068\u4E0D\u4E00\u81F4");
+    ensure(lf === flags2 && lm === method && ln === nameLen && dataEnd <= offset2 && text3(local + 30, ln) === name6, "ZIP\u30ED\u30FC\u30AB\u30EB\u540D\u30FB\u65B9\u5F0F\u30FB\u5883\u754C\u304C\u7D22\u5F15\u3068\u4E0D\u4E00\u81F4");
     let rangeEnd = dataEnd;
     if (flags2 & 8) {
       let pos = dataEnd;
@@ -110967,20 +111538,20 @@ function generatePractice(t2, names, courts, rounds) {
   ensure(Number.isInteger(courts) && courts >= 1 && courts <= 64 && Number.isInteger(rounds) && rounds >= 1 && rounds <= 50, "\u30B3\u30FC\u30C8\u30FB\u5DE1\u6570\u304C\u4E0D\u6B63");
   const p = { id: uid(), name: "\u7DF4\u7FD2 " + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), members: names.map((name6) => ({ id: uid(), name: name6 })), rule: { base: 21, cap: 30, wins: 1, deuce: true }, matches: [] };
   const played = new Map(p.members.map((m) => [m.id, 0])), pairs = /* @__PURE__ */ new Map(), opponents = /* @__PURE__ */ new Map(), restStreak = new Map(p.members.map((m) => [m.id, 0]));
-  const key4 = (a, b) => [a, b].sort().join("|");
+  const key5 = (a, b) => [a, b].sort().join("|");
   for (let round = 1; round <= rounds; round++) {
     const random = new Map(p.members.map((m) => [m.id, Math.random()]));
     const pool3 = p.members.map((m) => m.id).sort((a, b) => played.get(a) - played.get(b) || restStreak.get(b) - restStreak.get(a) || random.get(a) - random.get(b)).slice(0, Math.min(courts, Math.floor(names.length / 4)) * 4);
     for (const m of p.members) restStreak.set(m.id, pool3.includes(m.id) ? 0 : restStreak.get(m.id) + 1);
     for (let i = 0; i < pool3.length; i += 4) {
       const four = pool3.slice(i, i + 4), variants = [[four[0], four[1], four[2], four[3]], [four[0], four[2], four[1], four[3]], [four[0], four[3], four[1], four[2]]];
-      const cost = (v2) => 4 * ((pairs.get(key4(v2[0], v2[1])) || 0) + (pairs.get(key4(v2[2], v2[3])) || 0)) + [v2[0], v2[1]].reduce((n2, a2) => n2 + [v2[2], v2[3]].reduce((m, b2) => m + (opponents.get(key4(a2, b2)) || 0), 0), 0);
+      const cost = (v2) => 4 * ((pairs.get(key5(v2[0], v2[1])) || 0) + (pairs.get(key5(v2[2], v2[3])) || 0)) + [v2[0], v2[1]].reduce((n2, a2) => n2 + [v2[2], v2[3]].reduce((m, b2) => m + (opponents.get(key5(a2, b2)) || 0), 0), 0);
       variants.sort((a2, b2) => cost(a2) - cost(b2));
       const [a, b, c, d] = variants[0];
       p.matches.push({ id: uid(), round, court: i / 4 + 1, left: [a, b], right: [c, d], games: [], winner: "" });
       for (const id of four) played.set(id, played.get(id) + 1);
-      for (const x of [a, b]) for (const y of [c, d]) opponents.set(key4(x, y), (opponents.get(key4(x, y)) || 0) + 1);
-      for (const [x, y] of [[a, b], [c, d]]) pairs.set(key4(x, y), (pairs.get(key4(x, y)) || 0) + 1);
+      for (const x of [a, b]) for (const y of [c, d]) opponents.set(key5(x, y), (opponents.get(key5(x, y)) || 0) + 1);
+      for (const [x, y] of [[a, b], [c, d]]) pairs.set(key5(x, y), (pairs.get(key5(x, y)) || 0) + 1);
     }
   }
   (t2.practice ??= []).push(p);
@@ -111023,15 +111594,15 @@ function generatePracticeFromMasters(t2, members, courts, rounds) {
 }
 
 // src/io.ts
-function parseCsv(text2) {
-  text2 = text2.replace(/^\uFEFF/, "");
+function parseCsv(text3) {
+  text3 = text3.replace(/^\uFEFF/, "");
   const rows = [];
   let row = [], field = "", quoted = false, closed = false;
-  for (let i = 0; i < text2.length; i++) {
-    const c = text2[i];
+  for (let i = 0; i < text3.length; i++) {
+    const c = text3[i];
     if (closed && c !== "," && c !== "\n" && c !== "\r") throw Error("CSV\u9589\u3058\u5F15\u7528\u7B26\u306E\u5F8C\u304C\u4E0D\u6B63");
     if (c === '"') {
-      if (quoted && text2[i + 1] === '"') {
+      if (quoted && text3[i + 1] === '"') {
         field += '"';
         i++;
       } else if (quoted) {
@@ -111044,7 +111615,7 @@ function parseCsv(text2) {
       field = "";
       closed = false;
     } else if ((c === "\n" || c === "\r") && !quoted) {
-      if (c === "\r" && text2[i + 1] === "\n") i++;
+      if (c === "\r" && text3[i + 1] === "\n") i++;
       row.push(field);
       if (row.some((x) => x.trim())) rows.push(row);
       row = [];
@@ -111065,7 +111636,7 @@ function download(blob, name6) {
   setTimeout(() => URL.revokeObjectURL(url), 6e4);
 }
 async function workbookBytes(t2) {
-  const wb = new import_exceljs2.default.Workbook();
+  const wb = new import_exceljs3.default.Workbook();
   const directory = playerDirectory(t2);
   const add = (name6, rows) => {
     const ws = wb.addWorksheet(name6, { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:1" } });
@@ -111076,7 +111647,7 @@ async function workbookBytes(t2) {
   add("\u5927\u4F1A", [["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u4F1A\u5834", "\u66F4\u65B0\u756A\u53F7"], [t2.name, t2.date, t2.venue, t2.revision]]);
   add("\u53C2\u52A0\u8005", [["\u7A2E\u76EE", "\u8868\u793A\u540D", "\u6240\u5C5E", "\u9078\u624B\u540D\u30FB\u69CB\u6210", "\u30B7\u30FC\u30C9", "\u6240\u5C5E\u5185\u30E9\u30F3\u30AF"], ...t2.events.flatMap((e) => e.entries.map((p) => [e.name, p.name, p.club, p.players.map((id) => playerText(directory, id, p.players)).join("\uFF0F"), p.seed, p.rank ?? ""]))]);
   const names = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p.name]));
-  add("\u8A66\u5408\u7D50\u679C", [["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u52DD\u8005", "\u72B6\u614B", "\u30B3\u30FC\u30C8", "\u958B\u59CB\u5206"], ...t2.matches.filter((m) => m.status !== "bye").map((m) => [matchNumber(m, t2), names.get(m.left) || "", names.get(m.right) || "", (m.retirementGames ?? m.games).map((g) => g.join("-")).join("/"), m.draw ? "\u5F15\u5206\u3051" : names.get(m.winner) || "", terminationName(m) || matchStateName[m.status], m.court, m.time])]);
+  add("\u8A66\u5408\u7D50\u679C", [["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u52DD\u8005", "\u72B6\u614B", "\u30B3\u30FC\u30C8", "\u958B\u59CB\u5206"], ...t2.matches.filter((m) => m.status !== "bye").map((m) => [matchNumber(m, t2), names.get(m.left) || "", names.get(m.right) || "", m.decision?.games ? matchScore(m) : (m.retirementGames ?? m.games).map((g) => g.join("-")).join("/"), m.draw ? "\u5F15\u5206\u3051" : names.get(m.winner) || "", terminationName(m) || matchStateName[m.status], m.court, m.time])]);
   add("\u9806\u4F4D", [["\u30B9\u30C6\u30FC\u30B8", "\u30EA\u30FC\u30B0", "\u9806\u4F4D", "\u9078\u624B", "\u52DD", "\u6557", "\u5206", "\u5BFE\u6226\u5DEE", "\u5F97\u5931G", "\u5F97\u5931\u70B9"], ...t2.stages.filter((s2) => s2.kind === "league").flatMap((s2) => s2.groups.flatMap((g) => standings(t2, g.id).map((r) => [s2.name, g.name, r.rank, names.get(r.id), r.wins, r.losses, r.draws, r.rd, r.gd, r.pd])))]);
   add("\u4E88\u5B9A\u8868", [["\u756A\u53F7", "\u30B3\u30FC\u30C8", "\u958B\u59CB\u5206", "\u6240\u8981\u5206", "\u72B6\u614B"], ...t2.matches.filter((m) => m.status !== "bye").map((m) => [matchNumber(m, t2), m.court, m.time, m.duration, matchStateName[m.status]])]);
   add("\u56E3\u4F53\u5185\u8A33", [["\u756A\u53F7", "\u9806", "\u5DE6\u69CB\u6210", "\u53F3\u69CB\u6210", "\u5F97\u70B9", "\u52DD\u8005\u5074"], ...t2.matches.flatMap((m) => rubberReportRows(t2, m, directory).map((row) => [matchNumber(m, t2), ...row]))]);
@@ -111126,7 +111697,7 @@ async function readSheets(buffer2, name6, encoding = "utf-8") {
   }
   ensure(/\.xlsx$/i.test(name6), "CSV / .xlsx / OLE .xls\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   inspectZip(buffer2, 25 * 1024 * 1024, 2e3);
-  const wb = new import_exceljs2.default.Workbook();
+  const wb = new import_exceljs3.default.Workbook();
   await wb.xlsx.load(buffer2);
   ensure(wb.worksheets.length > 0 && wb.worksheets.length <= 100, "\u30B7\u30FC\u30C8\u6570\u304C\u4E0D\u6B63\u3067\u3059");
   return wb.worksheets.map((ws) => {
@@ -111136,7 +111707,7 @@ async function readSheets(buffer2, name6, encoding = "utf-8") {
       const row = ws.getRow(r), values2 = [];
       for (let c = 1; c <= ws.columnCount; c++) {
         const cell = row.getCell(c), source = cell.isMerged ? cell.master : cell;
-        ensure(source.type !== import_exceljs2.default.ValueType.Formula, "\u6570\u5F0F\u3092\u5024\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
+        ensure(source.type !== import_exceljs3.default.ValueType.Formula, "\u6570\u5F0F\u3092\u5024\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
         values2.push(source.text);
       }
       rows.push(values2);
@@ -111150,9 +111721,9 @@ function mapRoster(rows, mapping, header = true) {
   return rows.slice(header ? 1 : 0).filter((r) => r.some(Boolean)).map((r, i) => {
     const name6 = r[mapping.name]?.trim(), club = r[mapping.club] || "", players = (r[mapping.players] || name6 || "").split("/").map((s2) => s2.trim()), seed = Number(r[mapping.seed] || 0);
     ensure(name6 && players.every(Boolean) && new Set(players).size === players.length && Number.isInteger(seed) && seed >= 0, "\u4E0D\u6B63\u306A\u884C\uFF1A" + (i + 1));
-    const key4 = JSON.stringify([name6, club, players]);
-    ensure(!seen.has(key4), "\u53D6\u8FBC\u5185\u3067\u91CD\u8907\uFF1A" + name6);
-    seen.add(key4);
+    const key5 = JSON.stringify([name6, club, players]);
+    ensure(!seen.has(key5), "\u53D6\u8FBC\u5185\u3067\u91CD\u8907\uFF1A" + name6);
+    seen.add(key5);
     return { name: name6, club, players, seed };
   });
 }
@@ -111507,20 +112078,20 @@ var Store = class _Store {
 };
 
 // src/encryption.ts
-async function key3(password, salt, usage) {
+async function key4(password, salt, usage) {
   ensure(password.length >= 8, "\u30D1\u30B9\u30EF\u30FC\u30C9\u306F8\u6587\u5B57\u4EE5\u4E0A");
   const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 21e4, hash: "SHA-256" }, raw, { name: "AES-GCM", length: 256 }, false, usage);
 }
 async function encrypt(bytes, password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key3(password, salt, ["encrypt"]), bytes);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key4(password, salt, ["encrypt"]), bytes);
   return new Blob([new TextEncoder().encode("BDMTE001"), salt, iv, cipher], { type: "application/octet-stream" });
 }
 async function decrypt(bytes, password) {
   const b = new Uint8Array(bytes);
   ensure(bytes.byteLength >= 52 && bytes.byteLength <= 31 * 1024 * 1024 && new TextDecoder().decode(b.slice(0, 8)) === "BDMTE001", "\u6697\u53F7\u30D5\u30A1\u30A4\u30EB\u5F62\u5F0F\u4E0D\u6B63");
   try {
-    return await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(24, 36) }, await key3(password, b.slice(8, 24), ["decrypt"]), b.slice(36));
+    return await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(24, 36) }, await key4(password, b.slice(8, 24), ["decrypt"]), b.slice(36));
   } catch {
     throw Error("\u30D1\u30B9\u30EF\u30FC\u30C9\u304C\u9055\u3046\u304B\u6697\u53F7\u30D5\u30A1\u30A4\u30EB\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
   }
@@ -111531,8 +112102,8 @@ var normalizeName = (name6) => name6.normalize("NFKC").trim().replace(/\s+/g, " 
 var clubsOf = (rows) => rows.filter((x) => x.kind === "club").sort((a, b) => a.name.localeCompare(b.name, "ja"));
 var peopleOf = (rows) => rows.filter((x) => x.kind === "player").sort((a, b) => a.name.localeCompare(b.name, "ja", { numeric: true }));
 var sessionsOf = (rows) => rows.filter((x) => x.kind === "session").sort((a, b) => b.created.localeCompare(a.created));
-function parsePeople(text2) {
-  const rows = text2.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+function parsePeople(text3) {
+  const rows = text3.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
     const cells = line.split(line.includes("	") ? "	" : ",").map((x) => x.trim());
     ensure(cells.length <= 3 && cells[0] && cells.every((x) => x.length <= 120), "\u6C0F\u540D\u30FB\u3075\u308A\u304C\u306A\u30FB\u5B66\u5E74\u306E\u9806\u30671\u884C\u306B\u3064\u304D1\u540D\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
     return { name: cells[0], kana: cells[1] ?? "", grade: cells[2] ?? "" };
@@ -111550,17 +112121,19 @@ function importToTournament(t2, rows, ids, associate = /* @__PURE__ */ new Map()
   for (const id of new Set(ids)) {
     const p = people.get(id), club = p && clubs.get(p.clubId);
     ensure(p && p.status === "\u6709\u52B9" && club && club.status !== "\u4F11\u6B62", "\u540D\u7C3F\u304C\u66F4\u65B0\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u53C2\u52A0\u9078\u624B\u3092\u9078\u3073\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+    const staff = p.defaultStaff ?? club.defaultStaff;
     if (t2.roster.some((row) => row.id === id || row.masterId === id)) continue;
     const target = associate.get(id);
     if (target) {
       const participant = t2.roster.find((row) => row.id === target);
       ensure(participant && !participant.masterId && !t2.roster.some((row) => row.masterId === id), "\u9078\u624B\u306E\u7167\u5408\u5148\u304C\u5909\u66F4\u3055\u308C\u307E\u3057\u305F");
       participant.masterId = id;
+      participant.defaultStaff ??= staff ? { ...staff } : void 0;
       added++;
       continue;
     }
     const team = registerTeam(t2, club.name);
-    t2.roster.push({ id, masterId: id, name: p.name, kana: p.kana, grade: p.grade, gender: p.gender, club: team.name, teamId: team.id, teamRank: nextTeamRank(t2, team.id) });
+    t2.roster.push({ id, masterId: id, name: p.name, kana: p.kana, grade: p.grade, gender: p.gender, club: team.name, teamId: team.id, teamRank: nextTeamRank(t2, team.id), ...staff ? { defaultStaff: { ...staff } } : {} });
     added++;
   }
   return added;
@@ -111572,8 +112145,8 @@ function tournamentImportPlan(t2, rows, ids, club, associate) {
   for (const id of new Set(ids)) {
     const p = participants.get(id);
     ensure(p, "\u5143\u306E\u5927\u4F1A\u306E\u9078\u624B\u3092\u9078\u3073\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
-    const key4 = t2.origin + ":" + id;
-    if (masters.some((m) => m.id === p.masterId || m.sourceKeys?.includes(key4))) {
+    const key5 = t2.origin + ":" + id;
+    if (masters.some((m) => m.id === p.masterId || m.sourceKeys?.includes(key5))) {
       skipped++;
       continue;
     }
@@ -111581,11 +112154,11 @@ function tournamentImportPlan(t2, rows, ids, club, associate) {
     if (existing) {
       const found = changes2.get(existing) ?? masters.find((m) => m.id === existing && m.clubId === club.id);
       ensure(found, "\u7167\u5408\u5148\u304C\u5B58\u5728\u3057\u307E\u305B\u3093");
-      changes2.set(found.id, { ...found, sourceKeys: [.../* @__PURE__ */ new Set([...found.sourceKeys ?? [], key4])] });
+      changes2.set(found.id, { ...found, sourceKeys: [.../* @__PURE__ */ new Set([...found.sourceKeys ?? [], key5])] });
     } else {
       const name6 = playerText(directory, id);
       ensure(name6 !== "\u6C0F\u540D\u672A\u767B\u9332", "\u6C0F\u540D\u304C\u767B\u9332\u3055\u308C\u3066\u3044\u306A\u3044\u9078\u624B\u306F\u540D\u7C3F\u306B\u53D6\u308A\u8FBC\u3081\u307E\u305B\u3093");
-      const master = { id: uid(), kind: "player", name: name6, kana: p.kana ?? "", grade: p.grade ?? "", gender: p.gender ?? "", clubId: club.id, status: "\u6709\u52B9", sourceKeys: [key4] };
+      const master = { id: uid(), kind: "player", name: name6, kana: p.kana ?? "", grade: p.grade ?? "", gender: p.gender ?? "", clubId: club.id, status: "\u6709\u52B9", sourceKeys: [key5] };
       changes2.set(master.id, master);
     }
   }
@@ -111597,13 +112170,13 @@ function newSession(name6, courts, rounds, participants, mode) {
   addSessionRounds(p, rounds);
   return p;
 }
-function addSessionRounds(p, count) {
-  ensure(Number.isInteger(p.courts) && p.courts >= 1 && p.courts <= 64 && Number.isInteger(count) && count >= 1 && count <= 50, "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64\u3001\u5DE1\u6570\u306F1\u301C50\u3067\u3059");
+function addSessionRounds(p, count2) {
+  ensure(Number.isInteger(p.courts) && p.courts >= 1 && p.courts <= 64 && Number.isInteger(count2) && count2 >= 1 && count2 <= 50, "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64\u3001\u5DE1\u6570\u306F1\u301C50\u3067\u3059");
   const active = p.members.filter((x) => !x.inactive);
   ensure(active.length >= 4 && active.length <= 200, "\u7DF4\u7FD2\u306B\u306F4\u301C200\u540D\u306E\u53C2\u52A0\u8005\u304C\u5FC5\u8981\u3067\u3059");
   const empty = create("\u7DF4\u7FD2"), start = Math.max(0, ...p.matches.map((m) => m.round));
   if (p.mode === "rotation") {
-    const practice = generatePractice(empty, active.map((x) => x.id), p.courts, count);
+    const practice = generatePractice(empty, active.map((x) => x.id), p.courts, count2);
     const actual = new Map(practice.members.map((member, i) => [member.id, active[i].id]));
     p.matches.push(...practice.matches.map((m) => ({ ...m, round: m.round + start, left: m.left.map((id) => actual.get(id)), right: m.right.map((id) => actual.get(id)) })));
   } else {
@@ -111615,7 +112188,7 @@ function addSessionRounds(p, count) {
     }
     const played = new Map(active.map((x) => [x.id, p.matches.filter((m) => [...m.left, ...m.right].includes(x.id)).length]));
     ensure([...teams.values()].filter((x) => x.length >= 2).length >= 2, "\u5BFE\u6297\u7DF4\u7FD2\u306B\u306F2\u540D\u4EE5\u4E0A\u3044\u308B\u30C1\u30FC\u30E0\u304C2\u7D44\u5FC5\u8981\u3067\u3059");
-    for (let r = 1; r <= count; r++) {
+    for (let r = 1; r <= count2; r++) {
       const pools = [...teams.values()].map((members) => [...members].sort((a, b) => played.get(a.id) - played.get(b.id)));
       for (let court = 1; court <= p.courts; court++) {
         const ready = pools.filter((pool3) => pool3.length >= 2).sort((a, b) => played.get(a[0].id) + played.get(a[1].id) - played.get(b[0].id) - played.get(b[1].id));
@@ -111675,8 +112248,8 @@ function validateRows(rows) {
   for (const row of rows) {
     ensure(row.id && typeof row.name === "string" && row.name.trim() && row.name.length <= 120, "\u540D\u7C3F\u30C7\u30FC\u30BF\u304C\u4E0D\u6B63\u3067\u3059");
     if (row.kind === "session") validateSession(row);
-    else if (row.kind === "club") ensure(["\u6709\u52B9", "\u4F11\u6B62"].includes(row.status), "\u30C1\u30FC\u30E0\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
-    else ensure(row.kind === "player" && ["\u6709\u52B9", "\u4F11\u6B62"].includes(row.status) && typeof row.clubId === "string" && typeof row.kana === "string" && typeof row.grade === "string" && typeof row.gender === "string", "\u9078\u624B\u30C7\u30FC\u30BF\u304C\u4E0D\u6B63\u3067\u3059");
+    else if (row.kind === "club") ensure(["\u6709\u52B9", "\u4F11\u6B62"].includes(row.status) && (row.defaultStaff === void 0 || validStaff(row.defaultStaff)), "\u30C1\u30FC\u30E0\u72B6\u614B\u307E\u305F\u306F\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u306E\u521D\u671F\u5024\u304C\u4E0D\u6B63\u3067\u3059");
+    else ensure(row.kind === "player" && ["\u6709\u52B9", "\u4F11\u6B62"].includes(row.status) && typeof row.clubId === "string" && typeof row.kana === "string" && typeof row.grade === "string" && typeof row.gender === "string" && (row.defaultStaff === void 0 || validStaff(row.defaultStaff)), "\u9078\u624B\u30C7\u30FC\u30BF\u307E\u305F\u306F\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u306E\u521D\u671F\u5024\u304C\u4E0D\u6B63\u3067\u3059");
   }
 }
 async function communityExport(rows, password = "") {
@@ -111712,9 +112285,9 @@ var button = (label4, action, id = "") => `<button type="button" data-act="cm${a
 var input = (label4, id, value2 = "", type = "text") => `<label>${escapeHtml(label4)}<input id="${id}" type="${type}" value="${escapeHtml(value2)}"></label>`;
 var opts = (rows, selected2 = "") => rows.map((r) => `<option value="${escapeHtml(r.id)}"${r.id === selected2 ? " selected" : ""}>${escapeHtml(r.name)}</option>`).join("");
 var select = (label4, id, rows, current = "") => `<label>${escapeHtml(label4)}<select id="${id}">${opts(rows, current)}</select></label>`;
-var check = (key4, name6, on2 = false) => `<label class="cm-check"><input type="checkbox" value="${escapeHtml(key4)}"${on2 ? " checked" : ""}> ${escapeHtml(name6)}</label>`;
-var get = (id) => document.getElementById(id);
-var value = (id) => get(id)?.value ?? "";
+var check = (key5, name6, on2 = false) => `<label class="cm-check"><input type="checkbox" value="${escapeHtml(key5)}"${on2 ? " checked" : ""}> ${escapeHtml(name6)}</label>`;
+var get2 = (id) => document.getElementById(id);
+var value = (id) => get2(id)?.value ?? "";
 var selected = (selector, scope = document) => [...scope.querySelectorAll(selector)].filter((x) => x.checked).map((x) => x.value);
 var title2 = (label4, html) => '<section class="card cm-panel"><h2>' + escapeHtml(label4) + "</h2>" + html + "</section>";
 var displayPerson = (p) => [p.name, p.kana, p.grade].filter(Boolean).join(" \xB7 ");
@@ -111756,7 +112329,7 @@ function renderCommunity(rows, page2) {
     preferredClub = club?.id ?? "";
     const person = people.find((p) => p.id === editedPerson);
     const filter = normalizeName(search);
-    return title2("\u5171\u901A\u30C1\u30FC\u30E0\u30FB\u9078\u624B\u540D\u7C3F", input("\u30C1\u30FC\u30E0\u30FB\u9078\u624B\u691C\u7D22", "cm-search", search) + button("\u691C\u7D22", "Search") + `<ul>${clubs.filter((c) => !filter || normalizeName(c.name).includes(filter) || people.some((p) => p.clubId === c.id && normalizeName(displayPerson(p)).includes(filter))).map((c) => "<li>" + button(c.name + "\uFF08" + people.filter((p) => p.clubId === c.id && p.status === "\u6709\u52B9").length + "\u540D\uFF09" + (c.status === "\u4F11\u6B62" ? " \xB7 \u4F11\u6B62" : ""), "ClubOpen", c.id) + "</li>").join("")}</ul>` + input("\u65B0\u898F\u30C1\u30FC\u30E0\u540D", "cm-new-club") + button("\u30C1\u30FC\u30E0\u3092\u767B\u9332", "ClubAdd")) + (club ? title2(club.name + "\u306E\u540D\u7C3F", input("\u30C1\u30FC\u30E0\u540D", "cm-club-name", club.name) + input("\u30C1\u30FC\u30E0\u60C5\u5831", "cm-club-note", club.note) + button("\u30C1\u30FC\u30E0\u60C5\u5831\u3092\u4FDD\u5B58", "ClubSave", club.id) + button("\u30C1\u30FC\u30E0\u3092\u524A\u9664", "ClubDelete", club.id) + `<ul>${people.filter((p) => p.clubId === club.id && (!filter || normalizeName(displayPerson(p)).includes(filter) || normalizeName(club.name).includes(filter))).map((p) => "<li>" + button(displayPerson(p) + (p.status === "\u4F11\u6B62" ? " \xB7 \u9000\u56E3" : ""), "PersonOpen", p.id) + "</li>").join("")}</ul>` + select("\u6240\u5C5E\u30C1\u30FC\u30E0", "cm-person-club", clubs, person?.clubId ?? club.id) + input("\u6C0F\u540D", "cm-person-name", person?.name) + input("\u3075\u308A\u304C\u306A", "cm-person-kana", person?.kana) + input("\u5B66\u5E74", "cm-person-grade", person?.grade) + input("\u6027\u5225", "cm-person-gender", person?.gender) + button(person ? "\u9078\u624B\u60C5\u5831\u3092\u4FDD\u5B58" : "\u9078\u624B\u3092\u8FFD\u52A0", "PersonSave", person?.id) + (person ? button("\u65B0\u898F\u9078\u624B\u306E\u5165\u529B\u3078", "PersonOpen") + button(person.status === "\u4F11\u6B62" ? "\u5FA9\u5E30" : "\u9000\u56E3\u30FB\u524A\u9664", "PersonStatus", person.id) : "") + '<details><summary>\u30C1\u30FC\u30E0\u5185\u9078\u624B\u306E\u4E00\u62EC\u767B\u9332</summary><label>\u6C0F\u540D\u3001\u3075\u308A\u304C\u306A\u3001\u5B66\u5E74\uFF081\u884C1\u540D\u3002\u30BF\u30D6\u30FB\u30AB\u30F3\u30DE\u533A\u5207\u308A\uFF09<textarea id="cm-bulk" rows="5"></textarea></label>' + button("\u4E00\u62EC\u767B\u9332\u30D7\u30EC\u30D3\u30E5\u30FC", "Bulk", club.id) + "</details>") : "") + backupPanel();
+    return title2("\u5171\u901A\u30C1\u30FC\u30E0\u30FB\u9078\u624B\u540D\u7C3F", input("\u30C1\u30FC\u30E0\u30FB\u9078\u624B\u691C\u7D22", "cm-search", search) + button("\u691C\u7D22", "Search") + `<ul>${clubs.filter((c) => !filter || normalizeName(c.name).includes(filter) || people.some((p) => p.clubId === c.id && normalizeName(displayPerson(p)).includes(filter))).map((c) => "<li>" + button(c.name + "\uFF08" + people.filter((p) => p.clubId === c.id && p.status === "\u6709\u52B9").length + "\u540D\uFF09" + (c.status === "\u4F11\u6B62" ? " \xB7 \u4F11\u6B62" : ""), "ClubOpen", c.id) + "</li>").join("")}</ul>` + input("\u65B0\u898F\u30C1\u30FC\u30E0\u540D", "cm-new-club") + button("\u30C1\u30FC\u30E0\u3092\u767B\u9332", "ClubAdd")) + (club ? title2(club.name + "\u306E\u540D\u7C3F", input("\u30C1\u30FC\u30E0\u540D", "cm-club-name", club.name) + input("\u30C1\u30FC\u30E0\u60C5\u5831", "cm-club-note", club.note) + input("\u76E3\u7763\u540D\uFF08\u4EFB\u610F\uFF09", "cm-club-manager", club.defaultStaff?.manager) + input("\u30B3\u30FC\u30C1\u540D\uFF08\u4EFB\u610F\uFF09", "cm-club-coach", club.defaultStaff?.coach) + button("\u30C1\u30FC\u30E0\u60C5\u5831\u3092\u4FDD\u5B58", "ClubSave", club.id) + button("\u30C1\u30FC\u30E0\u3092\u524A\u9664", "ClubDelete", club.id) + `<ul>${people.filter((p) => p.clubId === club.id && (!filter || normalizeName(displayPerson(p)).includes(filter) || normalizeName(club.name).includes(filter))).map((p) => "<li>" + button(displayPerson(p) + (p.status === "\u4F11\u6B62" ? " \xB7 \u9000\u56E3" : ""), "PersonOpen", p.id) + "</li>").join("")}</ul>` + select("\u6240\u5C5E\u30C1\u30FC\u30E0", "cm-person-club", clubs, person?.clubId ?? club.id) + input("\u6C0F\u540D", "cm-person-name", person?.name) + input("\u3075\u308A\u304C\u306A", "cm-person-kana", person?.kana) + input("\u5B66\u5E74", "cm-person-grade", person?.grade) + input("\u6027\u5225", "cm-person-gender", person?.gender) + input("\u9078\u624B\u306E\u76E3\u7763\u540D\uFF08\u4EFB\u610F\uFF09", "cm-person-manager", person?.defaultStaff?.manager) + input("\u9078\u624B\u306E\u30B3\u30FC\u30C1\u540D\uFF08\u4EFB\u610F\uFF09", "cm-person-coach", person?.defaultStaff?.coach) + button(person ? "\u9078\u624B\u60C5\u5831\u3092\u4FDD\u5B58" : "\u9078\u624B\u3092\u8FFD\u52A0", "PersonSave", person?.id) + (person ? button("\u65B0\u898F\u9078\u624B\u306E\u5165\u529B\u3078", "PersonOpen") + button(person.status === "\u4F11\u6B62" ? "\u5FA9\u5E30" : "\u9000\u56E3\u30FB\u524A\u9664", "PersonStatus", person.id) : "") + '<details><summary>\u30C1\u30FC\u30E0\u5185\u9078\u624B\u306E\u4E00\u62EC\u767B\u9332</summary><label>\u6C0F\u540D\u3001\u3075\u308A\u304C\u306A\u3001\u5B66\u5E74\uFF081\u884C1\u540D\u3002\u30BF\u30D6\u30FB\u30AB\u30F3\u30DE\u533A\u5207\u308A\uFF09<textarea id="cm-bulk" rows="5"></textarea></label>' + button("\u4E00\u62EC\u767B\u9332\u30D7\u30EC\u30D3\u30E5\u30FC", "Bulk", club.id) + "</details>") : "") + backupPanel();
   }
   const recent = sessions[0], opened = sessions.find((s2) => s2.id === activeSession) ?? recent;
   if (opened) activeSession = opened.id;
@@ -111768,8 +112341,8 @@ function backupPanel() {
 function sessionPanel(s2, rows) {
   const name6 = (id) => s2.members.find((m) => m.id === id)?.name || "\u6C0F\u540D\u672A\u767B\u9332";
   const members = s2.members.map((m) => `<li>${escapeHtml(m.name + " \xB7 " + m.club)}${m.inactive ? "\uFF08\u9000\u51FA\uFF09" : ""} ${button(m.inactive ? "\u518D\u53C2\u52A0" : "\u9014\u4E2D\u9000\u51FA", "Attendance", m.id)}</li>`).join("");
-  const list = s2.matches.map((m) => `<li>${m.round}\u5DE1\u30FB${m.court}\u9762 \xB7 ${escapeHtml(m.left.map(name6).join("\uFF0F"))} \u5BFE ${escapeHtml(m.right.map(name6).join("\uFF0F"))} ${m.winner ? escapeHtml(m.games[0].join("-")) : m.startedAt ? "\u8A66\u5408\u4E2D" : "\u5F85\u6A5F"} ${!m.winner && !m.startedAt ? button("\u8A66\u5408\u958B\u59CB", "Begin", m.id) : ""} ${button(m.winner ? "\u5F97\u70B9\u3092\u8A02\u6B63" : "\u5F97\u70B9\u3092\u5165\u529B", "Score", m.id)}</li>`).join("");
-  return title2(s2.name, `<p>${s2.members.filter((x) => !x.inactive).length}\u540D\u53C2\u52A0\u4E2D \xB7 ${s2.courts}\u9762 \xB7 ${s2.matches.filter((m) => m.winner).length}\u8A66\u5408\u7D42\u4E86</p><details><summary>\u53C2\u52A0\u8005\u3068\u9014\u4E2D\u53C2\u52A0\u30FB\u9000\u51FA</summary><ul>${members}</ul>${teamChoices(rows, [], "cm-join-options")}${input("\u81E8\u6642\u53C2\u52A0\u8005\u540D", "cm-join-guest")}${button("\u9014\u4E2D\u53C2\u52A0\u3092\u767B\u9332", "Join")}${input("\u8FFD\u52A0\u3059\u308B\u5DE1\u6570", "cm-more", "1", "number")}${button("\u6B21\u306E\u7D44\u5408\u305B\u3092\u8FFD\u52A0", "More")}</details><details open><summary>\u5BFE\u6226\u30FB\u5F97\u70B9</summary><ol>${list}</ol></details><details><summary>\u9078\u624B\u5225\u7D50\u679C</summary><ol>${practiceRanking(s2).map((m) => `<li>${escapeHtml(m.name)} \xB7 ${m.played}\u8A66\u5408 ${m.wins}\u52DD</li>`).join("")}</ol></details>`);
+  const list2 = s2.matches.map((m) => `<li>${m.round}\u5DE1\u30FB${m.court}\u9762 \xB7 ${escapeHtml(m.left.map(name6).join("\uFF0F"))} \u5BFE ${escapeHtml(m.right.map(name6).join("\uFF0F"))} ${m.winner ? escapeHtml(m.games[0].join("-")) : m.startedAt ? "\u8A66\u5408\u4E2D" : "\u5F85\u6A5F"} ${!m.winner && !m.startedAt ? button("\u8A66\u5408\u958B\u59CB", "Begin", m.id) : ""} ${button(m.winner ? "\u5F97\u70B9\u3092\u8A02\u6B63" : "\u5F97\u70B9\u3092\u5165\u529B", "Score", m.id)}</li>`).join("");
+  return title2(s2.name, `<p>${s2.members.filter((x) => !x.inactive).length}\u540D\u53C2\u52A0\u4E2D \xB7 ${s2.courts}\u9762 \xB7 ${s2.matches.filter((m) => m.winner).length}\u8A66\u5408\u7D42\u4E86</p><details><summary>\u53C2\u52A0\u8005\u3068\u9014\u4E2D\u53C2\u52A0\u30FB\u9000\u51FA</summary><ul>${members}</ul>${teamChoices(rows, [], "cm-join-options")}${input("\u81E8\u6642\u53C2\u52A0\u8005\u540D", "cm-join-guest")}${button("\u9014\u4E2D\u53C2\u52A0\u3092\u767B\u9332", "Join")}${input("\u8FFD\u52A0\u3059\u308B\u5DE1\u6570", "cm-more", "1", "number")}${button("\u6B21\u306E\u7D44\u5408\u305B\u3092\u8FFD\u52A0", "More")}</details><details open><summary>\u5BFE\u6226\u30FB\u5F97\u70B9</summary><ol>${list2}</ol></details><details><summary>\u9078\u624B\u5225\u7D50\u679C</summary><ol>${practiceRanking(s2).map((m) => `<li>${escapeHtml(m.name)} \xB7 ${m.played}\u8A66\u5408 ${m.wins}\u52DD</li>`).join("")}</ol></details>`);
 }
 function tournamentBridge(t2, rows) {
   return '<details class="cm-panel"><summary>\u5171\u901A\u540D\u7C3F\u3068\u5927\u4F1A\u53C2\u52A0\u8005\u306E\u9023\u643A</summary>' + teamChoices(rows) + button("\u9078\u629E\u3057\u305F\u9078\u624B\u3092\u5927\u4F1A\u3078\u53D6\u308A\u8FBC\u3080", "ToTournament") + "<h4>\u5927\u4F1A\u304B\u3089\u5171\u901A\u540D\u7C3F\u3078</h4>" + select("\u5143\u306E\u6240\u5C5E", "cm-from-team", [{ id: "", name: "\u5168\u6240\u5C5E" }, ...[...new Set(tournamentPeople(t2).map((x) => x.club).filter(Boolean))].map((name6) => ({ id: name6, name: name6 }))]) + button("\u5143\u306E\u9078\u624B\u3092\u78BA\u8A8D\u3059\u308B", "FromTournament") + "</details>";
@@ -111832,7 +112405,7 @@ async function communityAction(c, action, id) {
       ensure(name6 && name6.length <= 120, "\u30C1\u30FC\u30E0\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
       ensure(!clubs.some((x) => x.id !== id && x.status === "\u6709\u52B9" && normalizeName(x.name) === normalizeName(name6)), "\u540C\u540D\u306E\u30C1\u30FC\u30E0\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
       preferredClub = club?.id ?? uid();
-      await put([{ id: preferredClub, kind: "club", name: name6, status: "\u6709\u52B9", note: club ? value("cm-club-note").slice(0, 500) : "" }]);
+      await put([{ id: preferredClub, kind: "club", name: name6, status: "\u6709\u52B9", note: club ? value("cm-club-note").slice(0, 500) : "", ...club ? { defaultStaff: { manager: value("cm-club-manager").trim(), coach: value("cm-club-coach").trim() } } : {} }]);
       return;
     }
     case "ClubDelete": {
@@ -111846,6 +112419,9 @@ async function communityAction(c, action, id) {
       ensure(name6 && name6.length <= 120 && clubs.some((x) => x.id === clubId), "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
       if ((person?.name !== name6 || person.clubId !== clubId) && duplicateName(people.filter((p) => p.id !== id), name6, clubId) && !await confirmWithHelp("\u540C\u3058\u6240\u5C5E\u306B\u540C\u540D\u306E\u9078\u624B\u304C\u3044\u307E\u3059\u3002\u5225\u4EBA\u3068\u3057\u3066\u767B\u9332\u3057\u307E\u3059\u304B\uFF1F")) return;
       const row = { ...person, id: person?.id ?? uid(), kind: "player", status: person?.status ?? "\u6709\u52B9", name: name6, clubId, kana: value("cm-person-kana").slice(0, 120), grade: value("cm-person-grade").slice(0, 120), gender: value("cm-person-gender").slice(0, 120) };
+      const manager = value("cm-person-manager").trim(), coach = value("cm-person-coach").trim();
+      if (manager || coach) row.defaultStaff = { manager, coach };
+      else delete row.defaultStaff;
       preferredClub = clubId;
       editedPerson = "";
       await put([row]);
@@ -111860,8 +112436,8 @@ async function communityAction(c, action, id) {
     case "Bulk": {
       ensure(club, "\u30C1\u30FC\u30E0\u304C\u3042\u308A\u307E\u305B\u3093");
       const parsed = parsePeople(value("cm-bulk")), names = /* @__PURE__ */ new Set(), duplicates = parsed.map((p) => {
-        const key4 = normalizeName(p.name), dup2 = names.has(key4) || duplicateName(people, p.name, club.id);
-        names.add(key4);
+        const key5 = normalizeName(p.name), dup2 = names.has(key5) || duplicateName(people, p.name, club.id);
+        names.add(key5);
         return dup2;
       });
       dialog(
@@ -111919,9 +112495,9 @@ async function communityAction(c, action, id) {
         },
         (panel) => {
           const refresh = () => {
-            const destination = value("cm-destination"), list = people.filter((x) => x.clubId === destination), ids = selected("#cm-from-people input", panel);
+            const destination = value("cm-destination"), list2 = people.filter((x) => x.clubId === destination), ids = selected("#cm-from-people input", panel);
             panel.querySelector("#cm-link-choices").innerHTML = participants.filter((p) => ids.includes(p.id)).map((p) => {
-              const same = list.filter((x) => normalizeName(x.name) === normalizeName(p.name));
+              const same = list2.filter((x) => normalizeName(x.name) === normalizeName(p.name));
               return same.length ? `<label>${escapeHtml(p.name)} \u306E\u7167\u5408\u5148<select data-link-source="${escapeHtml(p.id)}">${opts([{ id: "", name: "\u5225\u306E\u9078\u624B\u3068\u3057\u3066\u8FFD\u52A0" }, ...same.map((x) => ({ ...x, name: displayPerson(x) }))])}</select></label>` : "";
             }).join("");
           };
@@ -111946,7 +112522,7 @@ async function communityAction(c, action, id) {
         if (x.checked) x.closest("details").open = true;
       });
       scope.querySelector("input")?.dispatchEvent(new Event("change", { bubbles: true }));
-      for (const [key4, val3] of [["cm-courts", p.courts], ["cm-rounds", p.rounds], ["cm-mode", p.mode]]) get(String(key4)).value = String(val3);
+      for (const [key5, val3] of [["cm-courts", p.courts], ["cm-rounds", p.rounds], ["cm-mode", p.mode]]) get2(String(key5)).value = String(val3);
       return;
     }
     case "Start": {
@@ -111999,7 +112575,7 @@ async function communityAction(c, action, id) {
       return;
     }
     case "Restore": {
-      const file = get("cm-backup-file")?.files?.[0];
+      const file = get2("cm-backup-file")?.files?.[0];
       ensure(file && file.size <= 30 * 1024 * 1024, "\u5FA9\u5143\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       const rows = await communityDecode(await file.arrayBuffer(), file.name.endsWith(".bdmtx") ? value("cm-password") : "");
       const map = new Map(before.map((r) => [r.id, r])), added = rows.filter((r) => !map.has(r.id)), same = rows.filter((r) => JSON.stringify(map.get(r.id)) === JSON.stringify(r));
@@ -112017,15 +112593,15 @@ function validateJoin(p) {
 }
 
 // src/calendar-input.ts
-function fixtureId(t2, text2) {
-  const match = t2.matches.find((m) => m.status !== "bye" && (m.id === text2 || String(matchNumber(m, t2)) === text2));
-  ensure(match, "\u6307\u5B9A\u3055\u308C\u305F\u8A66\u5408\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF1A" + text2);
+function fixtureId(t2, text3) {
+  const match = t2.matches.find((m) => m.status !== "bye" && (m.id === text3 || String(matchNumber(m, t2)) === text3));
+  ensure(match, "\u6307\u5B9A\u3055\u308C\u305F\u8A66\u5408\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF1A" + text3);
   return match.id;
 }
-function minute(text2, allowEnd = false) {
-  ensure(/^\d\d:\d\d$/.test(text2), "\u6642\u523B\u306FHH:MM\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const [h, m] = text2.split(":").map(Number);
-  ensure(m < 60 && (h < 24 || allowEnd && h === 24 && m === 0), "\u6642\u523B\u304C\u4E0D\u6B63\u3067\u3059\uFF1A" + text2);
+function minute(text3, allowEnd = false) {
+  ensure(/^\d\d:\d\d$/.test(text3), "\u6642\u523B\u306FHH:MM\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const [h, m] = text3.split(":").map(Number);
+  ensure(m < 60 && (h < 24 || allowEnd && h === 24 && m === 0), "\u6642\u523B\u304C\u4E0D\u6B63\u3067\u3059\uFF1A" + text3);
   return h * 60 + m;
 }
 var eventCode = (t2, id) => id ? t2.events.find((e) => e.id === id)?.code ?? "\u7A2E\u76EE" + (t2.events.findIndex((e) => e.id === id) + 1) : "*";
@@ -112074,8 +112650,8 @@ function formatRanges(t2, ranges) {
     return base;
   }).join("; ");
 }
-function parseDays(t2, text2) {
-  return text2.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((line) => {
+function parseDays(t2, text3) {
+  return text3.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((line) => {
     const parts2 = line.split("|").map((s2) => s2.trim());
     const [date, start, end, courts, rest, ranges, pauses] = parts2;
     ensure((parts2.length === 6 || parts2.length === 7) && validDay(date), "\u958B\u50AC\u65E5\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\uFF1A" + line);
@@ -112089,8 +112665,8 @@ function parseDays(t2, text2) {
 function formatDays(t2, days2) {
   return days2.map((d) => [d.date, clockText(d.start), clockText(d.end), d.courts, d.rest, formatRanges(t2, d.ranges), ...d.breaks?.length ? [d.breaks.map((b) => clockText(b.start) + "-" + clockText(b.end)).join(",")] : []].join(" | ")).join("\n");
 }
-function parsePrintSplit(t2, kind, text2) {
-  const lines2 = text2.split(/\r?\n/).map((s2) => s2.trim()).filter(Boolean);
+function parsePrintSplit(t2, kind, text3) {
+  const lines2 = text3.split(/\r?\n/).map((s2) => s2.trim()).filter(Boolean);
   if (kind === "boundaries" || kind === "times" || kind === "ranges") ensure(lines2.length, "\u5206\u5272\u4F4D\u7F6E\u307E\u305F\u306F\u7BC4\u56F2\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
   if (kind === "boundaries") return { kind, ids: lines2.flatMap((l) => l.split(",").map((v2) => fixtureId(t2, v2.trim()))) };
   if (kind === "times") return { kind, starts: lines2.map((l) => {
@@ -112099,9 +112675,9 @@ function parsePrintSplit(t2, kind, text2) {
     return { date, time: minute(time2) };
   }) };
   if (kind === "ranges") return { kind, pages: lines2.map((l) => {
-    const [title3, text3] = l.split("|");
-    ensure(title3?.trim() && text3?.trim(), "\u30DA\u30FC\u30B8\u540D | \u7BC4\u56F2 \u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-    return { title: title3.trim(), ranges: parseRanges(t2, text3) };
+    const [title3, text4] = l.split("|");
+    ensure(title3?.trim() && text4?.trim(), "\u30DA\u30FC\u30B8\u540D | \u7BC4\u56F2 \u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    return { title: title3.trim(), ranges: parseRanges(t2, text4) };
   }) };
   return { kind };
 }
@@ -112194,7 +112770,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     }
     page2.drawText(String(pdf.getPageCount()), { x: w - 35, y: 16, font, size: 8, color: ink });
     y -= 5;
-    row(headers.map((text2) => [{ text: text2, atomic: true }]), true);
+    row(headers.map((text3) => [{ text: text3, atomic: true }]), true);
   }
   const detail = (m) => {
     const a = entries.get(m.left), b = entries.get(m.right);
@@ -112282,10 +112858,10 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const unassignedHeader = unassigned ? 16 : 0;
     const top = h - 45, bottom = 28;
     const hasDetails = !!(opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
-    const wrapTo = (text2, size, limit = inner) => {
+    const wrapTo = (text3, size, limit = inner) => {
       const result2 = [];
       let line = "";
-      for (const ch of text2) {
+      for (const ch of text3) {
         if (line && width(line + ch, size) > limit) {
           result2.push(line);
           line = "";
@@ -112296,36 +112872,36 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
       return result2;
     };
     const fields = rows.map((r) => r.cells.map((m) => m ? detail(m).map((item) => clean(item.text)) : void 0));
-    const clubIndex = 1 + (opts2.names ? 2 : 0), clubCounts = /* @__PURE__ */ new Map(), key4 = /* @__PURE__ */ new Map();
+    const clubIndex = 1 + (opts2.names ? 2 : 0), clubCounts = /* @__PURE__ */ new Map(), key5 = /* @__PURE__ */ new Map();
     if (opts2.clubs) {
       for (const row2 of fields) for (const item of row2) if (item)
         for (const value2 of item.slice(clubIndex, clubIndex + 2)) clubCounts.set(value2, (clubCounts.get(value2) ?? 0) + 1);
     }
     const legendColumns = w > 700 ? 3 : 2, keyWidth = span / legendColumns, legendSize = 6.5;
     const legend = [];
-    for (const [value2, count] of [...clubCounts].sort((a, b) => b[1] - a[1])) {
-      if (count < 2 || width(value2, 6) < inner * 2) continue;
-      const ref = "\u6240\u5C5E" + (key4.size + 1), group = wrapTo(ref + " " + value2, legendSize, keyWidth - 5);
+    for (const [value2, count2] of [...clubCounts].sort((a, b) => b[1] - a[1])) {
+      if (count2 < 2 || width(value2, 6) < inner * 2) continue;
+      const ref = "\u6240\u5C5E" + (key5.size + 1), group = wrapTo(ref + " " + value2, legendSize, keyWidth - 5);
       if (legend.flat().length + group.length > legendColumns * 7) continue;
-      key4.set(value2, ref);
+      key5.set(value2, ref);
       legend.push(group);
     }
-    if (key4.size) {
+    if (key5.size) {
       for (const row2 of fields) for (const item of row2) if (item)
-        for (let i = clubIndex; i < clubIndex + 2; i++) item[i] = key4.get(item[i]) ?? item[i];
+        for (let i = clubIndex; i < clubIndex + 2; i++) item[i] = key5.get(item[i]) ?? item[i];
     }
     const keyRows = Array.from({ length: Math.ceil(legend.length / legendColumns) }, (_2, i) => legend.slice(i * legendColumns, (i + 1) * legendColumns));
     const legendHeight = keyRows.reduce((total, r) => total + Math.max(...r.map((lines3) => lines3.length)) * 8 + 2, 0);
     const budget = top - bottom - 15 - legendHeight - unassignedHeader;
-    const rowCount = Math.max(1, rows.length);
+    const rowCount2 = Math.max(1, rows.length);
     const idealNumbers = hasDetails ? 7 : 9;
-    const numbers = Math.min(idealNumbers, budget / rowCount / (hasDetails ? 1.95 : 1.4));
+    const numbers = Math.min(idealNumbers, budget / rowCount2 / (hasDetails ? 1.95 : 1.4));
     const numHeight = numbers * (hasDetails ? 1.12 : 1.32);
     const detailLeading = 1.16;
-    const gap = Math.min(1, budget / rowCount * 0.06);
+    const gap = Math.min(1, budget / rowCount2 * 0.06);
     const extra = Math.max(0.01, budget - (numHeight + gap) * rows.length);
     const fitToWidth = (value2, sz, limit) => Math.min(sz, limit / Math.max(1e-3, width(value2, 1)));
-    const ideal = fields.map((r) => Math.max(0, ...r.map((item) => item?.slice(1).flatMap((text2) => wrapTo(text2, 7)).length ?? 0)) * 8.7);
+    const ideal = fields.map((r) => Math.max(0, ...r.map((item) => item?.slice(1).flatMap((text3) => wrapTo(text3, 7)).length ?? 0)) * 8.7);
     const totalIdeal = ideal.reduce((a, b) => a + b, 0);
     const rowDetail = ideal.map((h2) => Math.min(h2, totalIdeal ? extra * h2 / totalIdeal : 0));
     const fittedCells = fields.map((r, i) => r.map((item) => {
@@ -112334,8 +112910,8 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
       if (!texts.length) return { id, lines: [], size: 0 };
       let lo = 0, hi = 7;
       for (let j = 0; j < 12; j++) {
-        const mid2 = (lo + hi) / 2, count = texts.reduce((n2, s2) => n2 + wrapTo(s2, mid2).length, 0);
-        if (count * mid2 * detailLeading <= budget2) lo = mid2;
+        const mid2 = (lo + hi) / 2, count2 = texts.reduce((n2, s2) => n2 + wrapTo(s2, mid2).length, 0);
+        if (count2 * mid2 * detailLeading <= budget2) lo = mid2;
         else hi = mid2;
       }
       const size = Math.max(Number.EPSILON, lo);
@@ -112406,14 +112982,14 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
 }
 
 // src/bulk-registration.ts
-function previewTeamBatch(t2, teamId, text2) {
+function previewTeamBatch(t2, teamId, text3) {
   const team = t2.registrationTeams?.find((x) => x.id === teamId);
   ensure(team, "\u4E00\u62EC\u767B\u9332\u3059\u308B\u6240\u5C5E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(text2.length <= 15e4, "\u4E00\u62EC\u767B\u9332\u306E\u6587\u5B57\u6570\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3057\u305F");
+  ensure(text3.length <= 15e4, "\u4E00\u62EC\u767B\u9332\u306E\u6587\u5B57\u6570\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3057\u305F");
   const result2 = [];
   const used = new Set(t2.roster?.filter((p) => p.teamId === teamId).map((p) => p.name.normalize("NFKC").trim()));
   const first = nextTeamRank(t2, teamId);
-  for (const raw of text2.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+  for (const raw of text3.replace(/^\uFEFF/, "").split(/\r?\n/)) {
     if (!raw.trim()) continue;
     let cells = [];
     let error2 = "";
@@ -112431,9 +113007,9 @@ function previewTeamBatch(t2, teamId, text2) {
   ensure(result2.length > 0 && result2.length <= 1e3, "1\u301C1000\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
   return { team, result: result2 };
 }
-function commitTeamBatch(t2, teamId, text2, duplicateAccepted = false) {
+function commitTeamBatch(t2, teamId, text3, duplicateAccepted = false) {
   initializeRegistration(t2);
-  const { team, result: result2 } = previewTeamBatch(t2, teamId, text2);
+  const { team, result: result2 } = previewTeamBatch(t2, teamId, text3);
   ensure(!result2.some((r) => r.error), "\u5165\u529B\u30A8\u30E9\u30FC\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(duplicateAccepted || !result2.some((r) => r.duplicate), "\u540C\u540D\u5019\u88DC\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
   const entries = result2.map((r) => ({ id: uid(), name: r.name, kana: r.kana, teamRank: r.rank, club: team.name, teamId }));
@@ -112442,14 +113018,14 @@ function commitTeamBatch(t2, teamId, text2, duplicateAccepted = false) {
 }
 
 // src/application-xlsx.ts
-var import_exceljs3 = __toESM(require_exceljs_min(), 1);
+var import_exceljs4 = __toESM(require_exceljs_min(), 1);
 var events = (t2) => t2.events;
 var code2 = (e) => e.code ?? "ID-" + e.id;
 var format2 = "BDMT-APPLICATION-1";
 var fixed = (t2) => ["\u6240\u5C5E\u30C1\u30FC\u30E0", "\u9078\u624B\u9806\u4F4D", "\u6C0F\u540D", "\u3075\u308A\u304C\u306A", "\u6027\u5225", ...t2.applicationFields === "age" ? ["\u5E74\u9F62"] : t2.applicationFields === "grade" ? ["\u5B66\u5E74"] : [], "\u53C2\u52A0\u8005ID\uFF08\u518D\u63D0\u51FA\u7528\u30FB\u4EFB\u610F\uFF09"];
 async function applicationWorkbook(t2) {
   ensure(fixed(t2).length + events(t2).length <= 200, "\u7533\u8FBC\u66F8\u306F\u5408\u8A08200\u5217\u4EE5\u5185\u3067\u3059");
-  const wb = new import_exceljs3.default.Workbook(), ws = wb.addWorksheet("\u53C2\u52A0\u7533\u8FBC"), meta = wb.addWorksheet("\u5927\u4F1A\u60C5\u5831");
+  const wb = new import_exceljs4.default.Workbook(), ws = wb.addWorksheet("\u53C2\u52A0\u7533\u8FBC"), meta = wb.addWorksheet("\u5927\u4F1A\u60C5\u5831");
   ws.addRow([...fixed(t2), ...events(t2).map(code2)]);
   ws.views = [{ state: "frozen", ySplit: 1 }];
   ws.getRow(1).font = { bold: true };
@@ -112563,9 +113139,9 @@ async function previewApplications(input4, files) {
       const targeted = new Set(ranked2.flatMap((p) => matching(p)?.id ? [matching(p).id] : []));
       const reservations = new Set(pairSlots(e).filter((p) => !p.id || !targeted.has(p.id)).map((p) => pairScope(t2, p.players) + ":" + pairDisplay(t2, e, p)));
       for (const p of ranked2) {
-        const key4 = pairScope(t2, p.ids) + ":" + p.rank;
-        ensure(!reservations.has(key4), e.name + "\uFF1A\u540C\u3058\u6240\u5C5E\u306E\u30DA\u30A2\u9806\u4F4D\u304C\u91CD\u8907\uFF1A" + p.label);
-        reservations.add(key4);
+        const key5 = pairScope(t2, p.ids) + ":" + p.rank;
+        ensure(!reservations.has(key5), e.name + "\uFF1A\u540C\u3058\u6240\u5C5E\u306E\u30DA\u30A2\u9806\u4F4D\u304C\u91CD\u8907\uFF1A" + p.label);
+        reservations.add(key5);
       }
       for (const p of ranked2) {
         const entry = matching(p);
@@ -112587,8 +113163,8 @@ function mountBracketZoom(host, views) {
     const scroller = control.querySelector(".bracket-pan");
     const surface = control.querySelector(".bracket-surface");
     const canvas = control.querySelector(".bracket-canvas");
-    const key4 = control.dataset.group;
-    const previous = views.get(key4);
+    const key5 = control.dataset.group;
+    const previous = views.get(key5);
     const w = parseFloat(canvas.style.width), h = parseFloat(canvas.style.height);
     let zoom = 0, fit = 1, automatic = previous?.zoom === void 0;
     const apply3 = (next, x = scroller.clientWidth / 2, y = scroller.clientHeight / 2) => {
@@ -112600,7 +113176,7 @@ function mountBracketZoom(host, views) {
       surface.style.height = Math.ceil(h * zoom) + "px";
       scroller.scrollTo(focusX * zoom - x, focusY * zoom - y);
       control.querySelector("output").value = Math.round(zoom * 100) + "%";
-      views.set(key4, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop });
+      views.set(key5, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop });
     };
     const resize = () => {
       if (!scroller.clientWidth) return;
@@ -112645,7 +113221,7 @@ function mountBracketZoom(host, views) {
     };
     scroller.addEventListener("touchend", end);
     scroller.addEventListener("touchcancel", end);
-    scroller.addEventListener("scroll", () => views.set(key4, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop }), { passive: true });
+    scroller.addEventListener("scroll", () => views.set(key5, { zoom: automatic ? void 0 : zoom, left: scroller.scrollLeft, top: scroller.scrollTop }), { passive: true });
     const teardown = new MutationObserver(() => {
       if (!control.isConnected) {
         observer.disconnect();
@@ -112673,20 +113249,20 @@ async function document2(fontBytes) {
   return { pdf, font };
 }
 function safeText(font, value2) {
-  const text2 = String(value2 ?? "").replace(/[\r\n\t]/g, " ");
+  const text3 = String(value2 ?? "").replace(/[\r\n\t]/g, " ");
   let chars3 = characterSets.get(font);
   if (!chars3) {
     chars3 = new Set(font.getCharacterSet());
     characterSets.set(font, chars3);
   }
-  ensure([...text2].every((c) => chars3.has(c.codePointAt(0))), "PDF\u30D5\u30A9\u30F3\u30C8\u306B\u306A\u3044\u6587\u5B57\u304C\u3042\u308A\u307E\u3059\u3002OS\u306E\u5370\u5237/PDF\u4FDD\u5B58\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(text2.length <= 3e3, "PDF\u306E\u30BB\u30EB\u5185\u5BB9\u304C\u9577\u3059\u304E\u307E\u3059");
-  return text2;
+  ensure([...text3].every((c) => chars3.has(c.codePointAt(0))), "PDF\u30D5\u30A9\u30F3\u30C8\u306B\u306A\u3044\u6587\u5B57\u304C\u3042\u308A\u307E\u3059\u3002OS\u306E\u5370\u5237/PDF\u4FDD\u5B58\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(text3.length <= 3e3, "PDF\u306E\u30BB\u30EB\u5185\u5BB9\u304C\u9577\u3059\u304E\u307E\u3059");
+  return text3;
 }
-function wrap(font, text2, size, width) {
+function wrap(font, text3, size, width) {
   const lines2 = [];
   let line = "";
-  for (const c of text2) {
+  for (const c of text3) {
     if (line && font.widthOfTextAtSize(line + c, size) > width) {
       lines2.push(line);
       line = c;
@@ -112742,8 +113318,8 @@ async function generateReportPdf(t2, fontBytes, selection) {
     y -= 24;
   };
   if (selection?.kind !== "court" && selection?.kind !== "all-courts") fresh();
-  const heading = (text2) => {
-    const lines2 = wrap(font, safeText(font, text2), 12, width - margin * 2);
+  const heading = (text3) => {
+    const lines2 = wrap(font, safeText(font, text3), 12, width - margin * 2);
     if (y < Math.min(lines2.length * 16 + 96, height - 100)) fresh();
     for (const line of lines2) {
       if (y < 50) fresh();
@@ -112755,25 +113331,25 @@ async function generateReportPdf(t2, fontBytes, selection) {
   const table10 = (heads, rows, weights) => {
     const size = 8.5, total = weights?.reduce((a, b) => a + b, 0) ?? heads.length, cols = heads.map((_2, i) => (width - margin * 2) * (weights?.[i] ?? 1) / total), xs = cols.map((_2, i) => margin + cols.slice(0, i).reduce((a, b) => a + b, 0));
     const draw2 = (row, header = false) => {
-      const cells = heads.map((_2, i) => weights ? String(row[i] ?? "").split("\n").flatMap((v2) => wrap(font, safeText(font, v2), size, cols[i] - 8)) : wrap(font, safeText(font, row[i]), size, cols[i] - 8)), count = Math.max(1, ...cells.map((c) => c.length));
+      const cells = heads.map((_2, i) => weights ? String(row[i] ?? "").split("\n").flatMap((v2) => wrap(font, safeText(font, v2), size, cols[i] - 8)) : wrap(font, safeText(font, row[i]), size, cols[i] - 8)), count2 = Math.max(1, ...cells.map((c) => c.length));
       let offset2 = 0;
-      while (offset2 < count) {
+      while (offset2 < count2) {
         if (y < 59) {
           fresh();
           if (!header) draw2(heads, true);
         }
         const capacity = Math.floor((y - 35 - 6) / 12);
         ensure(capacity >= 1, "PDF\u306E\u898B\u51FA\u3057\u304C\u9577\u3059\u304E\u307E\u3059");
-        const take = Math.min(count - offset2, capacity), rh = Math.max(18, take * 12 + 6);
+        const take = Math.min(count2 - offset2, capacity), rh = Math.max(18, take * 12 + 6);
         cells.forEach((all, i) => {
           const lines2 = all.slice(offset2, offset2 + take);
           if (offset2 && i === 0 && !lines2.length) lines2.push(wrap(font, safeText(font, String(row[0]) + "\uFF08\u7D9A\uFF09"), size, cols[i] - 8)[0]);
           page2.drawRectangle({ x: xs[i], y: y - rh, width: cols[i], height: rh, borderColor: LINE, borderWidth: 0.4, ...header ? { color: rgb(0.96, 0.94, 0.95) } : {} });
-          lines2.forEach((text2, j) => page2.drawText(text2, { x: xs[i] + 4, y: y - 12 - j * 12, size, font, color: INK }));
+          lines2.forEach((text3, j) => page2.drawText(text3, { x: xs[i] + 4, y: y - 12 - j * 12, size, font, color: INK }));
         });
         y -= rh;
         offset2 += take;
-        if (offset2 < count) {
+        if (offset2 < count2) {
           fresh();
           if (!header) draw2(heads, true);
         }
@@ -112806,10 +113382,10 @@ async function generateReportPdf(t2, fontBytes, selection) {
             const value2 = safeText(font, line);
             const maxWidth = Math.max(limit, 28);
             const fit = p.kind === "player" ? Math.min(size, maxWidth / Math.max(1e-3, font.widthOfTextAtSize(value2, 1))) : size;
-            for (const text2 of p.kind === "player" ? [value2] : wrap(font, value2, fit, maxWidth)) {
-              const ww = font.widthOfTextAtSize(text2, fit);
+            for (const text3 of p.kind === "player" ? [value2] : wrap(font, value2, fit, maxWidth)) {
+              const ww = font.widthOfTextAtSize(text3, fit);
               const x = xx(p.x) - (p.align === "end" ? ww : p.align === "middle" ? ww / 2 : 0);
-              page2.drawText(text2, { x, y: yy(p.y) + 2 - i++ * (size + 1), size: fit, font, color: INK });
+              page2.drawText(text3, { x, y: yy(p.y) + 2 - i++ * (size + 1), size: fit, font, color: INK });
             }
           }
         }
@@ -112817,7 +113393,7 @@ async function generateReportPdf(t2, fontBytes, selection) {
       }
     }
   };
-  const list = (ms, title3) => {
+  const list2 = (ms, title3) => {
     heading(title3);
     table10(["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u52DD\u8005", "\u72B6\u614B", "\u6C7A\u7740\u7406\u7531"], ms.filter((m) => m.status !== "bye").map((m) => [matchNumber(m, t2), name6(m.left), name6(m.right), matchScore(m), m.draw ? "\u5F15\u5206\u3051" : m.winner ? name6(m.winner) : "", matchStateName[m.status], m.decision?.reason ?? ""]));
   };
@@ -112851,7 +113427,7 @@ async function generateReportPdf(t2, fontBytes, selection) {
       ensure(namedLeagues(eventId, true), "\u5BFE\u8C61\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
     } else if (kind === "results") {
       namedLeagues(eventId);
-      list(t2.matches.filter((m) => m.eventId === eventId), "\u7A2E\u76EE\u5225\u8A66\u5408\u7D50\u679C");
+      list2(t2.matches.filter((m) => m.eventId === eventId), "\u7A2E\u76EE\u5225\u8A66\u5408\u7D50\u679C");
     } else if (kind === "court") {
       ensure(Number.isInteger(court) && court >= 0 && court <= timetableCourts(t2), "\u30B3\u30FC\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       schedule(court);
@@ -112863,7 +113439,7 @@ async function generateReportPdf(t2, fontBytes, selection) {
   table10(["\u958B\u50AC\u65E5", "\u7D42\u4E86\u65E5", "\u4F1A\u5834", "\u4E3B\u50AC\u8005", "\u72B6\u614B"], [[t2.date, t2.endDate || "", t2.venue, t2.organizer || "", t2.state || ""]]);
   namedLeagues();
   for (const s2 of t2.stages) if (s2.kind === "bracket") diagram(s2, true);
-  list(t2.matches, "\u8A66\u5408\u7D50\u679C\u4E00\u89A7");
+  list2(t2.matches, "\u8A66\u5408\u7D50\u679C\u4E00\u89A7");
   schedule();
   for (let court = 1; court <= timetableCourts(t2); court++) if (t2.matches.some((m) => m.court === court && m.status !== "bye")) schedule(court);
   heading("\u9078\u624B\u5225\u8A66\u5408\u4E00\u89A7");
@@ -112909,8 +113485,8 @@ async function generateCertificatePdf(t2, sid2, fontBytes) {
     if (bg) page2.drawImage(bg, { x: 0, y: 0, width, height });
     const size = c.fontSize * 0.75;
     let y = height - 150 - c.y * 0.75;
-    for (const [text2, mult] of [["\u8CDE \u72B6", 1.7], [t2.name, 0.7], [s2.name, 0.65], [`\u7B2C ${r.rank} \u4F4D`, 1], [`${entryOf(t2, r.id)?.name} \u69D8`, 1], ["\u3053\u3053\u306B\u305D\u306E\u6804\u8A89\u3092\u79F0\u3048\u8868\u5F70\u3057\u307E\u3059\u3002", 0.65], [`${t2.date} ${t2.organizer || ""}`, 0.6]]) {
-      const fs = size * mult, lines2 = wrap(font, safeText(font, text2), fs, width - 100 - Math.abs(c.x) * 1.5);
+    for (const [text3, mult] of [["\u8CDE \u72B6", 1.7], [t2.name, 0.7], [s2.name, 0.65], [`\u7B2C ${r.rank} \u4F4D`, 1], [`${entryOf(t2, r.id)?.name} \u69D8`, 1], ["\u3053\u3053\u306B\u305D\u306E\u6804\u8A89\u3092\u79F0\u3048\u8868\u5F70\u3057\u307E\u3059\u3002", 0.65], [`${t2.date} ${t2.organizer || ""}`, 0.6]]) {
+      const fs = size * mult, lines2 = wrap(font, safeText(font, text3), fs, width - 100 - Math.abs(c.x) * 1.5);
       for (const line of lines2) {
         const w = font.widthOfTextAtSize(line, fs), x = (width - w) / 2 + c.x * 0.75;
         ensure(x >= 15 && x + w <= width - 15 && y >= 25, "\u8CDE\u72B6\u306E\u6587\u5B57\u304C\u7528\u7D19\u3092\u8D85\u3048\u307E\u3059\u3002\u4F4D\u7F6E\u3084\u6587\u5B57\u30B5\u30A4\u30BA\u3092\u8ABF\u6574\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -112953,11 +113529,11 @@ async function generateScoreSheetsPdf(t2, matchIds, fontBytes, templates) {
   });
   for (const { m, event, rubber, index } of jobs) {
     let field2 = function(value2, x, top, w, h, max3, center = false, maxLines = 1, balance = false) {
-      const text2 = safeText(font, value2).trim();
-      if (!text2) return;
-      let size = max3, lines2 = [text2];
+      const text3 = safeText(font, value2).trim();
+      if (!text3) return;
+      let size = max3, lines2 = [text3];
       while (true) {
-        lines2 = maxLines === 1 ? [text2] : balance ? balancedClub2(text2, size, w) : wrap(font, text2, size, w);
+        lines2 = maxLines === 1 ? [text3] : balance ? balancedClub2(text3, size, w) : wrap(font, text3, size, w);
         if (lines2.length <= maxLines && lines2.length * size * 1.15 <= h && lines2.every((line) => font.widthOfTextAtSize(line, size) <= w)) break;
         size *= 0.94;
       }
@@ -112967,9 +113543,9 @@ async function generateScoreSheetsPdf(t2, matchIds, fontBytes, templates) {
         const left2 = center ? x + (w - font.widthOfTextAtSize(line, size)) / 2 : x;
         page2.drawText(line, { x: left2, y: page2.getHeight() - baseline - i * lineHeight, size, font, color: INK });
       }
-    }, balancedClub2 = function(text2, size, w) {
-      if (font.widthOfTextAtSize(text2, size) <= w) return [text2];
-      const chars3 = [...text2], mid2 = Math.ceil(chars3.length / 2);
+    }, balancedClub2 = function(text3, size, w) {
+      if (font.widthOfTextAtSize(text3, size) <= w) return [text3];
+      const chars3 = [...text3], mid2 = Math.ceil(chars3.length / 2);
       return [chars3.slice(0, mid2).join(""), chars3.slice(mid2).join("")];
     }, side2 = function(entry, x, clubX) {
       const memberSeparator = /[/／\n]/;
@@ -113071,134 +113647,6 @@ function offerPdf(bytes, filename) {
   }, { once: true });
   document.body.append(dialog2);
   showHelpableDialog(dialog2);
-}
-
-// src/governance.ts
-function audit(t2, action) {
-  t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action, revision: t2.revision + 1 });
-}
-function stageDependents(t2, sid2) {
-  const ids = /* @__PURE__ */ new Set();
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const s2 of t2.stages) if (s2.source && (s2.source === sid2 || ids.has(s2.source)) && !ids.has(s2.id)) {
-      ids.add(s2.id);
-      changed = true;
-    }
-  }
-  return { stages: t2.stages.filter((s2) => ids.has(s2.id)), matches: t2.matches.filter((m) => ids.has(m.stageId)), protected: t2.matches.filter((m) => ids.has(m.stageId) && (m.status === "completed" || ["called", "playing"].includes(m.status) || m.rubbers?.some((r) => r.games.length))) };
-}
-function cancelFinalsInto(t2, sid2, reason2, acknowledgedResults = false) {
-  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const impact = stageDependents(t2, sid2);
-  ensure(impact.stages.length, "\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(!impact.matches.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u6C7A\u52DD\u306F\u5148\u306B\u9032\u884C\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!impact.protected.length || acknowledgedResults, "\u5165\u529B\u6E08\u307F\u6C7A\u52DD\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u5F71\u97FF\u4E00\u89A7\u3092\u78BA\u8A8D\u3057\u7D50\u679C\u4FDD\u7BA1\u3092\u660E\u793A\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  archive(t2, impact.stages.map((s2) => s2.id), reason2);
-  audit(t2, "\u6C7A\u52DD\u53D6\u6D88\uFF1A" + reason2);
-}
-function archiveInto(t2, sids, reason2) {
-  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const ids = new Set(sids);
-  (t2.archives ??= []).push({ id: uid(), at: (/* @__PURE__ */ new Date()).toISOString(), reason: reason2, events: structuredClone(t2.events.filter((e) => t2.stages.some((s2) => ids.has(s2.id) && s2.eventId === e.id))), stages: structuredClone(t2.stages.filter((s2) => ids.has(s2.id))), matches: structuredClone(t2.matches.filter((m) => ids.has(m.stageId))) });
-  t2.stages = t2.stages.filter((s2) => !ids.has(s2.id));
-  t2.matches = t2.matches.filter((m) => !ids.has(m.stageId));
-  for (const r of t2.rulings || []) if (!t2.stages.some((s2) => s2.groups.some((g) => g.id === r.groupId))) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
-}
-function adjudicateInto(t2, gid, order, reason2) {
-  ensure(reason2.trim(), "\u88C1\u5B9A\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
-  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
-  ensure(!stageDependents(t2, s2.id).stages.length, "\u6C7A\u52DD\u3078\u306E\u5F71\u97FF\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u6C7A\u52DD\u53D6\u6D88\u3092\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(t2.matches.filter((m) => m.groupId === gid).every(finished), "\u30EA\u30FC\u30B0\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-  const rows = standings(t2, gid, false);
-  ensure(rows.some((r) => r.tied), "\u540C\u9806\u4F4D\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(order.length === rows.length && new Set(order).size === rows.length && order.every((id) => rows.some((r) => r.id === id)), "\u5168\u53C2\u52A0\u8005\u3092\u91CD\u8907\u306A\u304F\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  const positions = order.map((id) => rows.find((r) => r.id === id).rank);
-  ensure(positions.every((r, i) => !i || r >= positions[i - 1]), "\u540C\u9806\u4F4D\u4EE5\u5916\u306E\u9806\u4F4D\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  for (const r of t2.rulings || []) if (r.groupId === gid && !r.cancelled) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
-  (t2.rulings ??= []).push({ id: uid(), groupId: gid, order: [...order], basis: rankingSignature(t2, gid, rows), reason: reason2, at: (/* @__PURE__ */ new Date()).toISOString() });
-  audit(t2, "\u9806\u4F4D\u88C1\u5B9A\uFF1A" + reason2);
-}
-function revokeRulingInto(t2, gid, reason2) {
-  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
-  ensure(s2 && !stageDependents(t2, s2.id).stages.length, "\u5148\u306B\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const r = t2.rulings?.find((r2) => r2.groupId === gid && !r2.cancelled);
-  ensure(r, "\u6709\u52B9\u306A\u88C1\u5B9A\u306A\u3057");
-  r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
-  audit(t2, "\u88C1\u5B9A\u53D6\u6D88\uFF1A" + reason2);
-}
-function updateEventInto(t2, eid2, patch, reason2) {
-  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const e = eventOf(t2, eid2), structural = patch.type && patch.type !== e.type || patch.rule && JSON.stringify(patch.rule) !== JSON.stringify(e.rule) || patch.team && JSON.stringify(patch.team) !== JSON.stringify(e.team);
-  if (structural) ensure(!t2.matches.some((m) => m.eventId === eid2 && (m.status !== "waiting" && m.status !== "bye" || m.rubbers?.length)), "\u8A66\u5408\u958B\u59CB\u30FB\u30AA\u30FC\u30C0\u30FC\u4F5C\u6210\u5F8C\u306E\u5F62\u5F0F\u5909\u66F4\u306F\u3067\u304D\u307E\u305B\u3093");
-  const copy2 = structuredClone(t2);
-  Object.assign(eventOf(copy2, eid2), patch);
-  if (patch.type && patch.type !== "team") delete eventOf(copy2, eid2).team;
-  validate(copy2);
-  Object.assign(e, patch);
-  if (patch.type && patch.type !== "team") delete e.team;
-  audit(t2, "\u7A2E\u76EE\u8A2D\u5B9A\u5909\u66F4\uFF1A" + reason2);
-}
-function regenerateInto(t2, sid2, reason2, ack = false) {
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
-  ensure(!s2.locked, "\u7D44\u5408\u305B\u78BA\u5B9A\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!stageDependents(t2, sid2).stages.length, "\u5148\u306B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const ms = t2.matches.filter((m) => m.stageId === sid2);
-  ensure(!ms.some((m) => ["called", "playing"].includes(m.status)), "\u9032\u884C\u4E2D\u306F\u518D\u751F\u6210\u3067\u304D\u307E\u305B\u3093");
-  ensure(!ms.some((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)) || ack, "\u65E2\u5B58\u7D50\u679C\u306E\u4FDD\u7BA1\u30FB\u7D44\u5408\u305B\u518D\u751F\u6210\u3078\u306E\u627F\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
-  const old = structuredClone(s2);
-  archive(t2, [sid2], reason2);
-  const next = draw(t2, old.eventId, old.kind, old.groups.length, "seed", old.groups.flatMap((g) => g.entries), old.source, old.name);
-  audit(t2, "\u7D44\u5408\u305B\u518D\u751F\u6210\uFF1A" + reason2);
-  return next;
-}
-function regenerate(t2, sid2, reason2, ack = false) {
-  validate(t2);
-  const draft = structuredClone(t2), next = regenerateInto(draft, sid2, reason2, ack);
-  validate(draft);
-  Object.assign(t2, draft);
-  return t2.stages.find((s2) => s2.id === next.id);
-}
-function recordCorrectionInto(t2, id, reason2, before, after) {
-  ensure(reason2.trim(), "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  (t2.corrections ??= []).push({ at: (/* @__PURE__ */ new Date()).toISOString(), matchId: id, reason: reason2, before: structuredClone(before), after: structuredClone(after) });
-  audit(t2, "\u8A02\u6B63\uFF1A" + reason2);
-}
-function replaceEntryInto(t2, eid2, entry, remove = false) {
-  const e = eventOf(t2, eid2);
-  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3092\u5148\u306B\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (remove) e.entries = e.entries.filter((p) => p.id !== entry.id);
-  else {
-    assertEntryEligibility(t2, e, entry.players, entry.name);
-    const i = e.entries.findIndex((p) => p.id === entry.id);
-    if (i >= 0) e.entries[i] = entry;
-    else e.entries.push(entry);
-  }
-}
-function cancelFinals(t2, sid2, reason2, acknowledgedResults = false) {
-  return atomicMutation(t2, (d) => cancelFinalsInto(d, sid2, reason2, acknowledgedResults));
-}
-function archive(t2, sids, reason2) {
-  return atomicMutation(t2, (d) => archiveInto(d, sids, reason2));
-}
-function adjudicate(t2, gid, order, reason2) {
-  return atomicMutation(t2, (d) => adjudicateInto(d, gid, order, reason2));
-}
-function revokeRuling(t2, gid, reason2) {
-  return atomicMutation(t2, (d) => revokeRulingInto(d, gid, reason2));
-}
-function updateEvent(t2, eid2, patch, reason2) {
-  return atomicMutation(t2, (d) => updateEventInto(d, eid2, patch, reason2));
-}
-function recordCorrection(t2, id, reason2, before, after) {
-  return atomicMutation(t2, (d) => recordCorrectionInto(d, id, reason2, before, after));
-}
-function replaceEntry(t2, eid2, entry, remove = false) {
-  return atomicMutation(t2, (d) => replaceEntryInto(d, eid2, entry, remove));
 }
 
 // src/draw-tools.ts
@@ -113338,8 +113786,8 @@ var maxCourts = (t2, date) => date ? calendarCourts(t2, date) : timetableCourts(
 var virtualHeight = 52;
 var windowRows = 56;
 var visibleRows = (t2, date) => timetableRows(t2, date ? t2.matches.filter((m) => plannedDate(t2, m) === date) : t2.matches, maxCourts(t2, date));
-function timetableWindow(t2, rows, columns, progress, first, count, virtual) {
-  const last2 = Math.min(first + count, rows.length);
+function timetableWindow(t2, rows, columns, progress, first, count2, virtual) {
+  const last2 = Math.min(first + count2, rows.length);
   const spacer = (n2) => n2 ? '<tr aria-hidden="true"><td class="virtual-gap" colspan="' + (columns + 1) + '" style="height:' + n2 * virtualHeight + 'px"></td></tr>' : "";
   let html = virtual ? spacer(first) : "";
   for (let i = first; i < last2; i++) {
@@ -113378,12 +113826,12 @@ function leagueTable(t2, gid) {
 function bracketTable(t2, matches) {
   const { width, height, segments, captions } = bracketLayout(t2, matches);
   const paths = [...segments].sort((a, b) => Number(a.red) - Number(b.red)).map((p) => '<path class="' + (p.red ? "win-path" : "normal-path") + '" d="M ' + p.x1 + " " + p.y1 + " L " + p.x2 + " " + p.y2 + '"/>').join("");
-  const text2 = captions.map((c) => {
+  const text3 = captions.map((c) => {
     const body = c.lines.map(escapeHtml).join("<br>");
     const content = c.match ? '<button type="button" data-act="formScore" data-id="' + escapeHtml(c.match.id) + '" aria-label="\u8A66\u5408 ' + escapeHtml(matchNumber(c.match, t2)) + ' \u306E\u5F97\u70B9\u5165\u529B\u30FB\u8A02\u6B63">' + body + "</button>" : body;
     return '<div class="paper-caption paper-' + c.kind + " paper-align-" + c.align + (c.match ? " " + stateClass(c.match) : "") + '" style="left:' + c.x + "px;top:" + c.y + 'px">' + content + "</div>";
   }).join("");
-  return '<div class="bracket-view" data-group="' + escapeHtml(matches[0]?.groupId) + '"><div class="bracket-controls noprint"><button type="button" data-fit>\u5168\u4F53\u8868\u793A</button><button type="button" data-zoom-out aria-label="\u5BFE\u6226\u8868\u3092\u7E2E\u5C0F">\u2212</button><button type="button" data-zoom-in aria-label="\u5BFE\u6226\u8868\u3092\u62E1\u5927">\uFF0B</button><output></output></div><div class="table bracket-pan" tabindex="0" aria-label="\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u3002\u4E0A\u4E0B\u5DE6\u53F3\u306B\u30B9\u30AF\u30ED\u30FC\u30EB\u3067\u304D\u307E\u3059"><div class="bracket-surface"><div class="bracket-canvas" style="width:' + width + "px;height:" + height + 'px"><svg aria-hidden="true" width="' + width + '" height="' + height + '">' + paths + "</svg>" + text2 + "</div></div></div></div>";
+  return '<div class="bracket-view" data-group="' + escapeHtml(matches[0]?.groupId) + '"><div class="bracket-controls noprint"><button type="button" data-fit>\u5168\u4F53\u8868\u793A</button><button type="button" data-zoom-out aria-label="\u5BFE\u6226\u8868\u3092\u7E2E\u5C0F">\u2212</button><button type="button" data-zoom-in aria-label="\u5BFE\u6226\u8868\u3092\u62E1\u5927">\uFF0B</button><output></output></div><div class="table bracket-pan" tabindex="0" aria-label="\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u3002\u4E0A\u4E0B\u5DE6\u53F3\u306B\u30B9\u30AF\u30ED\u30FC\u30EB\u3067\u304D\u307E\u3059"><div class="bracket-surface"><div class="bracket-canvas" style="width:' + width + "px;height:" + height + 'px"><svg aria-hidden="true" width="' + width + '" height="' + height + '">' + paths + "</svg>" + text3 + "</div></div></div></div>";
 }
 function stageForms(t2, stages, limit = Infinity, open) {
   return stages.flatMap((s2) => s2.groups.map((g, i) => ({ s: s2, g, i }))).slice(0, limit).map(({ s: s2, g, i }) => {
@@ -113394,20 +113842,20 @@ function stageForms(t2, stages, limit = Infinity, open) {
 }
 
 // src/forms-xlsx.ts
-var import_exceljs4 = __toESM(require_exceljs_min(), 1);
+var import_exceljs5 = __toESM(require_exceljs_min(), 1);
 async function formsWorkbook(t2) {
-  const book = new import_exceljs4.default.Workbook();
+  const book = new import_exceljs5.default.Workbook();
   const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
   const usedNames = /* @__PURE__ */ new Set();
   const sheet = (name6) => {
     const base = name6.replace(/[\\/:?*\[\]\u0000-\u001F]/g, " ").replace(/^'+|'+$/g, "").trim() || "\u5E33\u7968";
-    let key4 = base.slice(0, 31).replace(/'+$/g, "").trim() || "\u5E33\u7968", i = 1;
-    while (usedNames.has(key4.toLowerCase())) {
+    let key5 = base.slice(0, 31).replace(/'+$/g, "").trim() || "\u5E33\u7968", i = 1;
+    while (usedNames.has(key5.toLowerCase())) {
       const suffix = " " + ++i;
-      key4 = base.slice(0, 31 - suffix.length) + suffix;
+      key5 = base.slice(0, 31 - suffix.length) + suffix;
     }
-    usedNames.add(key4.toLowerCase());
-    const ws2 = book.addWorksheet(key4, { pageSetup: {
+    usedNames.add(key5.toLowerCase());
+    const ws2 = book.addWorksheet(key5, { pageSetup: {
       paperSize: 9,
       orientation: "portrait",
       fitToPage: true,
@@ -113521,13 +113969,13 @@ async function historyExport(db2, t2) {
   ensure(current && current.revision === t2.revision, "\u66F4\u65B0\u7AF6\u5408\uFF1A\u5927\u4F1A\u3092\u518D\u8AAD\u8FBC");
   await db2.decode(current);
   const value2 = { format: "bdmt-history-v1", tournamentId: t2.id, current, snapshots: all.filter((s2) => s2.tournamentId === t2.id) };
-  const text2 = JSON.stringify(value2);
-  await readHistory(text2);
-  return text2;
+  const text3 = JSON.stringify(value2);
+  await readHistory(text3);
+  return text3;
 }
-async function readHistory(text2) {
-  ensure(new TextEncoder().encode(text2).length <= 40 * 1024 * 1024, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u306F40MiB\u4EE5\u5185");
-  const file = JSON.parse(text2);
+async function readHistory(text3) {
+  ensure(new TextEncoder().encode(text3).length <= 40 * 1024 * 1024, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u306F40MiB\u4EE5\u5185");
+  const file = JSON.parse(text3);
   ensure(file && file.format === "bdmt-history-v1" && typeof file.tournamentId === "string" && file.current?.id === file.tournamentId && Array.isArray(file.snapshots) && file.snapshots.length <= 20, "\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u5F62\u5F0F\u4E0D\u6B63");
   ensure(Number.isSafeInteger(file.current.revision) && file.current.revision >= 1, "\u4E16\u4EE3\u306E\u66F4\u65B0\u756A\u53F7\u4E0D\u6B63");
   const revisions = /* @__PURE__ */ new Set([file.current.revision]);
@@ -113587,7 +114035,7 @@ async function backupStatus(db2, t2) {
 
 // src/masters.ts
 function playerRecord(player) {
-  ensure(/^[\w-]{1,100}$/.test(player.id) && player.name.trim() && player.name.length <= 120 && ["\u6709\u52B9", "\u4F11\u6B62"].includes(player.status), "\u9078\u624B\u30DE\u30B9\u30BF\u30FC\u4E0D\u6B63");
+  ensure(/^[\w-]{1,100}$/.test(player.id) && player.name.trim() && player.name.length <= 120 && ["\u6709\u52B9", "\u4F11\u6B62"].includes(player.status) && (player.defaultStaff === void 0 || validStaff(player.defaultStaff)), "\u9078\u624B\u30DE\u30B9\u30BF\u30FC\u4E0D\u6B63");
   return { ...player, kind: "player" };
 }
 async function savePlayer(db2, player) {
@@ -113604,14 +114052,15 @@ async function saveClub(db2, c) {
   ensure(c.name.trim() && c.id, "\u56E3\u4F53\u540D\u304C\u5FC5\u8981\u3067\u3059");
   await db2.put("masters", { ...c, kind: "club" });
 }
-function registerMaster(t2, eid2, player, clubName) {
+function registerMaster(t2, eid2, player, clubName, clubStaff) {
   const e = t2.events.find((e2) => e2.id === eid2);
   ensure(e && e.type === "singles" && !t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u4F5C\u6210\u524D\u306E\u30B7\u30F3\u30B0\u30EB\u30B9\u7A2E\u76EE\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(player.status === "\u6709\u52B9" && !e.entries.some((p) => p.players.includes(player.id)), "\u4F11\u6B62\u4E2D\u307E\u305F\u306F\u767B\u9332\u6E08\u307F\u3067\u3059");
   const registered = e.entryEligibility ? collectRoster(t2).players.find((p) => p.id === player.id) : void 0;
   const gender = registered?.gender ?? player.gender, grade = registered?.grade ?? player.grade;
   eligible(e, { id: player.id, name: player.name, club: clubName, gender, grade, age: registered?.age });
-  e.entries.push({ id: uid(), name: player.name, club: clubName, players: [player.id], seed: 0, kana: player.kana, gender, grade, status: player.status, reception: "\u672A\u53D7\u4ED8" });
+  const defaults = registered?.defaultStaff ?? player.defaultStaff ?? clubStaff;
+  e.entries.push({ ...defaults ? { defaultStaff: { ...defaults } } : {}, id: uid(), name: player.name, club: clubName, players: [player.id], seed: 0, kana: player.kana, gender, grade, status: player.status, reception: "\u672A\u53D7\u4ED8" });
 }
 function annualStats(tours, year) {
   const unique = /* @__PURE__ */ new Map();
@@ -113622,7 +114071,7 @@ function annualStats(tours, year) {
     if (!prior) unique.set(t2.origin, t2);
   }
   const rows = /* @__PURE__ */ new Map();
-  const get2 = (id, name6) => {
+  const get3 = (id, name6) => {
     if (!rows.has(id)) rows.set(id, { id, name: name6, played: 0, wins: 0, pointsFor: 0, pointsAgainst: 0, events: [] });
     return rows.get(id);
   };
@@ -113630,7 +114079,7 @@ function annualStats(tours, year) {
     const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
     const directory = playerDirectory(t2);
     const record2 = (id, name6, win, games2, left) => {
-      const r = get2(id, name6);
+      const r = get3(id, name6);
       r.played++;
       if (win) r.wins++;
       for (const g of games2) {
@@ -113715,7 +114164,7 @@ async function unpack(bytes) {
 }
 
 // src/gas-practice-migration.ts
-var text = (r, key4) => String(r[key4] ?? "");
+var text2 = (r, key5) => String(r[key5] ?? "");
 function practiceMasterId(id) {
   ensure(/^[\w-]{1,80}$/.test(id) && !["__proto__", "constructor", "prototype"].includes(id), "\u7DF4\u7FD2\u30E1\u30F3\u30D0\u30FCID\u304C\u4E0D\u6B63\uFF1A" + id);
   return "practice-" + id;
@@ -113726,31 +114175,31 @@ function migratePractices(rows, tournaments, rules = {}) {
   let converted = 0, convertedMatches = 0, completed = 0;
   try {
     for (const m of sourceMembers) {
-      const id = text(m, "\u30E1\u30F3\u30D0\u30FCID");
+      const id = text2(m, "\u30E1\u30F3\u30D0\u30FCID");
       practiceMasterId(id);
       ensure(!memberIds.has(id), "\u7DF4\u7FD2\u30E1\u30F3\u30D0\u30FCID\u91CD\u8907\uFF1A" + id);
       memberIds.add(id);
-      ensure(text(m, "\u6C0F\u540D").trim() && text(m, "\u6C0F\u540D").length <= 120, "\u7DF4\u7FD2\u8005\u540D\u304C\u4E0D\u6B63\uFF1A" + id);
+      ensure(text2(m, "\u6C0F\u540D").trim() && text2(m, "\u6C0F\u540D").length <= 120, "\u7DF4\u7FD2\u8005\u540D\u304C\u4E0D\u6B63\uFF1A" + id);
     }
     for (const s2 of sessions) {
-      const id = text(s2, "\u30BB\u30C3\u30B7\u30E7\u30F3ID");
+      const id = text2(s2, "\u30BB\u30C3\u30B7\u30E7\u30F3ID");
       ensure(/^[\w-]{1,100}$/.test(id) && !sessionIds.has(id), "\u7DF4\u7FD2\u30BB\u30C3\u30B7\u30E7\u30F3ID\u304C\u4E0D\u6B63\u307E\u305F\u306F\u91CD\u8907\uFF1A" + id);
       sessionIds.add(id);
     }
     for (const g of games2) {
-      const id = text(g, "\u8A66\u5408ID");
+      const id = text2(g, "\u8A66\u5408ID");
       ensure(/^[\w-]{1,100}$/.test(id) && !gameIds.has(id), "\u7DF4\u7FD2\u8A66\u5408ID\u304C\u4E0D\u6B63\u307E\u305F\u306F\u91CD\u8907\uFF1A" + id);
       gameIds.add(id);
-      ensure(sessionIds.has(text(g, "\u30BB\u30C3\u30B7\u30E7\u30F3ID")), "\u7DF4\u7FD2\u8A66\u5408\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u53C2\u7167\u304C\u4E0D\u6B63\uFF1A" + id);
+      ensure(sessionIds.has(text2(g, "\u30BB\u30C3\u30B7\u30E7\u30F3ID")), "\u7DF4\u7FD2\u8A66\u5408\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u53C2\u7167\u304C\u4E0D\u6B63\uFF1A" + id);
     }
   } catch (e) {
     errors.push("\u7DF4\u7FD2\u5C65\u6B74\uFF1A" + String(e));
     return { warnings, errors, aliases, sessions: 0, matches: 0, completed: 0, sourceSessions: sessions.length, sourceMatches: games2.length };
   }
   for (const s2 of sessions) {
-    const sid2 = text(s2, "\u30BB\u30C3\u30B7\u30E7\u30F3ID");
+    const sid2 = text2(s2, "\u30BB\u30C3\u30B7\u30E7\u30F3ID");
     try {
-      const parsed = JSON.parse(text(s2, "\u53C2\u52A0ID\u4E00\u89A7") || "[]");
+      const parsed = JSON.parse(text2(s2, "\u53C2\u52A0ID\u4E00\u89A7") || "[]");
       ensure(Array.isArray(parsed) && parsed.length >= 4 && parsed.length <= 200 && parsed.every((id) => typeof id === "string" && memberIds.has(id)) && new Set(parsed).size === parsed.length, "\u53C2\u52A0ID\u4E00\u89A7\u304C\u4E0D\u6B63\uFF1A" + sid2);
       const ids = parsed;
       const courts = Number(s2["\u30B3\u30FC\u30C8\u6570"]), rounds = Number(s2["\u5DE1\u6570"]);
@@ -113759,43 +114208,43 @@ function migratePractices(rows, tournaments, rules = {}) {
       ruleCheck(rule2);
       ensure(rule2.wins === 1, "GAS\u7DF4\u7FD2\u5C65\u6B74\u306F1\u30B2\u30FC\u30E0\u65B9\u5F0F\u3067\u3059\uFF1A" + sid2);
       const mapping = new Map(ids.map((id) => [id, uid()])), sessionAliases = ids.map((id) => ({ sessionId: sid2, sourceId: id, memberId: mapping.get(id), masterId: practiceMasterId(id) }));
-      const members = ids.map((id) => ({ id: mapping.get(id), name: text(sourceMembers.find((m) => text(m, "\u30E1\u30F3\u30D0\u30FCID") === id), "\u6C0F\u540D"), masterId: practiceMasterId(id) }));
-      const sourceGames = games2.filter((g) => text(g, "\u30BB\u30C3\u30B7\u30E7\u30F3ID") === sid2);
+      const members = ids.map((id) => ({ id: mapping.get(id), name: text2(sourceMembers.find((m) => text2(m, "\u30E1\u30F3\u30D0\u30FCID") === id), "\u6C0F\u540D"), masterId: practiceMasterId(id) }));
+      const sourceGames = games2.filter((g) => text2(g, "\u30BB\u30C3\u30B7\u30E7\u30F3ID") === sid2);
       ensure(sourceGames.length <= 2500 && sourceGames.length === Math.min(courts, Math.floor(ids.length / 4)) * rounds, "\u7DF4\u7FD2\u8A66\u5408\u6570\u3068\u30B3\u30FC\u30C8\u6570/\u5DE1\u6570\u304C\u4E0D\u4E00\u81F4\uFF1A" + sid2);
       const matches = sourceGames.map((g) => {
-        const id = text(g, "\u8A66\u5408ID"), round = Number(g["\u5DE1"]), court = Number(g["\u30B3\u30FC\u30C8"]);
+        const id = text2(g, "\u8A66\u5408ID"), round = Number(g["\u5DE1"]), court = Number(g["\u30B3\u30FC\u30C8"]);
         ensure(Number.isInteger(round) && round >= 1 && round <= rounds && Number.isInteger(court) && court >= 1 && court <= courts, "\u7DF4\u7FD2\u8A66\u5408\u306E\u5DE1/\u30B3\u30FC\u30C8\u304C\u4E0D\u6B63\uFF1A" + id);
-        const sourceLeft = [text(g, "\u5DE61"), text(g, "\u5DE62")], sourceRight = [text(g, "\u53F31"), text(g, "\u53F32")], all = [...sourceLeft, ...sourceRight];
+        const sourceLeft = [text2(g, "\u5DE61"), text2(g, "\u5DE62")], sourceRight = [text2(g, "\u53F31"), text2(g, "\u53F32")], all = [...sourceLeft, ...sourceRight];
         ensure(all.every((x) => mapping.has(x)) && new Set(all).size === 4, "\u7DF4\u7FD2\u8A66\u5408\u306E\u53C2\u7167/\u9078\u624B\u91CD\u8907\uFF1A" + id);
         const left = sourceLeft.map((x) => mapping.get(x)), right = sourceRight.map((x) => mapping.get(x));
-        const status2 = text(g, "\u72B6\u614B");
+        const status2 = text2(g, "\u72B6\u614B");
         ensure(["\u7D42\u4E86", "\u672A\u5165\u529B", "\u672A\u958B\u59CB", ""].includes(status2), "\u672A\u5BFE\u5FDC\u306E\u7DF4\u7FD2\u72B6\u614B\uFF1A" + id);
         let scores = [];
         let winner = "";
         if (status2 === "\u7D42\u4E86") {
-          ensure(text(g, "\u5DE6\u5F97\u70B9").trim() !== "" && text(g, "\u53F3\u5F97\u70B9").trim() !== "", "\u7D42\u4E86\u7DF4\u7FD2\u306B\u5F97\u70B9\u306A\u3057\uFF1A" + id);
+          ensure(text2(g, "\u5DE6\u5F97\u70B9").trim() !== "" && text2(g, "\u53F3\u5F97\u70B9").trim() !== "", "\u7D42\u4E86\u7DF4\u7FD2\u306B\u5F97\u70B9\u306A\u3057\uFF1A" + id);
           scores = [[Number(g["\u5DE6\u5F97\u70B9"]), Number(g["\u53F3\u5F97\u70B9"])]];
           winner = result(scores, rule2);
-        } else ensure(text(g, "\u5DE6\u5F97\u70B9") === "" && text(g, "\u53F3\u5F97\u70B9") === "", "\u672A\u7D42\u4E86\u7DF4\u7FD2\u306B\u9014\u4E2D\u5F97\u70B9\u304C\u3042\u308A\u307E\u3059\u3002\u5143\u8A18\u9332\u3092\u78BA\u8A8D\uFF1A" + id);
+        } else ensure(text2(g, "\u5DE6\u5F97\u70B9") === "" && text2(g, "\u53F3\u5F97\u70B9") === "", "\u672A\u7D42\u4E86\u7DF4\u7FD2\u306B\u9014\u4E2D\u5F97\u70B9\u304C\u3042\u308A\u307E\u3059\u3002\u5143\u8A18\u9332\u3092\u78BA\u8A8D\uFF1A" + id);
         return { id, round, court, left, right, games: scores, winner };
       });
       const used = /* @__PURE__ */ new Set();
       for (const m of matches) {
-        const key4 = m.round + ":" + m.court;
-        ensure(!used.has(key4), "\u7DF4\u7FD2\u306E\u540C\u4E00\u5DE1/\u30B3\u30FC\u30C8\u91CD\u8907\uFF1A" + sid2);
-        used.add(key4);
+        const key5 = m.round + ":" + m.court;
+        ensure(!used.has(key5), "\u7DF4\u7FD2\u306E\u540C\u4E00\u5DE1/\u30B3\u30FC\u30C8\u91CD\u8907\uFF1A" + sid2);
+        used.add(key5);
       }
-      const name6 = text(s2, "\u540D\u79F0");
+      const name6 = text2(s2, "\u540D\u79F0");
       ensure(name6.trim() && name6.length <= 120, "\u7DF4\u7FD2\u540D\u304C\u4E0D\u6B63\uFF1A" + sid2);
       const practice = { id: sid2, name: name6, members, rule: rule2, matches };
-      const tid = text(s2, "\u5927\u4F1AID");
+      const tid = text2(s2, "\u5927\u4F1AID");
       let host = tournaments.find((t2) => t2.origin === tid), separate = false;
       if (tid) ensure(host, "\u7DF4\u7FD2\u306E\u5927\u4F1AID\u53C2\u7167\u304C\u4E0D\u6B63\uFF1A" + sid2);
       else {
         host = create(("\u7DF4\u7FD2\u5C65\u6B74\uFF1A" + name6).slice(0, 120));
         host.origin = "gas-practice-" + sid2;
         separate = true;
-        const date = text(s2, "\u4F5C\u6210\u65E5\u6642").slice(0, 10);
+        const date = text2(s2, "\u4F5C\u6210\u65E5\u6642").slice(0, 10);
         ensure(/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)), "\u5171\u901A\u7DF4\u7FD2\u306E\u4F5C\u6210\u65E5\u304C\u4E0D\u6B63\uFF1A" + sid2);
         host.date = date;
         host.courts = courts;
@@ -113803,7 +114252,7 @@ function migratePractices(rows, tournaments, rules = {}) {
       ensure(host, "\u7DF4\u7FD2\u306E\u79FB\u884C\u5148\u304C\u3042\u308A\u307E\u305B\u3093");
       const copy2 = structuredClone(host);
       (copy2.practice ??= []).push(practice);
-      copy2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "GAS\u7DF4\u7FD2\u79FB\u884C\uFF1A" + sid2 + " / \u5143\u4F5C\u6210\u65E5\u6642 " + text(s2, "\u4F5C\u6210\u65E5\u6642"), revision: copy2.revision });
+      copy2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "GAS\u7DF4\u7FD2\u79FB\u884C\uFF1A" + sid2 + " / \u5143\u4F5C\u6210\u65E5\u6642 " + text2(s2, "\u4F5C\u6210\u65E5\u6642"), revision: copy2.revision });
       validate(copy2);
       if (separate) tournaments.push(copy2);
       else {
@@ -113823,7 +114272,7 @@ function migratePractices(rows, tournaments, rules = {}) {
 }
 
 // src/gas-team-migration.ts
-var s = (row, key4) => String(row[key4] ?? "");
+var s = (row, key5) => String(row[key5] ?? "");
 function migrateTeams(t2, rows, options2 = {}) {
   const warnings = [], aliases = [];
   const fixtures = rows("\u8FFD\u52A0_\u56E3\u4F53\u8A66\u5408").filter((f) => t2.stages.some((st) => st.id === s(f, "\u30B9\u30C6\u30FC\u30B8ID"))), rubbers = rows("\u8FFD\u52A0_\u56E3\u4F53\u5185\u8A33"), players = rows("\u9078\u624B\u30DE\u30B9\u30BF\u30FC");
@@ -113886,18 +114335,18 @@ function migrateTeams(t2, rows, options2 = {}) {
     else event.team = { mode: declaredMode, rubbers: sizes.length, maxAppearances: sizes.length, orderSizes: sizes, ranking: ["rate", "rubber", "game", "point"] };
     const raw = rubbers.filter((x) => s(x, "\u56E3\u4F53\u8A66\u5408ID") === fid).sort((a, b) => Number(a["\u5BFE\u6226\u9806"]) - Number(b["\u5BFE\u6226\u9806"]));
     ensure(raw.length === sizes.length && raw.every((x, i) => Number(x["\u5BFE\u6226\u9806"]) === i + 1), "\u56E3\u4F53\u5185\u8A33\u306E\u672C\u6570/\u9806\u756A\u304C\u4E0D\u6B63\uFF1A" + fid);
-    const resolve = (rawName, roster, key4, expected) => {
+    const resolve = (rawName, roster, key5, expected) => {
       let names = expected === 1 ? [rawName] : rawName.split(/[\/／・、,，+＆&]/).map((x) => x.trim());
-      const mapped = options2.nameResolution?.[key4];
+      const mapped = options2.nameResolution?.[key5];
       if (mapped) names = mapped.split("/").map((x) => x.trim());
-      ensure(names.length === expected && names.every(Boolean), "\u30AA\u30FC\u30C0\u30FC\u3092ID\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + key4 + "\uFF08" + rawName + "\uFF09");
+      ensure(names.length === expected && names.every(Boolean), "\u30AA\u30FC\u30C0\u30FC\u3092ID\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + key5 + "\uFF08" + rawName + "\uFF09");
       const ids = names.map((token) => {
         if (roster.includes(token)) return token;
         const hits = players.filter((p) => roster.includes(s(p, "\u9078\u624BID")) && s(p, "\u9078\u624B\u540D") === token);
-        ensure(hits.length === 1, "\u9078\u624B\u540D\u3092\u4E00\u610F\u306B\u540C\u5B9A\u3067\u304D\u307E\u305B\u3093\uFF1A" + key4 + "\uFF08" + token + "\uFF09\u3002nameResolution\u3078\u767B\u9332ID\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+        ensure(hits.length === 1, "\u9078\u624B\u540D\u3092\u4E00\u610F\u306B\u540C\u5B9A\u3067\u304D\u307E\u305B\u3093\uFF1A" + key5 + "\uFF08" + token + "\uFF09\u3002nameResolution\u3078\u767B\u9332ID\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
         return s(hits[0], "\u9078\u624BID");
       });
-      ensure(new Set(ids).size === ids.length, "\u5185\u8A33\u5185\u3067\u540C\u4E00\u9078\u624B\u304C\u91CD\u8907\uFF1A" + key4);
+      ensure(new Set(ids).size === ids.length, "\u5185\u8A33\u5185\u3067\u540C\u4E00\u9078\u624B\u304C\u91CD\u8907\uFF1A" + key5);
       return ids;
     };
     m.rubbers = raw.map((row, i) => {
@@ -113981,7 +114430,7 @@ function migrateGas(input4, options2 = {}) {
   const rows = (name6) => {
     const [head2, ...body] = tables2[name6] || [[]];
     ensure(Array.isArray(head2) && body.every(Array.isArray), "\u8868\u5F62\u5F0F\u4E0D\u6B63\uFF1A" + name6);
-    return body.map((r) => Object.fromEntries(head2.map((key4, i) => [String(key4), r[i] ?? ""])));
+    return body.map((r) => Object.fromEntries(head2.map((key5, i) => [String(key5), r[i] ?? ""])));
   };
   const str = (r, k) => String(r[k] ?? ""), num2 = (r, k, fallback = 0) => Number(r[k] || fallback);
   const warnings = [], errors = [], tournaments = [], counts = [];
@@ -114126,15 +114575,24 @@ async function renderAdvanced(c) {
   let html = "<section><h2>\u904B\u55B6\u8A2D\u5B9A\u30FB\u5B89\u5168\u306A\u5909\u66F4</h2><p>\u5927\u4F1A\u30FB\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u9078\u629E\u306F\u300C\u7D44\u5408\u305B\u300D\u753B\u9762\u3068\u5171\u901A\u3067\u3059\u3002\u7D50\u679C\u3092\u5909\u3048\u308B\u64CD\u4F5C\u306F\u7406\u7531\u30FB\u5F71\u97FF\u78BA\u8A8D\u5F8C\u306B\u4FDD\u5B58\u3057\u307E\u3059\u3002</p></section>";
   if (s2) {
     html += sec("\u540C\u9806\u4F4D\u88C1\u5B9A", s2.kind === "league" ? s2.groups.map((g) => {
-      const rows = standings(t2, g.id, false);
-      return `<h3>${escapeHtml(g.name)}</h3><p>\u540C\u9806\u4F4D\u306F\u8A2D\u5B9A\u3055\u308C\u305F\u52DD\u7387\u30FB\u5BFE\u6226\u5DEE\u30FB\u5F97\u5931\u30B2\u30FC\u30E0\u30FB\u5F97\u5931\u70B9\u304C\u540C\u5024\u306E\u305F\u3081\u767A\u751F\u3057\u307E\u3059\u3002</p>${rows.map((r) => select2(`${entryOf(t2, r.id)?.name}\uFF1A\u52DD\u7387${r.rate} / \u5BFE\u6226\u5DEE${r.rd} / G${r.gd} / \u70B9${r.pd}`, "rank-" + r.id, rows.map((_2, i) => ({ id: String(i + 1), name: String(i + 1) + "\u4F4D" })), String(rows.indexOf(r) + 1))).join("")}${button3("\u3053\u306E\u30EA\u30FC\u30B0\u306E\u9806\u4F4D\u3092\u88C1\u5B9A", "xAdjudicate", `data-group="${g.id}"`)}${button3("\u88C1\u5B9A\u3092\u53D6\u6D88", "xRevoke", `data-group="${g.id}"`)}`;
+      const rows = standings(t2, g.id, false), active = t2.rulings?.find((r) => r.groupId === g.id && !r.cancelled);
+      const effective = standings(t2, g.id), complete = t2.matches.filter((m) => m.groupId === g.id).every((m) => m.status === "completed" || m.status === "bye");
+      const tie = rows.some((r) => r.tied), protectedFinal = stageDependents(t2, s2.id).stages.length > 0;
+      const controls = rows.map((r, i) => {
+        const places = rows.flatMap((other, j) => other.rank === r.rank ? [{ id: String(j + 1), name: String(j + 1) + "\u4F4D" }] : []);
+        const label4 = `${entryOf(t2, r.id)?.name}\uFF1A\u52DD\u7387${r.rate} / \u5BFE\u6226\u5DEE${r.rd} / G${r.gd} / \u70B9${r.pd}`;
+        const current = active && !effective.some((r2) => r2.tied) ? active.order.indexOf(r.id) + 1 : i + 1;
+        return places.length > 1 ? select2(label4, "rank-" + r.id, places, String(current)) : `<p>${escapeHtml(label4)} \xB7 ${i + 1}\u4F4D<input type="hidden" id="rank-${r.id}" value="${i + 1}"></p>`;
+      }).join("");
+      const status2 = active ? effective.some((r) => r.tied) ? "\u518D\u88C1\u5B9A\u304C\u5FC5\u8981" : "\u88C1\u5B9A\u78BA\u5B9A" : tie ? "\u540C\u9806\u4F4D\u3042\u308A\u30FB\u672A\u88C1\u5B9A" : "\u540C\u9806\u4F4D\u306A\u3057";
+      return `<h3>${escapeHtml(g.name)}</h3><p>\u72B6\u614B\u3000${status2}${complete ? "" : "\uFF08\u5168\u8A66\u5408\u7D42\u4E86\u5F8C\u306B\u88C1\u5B9A\u3067\u304D\u307E\u3059\uFF09"}${protectedFinal ? "\uFF0F\u6C7A\u52DD\u9032\u51FA\u3092\u4FDD\u8B77\u4E2D" : ""}</p>` + (active ? `<p>\u88C1\u5B9A\u6839\u62E0\u3000${escapeHtml(active.reason)}\u3000${escapeHtml(new Date(active.at).toLocaleString("ja-JP"))}</p>` : "") + (tie ? controls : "") + (tie && complete && !protectedFinal ? button3("\u3053\u306E\u30EA\u30FC\u30B0\u306E\u9806\u4F4D\u3092\u88C1\u5B9A", "xAdjudicate", `data-group="${g.id}"`) : "") + (active && !protectedFinal ? button3("\u88C1\u5B9A\u3092\u53D6\u6D88", "xRevoke", `data-group="${g.id}"`) : "");
     }).join("") : "\u30EA\u30FC\u30B0\u30B9\u30C6\u30FC\u30B8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
     const impact = stageDependents(t2, s2.id);
     html += sec("\u6C7A\u52DD\u53D6\u6D88\u30FB\u4E88\u9078\u8A02\u6B63\u30FB\u518D\u751F\u6210", `<p>\u9078\u629E\u4E2D\uFF1A${escapeHtml(s2.name)}\u3002\u4F9D\u5B58\u6C7A\u52DD${impact.stages.length}\u3001\u8A66\u5408${impact.matches.length}\u3001\u4FDD\u8B77\u5BFE\u8C61${impact.protected.length}\u3002</p><ul>${impact.matches.map((m) => `<li>#${m.number} ${escapeHtml(matchStateName[m.status])} ${escapeHtml(entryOf(t2, m.left)?.name)} \u5BFE ${escapeHtml(entryOf(t2, m.right)?.name)}</li>`).join("")}</ul>${button3("\u4F9D\u5B58\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88", "xCancelFinals")}${button3("\u9078\u629E\u30B9\u30C6\u30FC\u30B8\u3092\u4FDD\u7BA1\u3057\u3066\u518D\u751F\u6210", "xRegenerate")}<p>\u53D6\u6D88\u5F8C\u3001\u5F97\u70B9\u753B\u9762\u3067\u4E88\u9078\u3092\u8A02\u6B63\u3057\u3001\u300C\u7D44\u5408\u305B\u300D\u3067\u6C7A\u52DD\u3092\u518D\u751F\u6210\u3057\u307E\u3059\u3002\u64CD\u4F5C\u524D\u72B6\u614B\u306F\u81EA\u52D5\u4E16\u4EE3\u3001\u53D6\u6D88\u6E08\u307F\u7D50\u679C\u306F\u5927\u4F1A\u5185\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u6301\u3057\u307E\u3059\u3002</p>`);
-    html += sec("\u7D44\u5408\u305B\u78BA\u5B9A\u30FB\u624B\u52D5\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0", `<p>\u72B6\u614B\uFF1A${s2.locked ? "\u78BA\u5B9A" : "\u672A\u78BA\u5B9A"}</p>${button3("\u78BA\u5B9A\u30FB\u89E3\u9664", "xLock")}${s2.kind === "bracket" ? `<p>\u5404\u67A0\u306E\u53C2\u52A0\u756A\u53F7\u3092\u9806\u756A\u306B1\u884C\u305A\u3064\u8A18\u5165\u3002\u7A7A\u67A0\u306F - \u3002\u5168\u54E11\u56DE\u305A\u3064\u3001\u521D\u6226\u306E\u4E21\u5074\u7A7A\u6B04\u306F\u7981\u6B62\u3002</p><textarea id="bracketSlots">${escapeHtml(bracketSlots(t2, s2.id).map((id) => id ? String(s2.groups[0].entries.indexOf(id) + 1) : "-").join("\n"))}</textarea><ul>${s2.groups[0].entries.map((id, i) => `<li>${i + 1}\u3000${escapeHtml(entryOf(t2, id)?.name)}</li>`).join("")}</ul>${button3("\u67A0\u914D\u7F6E\u3092\u4FDD\u5B58", "xBracket")}${button3("\u540C\u6240\u5C5E\u521D\u6226\u3092\u56DE\u907F\uFF08\u30B7\u30FC\u30C9\u56FA\u5B9A\uFF09", "xAvoid")}<p>${escapeHtml(s2.warnings?.join("\n") || "")}</p>` : ""}`);
+    html += sec("\u7D44\u5408\u305B\u78BA\u5B9A\u30FB\u624B\u52D5\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0", `<p>\u72B6\u614B\uFF1A${s2.locked ? "\u78BA\u5B9A" : "\u672A\u78BA\u5B9A"}</p><p>\u7AF6\u6280\u8A2D\u5B9A\u3000${escapeHtml(competitionSummary(eventOf(t2, s2.eventId)))}</p>${button3("\u78BA\u5B9A\u30FB\u89E3\u9664", "xLock")}${s2.kind === "bracket" ? `<p>\u5404\u67A0\u306E\u53C2\u52A0\u756A\u53F7\u3092\u9806\u756A\u306B1\u884C\u305A\u3064\u8A18\u5165\u3002\u7A7A\u67A0\u306F - \u3002\u5168\u54E11\u56DE\u305A\u3064\u3001\u521D\u6226\u306E\u4E21\u5074\u7A7A\u6B04\u306F\u7981\u6B62\u3002</p><textarea id="bracketSlots">${escapeHtml(bracketSlots(t2, s2.id).map((id) => id ? String(s2.groups[0].entries.indexOf(id) + 1) : "-").join("\n"))}</textarea><ul>${s2.groups[0].entries.map((id, i) => `<li>${i + 1}\u3000${escapeHtml(entryOf(t2, id)?.name)}</li>`).join("")}</ul>${button3("\u67A0\u914D\u7F6E\u3092\u4FDD\u5B58", "xBracket")}${button3("\u540C\u6240\u5C5E\u521D\u6226\u3092\u56DE\u907F\uFF08\u30B7\u30FC\u30C9\u56FA\u5B9A\uFF09", "xAvoid")}<p>${escapeHtml(s2.warnings?.join("\n") || "")}</p>` : ""}`);
   }
-  html += sec("\u7A2E\u76EE\u30EB\u30FC\u30EB\u30FB\u56E3\u4F53\u6226\u8A2D\u5B9A", `<h3>${escapeHtml(e.name)}</h3>${select2("\u7AF6\u6280\u5F62\u5F0F", "xType", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }], e.type)}${input2("\u57FA\u672C\u70B9", "xBase", e.rule.base, "number")}${input2("\u4E0A\u9650", "xCap", e.rule.cap, "number")}${input2("\u5FC5\u8981\u52DD\u6570", "xWins", e.rule.wins, "number")}${select2("\u30C7\u30E5\u30FC\u30B9", "xDeuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }], e.rule.deuce ? "yes" : "no")}${select2("\u56E3\u4F53\u6226\u7D42\u4E86\u6761\u4EF6", "xTeamMode", [{ id: "first", name: "\u5148\u53D6\u5236" }, { id: "all", name: "\u5168\u672C\u6D88\u5316" }], e.team?.mode)}${input2("\u5BFE\u6226\u672C\u6570\uFF1AS=1 D=2 \u306E\u9806\u756A\uFF08\u4F8B 2,1,1\uFF09", "xTeamSizes", e.team?.orderSizes.join(",") || "2,1,1")}${input2("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "xMaxAppear", e.team?.maxAppearances || 2, "number")}${select2("\u56E3\u4F53T\u540C\u70B9\u306E\u6C7A\u7740\u65B9\u5F0F", "xTieBreak", [{ id: "reject", name: "\u540C\u70B9\u3092\u78BA\u5B9A\u3057\u306A\u3044" }, { id: "manual", name: "\u898F\u5B9A\u306B\u3088\u308B\u5F79\u54E1\u306E\u6C7A\u7740\u8A18\u9332" }], e.team?.tieBreak || "reject")}${select2("\u5F15\u5206\u3051\u8A31\u53EF\uFF08\u30EA\u30FC\u30B0\u306E\u307F\uFF09", "xAllowDraw", [{ id: "no", name: "\u8A8D\u3081\u306A\u3044" }, { id: "yes", name: "\u8A8D\u3081\u308B" }], e.team?.allowDraw ? "yes" : "no")}${select2("\u5F15\u5206\u3051\u306E\u52DD\u7387\u7B97\u5165", "xDrawValue", [{ id: "0.5", name: "0.5\u52DD" }, { id: "0", name: "0\u52DD" }], String(e.team?.drawValue ?? 0.5))}<label>\u51FA\u5834\u8CC7\u683CJSON\uFF08\u7701\u7565\u53EF\uFF09<textarea id="xEligibility">${escapeHtml(e.team?.eligibility ? JSON.stringify(e.team.eligibility) : "")}</textarea></label><p>\u4F8B {"genders":["\u5973"],"grades":["2"],"players":{"p1":{"gender":"\u5973","grade":"2","active":true}}}\u3002\u5236\u9650\u3092\u8A2D\u5B9A\u3059\u308B\u3068\u672A\u78BA\u8A8D\u9078\u624B\u306F\u62D2\u5426\u3057\u307E\u3059\u3002</p>${input2("\u56E3\u4F53\u9806\u4F4D\u306E\u512A\u5148\u9806\uFF08rate,rubber,game,point\uFF09", "xRanking", e.team?.ranking.join(",") || "rate,rubber,game,point")}${button3("\u7A2E\u76EE\u30FB\u56E3\u4F53\u30EB\u30FC\u30EB\u3092\u4FDD\u5B58", "xEventRule")}`);
-  html += sec("\u7D44\u5408\u305B\u5F8C\u306E\u53C2\u52A0\u8005\u5909\u66F4", `<p>\u7D50\u679C\u3092\u4FDD\u7BA1\u3057\u3066\u5168\u7D44\u5408\u305B\u3092\u660E\u793A\u7684\u306B\u53D6\u6D88\u3057\u3066\u304B\u3089\u53C2\u52A0\u8005\u3092\u4FEE\u6B63\u3067\u304D\u307E\u3059\u3002\u53D6\u6D88\u6E08\u307F\u5185\u5BB9\u306F\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u6B8B\u308A\u307E\u3059\u3002</p>${button3("\u7A2E\u76EE\u306E\u5168\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88", "xClearEventDraws")}${select2("\u53C2\u52A0\u8005", "xEntry", e.entries.map((p) => ({ id: p.id, name: p.name })))}${input2("\u65B0\u3057\u3044\u8868\u793A\u540D\uFF08\u7A7A\u6B04\u306A\u3089\u73FE\u72B6\uFF09", "xEntryName")}${input2("\u6240\u5C5E", "xEntryClub")}${input2("\u69CB\u6210\u9078\u624BID\uFF08/\u533A\u5207\u308A\u3001\u7A7A\u6B04\u306A\u3089\u73FE\u72B6\uFF09", "xEntryPlayers")}${input2("\u53D7\u4ED8\u72B6\u6CC1", "xReception", "\u672A\u53D7\u4ED8")}${button3("\u53C2\u52A0\u8005\u3092\u66F4\u65B0", "xEntryUpdate")}${button3("\u53C2\u52A0\u8005\u3092\u524A\u9664", "xEntryRemove")}`);
+  html += sec("\u7A2E\u76EE\u30EB\u30FC\u30EB\u30FB\u56E3\u4F53\u6226\u8A2D\u5B9A", `<h3>${escapeHtml(e.name)}</h3>${select2("\u7AF6\u6280\u5F62\u5F0F", "xType", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }], e.type)}${input2("\u57FA\u672C\u70B9", "xBase", e.rule.base, "number")}${input2("\u4E0A\u9650", "xCap", e.rule.cap, "number")}${input2("\u5FC5\u8981\u52DD\u6570", "xWins", e.rule.wins, "number")}${select2("\u30C7\u30E5\u30FC\u30B9", "xDeuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }], e.rule.deuce ? "yes" : "no")}<fieldset id="existingTeamSettings"><legend>\u56E3\u4F53\u6226\u8A2D\u5B9A</legend>${select2("\u56E3\u4F53\u6226\u7D42\u4E86\u6761\u4EF6", "xTeamMode", [{ id: "first", name: "\u5148\u53D6\u5236" }, { id: "all", name: "\u5168\u672C\u6D88\u5316" }], e.team?.mode)}${teamSettingsFields("xTeam", e.team, [2, 1, 1])}${input2("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "xMaxAppear", e.team?.maxAppearances || 2, "number")}${select2("\u56E3\u4F53T\u540C\u70B9\u306E\u6C7A\u7740\u65B9\u5F0F", "xTieBreak", [{ id: "reject", name: "\u540C\u70B9\u3092\u78BA\u5B9A\u3057\u306A\u3044" }, { id: "manual", name: "\u898F\u5B9A\u306B\u3088\u308B\u5F79\u54E1\u306E\u6C7A\u7740\u8A18\u9332" }, { id: "representative", name: "\u4EE3\u8868\u6226\uFF08\u7A2E\u76EE\u3068\u540C\u3058\u5F97\u70B9\u30EB\u30FC\u30EB\uFF09" }], e.team?.tieBreak || "reject")}${select2("\u5F15\u5206\u3051\u8A31\u53EF\uFF08\u30EA\u30FC\u30B0\u306E\u307F\uFF09", "xAllowDraw", [{ id: "no", name: "\u8A8D\u3081\u306A\u3044" }, { id: "yes", name: "\u8A8D\u3081\u308B" }], e.team?.allowDraw ? "yes" : "no")}${select2("\u5F15\u5206\u3051\u306E\u52DD\u7387\u7B97\u5165", "xDrawValue", [{ id: "0.5", name: "0.5\u52DD" }, { id: "0", name: "0\u52DD" }], String(e.team?.drawValue ?? 0.5))}<label>\u51FA\u5834\u8CC7\u683CJSON\uFF08\u7701\u7565\u53EF\uFF09<textarea id="xEligibility">${escapeHtml(e.team?.eligibility ? JSON.stringify(e.team.eligibility) : "")}</textarea></label><p>\u4F8B {"genders":["\u5973"],"grades":["2"],"players":{"p1":{"gender":"\u5973","grade":"2","active":true}}}\u3002\u5236\u9650\u3092\u8A2D\u5B9A\u3059\u308B\u3068\u672A\u78BA\u8A8D\u9078\u624B\u306F\u62D2\u5426\u3057\u307E\u3059\u3002</p></fieldset>${button3("\u7A2E\u76EE\u30FB\u56E3\u4F53\u30EB\u30FC\u30EB\u3092\u4FDD\u5B58", "xEventRule")}`);
+  html += sec("\u7D44\u5408\u305B\u5F8C\u306E\u53C2\u52A0\u8005\u5909\u66F4", `<p>\u9078\u624B\u69CB\u6210\u3084\u51FA\u5834\u67A0\u3092\u5909\u66F4\u3059\u308B\u5834\u5408\u3001\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u307E\u3059\u3002\u6C0F\u540D\u30FB\u6240\u5C5E\u306A\u3069\u8868\u793A\u3060\u3051\u306E\u8A02\u6B63\u306F\u300C\u767B\u9332\u30FB\u8A2D\u5B9A\u300D\u306E\u53C2\u52A0\u8005\u4E00\u89A7\u304B\u3089\u884C\u3048\u307E\u3059\u3002</p>${button3("\u7A2E\u76EE\u306E\u5168\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88", "xClearEventDraws")}${select2("\u53C2\u52A0\u8005", "xEntry", e.entries.map((p) => ({ id: p.id, name: p.name })))}${input2("\u65B0\u3057\u3044\u8868\u793A\u540D\uFF08\u7A7A\u6B04\u306A\u3089\u73FE\u72B6\uFF09", "xEntryName")}${input2("\u6240\u5C5E", "xEntryClub")}${input2("\u69CB\u6210\u9078\u624BID\uFF08/\u533A\u5207\u308A\u3001\u7A7A\u6B04\u306A\u3089\u73FE\u72B6\uFF09", "xEntryPlayers")}${input2("\u53D7\u4ED8\u72B6\u6CC1", "xReception", "\u672A\u53D7\u4ED8")}${button3("\u53C2\u52A0\u8005\u3092\u66F4\u65B0", "xEntryUpdate")}${button3("\u53C2\u52A0\u8005\u3092\u524A\u9664", "xEntryRemove")}`);
   html += sec("\u5168\u5927\u4F1A\u5171\u901A\u30DE\u30B9\u30BF\u30FC", `${input2("\u6C0F\u540D", "masterName")}${input2("\u30D5\u30EA\u30AC\u30CA", "masterKana")}${input2("\u6027\u5225", "masterGender")}${input2("\u5B66\u5E74", "masterGrade")}${input2("\u6240\u5C5E\u56E3\u4F53\u540D", "masterClub")}${button3("\u65B0\u3057\u3044\u9078\u624B\u3092\u767B\u9332\uFF08\u540C\u540D\u53EF\u30FB\u5225ID\uFF09", "xMasterAdd")}${select2("\u9078\u624B\u30DE\u30B9\u30BF\u30FC", "masterPick", masters.filter((m) => m.kind === "player").map((m) => ({ id: m.id, name: m.name + (m.clubId ? " / " + (masters.find((c2) => c2.id === m.clubId)?.name || "\u6240\u5C5E\u306A\u3057") : "") })))}${button3("\u9078\u624B\u60C5\u5831\u3092\u66F4\u65B0", "xMasterEdit")}${button3("\u9078\u629E\u7A2E\u76EE\u3078\u9078\u624B\u3092\u53C2\u52A0\u767B\u9332", "xMasterRegister")}${button3("\u9078\u624B\u306E\u6709\u52B9\u30FB\u4F11\u6B62\u5207\u66FF", "xMasterToggle")}<p>${masters.filter((m) => m.kind === "player").length}\u540D / ${masters.filter((m) => m.kind === "club").length}\u56E3\u4F53\u3002\u30DE\u30B9\u30BF\u30FC\u60C5\u5831\u306E\u5909\u66F4\u306F\u904E\u53BB\u306E\u5927\u4F1A\u540D\u7C3F\u3092\u81EA\u52D5\u3067\u66F8\u304D\u63DB\u3048\u307E\u305B\u3093\u3002</p>${select2("\u6240\u5C5E\u56E3\u4F53\u3092\u7DE8\u96C6", "clubPick", masters.filter((m) => m.kind === "club").map((m) => ({ id: m.id, name: m.name })))}${input2("\u65B0\u3057\u3044\u56E3\u4F53\u540D", "clubEditName")}${button3("\u56E3\u4F53\u540D\u3092\u66F4\u65B0", "xClubEdit")}${button3("\u96C6\u8A08\u3059\u308B\u5927\u4F1A\u3092\u9078\u629E", "xTournamentIds")}<div id="annualTournaments"></div>${input2("\u6210\u7E3E\u96C6\u8A08\u5E74", "statsYear", (/* @__PURE__ */ new Date()).getFullYear())}${button3("\u5E74\u9593\u30FB\u5927\u4F1A\u7DF4\u7FD2\u6210\u7E3E\u3092\u51FA\u529B", "xAnnual")}${button3("\u6709\u52B9\u30DE\u30B9\u30BF\u30FC\u9078\u624B\u3067\u7DF4\u7FD2\u7D44\u5408\u305B", "xMasterPractice")}${button3("\u5171\u901A\u30DE\u30B9\u30BF\u30FC\u3092\u5916\u90E8\u4FDD\u5B58", "xMasterExport")}<input type="file" id="masterImport" accept=".json">${button3("\u30DE\u30B9\u30BF\u30FC\u3092\u91CD\u8907\u306A\u3057\u3067\u53D6\u8FBC", "xMasterImport")}`);
   html += sec("CSV/Excel\u306E\u5217\u30DE\u30C3\u30D4\u30F3\u30B0", `<input type="file" id="mappedFile" accept=".csv,.xlsx,.xls">${select2("CSV\u6587\u5B57\u30B3\u30FC\u30C9", "csvEncoding", [{ id: "utf-8", name: "UTF-8" }, { id: "shift_jis", name: "Shift_JIS" }])}${button3("\u30B7\u30FC\u30C8\u3092\u8AAD\u8FBC", "xReadSheets")}<div id="mappingArea">${mappingHtml()}</div>`);
   html += sec("GAS\u7248JSON\u304B\u3089\u79FB\u884C", `<input type="file" id="gasFile" accept=".json"><label>\u56E3\u4F53\u65B9\u5F0F<select id="gasTeamMode"><option value="first">\u5148\u53D6\u5236</option><option value="all">\u5168\u672C\u6D88\u5316</option></select></label><label>\u66D6\u6627\u306A\u56E3\u4F53\u9078\u624B\u540D\u306E\u767B\u9332ID\u5BFE\u5FDC\uFF08JSON\u3001\u7701\u7565\u53EF\uFF09<textarea id="gasNameResolution" placeholder="{}"></textarea></label>${button3("\u79FB\u884C\u30D7\u30EC\u30D3\u30E5\u30FC\u30FB\u7167\u5408", "xGasPreview")}${button3("\u691C\u67FB\u6E08\u307F\u5927\u4F1A\u3092\u65B0\u898F\u53D6\u8FBC", "xGasImport")}${button3("\u79FB\u884C\u5831\u544A\u66F8\u3092\u4FDD\u5B58", "xGasReport")}<label>\u7DF4\u7FD2\u30BB\u30C3\u30B7\u30E7\u30F3\u5225\u306E\u5F97\u70B9\u30EB\u30FC\u30EBJSON\uFF08\u7701\u7565\u53EF\uFF09<textarea id="gasPracticeRules" placeholder="{}"></textarea></label><pre id="gasReport"></pre><p>\u56E3\u4F53\u6226\u306E\u624B\u5165\u529B\u30AA\u30FC\u30C0\u30FC\u7B49\u3001\u66D6\u6627\u306A\u5F62\u5F0F\u304C\u3042\u308C\u3070\u53D6\u8FBC\u3092\u505C\u6B62\u3057\u672A\u5909\u63DB\u8868\u3092\u5831\u544A\u66F8\u306B\u6B8B\u3057\u307E\u3059\u3002\u5143\u30C7\u30FC\u30BF\u306B\u306F\u66F8\u304D\u8FBC\u307F\u307E\u305B\u3093\u3002</p>`);
@@ -114203,8 +114661,8 @@ async function advancedAction(c, act2, b) {
     case "xEventRule": {
       const r = await reason();
       await c.save("\u7A2E\u76EE\u8A2D\u5B9A", (x) => {
-        const type = v("xType"), sizes = v("xTeamSizes").split(",").map(Number);
-        updateEvent(x, eid2, { type, rule: { base: n("xBase"), cap: v("xDeuce") === "yes" ? n("xCap") : n("xBase"), wins: n("xWins"), deuce: v("xDeuce") === "yes" }, ...type === "team" ? { team: { ...v("xTieBreak") === "manual" ? { tieBreak: "manual" } : {}, allowDraw: v("xAllowDraw") === "yes", drawValue: Number(v("xDrawValue")), ...v("xEligibility").trim() ? { eligibility: JSON.parse(v("xEligibility")) } : {}, mode: v("xTeamMode"), rubbers: sizes.length, maxAppearances: n("xMaxAppear"), orderSizes: sizes, ranking: v("xRanking").split(",") } } : {} }, r);
+        const type = v("xType");
+        updateEvent(x, eid2, { type, rule: { base: n("xBase"), cap: v("xDeuce") === "yes" ? n("xCap") : n("xBase"), wins: n("xWins"), deuce: v("xDeuce") === "yes" }, ...type === "team" ? { team: { ...v("xTieBreak") === "reject" ? {} : { tieBreak: v("xTieBreak") }, allowDraw: v("xAllowDraw") === "yes", drawValue: Number(v("xDrawValue")), ...v("xEligibility").trim() ? { eligibility: JSON.parse(v("xEligibility")) } : {}, mode: v("xTeamMode"), ...readTeamSettings("xTeam"), maxAppearances: n("xMaxAppear") } } : {} }, r);
       });
       break;
     }
@@ -114247,7 +114705,7 @@ async function advancedAction(c, act2, b) {
       ensure(p, "\u9078\u624B\u306A\u3057");
       const club = (await db2.rows("masters")).find((m) => m.id === p.clubId);
       await c.save("\u30DE\u30B9\u30BF\u30FC\u304B\u3089\u53C2\u52A0\u767B\u9332", (x) => {
-        void registerMaster(x, eid2, p, club?.name || "");
+        void registerMaster(x, eid2, p, club?.name || "", club?.defaultStaff);
       });
       break;
     }
@@ -114444,10 +114902,10 @@ async function advancedAction(c, act2, b) {
     case "xHistoryRestore": {
       const f = document.getElementById("historyFile").files?.[0];
       ensure(f && f.size <= 40 * 1024 * 1024, "40MiB\u4EE5\u5185\u306E\u4E16\u4EE3JSON\u3092\u9078\u629E");
-      const text2 = await f.text(), proof = await readHistory(text2);
+      const text3 = await f.text(), proof = await readHistory(text3);
       if (act2 === "xHistoryPrune") {
         ensure(await confirmWithHelp("\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u306B\u542B\u307E\u308C\u308B\u53E4\u3044\u5185\u90E8\u4E16\u4EE3\u3060\u3051\u3092\u524A\u9664\u3057\u307E\u3059\u3002\u7D9A\u3051\u307E\u3059\u304B\uFF1F"), "\u4E2D\u6B62");
-        await pruneSnapshots(db2, t2, text2, n("historyKeep"));
+        await pruneSnapshots(db2, t2, text3, n("historyKeep"));
         c.notice("\u4E16\u4EE3\u306ESHA\u3092\u7167\u5408\u3057\u5185\u90E8\u4E16\u4EE3\u3092\u6574\u7406\u3057\u307E\u3057\u305F");
       } else {
         const requested = await promptWithHelp("\u5FA9\u5143\u3059\u308B\u66F4\u65B0\u756A\u53F7\uFF1A" + [proof.current, ...proof.snapshots].map((r) => r.revision).join(","));
@@ -114543,7 +115001,7 @@ var draftToApply;
 var retry;
 var retryForCurrentTournament = () => retry?.t.id === t?.id ? retry : void 0;
 var section = (title3, body) => `<section><h2>${esc(title3)}</h2>${body}</section>`;
-var button4 = (text2, act2, extra = "") => `<button data-act="${act2}" ${extra}>${esc(text2)}</button>`;
+var button4 = (text3, act2, extra = "") => `<button data-act="${act2}" ${extra}>${esc(text3)}</button>`;
 var input3 = (label4, id, value2 = "", type = "text") => `<label for="${id}">${esc(label4)}</label><input id="${id}" type="${type}" value="${esc(value2)}">`;
 var options = (rows, selected2 = "") => rows.map((r) => `<option value="${esc(r.id)}" ${r.id === selected2 ? "selected" : ""}>${esc(r.name)}</option>`).join("");
 var select3 = (label4, id, rows, selected2 = "") => `<label for="${id}">${esc(label4)}</label><select id="${id}">${options(rows, selected2)}</select>`;
@@ -114578,20 +115036,160 @@ function stagePicker() {
   if (!rows.some((s2) => s2.id === sid)) sid = rows[0]?.id || "";
   return select3("\u30B9\u30C6\u30FC\u30B8", "stage", rows, sid);
 }
+var registrationColumns = [["team", "\u56E3\u4F53\u540D\uFF08\u4EFB\u610F\uFF09"], ["club", "\u6240\u5C5E\u540D"], ["name", "\u6C0F\u540D"], ["kana", "\u30D5\u30EA\u30AC\u30CA\uFF08\u4EFB\u610F\uFF09"], ["manager", "\u76E3\u7763\u540D\uFF08\u4EFB\u610F\uFF09"], ["coach", "\u30B3\u30FC\u30C1\u540D\uFF08\u4EFB\u610F\uFF09"]];
+function registrationGridRow(index) {
+  return "<tr>" + registrationColumns.map(([key5, label4]) => `<td><input id="grid-${index}-${key5}" data-grid-cell aria-label="${index + 1}\u884C\u76EE ${label4}" maxlength="${key5 === "manager" || key5 === "coach" ? 80 : 120}"></td>`).join("") + "</tr>";
+}
+function registrationGrid() {
+  return section("\u8868\u5F62\u5F0F\u3067\u4E00\u62EC\u767B\u9332", `<p>Excel\u3067\u5217\u3092\u9078\u3073\u3001\u8CBC\u308A\u4ED8\u3051\u958B\u59CB\u4F4D\u7F6E\u306E\u30BB\u30EB\u3078\u8CBC\u308A\u4ED8\u3051\u307E\u3059\u3002\u30C0\u30D6\u30EB\u30B9\u306F\u65E2\u5B58\u306E\u30DA\u30A2\u767B\u9332\u9806\u3067\u7D44\u306B\u306A\u308A\u307E\u3059\u3002\u56E3\u4F53\u540D\u3092\u7A7A\u6B04\u306B\u3059\u308B\u3068\u6240\u5C5E\u540D\u3092\u4F7F\u3044\u307E\u3059\u3002</p><div class="table"><table><thead><tr>${registrationColumns.map(([, label4]) => "<th>" + label4 + "</th>").join("")}</tr></thead><tbody id="competitionGrid">${Array.from({ length: 8 }, (_2, i) => registrationGridRow(i)).join("")}</tbody></table></div>` + button4("\u5165\u529B\u884C\u3092\u8FFD\u52A0", "competitionGridMore") + button4("\u767B\u9332\u5185\u5BB9\u3092\u78BA\u8A8D", "competitionGridPreview"));
+}
+function newTeamSettings() {
+  return `<fieldset id="newTeamSettings" hidden><legend>\u56E3\u4F53\u6226\u8A2D\u5B9A</legend>${select3("\u7D42\u4E86\u6761\u4EF6", "newTeamMode", [{ id: "first", name: "\u5148\u53D6\u5236" }, { id: "all", name: "\u5168\u672C\u6D88\u5316" }])}
+ ${teamSettingsFields("newTeam")}
+ ${input3("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650\uFF081\u3067\u91CD\u8907\u51FA\u5834\u7981\u6B62\uFF09", "newTeamMax", 9, "number")}
+ ${select3("\u540C\u70B9\u6642\u306E\u6271\u3044", "newTeamTie", [{ id: "pending", name: "\u6C7A\u7740\u304C\u306A\u3044\u5834\u5408\u306F\u4FDD\u7559" }, { id: "manual", name: "\u898F\u5B9A\u306B\u57FA\u3065\u304F\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u6C7A\u7740\u3092\u8A18\u9332" }, { id: "representative", name: "\u4EE3\u8868\u6226\uFF08\u7A2E\u76EE\u3068\u540C\u3058\u5F97\u70B9\u30EB\u30FC\u30EB\uFF09" }, { id: "draw", name: "\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF\u30FB\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306F\u6C7A\u7740\u3092\u8A18\u9332" }])}</fieldset>`;
+}
+function eventCreation() {
+  return input3("\u7A2E\u76EE\u540D", "ename") + input3("\u7A2E\u76EE\u8A18\u53F7\uFF08BS\u30FBGS\u306A\u3069\uFF09", "newEventCode", "") + select3("\u7AF6\u6280\u5F62\u5F0F", "etype", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }]) + `<div class="row">${input3("\u57FA\u672C\u70B9", "base", 21, "number")}${input3("\u4E0A\u9650", "cap", 30, "number")}${input3("\u5FC5\u8981\u52DD\u6570", "wins", 2, "number")}</div>` + select3("\u30C7\u30E5\u30FC\u30B9", "deuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }]) + newTeamSettings() + button4("\u7A2E\u76EE\u3092\u8FFD\u52A0", "eventAdd");
+}
+function syncCompetitionForm() {
+  const team = document.getElementById("newTeamSettings");
+  if (team) team.hidden = val2("etype") !== "team";
+  const advanced = document.getElementById("existingTeamSettings");
+  if (advanced) advanced.hidden = val2("xType") !== "team";
+}
+function openOrderSheetDialog(tour, match, initialFormat) {
+  const events2 = tour.events.filter((event) => event.type === "team" && tour.matches.some((m) => m.eventId === event.id && m.status !== "bye" && (m.left || m.right)));
+  ensure(events2.length, "\u51FA\u529B\u3067\u304D\u308B\u56E3\u4F53\u6226\u306E\u7D44\u5408\u305B\u304C\u3042\u308A\u307E\u305B\u3093");
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "player-picker order-sheet-dialog";
+  dialog2.innerHTML = `<h2>\u30AA\u30FC\u30C0\u30FC\u7528\u7D19</h2><p>\u30C1\u30FC\u30E0\u3054\u3068\u306B\u9078\u629E\u3057\u305F\u8A66\u5408\u30921\u30DA\u30FC\u30B8\u306B4\u8A66\u5408\u305A\u3064\u914D\u7F6E\u3057\u307E\u3059\u30029\u4EBA\u76EE\u4EE5\u964D\u306F\u8FFD\u52A0\u9078\u624B\u7528\u7D19\u306B\u8F09\u305B\u307E\u3059\u3002</p>
+ ${select3("\u7A2E\u76EE", "orderPrintEvent", events2, match?.eventId ?? eid)}
+ <div data-order-teams></div><div data-order-fixtures></div>
+ ${select3("\u51FA\u529B\u3059\u308B\u7528\u7D19", "orderPrintUse", [{ id: "submit", name: "\u63D0\u51FA\u7528\u306E\u307F" }, { id: "copy", name: "\u63A7\u3048\u306E\u307F" }, { id: "both", name: "\u63D0\u51FA\u7528\u3068\u63A7\u3048" }])}
+ ${select3("\u5F62\u5F0F", "orderPrintFormat", [{ id: "pdf", name: "PDF" }, { id: "excel", name: "Excel\uFF08\u7DE8\u96C6\u53EF\uFF09" }], initialFormat)}
+ <p data-order-print-status role="status"></p><div class="actions"><button type="button" data-order-export>\u51FA\u529B</button><button type="button" data-order-close>\u9589\u3058\u308B</button></div>`;
+  document.body.append(dialog2);
+  const eventControl = dialog2.querySelector("#orderPrintEvent");
+  const teamArea = dialog2.querySelector("[data-order-teams]"), fixtureArea = dialog2.querySelector("[data-order-fixtures]");
+  const items = () => [...fixtureArea.querySelectorAll("[data-order-fixture]")];
+  const print = dialog2.querySelector("[data-order-export]");
+  const status2 = dialog2.querySelector("[data-order-print-status]");
+  function renderFixtures(initial = false) {
+    const team = teamArea.querySelector("select").value;
+    const fixtures = teamOrderFixtures(tour, eventControl.value, team);
+    fixtureArea.innerHTML = '<fieldset><legend>\u51FA\u529B\u3059\u308B\u8A66\u5408</legend><button type="button" data-order-all>\u3059\u3079\u3066\u9078\u629E</button><button type="button" data-order-none>\u3059\u3079\u3066\u89E3\u9664</button><ul class="order-print-fixtures">' + fixtures.map((m) => {
+      const other = entryOf(tour, m.left === team ? m.right : m.left);
+      return `<li><label><input type="checkbox" data-order-fixture value="${esc(m.id)}" ${!initial || !match || m.id === match.id ? "checked" : ""}> ${esc(label3(m, tour))}\u3000${other ? esc(other.name) : "\u5BFE\u6226\u76F8\u624B\u672A\u78BA\u5B9A"}</label></li>`;
+    }).join("") + "</ul></fieldset>";
+    for (const key5 of ["all", "none"]) fixtureArea.querySelector("[data-order-" + key5 + "]").addEventListener("click", () => {
+      for (const item of items()) item.checked = key5 === "all";
+    });
+  }
+  function renderTeams(initial = false) {
+    const event = eventOf(tour, eventControl.value);
+    const assigned = new Set(tour.matches.filter((m) => m.eventId === event.id && m.status !== "bye").flatMap((m) => [m.left, m.right]));
+    teamArea.innerHTML = select3("\u81EA\u30C1\u30FC\u30E0", "orderPrintTeam", event.entries.filter((team) => assigned.has(team.id)), initial ? match?.left || match?.right : void 0);
+    teamArea.querySelector("select").addEventListener("change", () => renderFixtures());
+    renderFixtures(initial);
+  }
+  eventControl.addEventListener("change", () => renderTeams());
+  dialog2.querySelector("[data-order-close]").addEventListener("click", () => dialog2.close());
+  dialog2.addEventListener("close", () => dialog2.remove(), { once: true });
+  print.addEventListener("click", async () => {
+    print.disabled = true;
+    try {
+      ensure(t?.id === tour.id && t.revision === tour.revision, "\u5927\u4F1A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u51FA\u529B\u753B\u9762\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+      const team = teamArea.querySelector("select").value;
+      const use = dialog2.querySelector("#orderPrintUse").value;
+      const pages = orderSheetPages(tour, eventControl.value, team, items().filter((item) => item.checked).map((item) => item.value), use);
+      const name6 = "\u30AA\u30FC\u30C0\u30FC\u7528\u7D19-" + (entryOf(tour, team)?.name ?? "").replace(/[\\/:*?"<>|]/g, "_");
+      if (dialog2.querySelector("#orderPrintFormat").value === "excel") {
+        download(new Blob([new Uint8Array(await orderSheetWorkbook(pages))], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name6 + ".xlsx");
+        status2.textContent = pages.length + "\u30DA\u30FC\u30B8\u5206\u306EExcel\u3092\u51FA\u529B\u3057\u307E\u3057\u305F\u3002";
+      } else {
+        const bytes = await orderSheetPdf(pages, await loadPdfFont());
+        dialog2.close();
+        offerPdf(bytes, name6 + ".pdf");
+      }
+    } catch (error2) {
+      status2.textContent = String(error2);
+    } finally {
+      print.disabled = false;
+    }
+  });
+  renderTeams(true);
+  showHelpableDialog(dialog2);
+}
 function teamOrderPanel(m) {
   const tour = t, event = eventOf(tour, m.eventId), players = playerDirectory(tour);
-  const sizes = event.team?.orderSizes || m.rubbers?.map((r) => r.left.length) || [1, 1, 1];
-  const locked = m.status !== "waiting" || !!m.rubbers?.some((r) => r.games.length);
+  const sizes = orderSizes(tour, m), columns = orderColumns(sizes);
+  const locked = teamOrderLocked(m);
   const series = sizes.map((size, i) => {
     const type = size === 2 ? "D" : "S", number = sizes.slice(0, i + 1).filter((n2) => n2 === size).length;
     return `<fieldset class="order-rubber"><legend>${i + 1}\u672C\u76EE ${type}${number} \xB7 ${size === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"}</legend>
    <div class="order-teams">${["left", "right"].map((side, sideIndex) => {
-      const team = entryOf(tour, m[side]), roster = (team?.players ?? []).filter((id) => !id.startsWith("TEAM-PENDING-"));
+      const team = entryOf(tour, m[side]), roster = orderRoster(tour, m, side);
       const selected2 = m.rubbers?.[i]?.[side] ?? [];
       return `<div><strong>${esc(team?.name || "\u672A\u78BA\u5B9A")}</strong>${Array.from({ length: size }, (_2, j) => `<label>${j + 1}\u4EBA\u76EE<select id="order-${i}-${sideIndex}-${j}" class="order-select" data-row="${i}" data-side="${sideIndex}" data-position="${j}" ${locked ? "disabled data-fixed-disabled" : ""}>${options([{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...roster.map((id) => ({ id, name: playerText(players, id, roster) }))], selected2[j])}</select></label>`).join("")}</div>`;
     }).join("")}</div></fieldset>`;
   }).join("");
-  return section("\u56E3\u4F53\u6226\u30AA\u30FC\u30C0\u30FC \xB7 " + label3(m, tour), (locked ? "<p>\u9032\u884C\u4E2D\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u305F\u3081\u30AA\u30FC\u30C0\u30FC\u306F\u56FA\u5B9A\u3055\u308C\u3066\u3044\u307E\u3059\u3002</p>" : `<p>\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u306F\u6700\u5927${event.team?.maxAppearances ?? 9}\u672C\u3002\u5927\u4F1A\u306E\u51FA\u5834\u8CC7\u683C\u3068\u5404\u5BFE\u6226\u306E\u767B\u9332\u4EBA\u6570\u3092\u78BA\u8A8D\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002</p>`) + series + (!locked ? '<div class="actions">' + button4("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u6D41\u7528", "teamOrderReuse") + button4(m.rubbers ? "\u30AA\u30FC\u30C0\u30FC\u306E\u5909\u66F4\u3092\u4FDD\u5B58" : "\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58", "teamOrder") + (m.rubbers ? button4("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u6D88", "teamOrderRemove") : "") + "</div>" : "") + '<div class="actions">' + button4("\u9032\u884C\u753B\u9762\u3078\u623B\u308B", "back") + button4("\u56E3\u4F53\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel") + "</div>");
+  const matrix = ["left", "right"].map((side, sideIndex) => {
+    const team = entryOf(tour, m[side]), roster = orderRoster(tour, m, side);
+    return `<fieldset class="order-matrix"><legend>${esc(team?.name || "\u5BFE\u6226\u8005\u672A\u78BA\u5B9A")}</legend>${table9(["\u9078\u624B\u540D", ...columns.map((c) => c.label.replace("\u30B7\u30F3\u30B0\u30EB\u30B9", "\u5358").replace("\u30C0\u30D6\u30EB\u30B9", "\u8907").replace("\u7B2C", "")), "\u672C\u6570"], roster.map((id, index) => [
+      esc(playerText(players, id, roster)),
+      ...columns.map((column, row) => `<input type="checkbox" id="ordercheck-${sideIndex}-${row}-${index}" data-order-check data-side="${sideIndex}" data-row="${row}" value="${esc(id)}" aria-label="${esc(playerText(players, id, roster) + " " + column.label)}" ${m.rubbers?.[row]?.[side].includes(id) ? "checked" : ""} ${locked ? "disabled" : ""}>`),
+      `<output data-order-count="${esc(id)}">0</output>`
+    ]))}<div data-order-feedback="${sideIndex}" aria-live="polite"></div>${!locked ? button4("\u3053\u306E\u30C1\u30FC\u30E0\u306E\u5165\u529B\u3092\u6D88\u53BB", "teamOrderClear", `data-side="${sideIndex}"`) : ""}</fieldset>`;
+  }).join("");
+  const print = button4("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19PDF", "teamOrderPdf") + button4("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19Excel", "teamOrderExcel");
+  const history = [...m.orderHistory ?? []].reverse();
+  const historyOrder = (items) => items.length ? items.map((order, i) => `<li>${i + 1}\u672C\u76EE\u3000${esc(order.left.map((id) => playerText(players, id)).join("\u30FB"))} \u5BFE ${esc(order.right.map((id) => playerText(players, id)).join("\u30FB"))}</li>`).join("") : "<li>\u672A\u767B\u9332</li>";
+  const historyHtml = history.map((change) => `<details><summary>${esc(new Date(change.at).toLocaleString("ja-JP"))} ${{ saved: "\u767B\u9332", changed: "\u5909\u66F4", removed: "\u53D6\u6D88" }[change.action]}</summary>
+  <p>\u5909\u66F4\u524D</p><ul>${historyOrder(change.before)}</ul><p>\u5909\u66F4\u5F8C</p><ul>${historyOrder(change.after)}</ul></details>`).join("");
+  return section("\u56E3\u4F53\u6226\u30AA\u30FC\u30C0\u30FC \xB7 " + label3(m, tour), (locked ? "<p>\u5BFE\u6226\u8005\u672A\u78BA\u5B9A\u3001\u9032\u884C\u4E2D\u3001\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u305F\u3081\u30AA\u30FC\u30C0\u30FC\u3092\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093\u3002</p>" : `<p>\u9078\u624B\u306E\u6B04\u306B\u30C1\u30A7\u30C3\u30AF\u3092\u5165\u308C\u3066\u304F\u3060\u3055\u3044\u3002\u540C\u4E00\u9078\u624B\u306F\u6700\u5927${event.team?.maxAppearances ?? 9}\u672C\u3067\u3059\u3002\u5FC5\u8981\u4EBA\u6570\u3068\u5BFE\u6226\u5185\u5BB9\u306F\u30C1\u30FC\u30E0\u5225\u306B\u8868\u793A\u3057\u307E\u3059\u3002</p>`) + matrix + "<details><summary>\u5F93\u6765\u306E\u9078\u629E\u5F0F\u3067\u5165\u529B</summary>" + series + "</details>" + (!locked ? '<div class="actions">' + button4("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u6D41\u7528", "teamOrderReuse") + button4(m.rubbers ? "\u30AA\u30FC\u30C0\u30FC\u306E\u5909\u66F4\u3092\u4FDD\u5B58" : "\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58", "teamOrder") + (m.rubbers ? button4("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u6D88", "teamOrderRemove") : "") + "</div>" : "") + (history.length ? "<details><summary>\u30AA\u30FC\u30C0\u30FC\u5909\u66F4\u5C65\u6B74</summary>" + historyHtml + "</details>" : "") + '<div class="actions">' + print + button4("\u9032\u884C\u753B\u9762\u3078\u623B\u308B", "back") + button4("\u56E3\u4F53\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel") + "</div>");
+}
+var orderChecks = () => [...document.querySelectorAll("[data-order-check]")];
+var orderSelects = () => [...document.querySelectorAll(".order-select")];
+function orderSelections(side, row) {
+  return orderChecks().filter((input4) => Number(input4.dataset.side) === side && Number(input4.dataset.row) === row && input4.checked).map((input4) => input4.value);
+}
+function syncOrderSelections(from, side, row) {
+  const cells = orderChecks(), controls = orderSelects();
+  const applies = (field) => (side === void 0 || Number(field.dataset.side) === side) && (row === void 0 || Number(field.dataset.row) === row);
+  if (from === "select") {
+    for (const cell of cells.filter(applies)) cell.checked = controls.some((field) => field.dataset.side === cell.dataset.side && field.dataset.row === cell.dataset.row && field.value === cell.value);
+  } else {
+    const columns = new Set(controls.filter(applies).map((field) => field.dataset.side + "-" + field.dataset.row));
+    for (const column of columns) {
+      const [sideIndex, rowIndex] = column.split("-").map(Number), fields = controls.filter((field) => field.dataset.side + "-" + field.dataset.row === column);
+      const chosen = orderSelections(sideIndex, rowIndex);
+      const ordered2 = [.../* @__PURE__ */ new Set([...fields.map((field) => field.value).filter((id) => chosen.includes(id)), ...chosen])];
+      fields.forEach((field, i) => {
+        field.value = ordered2[i] ?? "";
+      });
+    }
+  }
+  refreshOrderPreview();
+}
+function refreshOrderPreview() {
+  if (page !== "score" || !t) return;
+  const match = t.matches.find((m) => m.id === mid);
+  if (!match || eventOf(t, match.eventId).type !== "team") return;
+  const players = playerDirectory(t), columns = orderColumns(orderSizes(t, match));
+  for (const [sideIndex, side] of ["left", "right"].entries()) {
+    const output = document.querySelector('[data-order-feedback="' + sideIndex + '"]');
+    if (!output) continue;
+    const roster = orderRoster(t, match, side), members = columns.map((_2, index) => orderSelections(sideIndex, index));
+    const display = (id) => playerText(players, id, roster);
+    const status2 = orderIssues(t, match, side, members);
+    for (const count2 of output.closest("fieldset").querySelectorAll("[data-order-count]")) {
+      const id = count2.dataset.orderCount;
+      count2.value = String(members.filter((group) => group.includes(id)).length);
+    }
+    const messages = [...status2.issues, ...status2.over.map((id) => display(id) + "\uFF1A\u51FA\u5834\u4E0A\u9650 " + status2.limit + "\u672C\u3092\u8D85\u3048\u3066\u3044\u307E\u3059")];
+    output.innerHTML = "<ul>" + columns.map((c, i) => `<li>${c.label} ${members[i].length}/${c.size}\u540D\u3000${esc(members[i].map(display).join("\u30FB") || "\u2014")}</li>`).join("") + "</ul><p>\u672A\u51FA\u5834\u3000" + esc(status2.unused.map(display).join("\u30FB") || "\u306A\u3057") + "</p>" + (messages.length ? '<p role="status">' + messages.map(esc).join("<br>") + "</p>" : "");
+  }
 }
 function renderScore(m, rubber = -1) {
   const e = eventOf(t, m.eventId), r = e.rule, games2 = rubber >= 0 ? m.rubbers[rubber].games : m.retirementGames ?? m.games;
@@ -114608,6 +115206,14 @@ function renderScore(m, rubber = -1) {
   const people = playerDirectory(t);
   const sideLabel = (side) => name5(m[side]) + (rubber < 0 ? "" : "<br>" + m.rubbers[rubber][side].map((id) => esc(playerText(people, id, entryOf(t, m[side])?.players))).join("<br>"));
   return `<div class="match"><strong>${sideLabel("left")}</strong><span>\u5BFE</span><strong>${sideLabel("right")}</strong></div><label>\u52DD\u8005\u5074\uFF08\u5148\u306B\u9078\u629E\u53EF\u30FB\u5F97\u70B9\u3068\u306E\u4E00\u81F4\u3092\u78BA\u8A8D\uFF09<select id="winnerChoice"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left">\u5DE6\u306E\u52DD\u3061</option><option value="right">\u53F3\u306E\u52DD\u3061</option></select></label><p>\u8A66\u5408 ${esc(label3(m, t))} \xB7 ${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6</p>${panels}<p id="${rubber >= 0 ? "rubber" + rubber + "Preview" : "scorePreview"}" aria-live="polite"></p><div class="actions">${button4("\u5F97\u70B9\u3092\u4FDD\u5B58", rubber >= 0 ? "rubberScore" : "saveScore", rubber >= 0 ? `data-index="${rubber}"` : "")}${rubber >= 0 ? button4("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : ""}${button4("\u623B\u308B", "back")}</div>${rubber < 0 ? `<div class="actions">${button4("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button4("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button4("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button4("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div><label>\u8A02\u6B63\u7406\u7531\uFF08\u65E2\u5B58\u7D50\u679C\u306E\u5909\u66F4\u6642\u306B\u5FC5\u9808\uFF09<input id="reason"></label>` : ""}`;
+}
+function representativePanel(t2, match) {
+  const event = eventOf(t2, match.eventId), rule2 = event.rule, rubbers = match.rubbers ?? [];
+  const tied = rubbers.length > 0 && rubbers.every((r) => r.winner) && rubbers.filter((r) => r.winner === "left").length === rubbers.filter((r) => r.winner === "right").length;
+  if (!tied) return "";
+  const games2 = match.decision?.games;
+  const fields = Array.from({ length: 2 * rule2.wins - 1 }, (_2, i) => `<fieldset><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0</legend><div class="row">${input3("\u5DE6\u5074\u306E\u5F97\u70B9", "repLeft" + i, games2?.[i]?.[0] ?? "", "number")}${input3("\u53F3\u5074\u306E\u5F97\u70B9", "repRight" + i, games2?.[i]?.[1] ?? "", "number")}</div></fieldset>`).join("");
+  return section("\u4EE3\u8868\u6226\u306E\u5F97\u70B9", `<p>${games2 ? "\u6C7A\u7740\u6E08\u307F\u3000" + esc(match.decision?.reason) : "\u56E3\u4F53\u5185\u8A33\u304C\u540C\u70B9\u3067\u3059\u3002\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u304B\u3089\u56E3\u4F53\u6226\u306E\u52DD\u8005\u3092\u78BA\u5B9A\u3057\u307E\u3059\u3002"}</p><p>${esc(competitionSummary(event))}</p>` + fields + input3("\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u7740\u6839\u62E0", "repReason", match.decision?.reason) + button4("\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3068\u52DD\u8005\u3092\u4FDD\u5B58", "teamRepresentative"));
 }
 function rangeGuide(t2) {
   return `<details><summary>\u7A2E\u76EE\u30FB\u7BC4\u56F2\u306E\u6307\u5B9A\u4F8B</summary><p>1\u884C\u5185\u306E\u8907\u6570\u6761\u4EF6\u306F ; \u3067\u533A\u5207\u308A\u307E\u3059\u3002* \u306F\u5168\u7A2E\u76EE\u3067\u3059\u3002\u5165\u529B\u4F8B BS:best:8; GS:round:2\u3002\u6E96\u3005\u6C7A\u52DD\u304B\u3089\u306F BS:after-best:8 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3002\u6C7A\u52DD\u306E\u4E88\u5B9A\u7BC4\u56F2\u306F *:finals\u3001\u6B8B\u308A\u3059\u3079\u3066\u306F *:all\u3002\u8A66\u5408\u306E\u6307\u5B9A\u306F BS:through-match:BS-41\u3001\u307E\u305F\u306F BS:matches:BS-1,BS-3\u3002</p>
@@ -114651,11 +115257,12 @@ function registrationPanel(t2) {
  ${select3("\u767B\u9332\u3059\u308B\u6240\u5C5E", "regTeam", teams, selected2?.teamId ?? team)}
  ${edit ? button4("Excel\u518D\u63D0\u51FA\u7528\u306E\u53C2\u52A0\u8005\u756A\u53F7\u3092\u30B3\u30D4\u30FC", "regCopyIdentifier", `data-id="${esc(edit)}"`) : ""}
  ${input3("\u6C0F\u540D", "regName", selected2?.name ?? "")}${input3("\u3075\u308A\u304C\u306A", "regKana", selected2?.kana ?? "")}
+ ${input3("\u76E3\u7763\u540D\uFF08\u4EFB\u610F\uFF09", "regManager", selected2?.defaultStaff?.manager ?? "")}${input3("\u30B3\u30FC\u30C1\u540D\uFF08\u4EFB\u610F\uFF09", "regCoach", selected2?.defaultStaff?.coach ?? "")}
  ${input3("\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\uFF08\u7A7A\u6B04\u306F\u672B\u5C3E\uFF09", "regRank", selected2?.teamRank ?? "", "number")}
  <details><summary>\u4EFB\u610F\u306E\u53C2\u52A0\u8CC7\u683C\u60C5\u5831</summary>${input3("\u6027\u5225", "regGender", selected2?.gender ?? "")}${input3("\u5E74\u9F62", "regAge", selected2?.age ?? "", "number")}${input3("\u5B66\u5E74", "regGrade", selected2?.grade ?? "")}</details>
  ${teams.length ? `<details data-reg-panel="bulk" ${expandedRegistration.has("bulk") ? "open" : ""}><summary>\u30C1\u30FC\u30E0\u5185\u9078\u624B\u306E\u4E00\u62EC\u767B\u9332</summary>
  ${select3("\u4E00\u62EC\u767B\u9332\u3059\u308B\u6240\u5C5E", "bulkTeam", teams, team)}<label for="bulkMembers">1\u884C1\u4EBA\u3002\u6C0F\u540D\u306E\u307F\u3001\u307E\u305F\u306F\u6C0F\u540D\u30FB\u3075\u308A\u304C\u306A\u3092\u30BF\u30D6\uFF0F\u30AB\u30F3\u30DE\u3067\u533A\u5207\u3063\u3066\u8CBC\u308A\u4ED8\u3051</label><textarea id="bulkMembers" rows="5"></textarea>${button4("\u767B\u9332\u524D\u30D7\u30EC\u30D3\u30E5\u30FC", "bulkPreview")}</details>` : ""}
- ${button4(edit ? "\u53C2\u52A0\u8005\u3092\u66F4\u65B0" : "\u53C2\u52A0\u8005\u3092\u8FFD\u52A0", "regPersonSave")}${edit ? button4("\u65B0\u898F\u767B\u9332\u306B\u623B\u308B", "regEdit") : ""}
+ ${button4(edit ? "\u53C2\u52A0\u8005\u3092\u66F4\u65B0" : "\u53C2\u52A0\u8005\u3092\u8FFD\u52A0", "regPersonSave")}${edit ? button4("\u6C0F\u540D\u30FB\u30D5\u30EA\u30AC\u30CA\u3060\u3051\u8A02\u6B63", "regCorrectName") : ""}${edit ? button4("\u65B0\u898F\u767B\u9332\u306B\u623B\u308B", "regEdit") : ""}
  <p>\u30A8\u30F3\u30C8\u30EA\u30FC\u306F\u7A2E\u76EE\u3054\u3068\u306B\u5207\u308A\u66FF\u3048\u307E\u3059\u3002\u30C0\u30D6\u30EB\u30B9\u306F\u540C\u3058\u756A\u53F7\u306E2\u540D\u30671\u7D44\u3067\u3059\u3002\u7D44\u5408\u305B\u78BA\u5B9A\u5F8C\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002</p>
  ${table9(["\u6C0F\u540D\u30FB\u3075\u308A\u304C\u306A", "\u6240\u5C5E\u30FB\u9806\u4F4D", ...evs.map((e) => e.code ?? e.name)], people.map((p) => [
     button4(p.name + (p.kana ? "\uFF08" + p.kana + "\uFF09" : ""), "regEdit", `data-id="${esc(p.id)}"`),
@@ -114689,11 +115296,11 @@ function registrationPanel(t2) {
 }
 async function render() {
   const token = ++epoch;
-  $2("nav").innerHTML = [["home", "\u5927\u4F1A\u4E00\u89A7"], ["manage", "\u767B\u9332\u30FB\u8A2D\u5B9A"], ["draw", "\u7D44\u5408\u305B"], ["matches", "\u5F97\u70B9\u30FB\u9032\u884C"], ["results", "\u9806\u4F4D\u30FB\u5E33\u7968"], ["practice", "\u7DF4\u7FD2"], ["tools", "\u904B\u55B6\u8A2D\u5B9A"], ["backup", "\u4FDD\u5B58\u30FB\u5FA9\u65E7"], ["help", "\u4F7F\u3044\u65B9"]].map(([p, n2]) => button4(n2, "nav", `data-page="${p}" class="${page === p ? "selected" : ""}" ${busy || saving ? "disabled" : ""}`)).join("");
+  $2("nav").innerHTML = [["home", "\u5927\u4F1A\u4E00\u89A7"], ["manage", "\u767B\u9332\u30FB\u8A2D\u5B9A"], ["draw", "\u7D44\u5408\u305B"], ["matches", "\u5F97\u70B9\u30FB\u9032\u884C"], ["results", "\u9806\u4F4D\u30FB\u5E33\u7968"], ["practice", "\u7DF4\u7FD2"], ["tools", "\u904B\u55B6\u8A2D\u5B9A"], ["backup", "\u4FDD\u5B58\u30FB\u5FA9\u65E7"], ["help", "\u4F7F\u3044\u65B9"]].map(([p, n2]) => button4(n2, "nav", `data-page="${p}" class="${page === p || p === "manage" && page === "eventRegistration" ? "selected" : ""}" ${busy || saving ? "disabled" : ""}`)).join("");
   if (page === "home") {
-    const list = await db.list();
+    const list2 = await db.list();
     if (token !== epoch) return;
-    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", `<p class="muted">\u5404\u7AEF\u672B\u304C\u72EC\u7ACB\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u5927\u4F1A\u958B\u59CB\u524D\u3068\u7D42\u4E86\u5F8C\u306B\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>${table9(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list.map((x) => [esc(x.name), esc(x.date), x.revision, button4("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled" : ""}`)]))}`) + section("\u30C1\u30FC\u30E0\u3068\u7DF4\u7FD2", button4("\u30C1\u30FC\u30E0\u7BA1\u7406", "nav", 'data-page="community"') + button4("\u7DF4\u7FD2\u3092\u958B\u304F", "nav", 'data-page="practice-home"')) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input3("\u5927\u4F1A\u540D", "newName") + button4("\u65B0\u898F\u4F5C\u6210", "create")) + section("\u5FA9\u65E7\u30FB\u8A3A\u65AD", button4("\u5168\u5927\u4F1A\u306E\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u8868\u793A", "recovery") + button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")) + section("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u304B\u3089\u53D6\u8FBC", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}`);
+    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", `<p class="muted">\u5404\u7AEF\u672B\u304C\u72EC\u7ACB\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u5927\u4F1A\u958B\u59CB\u524D\u3068\u7D42\u4E86\u5F8C\u306B\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>${table9(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list2.map((x) => [esc(x.name), esc(x.date), x.revision, button4("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled" : ""}`)]))}`) + section("\u30C1\u30FC\u30E0\u3068\u7DF4\u7FD2", button4("\u30C1\u30FC\u30E0\u7BA1\u7406", "nav", 'data-page="community"') + button4("\u7DF4\u7FD2\u3092\u958B\u304F", "nav", 'data-page="practice-home"')) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input3("\u5927\u4F1A\u540D", "newName") + button4("\u65B0\u898F\u4F5C\u6210", "create")) + section("\u5FA9\u65E7\u30FB\u8A3A\u65AD", button4("\u5168\u5927\u4F1A\u306E\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u8868\u793A", "recovery") + button4("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")) + section("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u304B\u3089\u53D6\u8FBC", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream">${button4("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}`);
     return;
   }
   if (page === "recovery") {
@@ -114733,23 +115340,32 @@ async function render() {
     if (token !== epoch) return;
   }
   if (page === "manage") {
-    html = section("\u5927\u4F1A\u8A2D\u5B9A", input3("\u5927\u4F1A\u540D", "tname", t.name) + input3("\u958B\u50AC\u65E5", "tdate", t.date, "date") + input3("\u4F1A\u5834", "venue", t.venue) + input3("\u4E3B\u50AC\u8005", "organizer", t.organizer || "") + input3("\u7D42\u4E86\u65E5", "endDate", t.endDate || "", "date") + input3("\u5927\u4F1A\u533A\u5206", "category", t.category || "") + input3("\u5927\u4F1A\u72B6\u614B", "tourState", t.state || "\u6E96\u5099\u4E2D") + input3("\u30B3\u30FC\u30C8\u6570\uFF081\u301C64\uFF09", "courts", t.courts, "number") + `<div class="actions">${button4("\u8A2D\u5B9A\u3092\u4FDD\u5B58", "settings")}${button4("\u5927\u4F1A\u3092\u8907\u88FD", "duplicate")}${button4("\u5927\u4F1A\u3092\u524A\u9664", "delete")}</div>`) + section("\u7A2E\u76EE\u8FFD\u52A0", input3("\u7A2E\u76EE\u540D", "ename") + input3("\u7A2E\u76EE\u8A18\u53F7\uFF08BS\u30FBGS\u306A\u3069\uFF09", "newEventCode", "") + select3("\u7AF6\u6280\u5F62\u5F0F", "etype", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }]) + `<div class="row">${input3("\u57FA\u672C\u70B9", "base", 21, "number")}${input3("\u4E0A\u9650", "cap", 30, "number")}${input3("\u5FC5\u8981\u52DD\u6570", "wins", 2, "number")}</div>` + select3("\u30C7\u30E5\u30FC\u30B9", "deuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }]) + button4("\u7A2E\u76EE\u3092\u8FFD\u52A0", "eventAdd"));
+    html = section("\u5927\u4F1A\u8A2D\u5B9A", input3("\u5927\u4F1A\u540D", "tname", t.name) + input3("\u958B\u50AC\u65E5", "tdate", t.date, "date") + input3("\u4F1A\u5834", "venue", t.venue) + input3("\u4E3B\u50AC\u8005", "organizer", t.organizer || "") + input3("\u7D42\u4E86\u65E5", "endDate", t.endDate || "", "date") + input3("\u5927\u4F1A\u533A\u5206", "category", t.category || "") + input3("\u5927\u4F1A\u72B6\u614B", "tourState", t.state || "\u6E96\u5099\u4E2D") + input3("\u30B3\u30FC\u30C8\u6570\uFF081\u301C64\uFF09", "courts", t.courts, "number") + `<div class="actions">${button4("\u8A2D\u5B9A\u3092\u4FDD\u5B58", "settings")}${button4("\u5927\u4F1A\u3092\u8907\u88FD", "duplicate")}${button4("\u5927\u4F1A\u3092\u524A\u9664", "delete")}</div>`) + section("\u7A2E\u76EE\u8FFD\u52A0", eventCreation());
+  }
+  if (page === "manage" || page === "eventRegistration") {
+    const event = currentEvent();
+    if (page === "eventRegistration" && event) html = section(
+      event.type === "team" ? "\u56E3\u4F53\u6226\u306E\u9078\u624B\u767B\u9332" : "\u500B\u4EBA\u6226\u306E\u9078\u624B\u767B\u9332",
+      `<p>${esc(event.name)}\u3000${esc(competitionSummary(event))}</p>` + button4("\u5927\u4F1A\u8A2D\u5B9A\u3078\u623B\u308B", "nav", 'data-page="manage"') + button4("\u7D44\u5408\u305B\u3078", "nav", 'data-page="draw"')
+    );
+    if (event && !t.stages.some((s2) => s2.eventId === event.id)) html += registrationGrid();
     html += registrationPanel(t);
     if (t.events.length) {
       const e = currentEvent();
-      if (e.type === "team") html += section("\u56E3\u4F53\u3092\u500B\u5225\u767B\u9332", `<p class="muted">\u56E3\u4F53\u540D\u3060\u3051\u3092\u5148\u306B\u767B\u9332\u3057\u3001\u4E0B\u306E\u4E00\u89A7\u306E\u300C\u7DE8\u96C6\u300D\u304B\u3089\u9078\u624BID\u3092\u767B\u9332\u3067\u304D\u307E\u3059\u3002\u7D44\u5408\u305B\u4F5C\u6210\u524D\u306B\u5168\u54E1\u306E\u767B\u9332\u3092\u5B8C\u4E86\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>${input3("\u56E3\u4F53\u540D", "newTeamName")}${input3("\u6240\u5C5E", "newTeamClub")}${button4("\u56E3\u4F53\u540D\u3092\u767B\u9332", "teamAdd")}`);
-      html += section("\u53C2\u52A0\u8005\u767B\u9332", eventPicker() + input3("\u7A2E\u76EE\u540D\u306E\u7DE8\u96C6", "editEventName", e.name) + input3("\u7A2E\u76EE\u8A18\u53F7", "editEventCode", e.code || "") + button4("\u7A2E\u76EE\u540D\u30FB\u8A18\u53F7\u3092\u4FDD\u5B58", "eventEdit") + button4("\u9078\u629E\u4E2D\u306E\u7A2E\u76EE\u3092\u524A\u9664", "eventDelete") + `<p class="muted">1\u884C1\u7D44\uFF1A\u8868\u793A\u540D,\u6240\u5C5E,\u9078\u624BID\uFF08\u30C0\u30D6\u30EB\u30B9\u30FB\u56E3\u4F53\u306F / \u533A\u5207\u308A\uFF09,\u30B7\u30FC\u30C9\u9806\u4F4D,\u6240\u5C5E\u5185\u30E9\u30F3\u30AF\uFF08\u4EFB\u610F\uFF09\u3002\u9078\u624BID\u306F\u7A2E\u76EE\u3092\u307E\u305F\u3044\u3067\u5171\u901A\u306E\u5024\u3092\u4F7F\u7528\u3059\u308B\u3068\u8A66\u5408\u91CD\u8907\u3092\u9632\u6B62\u3067\u304D\u307E\u3059\u3002\u7701\u7565\u6642\u306F\u8868\u793A\u540D\u3092ID\u306B\u4F7F\u7528\u3057\u307E\u3059\u3002</p><textarea id="entries" placeholder="\u7530\u4E2D,A\u4E2D\u5B66\u6821,\u7530\u4E2D,0,1&#10;\u4F50\u85E4,A\u4E2D\u5B66\u6821,\u4F50\u85E4,0,2"></textarea><div class="actions">${button4("\u53C2\u52A0\u8005\u3092\u4E00\u62EC\u767B\u9332", "entriesAdd")}</div><label>CSV\u30FBExcel\uFF084\u301C5\u5217\u306F\u76F4\u63A5\u8868\u793A\u3001\u591A\u5217\u30FB\u8907\u6570\u30B7\u30FC\u30C8\u306F\u5217\u5BFE\u5FDC\u753B\u9762\u3078\uFF09<input type="file" id="rosterFile" accept=".csv,.xlsx,.xls"></label>${button4("\u8AAD\u8FBC\u5185\u5BB9\u3092\u5165\u529B\u6B04\u3078\u8868\u793A", "rosterPreview")}` + table9(["\u540D\u524D", "\u6240\u5C5E", "\u30E9\u30F3\u30AF", "\u69CB\u6210", "\u30B7\u30FC\u30C9", "\u7DE8\u96C6"], e.entries.map((p) => [esc(p.name), esc(p.club), p.rank || "\u2014", esc(p.players.map((id) => playerText(playerDirectory(t), id, p.players)).join("\uFF0F")), p.seed, button4("\u7DE8\u96C6", "entryEdit", `data-id="${p.id}"`) + button4("\u30EC\u30D9\u30EB", "entryLevel", `data-id="${p.id}"`) + button4("\u524A\u9664", "entryDelete", `data-id="${p.id}"`)])));
+      if (e.type === "team") html += section("\u56E3\u4F53\u3092\u500B\u5225\u767B\u9332", `<p class="muted">\u56E3\u4F53\u540D\u3060\u3051\u3092\u5148\u306B\u767B\u9332\u3057\u3001\u4E0B\u306E\u4E00\u89A7\u306E\u300C\u69CB\u6210\u3092\u7DE8\u96C6\u300D\u304B\u3089\u9078\u624BID\u3092\u767B\u9332\u3067\u304D\u307E\u3059\u3002\u7D44\u5408\u305B\u4F5C\u6210\u524D\u306B\u5168\u54E1\u306E\u767B\u9332\u3092\u5B8C\u4E86\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>${input3("\u56E3\u4F53\u540D", "newTeamName")}${input3("\u6240\u5C5E", "newTeamClub")}${button4("\u56E3\u4F53\u540D\u3092\u767B\u9332", "teamAdd")}`);
+      html += section("\u53C2\u52A0\u8005\u767B\u9332", eventPicker() + input3("\u7A2E\u76EE\u540D\u306E\u7DE8\u96C6", "editEventName", e.name) + input3("\u7A2E\u76EE\u8A18\u53F7", "editEventCode", e.code || "") + button4("\u7A2E\u76EE\u540D\u30FB\u8A18\u53F7\u3092\u4FDD\u5B58", "eventEdit") + button4("\u9078\u629E\u4E2D\u306E\u7A2E\u76EE\u3092\u524A\u9664", "eventDelete") + `<p class="muted">1\u884C1\u7D44\uFF1A\u8868\u793A\u540D,\u6240\u5C5E,\u9078\u624BID\uFF08\u30C0\u30D6\u30EB\u30B9\u30FB\u56E3\u4F53\u306F / \u533A\u5207\u308A\uFF09,\u30B7\u30FC\u30C9\u9806\u4F4D,\u6240\u5C5E\u5185\u30E9\u30F3\u30AF\uFF08\u4EFB\u610F\uFF09\u3002\u9078\u624BID\u306F\u7A2E\u76EE\u3092\u307E\u305F\u3044\u3067\u5171\u901A\u306E\u5024\u3092\u4F7F\u7528\u3059\u308B\u3068\u8A66\u5408\u91CD\u8907\u3092\u9632\u6B62\u3067\u304D\u307E\u3059\u3002\u7701\u7565\u6642\u306F\u8868\u793A\u540D\u3092ID\u306B\u4F7F\u7528\u3057\u307E\u3059\u3002</p><textarea id="entries" placeholder="\u7530\u4E2D,A\u4E2D\u5B66\u6821,\u7530\u4E2D,0,1&#10;\u4F50\u85E4,A\u4E2D\u5B66\u6821,\u4F50\u85E4,0,2"></textarea><div class="actions">${button4("\u53C2\u52A0\u8005\u3092\u4E00\u62EC\u767B\u9332", "entriesAdd")}</div><label>CSV\u30FBExcel\uFF084\u301C5\u5217\u306F\u76F4\u63A5\u8868\u793A\u3001\u591A\u5217\u30FB\u8907\u6570\u30B7\u30FC\u30C8\u306F\u5217\u5BFE\u5FDC\u753B\u9762\u3078\uFF09<input type="file" id="rosterFile" accept=".csv,.xlsx,.xls"></label>${button4("\u8AAD\u8FBC\u5185\u5BB9\u3092\u5165\u529B\u6B04\u3078\u8868\u793A", "rosterPreview")}` + table9(["\u540D\u524D", "\u6240\u5C5E", "\u30E9\u30F3\u30AF", "\u69CB\u6210", "\u30B7\u30FC\u30C9", "\u7DE8\u96C6"], e.entries.map((p) => [esc(p.name), esc(p.club), p.rank || "\u2014", esc(p.players.map((id) => playerText(playerDirectory(t), id, p.players)).join("\uFF0F")), p.seed, button4("\u8868\u793A\u30FB\u76E3\u7763\u30B3\u30FC\u30C1", "entryDisplay", `data-id="${p.id}"`) + (!t.stages.some((s2) => s2.eventId === e.id) ? button4("\u69CB\u6210\u3092\u7DE8\u96C6", "entryEdit", `data-id="${p.id}"`) : "") + button4("\u30EC\u30D9\u30EB", "entryLevel", `data-id="${p.id}"`) + button4("\u524A\u9664", "entryDelete", `data-id="${p.id}"`)])));
     }
   }
-  if (page === "manage") {
+  if (page === "manage" || page === "eventRegistration") {
     const rows = await db.rows("masters");
     if (token !== epoch) return;
     html += tournamentBridge(t, rows);
+    if (page === "eventRegistration") html += "<details><summary>\u7D9A\u3051\u3066\u5225\u306E\u7A2E\u76EE\u3092\u8FFD\u52A0</summary>" + eventCreation() + "</details>";
   }
   if (page === "draw") {
     const current = currentEvent();
     const seeded = current?.entries.filter((x) => x.seed).sort((a, b) => a.seed - b.seed) ?? [];
-    html = section("\u30B7\u30FC\u30C9\u8A2D\u5B9A\u306E\u78BA\u8A8D", current ? "<p>" + esc(current.name) + " \xB7 " + seeded.length + "\u4EF6" + (seeded.length ? "\uFF1A" + seeded.map((x) => esc(x.seed + " " + x.name)).join(" \uFF0F ") : "\uFF08\u672A\u8A2D\u5B9A\uFF09") + "</p>" + button4("\u3053\u306E\u7A2E\u76EE\u306E\u30B7\u30FC\u30C9\u8A2D\u5B9A\u3078", "seedShortcut") + (t.stages.some((s2) => s2.eventId === current.id) ? button4("\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3078", "seedArchiveHelp") : "<p>\u7D44\u5408\u305B\u751F\u6210\u5F8C\u306E\u30B7\u30FC\u30C9\u5909\u66F4\u306B\u306F\u4FDD\u7BA1\u30FB\u53D6\u6D88\u304C\u5FC5\u8981\u3067\u3059\u3002\u30B7\u30FC\u30C9\u306A\u3057\u306E\u4F5C\u6210\u3082\u53EF\u80FD\u3067\u3059\u3002</p>") : "<p>\u7A2E\u76EE\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>") + section("\u7A2E\u76EE\u30B3\u30FC\u30C9\u3067\u63A1\u756A", input3("\u90E8\u9580\u512A\u5148\u5EA6\uFF08\u7A7A\u6B04\u306F\u53C2\u52A0\u4EBA\u6570\u3001\u5927\u304D\u3044\u307B\u3069\u512A\u5148\uFF09", "eventPriority", currentEvent()?.schedulePriority ?? "", "number") + button4("\u512A\u5148\u5EA6\u3092\u4FDD\u5B58", "eventPriority") + input3("\u7A2E\u76EE\u30B3\u30FC\u30C9\uFF08\u4F8B BS\u3001WD3\uFF09", "eventCode", currentEvent()?.code || "") + button4("\u7A2E\u76EE\u8A18\u53F7\u3092\u9069\u7528", "assignLabels")) + section("\u7D44\u5408\u305B\u4F5C\u6210", eventPicker() + select3("\u65B9\u5F0F", "kind", [{ id: "league", name: "\u30EA\u30FC\u30B0\u30FB\u7DCF\u5F53\u305F\u308A" }, { id: "bracket", name: "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8" }, { id: "exchange", name: "\u4EA4\u6D41\u6226\u30FB\u7DF4\u7FD2\u8A66\u5408" }]) + input3("\u7D44\u6570\uFF08\u30EA\u30FC\u30B0\u30FB\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\uFF09", "groupCount", 1, "number") + select3("\u632F\u308A\u5206\u3051", "mode", [{ id: "rank", name: "\u30E9\u30F3\u30AF\u512A\u5148\uFF08\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\uFF09" }, { id: "seed", name: "\u30B7\u30FC\u30C9\uFF0B\u30E9\u30F3\u30C0\u30E0" }, { id: "random", name: "\u30E9\u30F3\u30C0\u30E0" }, { id: "manual", name: "\u767B\u9332\u9806\uFF08\u624B\u52D5\uFF09" }]) + `<label><input id="excludeClub" type="checkbox"> \u540C\u30C1\u30FC\u30E0\u5BFE\u6C7A\u3092\u9664\u5916\uFF08\u500B\u4EBA\u30EA\u30FC\u30B0\uFF09</label><details><summary>\u4EA4\u6D41\u6226\u306E\u8A2D\u5B9A</summary>${select3("\u7D44\u5408\u305B", "exchangeMode", [{ id: "all", name: "\u5168\u5BFE\u6226\u6D88\u5316" }, { id: "balanced", name: "\u8A66\u5408\u6570\u5747\u7B49" }])}${input3("\u76EE\u6A19\u8A66\u5408\u6570", "exchangeTarget", 3, "number")}${input3("\u60F3\u5B9A\u8A66\u5408\u6642\u9593\uFF08\u5206\uFF09", "exchangeDuration", 20, "number")}${input3("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\uFF08\u4EFB\u610F\uFF09", "exchangeEnd", "", "time")}<label><input id="exchangeLevels" type="checkbox"> \u540C\u3058\u30EC\u30D9\u30EB\u540C\u58EB</label><label><input id="exchangeRanked" type="checkbox"> \u9806\u4F4D\u96C6\u8A08</label><p>\u4E8B\u524D\u306B\u767B\u9332\u30FB\u8A2D\u5B9A\u3067\u53C2\u52A0\u8005\u3054\u3068\u306B\u30EC\u30D9\u30EB\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30C0\u30D6\u30EB\u30B9\u306F\u767B\u9332\u30DA\u30A2\u5358\u4F4D\u3067\u7D44\u307F\u5408\u308F\u305B\u307E\u3059\u3002</p></details>` + button4("\u7A7A\u767D\u306E\u7D44\u5408\u305B\u8868\u3092\u958B\u304F", "draftStart") + button4("\u521D\u671F\u7D44\u5408\u305B\u3092\u4F5C\u6210", "draw") + (visualDraft && visualDraft.eventId === eid ? section("\u7A7A\u767D\u8868\u304B\u3089\u624B\u52D5\u914D\u7F6E\uFF08\u672A\u4FDD\u5B58\uFF09", `<p>\u67A0\u3092\u30BF\u30C3\u30D7\u3057\u3066\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5168\u54E1\u3092\u914D\u7F6E\u3057\u305F\u5F8C\u306B\u78BA\u5B9A\u3057\u307E\u3059\u3002\u9014\u4E2D\u3067\u9589\u3058\u3066\u3082\u65E2\u5B58\u306E\u7D44\u5408\u305B\u306F\u5909\u66F4\u3055\u308C\u307E\u305B\u3093\u3002</p>${visualDraftPreview()}<div class="actions">${button4("\u3053\u306E\u914D\u7F6E\u3067\u7D44\u5408\u305B\u3092\u78BA\u5B9A", "draftCommit")}${button4("\u4E0B\u66F8\u304D\u3092\u7834\u68C4", "draftDiscard")}</div>`) : ""));
+    html = section("\u30B7\u30FC\u30C9\u8A2D\u5B9A\u306E\u78BA\u8A8D", current ? "<p>" + esc(current.name) + " \xB7 " + seeded.length + "\u4EF6" + (seeded.length ? "\uFF1A" + seeded.map((x) => esc(x.seed + " " + x.name)).join(" \uFF0F ") : "\uFF08\u672A\u8A2D\u5B9A\uFF09") + "</p>" + button4("\u3053\u306E\u7A2E\u76EE\u306E\u30B7\u30FC\u30C9\u8A2D\u5B9A\u3078", "seedShortcut") + (t.stages.some((s2) => s2.eventId === current.id) ? button4("\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3078", "seedArchiveHelp") : "<p>\u7D44\u5408\u305B\u751F\u6210\u5F8C\u306E\u30B7\u30FC\u30C9\u5909\u66F4\u306B\u306F\u4FDD\u7BA1\u30FB\u53D6\u6D88\u304C\u5FC5\u8981\u3067\u3059\u3002\u30B7\u30FC\u30C9\u306A\u3057\u306E\u4F5C\u6210\u3082\u53EF\u80FD\u3067\u3059\u3002</p>") : "<p>\u7A2E\u76EE\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>") + section("\u7A2E\u76EE\u30B3\u30FC\u30C9\u3067\u63A1\u756A", input3("\u90E8\u9580\u512A\u5148\u5EA6\uFF08\u7A7A\u6B04\u306F\u53C2\u52A0\u4EBA\u6570\u3001\u5927\u304D\u3044\u307B\u3069\u512A\u5148\uFF09", "eventPriority", currentEvent()?.schedulePriority ?? "", "number") + button4("\u512A\u5148\u5EA6\u3092\u4FDD\u5B58", "eventPriority") + input3("\u7A2E\u76EE\u30B3\u30FC\u30C9\uFF08\u4F8B BS\u3001WD3\uFF09", "eventCode", currentEvent()?.code || "") + button4("\u7A2E\u76EE\u8A18\u53F7\u3092\u9069\u7528", "assignLabels")) + section("\u7D44\u5408\u305B\u4F5C\u6210", eventPicker() + (current ? `<p>\u7AF6\u6280\u8A2D\u5B9A\u3000${esc(competitionSummary(current))}</p>` : "") + select3("\u65B9\u5F0F", "kind", [{ id: "league", name: "\u30EA\u30FC\u30B0\u30FB\u7DCF\u5F53\u305F\u308A" }, { id: "bracket", name: "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8" }, { id: "exchange", name: "\u4EA4\u6D41\u6226\u30FB\u7DF4\u7FD2\u8A66\u5408" }]) + input3("\u7D44\u6570\uFF08\u30EA\u30FC\u30B0\u30FB\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\uFF09", "groupCount", 1, "number") + select3("\u632F\u308A\u5206\u3051", "mode", [{ id: "rank", name: "\u30E9\u30F3\u30AF\u512A\u5148\uFF08\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\uFF09" }, { id: "seed", name: "\u30B7\u30FC\u30C9\uFF0B\u30E9\u30F3\u30C0\u30E0" }, { id: "random", name: "\u30E9\u30F3\u30C0\u30E0" }, { id: "manual", name: "\u767B\u9332\u9806\uFF08\u624B\u52D5\uFF09" }]) + `<label><input id="excludeClub" type="checkbox"> \u540C\u30C1\u30FC\u30E0\u5BFE\u6C7A\u3092\u9664\u5916\uFF08\u500B\u4EBA\u30EA\u30FC\u30B0\uFF09</label><details><summary>\u4EA4\u6D41\u6226\u306E\u8A2D\u5B9A</summary>${select3("\u7D44\u5408\u305B", "exchangeMode", [{ id: "all", name: "\u5168\u5BFE\u6226\u6D88\u5316" }, { id: "balanced", name: "\u8A66\u5408\u6570\u5747\u7B49" }])}${input3("\u76EE\u6A19\u8A66\u5408\u6570", "exchangeTarget", 3, "number")}${input3("\u60F3\u5B9A\u8A66\u5408\u6642\u9593\uFF08\u5206\uFF09", "exchangeDuration", 20, "number")}${input3("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\uFF08\u4EFB\u610F\uFF09", "exchangeEnd", "", "time")}<label><input id="exchangeLevels" type="checkbox"> \u540C\u3058\u30EC\u30D9\u30EB\u540C\u58EB</label><label><input id="exchangeRanked" type="checkbox"> \u9806\u4F4D\u96C6\u8A08</label><p>\u4E8B\u524D\u306B\u767B\u9332\u30FB\u8A2D\u5B9A\u3067\u53C2\u52A0\u8005\u3054\u3068\u306B\u30EC\u30D9\u30EB\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30C0\u30D6\u30EB\u30B9\u306F\u767B\u9332\u30DA\u30A2\u5358\u4F4D\u3067\u7D44\u307F\u5408\u308F\u305B\u307E\u3059\u3002</p></details>` + button4("\u7A7A\u767D\u306E\u7D44\u5408\u305B\u8868\u3092\u958B\u304F", "draftStart") + button4("\u521D\u671F\u7D44\u5408\u305B\u3092\u4F5C\u6210", "draw") + (visualDraft && visualDraft.eventId === eid ? section("\u7A7A\u767D\u8868\u304B\u3089\u624B\u52D5\u914D\u7F6E\uFF08\u672A\u4FDD\u5B58\uFF09", `<p>\u67A0\u3092\u30BF\u30C3\u30D7\u3057\u3066\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5168\u54E1\u3092\u914D\u7F6E\u3057\u305F\u5F8C\u306B\u78BA\u5B9A\u3057\u307E\u3059\u3002\u9014\u4E2D\u3067\u9589\u3058\u3066\u3082\u65E2\u5B58\u306E\u7D44\u5408\u305B\u306F\u5909\u66F4\u3055\u308C\u307E\u305B\u3093\u3002</p>${visualDraftPreview()}<div class="actions">${button4("\u3053\u306E\u914D\u7F6E\u3067\u7D44\u5408\u305B\u3092\u78BA\u5B9A", "draftCommit")}${button4("\u4E0B\u66F8\u304D\u3092\u7834\u68C4", "draftDiscard")}</div>`) : ""));
     if (t.stages.length) {
       html += section("\u6C7A\u52DD\u9032\u51FA", stagePicker() + input3("\u5404\u7D44\u306E\u9032\u51FA\u6570\uFF08\u5171\u901A 1\u3001\u7D44\u5225 2,1,3\uFF09", "top", 1) + input3("\u6C7A\u52DD\u30B9\u30C6\u30FC\u30B8\u540D\uFF08\u4F8B\uFF1A\u9806\u4F4D\u6C7A\u5B9A\u6226\uFF09", "finalStageName", "") + select3("\u6C7A\u52DD\u65B9\u5F0F", "finalKind", [{ id: "league", name: "\u6C7A\u52DD\u30EA\u30FC\u30B0" }, { id: "bracket", name: "\u6C7A\u52DD\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8" }, { id: "rank", name: "\u9806\u4F4D\u5225\u6C7A\u52DD\u30EA\u30FC\u30B0" }]) + button4("\u4E88\u9078\u7D50\u679C\u304B\u3089\u6C7A\u52DD\u3092\u4F5C\u6210", "promote"));
       const s2 = t.stages.find((s3) => s3.id === sid);
@@ -114759,8 +115375,8 @@ async function render() {
         if (s2.kind === "bracket" && !s2.source) {
           const from = t.matches.filter((m) => m.stageId === s2.id && m.status !== "bye");
           const choices = [{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...from.flatMap((m) => ["winner", "loser"].map((side) => ({ id: m.id + ":" + side, name: (s2.groups.find((g) => g.id === m.groupId)?.name || "") + " " + label3(m, t) + " " + (side === "winner" ? "\u52DD\u8005" : "\u6557\u8005") })))];
-          const count = slotCount || s2.finalSlots?.length || 2;
-          html += section("\u6C7A\u52DD\u9032\u51FA\u5143\u3092\u67A0\u5225\u306B\u6307\u5B9A", input3("\u6C7A\u52DD\u53C2\u52A0\u67A0\u6570", "slotCount", count, "number") + button4("\u67A0\u6570\u3092\u53CD\u6620", "slotCount") + '<div data-final-slot-count="' + count + '">' + Array.from({ length: count }, (_2, i) => {
+          const count2 = slotCount || s2.finalSlots?.length || 2;
+          html += section("\u6C7A\u52DD\u9032\u51FA\u5143\u3092\u67A0\u5225\u306B\u6307\u5B9A", input3("\u6C7A\u52DD\u53C2\u52A0\u67A0\u6570", "slotCount", count2, "number") + button4("\u67A0\u6570\u3092\u53CD\u6620", "slotCount") + '<div data-final-slot-count="' + count2 + '">' + Array.from({ length: count2 }, (_2, i) => {
             const slot = s2.finalSlots?.[i], id = slot && resolveFinalSlot(t, slot);
             const selected2 = slot ? slot.matchId + ":" + slot.side : "";
             return select3("\u6C7A\u52DD " + (i + 1) + "\u67A0", "finalSlot" + i, choices, selected2) + (selected2 ? "<p>" + esc(id ? entryOf(t, id)?.name : choices.find((c) => c.id === selected2)?.name + "\uFF08\u672A\u78BA\u5B9A\uFF09") + "</p>" : "");
@@ -114799,27 +115415,30 @@ async function render() {
   if (page === "matches") for (const x of t.stages.filter((s2) => s2.exchange)) {
     const controls = t.events.find((e) => e.id === x.eventId);
     const stats = exchangeStats(t, x.id), entries = stats.filter((r) => r.status !== "\u96E2\u8131").map((r) => r.entry);
-    const param = `data-id="${esc(x.id)}"`, key4 = x.id;
+    const param = `data-id="${esc(x.id)}"`, key5 = x.id;
     const end = x.exchange.end, clock2 = end && end < 1440 ? String(Math.floor(end / 60)).padStart(2, "0") + ":" + String(end % 60).padStart(2, "0") : "";
     const upcoming = t.matches.filter((m) => m.stageId === x.id && m.status === "waiting");
-    const pageSize = 50, index = Math.min(exchangePages.get(key4) || 0, Math.max(0, Math.ceil(upcoming.length / pageSize) - 1));
+    const pageSize = 50, index = Math.min(exchangePages.get(key5) || 0, Math.max(0, Math.ceil(upcoming.length / pageSize) - 1));
     const limit = x.exchange.target;
     const missing = stats.filter((r) => x.exchange.mode === "balanced" && r.status !== "\u96E2\u8131" && r.planned < limit);
-    const membership = select3("\u53C2\u52A0\u67A0", "exMember" + key4, entries);
+    const membership = select3("\u53C2\u52A0\u67A0", "exMember" + key5, entries);
     const roster = collectRoster(t);
     html += section("\u4EA4\u6D41\u6226 \xB7 " + controls.name, `<details open><summary>\u9078\u624B\u5225\u9032\u884C\u30FB\u904B\u55B6\u8A2D\u5B9A</summary><p>\u672A\u5B9F\u65BD ${upcoming.length}\u8A66\u5408 \xB7 ${x.exchange.ranked ? "\u9806\u4F4D\u96C6\u8A08\u3042\u308A" : "\u9806\u4F4D\u96C6\u8A08\u306A\u3057"}</p>${missing.length ? `<p>\u76EE\u6A19${limit}\u8A66\u5408\u306B\u5C4A\u304B\u306A\u3044\u67A0\u304C${missing.length}\u7D44\u3042\u308A\u307E\u3059\u3002\u540C\u6240\u5C5E\u30FB\u30EC\u30D9\u30EB\u30FB\u767B\u9332\u4EBA\u6570\u30FB\u65E2\u5B58\u306E\u5BFE\u6226\u306B\u3088\u308A\u5019\u88DC\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059\u3002</p>` : ""}${table9(["\u9078\u624B\u30FB\u30DA\u30A2", "\u6240\u5C5E", "\u4E88\u5B9A", "\u6D88\u5316", "\u6B8B\u308A", "\u72B6\u6CC1", "\u6700\u7D42\u7D42\u4E86", "\u5F85\u3061"], stats.flatMap((r) => r.entry.players.map((id) => [esc(roster.players.find((p) => p.id === id)?.name ?? r.entry.name), esc(r.entry.club), r.planned, r.done, r.planned - r.done, r.status, r.last ? esc(new Date(r.last).toLocaleTimeString("ja-JP")) : "\u2014", r.wait + "\u5206"])))}
-  ${input3("\u9014\u4E2D\u53C2\u52A0\u306E\u8868\u793A\u540D", "exName" + key4)}${input3("\u6240\u5C5E", "exClub" + key4)}${input3("\u9078\u624BID\uFF08\u8907\u6570\u306F / \u533A\u5207\u308A\uFF09", "exPlayers" + key4)}${input3("\u30EC\u30D9\u30EB", "exLevel" + key4)}
+  ${input3("\u9014\u4E2D\u53C2\u52A0\u306E\u8868\u793A\u540D", "exName" + key5)}${input3("\u6240\u5C5E", "exClub" + key5)}${input3("\u9078\u624BID\uFF08\u8907\u6570\u306F / \u533A\u5207\u308A\uFF09", "exPlayers" + key5)}${input3("\u30EC\u30D9\u30EB", "exLevel" + key5)}
   ${button4("\u9014\u4E2D\u53C2\u52A0\u3092\u8FFD\u52A0", "exchangeJoin", param)}
-  ${input3("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09", "exEnd" + key4, clock2, "time")}${button4("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\u3092\u66F4\u65B0", "exchangeEnd", param)}${membership}${button4("\u9078\u629E\u67A0\u3092\u9014\u4E2D\u96E2\u8131", "exchangeLeave", param)}
-  ${select3("\u624B\u52D5\u5BFE\u6226 \u5DE6", "exLeft" + key4, entries)}${select3("\u624B\u52D5\u5BFE\u6226 \u53F3", "exRight" + key4, entries)}${button4("\u624B\u52D5\u5BFE\u6226\u3092\u8FFD\u52A0", "exchangePair", param)}
-  ${select3("\u4F11\u61A9\u3092\u8A2D\u5B9A\u3059\u308B\u9078\u624B", "exRestPlayer" + key4, roster.players.map((p) => ({ id: p.id, name: p.name + "\uFF08" + p.club + "\uFF09" })))}${input3("\u6700\u4F4E\u4F11\u61A9\uFF08\u7A7A\u6B04\u3067\u5927\u4F1A\u8A2D\u5B9A\uFF09", "exRest" + key4, "", "number")}${button4("\u9078\u624B\u5225\u4F11\u61A9\u3092\u4FDD\u5B58", "exchangeRest", param)}
-  <details ${exchangePages.has(key4) ? "open" : ""}><summary>\u672A\u5B9F\u65BD\u8A66\u5408</summary><p>${index + 1} / ${Math.max(1, Math.ceil(upcoming.length / pageSize))} \u30DA\u30FC\u30B8</p>${button4("\u524D\u3078", "exchangeList", param + ' data-step="-1"')}${button4("\u6B21\u3078", "exchangeList", param + ' data-step="1"')}<ul>${upcoming.slice(index * pageSize, (index + 1) * pageSize).map((m) => `<li>${button4(label3(m, t), "matchEdit", `data-id="${esc(m.id)}"`)} ${name5(m.left)} \u5BFE ${name5(m.right)}</li>`).join("")}</ul></details></details>`);
+  ${input3("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09", "exEnd" + key5, clock2, "time")}${button4("\u7D42\u4E86\u4E88\u5B9A\u6642\u523B\u3092\u66F4\u65B0", "exchangeEnd", param)}${membership}${button4("\u9078\u629E\u67A0\u3092\u9014\u4E2D\u96E2\u8131", "exchangeLeave", param)}
+  ${select3("\u624B\u52D5\u5BFE\u6226 \u5DE6", "exLeft" + key5, entries)}${select3("\u624B\u52D5\u5BFE\u6226 \u53F3", "exRight" + key5, entries)}${button4("\u624B\u52D5\u5BFE\u6226\u3092\u8FFD\u52A0", "exchangePair", param)}
+  ${select3("\u4F11\u61A9\u3092\u8A2D\u5B9A\u3059\u308B\u9078\u624B", "exRestPlayer" + key5, roster.players.map((p) => ({ id: p.id, name: p.name + "\uFF08" + p.club + "\uFF09" })))}${input3("\u6700\u4F4E\u4F11\u61A9\uFF08\u7A7A\u6B04\u3067\u5927\u4F1A\u8A2D\u5B9A\uFF09", "exRest" + key5, "", "number")}${button4("\u9078\u624B\u5225\u4F11\u61A9\u3092\u4FDD\u5B58", "exchangeRest", param)}
+  <details ${exchangePages.has(key5) ? "open" : ""}><summary>\u672A\u5B9F\u65BD\u8A66\u5408</summary><p>${index + 1} / ${Math.max(1, Math.ceil(upcoming.length / pageSize))} \u30DA\u30FC\u30B8</p>${button4("\u524D\u3078", "exchangeList", param + ' data-step="-1"')}${button4("\u6B21\u3078", "exchangeList", param + ' data-step="1"')}<ul>${upcoming.slice(index * pageSize, (index + 1) * pageSize).map((m) => `<li>${button4(label3(m, t), "matchEdit", `data-id="${esc(m.id)}"`)} ${name5(m.left)} \u5BFE ${name5(m.right)}</li>`).join("")}</ul></details></details>`);
   }
+  if (page === "draw" && t.matches.some((match) => match.status !== "bye" && t.events.some((event) => event.id === match.eventId && event.type === "team")))
+    html += section("\u56E3\u4F53\u6226\u306E\u914D\u5E03\u6E96\u5099", button4("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19\u3092\u4E00\u62EC\u51FA\u529B", "teamOrderPrint"));
   if (page === "score") {
     const m = t.matches.find((m2) => m2.id === mid);
     ensure(m, "\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
     if (eventOf(t, m.eventId).type === "team") {
       html = teamOrderPanel(m);
+      if (eventOf(t, m.eventId).team?.tieBreak === "representative") html += representativePanel(t, m);
       if (eventOf(t, m.eventId).team?.tieBreak === "manual" && t.stages.find((s2) => s2.id === m.stageId)?.kind === "bracket") html += section("\u56E3\u4F53\u540C\u70B9\u306E\u6C7A\u7740\u8A18\u9332", select3("\u898F\u5B9A\u306B\u57FA\u3065\u304F\u6C7A\u7740\u306E\u52DD\u8005", "teamDecisionWinner", [{ id: m.left, name: entryOf(t, m.left)?.name || "" }, { id: m.right, name: entryOf(t, m.right)?.name || "" }]) + button4("\u540C\u70B9\u6C7A\u7740\u3092\u8A18\u9332\u30FB\u518D\u88C1\u5B9A", "teamDecide") + "<p>\u5168\u672C\u540C\u70B9\u6642\u306E\u307F\u3002\u4EE3\u8868\u6226\u7B49\u306E\u5B9F\u969B\u306E\u6C7A\u7740\u3068\u5927\u4F1A\u898F\u5B9A\u306E\u6839\u62E0\u3092\u8A18\u9332\u3057\u307E\u3059\u3002\u5143\u306E\u5185\u8A33\u5F97\u70B9\u306F\u5909\u3048\u307E\u305B\u3093\u3002</p>");
       if (m.rubbers) html += m.rubbers.map((r, i) => section(`${i + 1}\u672C\u76EE ${r.left.length === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9"}`, renderScore(m, i).replaceAll('id="winnerChoice', 'id="rubber' + i + "winnerChoice"))).join("");
     } else html = section("\u5F97\u70B9\u5165\u529B\u30FB\u8A02\u6B63", renderScore(m));
@@ -114893,35 +115512,38 @@ async function render() {
       form.addEventListener("toggle", () => boardOpen.set(form.dataset.boardGroup, form.open));
     }
     for (const control of $2("main").querySelectorAll("[data-league-zoom]")) {
-      const key4 = control.dataset.leagueZoom, surface = control.querySelector("[data-league-surface]");
+      const key5 = control.dataset.leagueZoom, surface = control.querySelector("[data-league-surface]");
       const apply3 = () => {
-        const value2 = leagueZoom.get(key4);
+        const value2 = leagueZoom.get(key5);
         surface.style.zoom = value2 === void 0 ? "" : String(value2);
         control.querySelector("output").textContent = value2 === void 0 ? "\u81EA\u52D5" : Math.round(value2 * 100) + "%";
       };
       control.querySelector("[data-fit]").addEventListener("click", () => {
-        leagueZoom.delete(key4);
+        leagueZoom.delete(key5);
         apply3();
       });
       control.querySelector("[data-zoom-in]").addEventListener("click", () => {
-        leagueZoom.set(key4, Math.min(2, (leagueZoom.get(key4) ?? 1) * 1.2));
+        leagueZoom.set(key5, Math.min(2, (leagueZoom.get(key5) ?? 1) * 1.2));
         apply3();
       });
       control.querySelector("[data-zoom-out]").addEventListener("click", () => {
-        leagueZoom.set(key4, Math.max(0.55, (leagueZoom.get(key4) ?? 1) / 1.2));
+        leagueZoom.set(key5, Math.max(0.55, (leagueZoom.get(key5) ?? 1) / 1.2));
         apply3();
       });
       apply3();
     }
   }
   await restoreDraft();
+  refreshOrderPreview();
+  syncCompetitionForm();
+  syncTeamSettings();
   syncGamePickers();
   updateScorePreview();
 }
 var draftKey = () => t ? `${tab}:${t.id}:${page}:${page === "score" ? mid : ""}` : "";
 var draftQueue = Promise.resolve();
-function captureDraft() {
-  if (!t || busy) return;
+function captureDraft(force = false) {
+  if (!t || busy && !force) return;
   const fields = {};
   $2("main").querySelectorAll("input:not([type=file]):not([type=password]),select,textarea").forEach((e) => {
     if (e.id) fields[e.id] = e instanceof HTMLInputElement && e.type === "checkbox" ? String(e.checked) : e.value;
@@ -114943,20 +115565,26 @@ function applyDraftField(id, value2) {
   const field = draftField(id);
   if (!field) return;
   if (field instanceof HTMLInputElement && field.type === "checkbox") field.checked = value2 === "true";
-  else if (!(field instanceof HTMLSelectElement) || Array.from(field.options).some((option) => option.value === value2)) field.value = value2;
+  else if (!(field instanceof HTMLSelectElement) || Array.from(field.options).some((option2) => option2.value === value2)) field.value = value2;
 }
 async function restoreDraft() {
-  const key4 = draftKey(), token = epoch;
-  if (!key4) return;
+  const key5 = draftKey(), token = epoch;
+  if (!key5) return;
   const drafts = await db.rows("drafts");
   if (token !== epoch) return;
-  const draft = drafts.find((d) => d.id === key4);
+  const draft = drafts.find((d) => d.id === key5);
   if (!draft || draft.eid && draft.eid !== eid || draft.sid && draft.sid !== sid) return;
   if (draft.base !== t.revision) {
     notice("\u53E4\u3044\u66F4\u65B0\u756A\u53F7\u306E\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059\u3002\u4FDD\u5B58\u30FB\u5FA9\u65E7\u306E\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002", true);
     return;
   }
+  const grid2 = document.getElementById("competitionGrid");
+  if (grid2) {
+    const count2 = Math.min(500, Math.max(8, ...Object.keys(draft.fields).flatMap((id) => /^grid-(\d+)-/.test(id) ? [Number(id.split("-")[1]) + 1] : [])));
+    for (let index = grid2.rows.length; index < count2; index++) grid2.insertAdjacentHTML("beforeend", registrationGridRow(index));
+  }
   for (const [id, value2] of Object.entries(draft.fields)) applyDraftField(id, value2);
+  if (page === "score" && !Object.keys(draft.fields).some((id) => id.startsWith("ordercheck-"))) syncOrderSelections("select");
   notice("\u5165\u529B\u9014\u4E2D\u306E\u4E0B\u66F8\u304D\u3092\u5FA9\u5143\u3057\u307E\u3057\u305F");
 }
 async function mutate(action, fn) {
@@ -114965,6 +115593,7 @@ async function mutate(action, fn) {
   const copy2 = structuredClone(t);
   if (!copy2.registrationTeams) initializeRegistration(copy2);
   fn(copy2);
+  snapshotMatchStaff(t, copy2);
   if (scheduleNumberingLocked(t) || scheduleNumberingLocked(copy2)) copy2.scheduleNumbersLocked = true;
   validate(copy2);
   retry = { t: copy2, expected: t.revision, op: uid(), action, draftId: draftKey() };
@@ -114994,7 +115623,7 @@ async function persistRetry() {
 }
 function games(prefix3 = "game") {
   const e = eventOf(t, t.matches.find((m) => m.id === mid).eventId);
-  const list = [];
+  const list2 = [];
   let blank = false;
   for (let i = 0; i < 2 * e.rule.wins - 1; i++) {
     const s2 = val2(prefix3 + i);
@@ -115003,9 +115632,9 @@ function games(prefix3 = "game") {
       continue;
     }
     ensure(!blank, "\u9014\u4E2D\u306E\u30B2\u30FC\u30E0\u304C\u672A\u5165\u529B\u3067\u3059");
-    list.push(s2.split(",").map(Number));
+    list2.push(s2.split(",").map(Number));
   }
-  return list;
+  return list2;
 }
 function readSchedulePdf() {
   return {
@@ -115048,7 +115677,7 @@ async function compareDraft(draft) {
     const current = checkbox ? String(field.checked) : field.value;
     const description = (saved) => {
       if (checkbox) return saved === "true" ? "\u30AA\u30F3" : "\u30AA\u30D5";
-      if (field instanceof HTMLSelectElement) return Array.from(field.options).find((option) => option.value === saved)?.label || (saved ? "\uFF08\u73FE\u5728\u9078\u3079\u306A\u3044\u5024\uFF09" : "\uFF08\u7A7A\u6B04\uFF09");
+      if (field instanceof HTMLSelectElement) return Array.from(field.options).find((option2) => option2.value === saved)?.label || (saved ? "\uFF08\u73FE\u5728\u9078\u3079\u306A\u3044\u5024\uFF09" : "\uFF08\u7A7A\u6B04\uFF09");
       return saved || "\uFF08\u7A7A\u6B04\uFF09";
     };
     return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label4)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value2))}</label>`;
@@ -115091,10 +115720,10 @@ async function act(action, b) {
   }
   switch (action) {
     case "bulkPreview": {
-      const team = val2("bulkTeam"), text2 = val2("bulkMembers"), original = t;
+      const team = val2("bulkTeam"), text3 = val2("bulkMembers"), original = t;
       const copy2 = structuredClone(original);
       initializeRegistration(copy2);
-      const preview = previewTeamBatch(copy2, team, text2);
+      const preview = previewTeamBatch(copy2, team, text3);
       const invalid = preview.result.some((r) => r.error), dup2 = preview.result.some((r) => r.duplicate);
       const panel = document.createElement("dialog");
       panel.className = "player-picker";
@@ -115108,7 +115737,7 @@ async function act(action, b) {
           const accepted = !!panel.querySelector("[data-duplicates]")?.checked;
           ensure(!dup2 || accepted, "\u540C\u540D\u5019\u88DC\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
           panel.close();
-          await mutate("\u30C1\u30FC\u30E0\u5185\u9078\u624B\u3092\u4E00\u62EC\u767B\u9332", (c) => commitTeamBatch(c, team, text2, accepted));
+          await mutate("\u30C1\u30FC\u30E0\u5185\u9078\u624B\u3092\u4E00\u62EC\u767B\u9332", (c) => commitTeamBatch(c, team, text3, accepted));
         } catch (error2) {
           notice(String(error2), true);
         }
@@ -115202,10 +115831,13 @@ async function act(action, b) {
         registrationPage = 0;
       });
       break;
+    case "regCorrectName":
+      await mutate("\u540D\u7C3F\u306E\u6C0F\u540D\u8A02\u6B63", (c) => correctParticipantDisplay(c, registrationPlayer, val2("regName"), val2("regKana")));
+      break;
     case "regPersonSave":
       await mutate("\u5927\u4F1A\u53C2\u52A0\u8005\u767B\u9332\u30FB\u7DE8\u96C6", (c) => {
         initializeRegistration(c);
-        putParticipant(c, { teamId: val2("regTeam"), name: val2("regName"), kana: val2("regKana").trim(), gender: val2("regGender").trim(), grade: val2("regGrade").trim(), age: val2("regAge") === "" ? void 0 : num("regAge"), teamRank: val2("regRank") === "" ? void 0 : num("regRank") }, registrationPlayer || void 0);
+        putParticipant(c, { teamId: val2("regTeam"), name: val2("regName"), kana: val2("regKana").trim(), defaultStaff: { manager: val2("regManager").trim(), coach: val2("regCoach").trim() }, gender: val2("regGender").trim(), grade: val2("regGrade").trim(), age: val2("regAge") === "" ? void 0 : num("regAge"), teamRank: val2("regRank") === "" ? void 0 : num("regRank") }, registrationPlayer || void 0);
         registrationTeam = val2("regTeam");
         registrationPage = 0;
         registrationPlayer = "";
@@ -115316,16 +115948,16 @@ async function act(action, b) {
     case "draftStart": {
       ensure(t, "\u5927\u4F1A\u304C\u3042\u308A\u307E\u305B\u3093");
       ensure(val2("kind") !== "exchange", "\u4EA4\u6D41\u6226\u306F\u300C\u521D\u671F\u7D44\u5408\u305B\u3092\u4F5C\u6210\u300D\u304B\u3089\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      const e = eventOf(t, eid), kind = val2("kind"), count = kind === "league" ? num("groupCount") : 1;
+      const e = eventOf(t, eid), kind = val2("kind"), count2 = kind === "league" ? num("groupCount") : 1;
       ensure(!t.stages.some((s2) => s2.eventId === eid), "\u521D\u671F\u7D44\u5408\u305B\u306F\u65E2\u306B\u4F5C\u6210\u3055\u308C\u3066\u3044\u307E\u3059");
       ensure(e.entries.length >= 2, "\u9078\u624B\u30922\u540D\u4EE5\u4E0A\u767B\u9332\u3057\u3066\u304F\u3060\u3055\u3044");
-      ensure(Number.isInteger(count) && count >= 1 && count <= Math.floor(e.entries.length / 2), "\u30EA\u30FC\u30B0\u6570\u304C\u4E0D\u6B63\u3067\u3059");
+      ensure(Number.isInteger(count2) && count2 >= 1 && count2 <= Math.floor(e.entries.length / 2), "\u30EA\u30FC\u30B0\u6570\u304C\u4E0D\u6B63\u3067\u3059");
       let size = e.entries.length;
       if (kind === "bracket") {
         size = 2;
         while (size < e.entries.length) size *= 2;
       }
-      visualDraft = { eventId: eid, kind, count, excludeClub: kind === "league" && checked("excludeClub"), slots: Array(size).fill("") };
+      visualDraft = { eventId: eid, kind, count: count2, excludeClub: kind === "league" && checked("excludeClub"), slots: Array(size).fill("") };
       await render();
       break;
     }
@@ -115422,16 +116054,16 @@ async function act(action, b) {
       });
       break;
     case "slotCount": {
-      const count = num("slotCount");
-      ensure(Number.isInteger(count) && count >= 2 && count <= 512, "\u67A0\u6570\u306F2\u301C512");
-      slotCount = count;
+      const count2 = num("slotCount");
+      ensure(Number.isInteger(count2) && count2 >= 2 && count2 <= 512, "\u67A0\u6570\u306F2\u301C512");
+      slotCount = count2;
       await render();
       break;
     }
     case "saveFinalSlots":
     case "promoteSlots": {
-      const count = Number(document.querySelector("[data-final-slot-count]")?.dataset.finalSlotCount);
-      const slots = Array.from({ length: count }, (_2, i) => {
+      const count2 = Number(document.querySelector("[data-final-slot-count]")?.dataset.finalSlotCount);
+      const slots = Array.from({ length: count2 }, (_2, i) => {
         const [matchId, side] = val2("finalSlot" + i).split(":");
         return { matchId, side };
       });
@@ -115527,7 +116159,7 @@ async function act(action, b) {
         c.courts = num("courts");
       });
       break;
-    case "eventAdd":
+    case "eventAdd": {
       await mutate("\u7A2E\u76EE\u8FFD\u52A0", (c) => {
         let code3 = val2("newEventCode").trim();
         if (!code3) {
@@ -115537,10 +116169,75 @@ async function act(action, b) {
           } while (c.events.some((x) => x.code === code3));
         }
         const e = addEvent(c, val2("ename"), val2("etype"), num("base"), num("wins"), val2("deuce") === "yes", num("cap"));
+        if (e.type === "team") {
+          const tie = val2("newTeamTie");
+          e.team = {
+            mode: val2("newTeamMode"),
+            ...readTeamSettings("newTeam"),
+            maxAppearances: num("newTeamMax"),
+            ...tie === "pending" ? {} : { tieBreak: tie === "representative" ? "representative" : "manual" },
+            ...tie === "draw" ? { allowDraw: true } : {}
+          };
+        }
         setEventCode(c, e.id, code3);
         eid = e.id;
       });
+      page = "eventRegistration";
+      await render();
+      document.getElementById("competitionGrid")?.closest("section")?.scrollIntoView?.();
       break;
+    }
+    case "competitionGridMore": {
+      const grid2 = document.getElementById("competitionGrid");
+      const count2 = Math.min(500, grid2.rows.length + 8);
+      for (let i = grid2.rows.length; i < count2; i++) grid2.insertAdjacentHTML("beforeend", registrationGridRow(i));
+      captureDraft(true);
+      break;
+    }
+    case "competitionGridPreview": {
+      const grid2 = document.getElementById("competitionGrid"), eventId = eid;
+      const rows = Array.from(grid2.rows, (_2, i) => Object.fromEntries(registrationColumns.map(([key5]) => [key5, val2("grid-" + i + "-" + key5).trim()]))).filter((row) => Object.values(row).some(Boolean));
+      registerCompetitionRows(structuredClone(t), eventId, rows);
+      const preview = rows.map((row) => registrationColumns.map(([key5]) => row[key5] || "\u2014").join(" \uFF5C ")).join("\n");
+      if (await confirmWithHelp(rows.length + "\u540D\u3092\u767B\u9332\u3057\u307E\u3059\u3002\u56E3\u4F53\u540D \uFF5C \u6240\u5C5E \uFF5C \u6C0F\u540D \uFF5C \u30D5\u30EA\u30AC\u30CA \uFF5C \u76E3\u7763 \uFF5C \u30B3\u30FC\u30C1\n" + preview))
+        await mutate("\u8868\u5F62\u5F0F\u3067\u53C2\u52A0\u8005\u3092\u767B\u9332", (c) => registerCompetitionRows(c, eventId, rows));
+      break;
+    }
+    case "entryDisplay": {
+      const eventId = eid, entry = eventOf(t, eventId).entries.find((p) => p.id === b.dataset.id);
+      const panel = document.createElement("dialog");
+      panel.className = "player-picker";
+      const rows = await db.rows("masters");
+      const available = clubsOf(rows).filter((club) => club.status === "\u6709\u52B9");
+      const linked = new Set(entry.players.map((id) => t.roster?.find((p) => p.id === id)?.masterId ?? id));
+      const masters = [
+        ...available.filter((club) => club.defaultStaff?.manager || club.defaultStaff?.coach).map((club) => ({ ...club, name: "\u56E3\u4F53 \xB7 " + club.name })),
+        ...peopleOf(rows).filter((person) => person.status === "\u6709\u52B9" && linked.has(person.id) && (person.defaultStaff?.manager || person.defaultStaff?.coach)).map((person) => ({ ...person, name: "\u9078\u624B \xB7 " + person.name }))
+      ];
+      const matched = available.find((club) => normalizeName(club.name) === normalizeName(entry.club));
+      panel.innerHTML = "<form><h2>\u8868\u793A\u60C5\u5831\u3068\u76E3\u7763\u30FB\u30B3\u30FC\u30C1</h2>" + input3("\u8868\u793A\u540D", "correctName", entry.name) + input3("\u6240\u5C5E\uFF08\u8868\u793A\uFF09", "correctClub", entry.club) + input3("\u30D5\u30EA\u30AC\u30CA", "correctKana", entry.kana) + input3("\u76E3\u7763\u540D\uFF08\u4EFB\u610F\uFF09", "correctManager", entry.defaultStaff?.manager) + input3("\u30B3\u30FC\u30C1\u540D\uFF08\u4EFB\u610F\uFF09", "correctCoach", entry.defaultStaff?.coach) + (masters.length ? select3("\u5171\u901A\u9078\u624B\u30FB\u56E3\u4F53\u30DE\u30B9\u30BF\u30FC", "correctMaster", [{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...masters], matched?.id ?? "") + '<button type="button" data-use-master>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3092\u5F15\u7528</button>' : "") + '<p>\u53C2\u52A0\u67A0\u30FB\u9078\u624B\u69CB\u6210\u30FB\u7AF6\u6280\u7D50\u679C\u30FB\u4E88\u5B9A\u3092\u4FDD\u6301\u3057\u307E\u3059\u3002\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u306E\u5909\u66F4\u306F\u672A\u958B\u59CB\u8A66\u5408\u306E\u521D\u671F\u5024\u306B\u53CD\u6620\u3057\u307E\u3059\u3002</p><p data-feedback role="status"></p><button type="submit">\u4FDD\u5B58</button><button type="button" data-close>\u53D6\u6D88</button></form>';
+      document.body.append(panel);
+      panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+      panel.querySelector("[data-use-master]")?.addEventListener("click", () => {
+        const staff = masters.find((club) => club.id === val2("correctMaster"))?.defaultStaff;
+        if (staff) {
+          document.getElementById("correctManager").value = staff.manager;
+          document.getElementById("correctCoach").value = staff.coach;
+        }
+      });
+      panel.addEventListener("close", () => panel.remove());
+      panel.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await mutate("\u8868\u793A\u60C5\u5831\u30FB\u76E3\u7763\u30B3\u30FC\u30C1\u8A02\u6B63", (c) => correctEntryDisplay(c, eventId, entry.id, { name: val2("correctName"), club: val2("correctClub"), kana: val2("correctKana"), manager: val2("correctManager"), coach: val2("correctCoach") }));
+          panel.close();
+        } catch (error2) {
+          panel.querySelector("[data-feedback]").textContent = String(error2);
+        }
+      });
+      showHelpableDialog(panel);
+      break;
+    }
     case "eventEdit":
       await mutate("\u7A2E\u76EE\u540D\u30FB\u8A18\u53F7\u7DE8\u96C6", (c) => {
         const code3 = val2("editEventCode").trim();
@@ -115815,7 +116512,10 @@ async function act(action, b) {
       const panel = document.createElement("dialog");
       panel.className = "player-picker schedule-picker";
       const opts2 = Array.from({ length: calendarCourts(t, plannedDate(t, m)) }, (_2, i) => `<option value="${i + 1}" ${m.court === i + 1 ? "selected" : ""}>${i + 1}\u30B3\u30FC\u30C8</option>`).join("");
-      panel.innerHTML = `<form method="dialog"><h2>${esc(label3(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label3(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
+      panel.innerHTML = `<form method="dialog"><h2>${esc(label3(m, t))} \u8A66\u5408\u8A73\u7D30</h2><p>${name5(m.left)}\uFF08${esc(lookupEntry(m.left)?.club)}\uFF09 \u5BFE ${name5(m.right)}\uFF08${esc(lookupEntry(m.right)?.club)}\uFF09</p><p>\u72B6\u614B ${esc(terminationName(m) || matchStateName[m.status])}\u3000\u5F97\u70B9 ${esc((m.retirementGames ?? m.games).map((g) => g.join("-")).join(" / ") || "\u2014")}</p><label>\u30B3\u30FC\u30C8<select name="court"><option value="0" ${!m.court ? "selected" : ""}>\u672A\u5272\u5F53</option>${opts2}</select></label><label>\u8868\u793A\u8A66\u5408\u756A\u53F7<input name="displayNumber" type="text" maxlength="48" required value="${esc(label3(m, t))}"></label><label>\u8A66\u5408\u9806<input name="order" type="number" min="1" step="1" required value="${m.queueOrder ?? m.number}"></label><label>\u958B\u59CB\u4E88\u5B9A\u6642\u523B<input name="time" type="time" value="${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}"></label><label>\u6240\u8981\u6642\u9593\uFF08\u5206\uFF09<input name="duration" type="number" min="1" step="1" required value="${m.duration}"></label><label>\u5BE9\u5224\u62C5\u5F53\uFF08\u7A7A\u6B04\u3067\u89E3\u9664\uFF09<input name="referee" type="text" maxlength="80" value="${esc(m.referee)}"></label><button type="button" data-save-referee>\u5BE9\u5224\u62C5\u5F53\u3060\u3051\u4FDD\u5B58</button><p data-referee-feedback role="status" aria-live="polite"></p><fieldset><legend>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\uFF08\u4EFB\u610F\uFF09</legend><p>\u8A66\u5408\u3054\u3068\u306B\u767B\u9332\u3067\u304D\u307E\u3059\u3002\u672A\u767B\u9332\u3067\u3082\u8A66\u5408\u9032\u884C\u306B\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002</p>${["left", "right"].map((side) => {
+        const staff = matchStaffFor(m, side, lookupEntry(m[side]));
+        return `<fieldset><legend>${m[side] ? name5(m[side]) : "\u5BFE\u6226\u8005\u672A\u78BA\u5B9A"}</legend><label>\u76E3\u7763\u540D<input name="${side}Manager" type="text" maxlength="80" value="${esc(staff.manager)}" ${m[side] ? "" : "disabled"}></label><label>\u30B3\u30FC\u30C1\u540D<input name="${side}Coach" type="text" maxlength="80" value="${esc(staff.coach)}" ${m[side] ? "" : "disabled"}></label></fieldset>`;
+      }).join("")}<button type="button" data-save-staff ${m.status === "bye" || !m.left && !m.right ? "disabled" : ""}>\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3060\u3051\u4FDD\u5B58</button><p data-staff-feedback role="status" aria-live="polite"></p></fieldset><div class="actions"><button type="button" data-score ${m.left && m.right ? "" : "disabled"}>\u5F97\u70B9\u5165\u529B\u3078</button>${m.status === "waiting" && m.left && m.right ? '<button type="button" data-call>\u3053\u306E\u8A66\u5408\u3092\u547C\u51FA</button>' : m.status === "called" ? '<button type="button" data-start>\u8A66\u5408\u958B\u59CB</button>' : ""}${m.status === "waiting" && t.stages.some((s2) => s2.id === m.stageId && s2.exchange) && (m.court || m.queueOrder) ? '<button type="button" data-unpin>\u4E88\u5B9A\u30FB\u624B\u52D5\u9806\u3092\u89E3\u9664</button>' : ""}<button type="button" data-cancel>\u30AD\u30E3\u30F3\u30BB\u30EB</button><button type="submit" value="save" ${m.status === "waiting" ? "" : "disabled"}>\u5909\u66F4\u3092\u4FDD\u5B58</button></div></form>`;
       document.body.append(panel);
       panel.querySelector("[data-score]").addEventListener("click", async () => {
         panel.close();
@@ -115830,6 +116530,32 @@ async function act(action, b) {
           await mutate("\u6307\u5B9A\u8A66\u5408\u3092\u547C\u51FA", (c) => callSelected(c, m.id));
         } catch (e) {
           notice(String(e), true);
+        }
+      });
+      const staffButton = panel.querySelector("[data-save-staff]");
+      staffButton.addEventListener("click", async () => {
+        if (staffButton.disabled) return;
+        const feedback = panel.querySelector("[data-staff-feedback]"), read3 = (side, key5) => panel.querySelector('[name="' + side + key5 + '"]').value;
+        const updates = ["left", "right"].flatMap((side) => {
+          if (!m[side]) return [];
+          const previous = matchStaffFor(m, side, lookupEntry(m[side]));
+          const manager = read3(side, "Manager").trim(), coach = read3(side, "Coach").trim();
+          return manager === previous.manager && coach === previous.coach ? [] : [{ entryId: m[side], manager, coach, ...!manager && !coach ? { cleared: true } : {} }];
+        });
+        if (!updates.length) {
+          feedback.textContent = "\u5909\u66F4\u3055\u308C\u305F\u9805\u76EE\u306F\u3042\u308A\u307E\u305B\u3093\u3002";
+          return;
+        }
+        staffButton.disabled = true;
+        feedback.textContent = "\u4FDD\u5B58\u4E2D\u2026";
+        try {
+          await mutate("\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3092\u4FDD\u5B58", (c) => setMatchStaff(c, m.id, updates));
+          panel.close();
+        } catch (error2) {
+          feedback.textContent = "\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\uFF1A" + String(error2);
+          notice(String(error2), true);
+        } finally {
+          staffButton.disabled = false;
         }
       });
       const judgeButton = panel.querySelector("[data-save-referee]");
@@ -115973,6 +116699,22 @@ async function act(action, b) {
       });
       break;
     }
+    case "teamRepresentative": {
+      const match = t.matches.find((m) => m.id === mid), rule2 = eventOf(t, match.eventId).rule, values2 = [];
+      let blank = false;
+      for (let i = 0; i < 2 * rule2.wins - 1; i++) {
+        const left = val2("repLeft" + i), right = val2("repRight" + i);
+        if (!left && !right) {
+          blank = true;
+          continue;
+        }
+        ensure(!blank && /^\d+$/.test(left) && /^\d+$/.test(right), "\u30B2\u30FC\u30E0\u9806\u306B\u5DE6\u53F3\u4E21\u65B9\u306E\u5F97\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+        values2.push([Number(left), Number(right)]);
+      }
+      const reason2 = val2("repReason");
+      await mutate("\u56E3\u4F53\u4EE3\u8868\u6226\u5F97\u70B9", (c) => teamRepresentative(c, mid, values2, reason2));
+      break;
+    }
     case "teamDecide": {
       const winner = val2("teamDecisionWinner"), reason2 = await promptWithHelp("\u5927\u4F1A\u898F\u5B9A\u3068\u5B9F\u969B\u306E\u6C7A\u7740\uFF08\u4EE3\u8868\u6226\u7D50\u679C\u30FB\u88C1\u5B9A\u6839\u62E0\uFF09");
       ensure(reason2?.trim(), "\u6839\u62E0\u304C\u5FC5\u8981\u3067\u3059");
@@ -115982,42 +116724,63 @@ async function act(action, b) {
     }
     case "teamOrderReuse": {
       const m = t.matches.find((match) => match.id === mid);
-      ensure(m.status === "waiting" && !m.rubbers?.some((r) => r.games.length), "\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u30AA\u30FC\u30C0\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+      ensure(!teamOrderLocked(m), "\u9032\u884C\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u30AA\u30FC\u30C0\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
       let used = 0;
-      for (const [side, key4] of ["left", "right"].entries()) {
-        const prior = t.matches.filter((other) => other.id !== m.id && other.eventId === m.eventId && other.rubbers?.length && (other.left === m[key4] || other.right === m[key4])).sort((a, b2) => (b2.orderSavedAt ?? b2.finishedAt ?? b2.startedAt ?? 0) - (a.orderSavedAt ?? a.finishedAt ?? a.startedAt ?? 0) || b2.number - a.number)[0];
+      for (const [side, key5] of ["left", "right"].entries()) {
+        const prior = t.matches.filter((other) => other.id !== m.id && other.eventId === m.eventId && other.rubbers?.length && (other.left === m[key5] || other.right === m[key5])).sort((a, b2) => (b2.orderSavedAt ?? b2.finishedAt ?? b2.startedAt ?? 0) - (a.orderSavedAt ?? a.finishedAt ?? a.startedAt ?? 0) || b2.number - a.number)[0];
         if (!prior) continue;
         for (const field of document.querySelectorAll('.order-select[data-side="' + side + '"]')) {
           const rubber = prior.rubbers[Number(field.dataset.row)];
-          const members = rubber?.[prior.left === m[key4] ? "left" : "right"];
+          const members = rubber?.[prior.left === m[key5] ? "left" : "right"];
           const value2 = members?.[Number(field.dataset.position)];
-          if (value2 && [...field.options].some((option) => option.value === value2)) {
+          if (value2 && [...field.options].some((option2) => option2.value === value2)) {
             field.value = value2;
             used++;
           }
         }
       }
       ensure(used, "\u6D41\u7528\u3067\u304D\u308B\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093");
-      captureDraft();
+      syncOrderSelections("select");
+      captureDraft(true);
       notice("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u5165\u529B\u6B04\u3078\u53CD\u6620\u3057\u307E\u3057\u305F\u3002\u5185\u5BB9\u3092\u78BA\u8A8D\u3057\u3066\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
+      break;
+    }
+    case "teamOrderPrint":
+    case "teamOrderPdf":
+    case "teamOrderExcel": {
+      const match = action === "teamOrderPrint" ? void 0 : t.matches.find((m) => m.id === mid);
+      openOrderSheetDialog(t, match, action === "teamOrderExcel" ? "excel" : "pdf");
+      break;
+    }
+    case "teamOrderClear": {
+      const side = Number(b.dataset.side);
+      for (const input4 of orderChecks().filter((input5) => Number(input5.dataset.side) === side)) input4.checked = false;
+      syncOrderSelections("check", side);
+      captureDraft(true);
       break;
     }
     case "teamOrderRemove":
       if (await confirmWithHelp("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u308A\u6D88\u3057\u307E\u3059\u304B\uFF1F")) await mutate("\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u53D6\u6D88", (c) => {
         const m = c.matches.find((m2) => m2.id === mid);
-        ensure(m?.status === "waiting" && !m.rubbers?.some((r) => r.games.length), "\u9032\u884C\u6E08\u307F\u306E\u30AA\u30FC\u30C0\u30FC\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
+        ensure(m?.rubbers?.length && !teamOrderLocked(m), "\u9032\u884C\u6E08\u307F\u306E\u30AA\u30FC\u30C0\u30FC\u306F\u53D6\u6D88\u3067\u304D\u307E\u305B\u3093");
+        const before = m.rubbers;
         delete m.rubbers;
+        delete m.orderSavedAt;
+        recordOrder(m, "removed", before);
       });
       break;
     case "teamOrder": {
-      const current = t.matches.find((m) => m.id === mid);
-      const sizes = eventOf(t, current.eventId).team?.orderSizes || current.rubbers?.map((r) => r.left.length) || [1, 1, 1];
-      const controls = [...document.querySelectorAll(".order-select")];
-      const orders = sizes.map((n2, i) => ({ left: Array.from({ length: n2 }, (_2, j) => controls.find((c) => c.dataset.row === String(i) && c.dataset.side === "0" && c.dataset.position === String(j))?.value || ""), right: Array.from({ length: n2 }, (_2, j) => controls.find((c) => c.dataset.row === String(i) && c.dataset.side === "1" && c.dataset.position === String(j))?.value || "") }));
+      const current = t.matches.find((m) => m.id === mid), sizes = orderSizes(t, current), controls = orderSelects();
+      const orders = sizes.map((n2, i) => ({ left: [0, 1].slice(0, n2).map((j) => controls.find((c) => c.dataset.row === String(i) && c.dataset.side === "0" && c.dataset.position === String(j))?.value || ""), right: [0, 1].slice(0, n2).map((j) => controls.find((c) => c.dataset.row === String(i) && c.dataset.side === "1" && c.dataset.position === String(j))?.value || "") }));
+      for (const [sideIndex, side] of ["left", "right"].entries())
+        ensure(sizes.every((size, index) => orderSelections(sideIndex, index).length <= size), "\u51FA\u5834\u4EBA\u6570\u304C\u5FC5\u8981\u4EBA\u6570\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
       ensure(orders.every((o) => o.left.every(Boolean) && o.right.every(Boolean)), "\u5168\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       await mutate("\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC", (c) => {
+        const before = structuredClone(c.matches.find((m) => m.id === mid).rubbers ?? []);
         teamOrder(c, mid, orders);
-        c.matches.find((m) => m.id === mid).orderSavedAt = Date.now();
+        const match = c.matches.find((m) => m.id === mid);
+        match.orderSavedAt = Date.now();
+        recordOrder(match, before.length ? "changed" : "saved", before);
       });
       break;
     }
@@ -116270,7 +117033,7 @@ async function act(action, b) {
       await exportXlsx(t);
       break;
     case "csv":
-      download(new Blob([csv([["\u756A\u53F7", "\u5DE6", "\u53F3", "\u30B9\u30B3\u30A2", "\u52DD\u8005", "\u72B6\u614B"], ...t.matches.filter((m) => m.status !== "bye").map((m) => [label3(m, t), lookupEntry(m.left)?.name, lookupEntry(m.right)?.name, (m.retirementGames ?? m.games).map((g) => g.join("-")).join("/"), m.draw ? "\u5F15\u5206\u3051" : lookupEntry(m.winner)?.name, terminationName(m) || matchStateName[m.status]])])], { type: "text/csv;charset=utf-8" }), "\u8A66\u5408\u7D50\u679C.csv");
+      download(new Blob([csv([["\u756A\u53F7", "\u5DE6", "\u53F3", "\u30B9\u30B3\u30A2", "\u52DD\u8005", "\u72B6\u614B"], ...t.matches.filter((m) => m.status !== "bye").map((m) => [label3(m, t), lookupEntry(m.left)?.name, lookupEntry(m.right)?.name, m.decision?.games ? matchScore(m) : (m.retirementGames ?? m.games).map((g) => g.join("-")).join("/"), m.draw ? "\u5F15\u5206\u3051" : lookupEntry(m.winner)?.name, terminationName(m) || matchStateName[m.status]])])], { type: "text/csv;charset=utf-8" }), "\u8A66\u5408\u7D50\u679C.csv");
       break;
     case "certificate": {
       const s2 = t.stages.find((s3) => s3.groups.some((g) => g.id === b.dataset.group));
@@ -116319,8 +117082,31 @@ document.addEventListener("toggle", (event) => {
     else expandedRegistration.delete(panel.dataset.regPanel);
   }
 }, true);
+document.addEventListener("paste", (event) => {
+  const cell = event.target instanceof HTMLInputElement && event.target.matches("[data-grid-cell]") ? event.target : void 0;
+  if (!cell) return;
+  const text3 = event.clipboardData?.getData("text/plain") ?? "";
+  if (!/[\t\r\n]/.test(text3)) return;
+  event.preventDefault();
+  const grid2 = cell.closest("tbody"), start = cell.closest("tr").sectionRowIndex, column = cell.closest("td").cellIndex;
+  const rows = text3.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").map((row) => row.split("	"));
+  if (start + rows.length > 500 || rows.some((row) => column + row.length > registrationColumns.length)) {
+    notice("\u8CBC\u308A\u4ED8\u3051\u7BC4\u56F2\u304C\u8868\u306E\u4E0A\u9650\uFF08500\u884C\u30FB6\u5217\uFF09\u3092\u8D85\u3048\u3066\u3044\u307E\u3059", true);
+    return;
+  }
+  for (let i = grid2.rows.length; i < start + rows.length; i++) grid2.insertAdjacentHTML("beforeend", registrationGridRow(i));
+  rows.forEach((row, i) => row.forEach((value2, j) => {
+    grid2.rows[start + i].cells[column + j].querySelector("input").value = value2;
+  }));
+  captureDraft();
+});
 document.addEventListener("input", (e) => {
+  const field = e.target;
+  if (field instanceof HTMLInputElement && field.hasAttribute("data-order-check")) syncOrderSelections("check", Number(field.dataset.side), Number(field.dataset.row));
+  if (field instanceof HTMLSelectElement && field.matches(".order-select")) syncOrderSelections("select", Number(field.dataset.side), Number(field.dataset.row));
   syncChosenGame(e);
+  syncCompetitionForm();
+  if (field instanceof HTMLElement && field.closest("[data-team-rules],#newTeamMode,#xTeamMode")) syncTeamSettings(field);
   captureDraft();
   updateScorePreview();
 });
@@ -116370,7 +117156,16 @@ document.addEventListener("change", async (e) => {
   } else captureDraft();
 });
 document.addEventListener("click", async (event) => {
-  const b = event.target.closest("[data-act]");
+  const target = event.target;
+  const move = target.closest("[data-rule-move]");
+  if (move) {
+    if (!busy && !saving) {
+      moveTeamSetting(move);
+      captureDraft();
+    }
+    return;
+  }
+  const b = target.closest("[data-act]");
   if (!b) return;
   if (b.dataset.act === "nav" && b.dataset.page === "help") {
     openManual();
