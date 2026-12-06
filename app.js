@@ -30557,10 +30557,194 @@ function mountPwaUpdate(reg, prepare) {
 // src/distribution-xlsx.ts
 var import_exceljs = __toESM(require_exceljs_min(), 1);
 
+// src/distribution-label.ts
+function readableLabel(text2, width, measure, base = 9, min2 = 8) {
+  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
+  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
+  const rows = [];
+  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
+  for (const paragraph of text2.split("\n")) {
+    let rest = paragraph;
+    while (rest) {
+      const chars3 = [...rest];
+      let fit = 0;
+      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
+      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      if (fit === chars3.length) {
+        rows.push(rest);
+        break;
+      }
+      let cut = fit;
+      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
+        cut = j;
+        break;
+      }
+      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
+      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
+      rows.push(chars3.slice(0, cut).join(""));
+      rest = chars3.slice(cut).join("");
+    }
+  }
+  return { rows: rows.length ? rows : [""], size: min2 };
+}
+
+// src/distribution-league-reflow.ts
+var DEFAULT_FONT_MINIMUMS = { body: 8, number: 7 };
+function validFontMinimums(v2) {
+  if (!v2 || typeof v2 !== "object" || Array.isArray(v2)) return false;
+  const m = v2;
+  return Number.isFinite(m.body) && Number.isFinite(m.number) && m.body >= 5 && m.body <= 8 && m.number >= 5 && m.number <= 7 && Number.isInteger(m.body * 2) && Number.isInteger(m.number * 2);
+}
+function fontMinimums(v2) {
+  if (v2 === void 0) return { ...DEFAULT_FONT_MINIMUMS };
+  if (!validFontMinimums(v2)) throw Error("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF08\u672C\u65875\u301C8pt\u30FB\u8A66\u5408\u756A\u53F75\u301C7pt\uFF09");
+  return v2;
+}
+var eps = 1e-6;
+function allocateLeagueWidth(original, minimum, target) {
+  if (original.length < 2 || original.length !== minimum.length || !Number.isFinite(target) || original.some((v2, i) => !Number.isFinite(v2) || !Number.isFinite(minimum[i]) || minimum[i] <= 0 || v2 < minimum[i] - eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u5E45\u304C\u4E0D\u6B63\u3067\u3059");
+  const min2 = minimum.reduce((a, b) => a + b, 0), total = original.reduce((a, b) => a + b, 0);
+  if (target < min2 - eps) throw Error("\u5F97\u70B9\u6B04\u30FB\u6587\u5B57\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const result2 = [...original];
+  if (target >= total) {
+    result2[0] += target - total;
+    return result2;
+  }
+  let remaining = total - target;
+  const first = Math.min(remaining, Math.max(0, result2[0] - minimum[0]));
+  result2[0] -= first;
+  remaining -= first;
+  if (remaining > eps) {
+    const capacity = original.slice(1).reduce((n2, w, i) => n2 + Math.max(0, w - minimum[i + 1]), 0);
+    if (capacity + eps < remaining) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+    for (let i = 1; i < result2.length; i++) result2[i] -= remaining * Math.max(0, original[i] - minimum[i]) / capacity;
+  }
+  return result2;
+}
+function wrapLeagueIdentity(names, club, innerWidth, measure, size, mode = "auto", minSize = 8) {
+  if (!names.length || !Number.isFinite(innerWidth) || innerWidth <= 0 || !Number.isFinite(size) || !Number.isFinite(minSize) || minSize < 5 || size < minSize) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6587\u5B57\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
+  const affiliation = club ? "(" + club + ")" : "";
+  const wrap2 = (text2) => readableLabel(text2, innerWidth, measure, size, size).rows;
+  let groups = [...names];
+  if (affiliation) {
+    const combined = names.length === 1 ? names[0] + affiliation : "";
+    if (mode === "auto" && combined && measure(combined, size) <= innerWidth) groups = [combined];
+    else groups.push(affiliation);
+  }
+  const rows = groups.flatMap(wrap2);
+  if (rows.some((row) => measure(row, size) > innerWidth + eps)) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+  return { rows, size, height: rows.length * (size + 2) };
+}
+function columnGeometry(source, bodyFactor = 1, numberFactor = 1) {
+  const data2 = source.leagueReflow, glyph2 = Math.max(1, ...Object.values(data2.glyphWidths));
+  const nameMin = Math.min(data2.nameWidth, Math.max(32, 48 * bodyFactor, glyph2 * 9 * bodyFactor * 1.04 + 6));
+  const original = data2.columnWidths ?? [data2.nameWidth, source.width - data2.nameWidth];
+  const minimum = [nameMin, ...(data2.minimumWidths ?? original).slice(1)];
+  if (data2.columnMetrics && bodyFactor < 1 || data2.columnMetrics && numberFactor < 1) {
+    for (let i = 1; i < original.length; i++) {
+      const m = data2.columnMetrics[i];
+      if (!m) throw Error("\u5217\u5E45\u8A08\u6E2C\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+      minimum[i] = Math.min(original[i], Math.max(m.floor, m.pdfBody * bodyFactor + 6, m.pdfNumber * numberFactor + 6, (m.excelBody * bodyFactor + 3) / 0.86, (m.excelNumber * numberFactor + 3) / 0.86));
+    }
+    const n2 = data2.opponentCount ?? 0;
+    if (n2) {
+      const w = Math.max(...minimum.slice(1, n2 + 1));
+      for (let i = 1; i <= n2; i++) minimum[i] = Math.min(original[i], w);
+    }
+  }
+  if (original.length !== minimum.length || Math.abs(original[0] - data2.nameWidth) > eps || Math.abs(original.reduce((a, b) => a + b, 0) - source.width) > eps) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  return { original, minimum };
+}
+function leagueMinimumWidth(source, settings) {
+  const floor = fontMinimums(settings);
+  return columnGeometry({ ...source, height: 0 }, floor.body / 8, floor.number / 7).minimum.reduce((a, b) => a + b, 0);
+}
+function chooseFontFactors(source, target, settings) {
+  const floor = fontMinimums(settings), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
+  if (target >= sum2(1) - eps) return { body: 1, number: 1 };
+  let low = 0, high = 1;
+  for (let i = 0; i < 32; i++) {
+    const mid2 = (low + high) / 2;
+    if (sum2(mid2) <= target + eps) low = mid2;
+    else high = mid2;
+  }
+  return { body: floor.body / 8 + (1 - floor.body / 8) * low, number: floor.number / 7 + (1 - floor.number / 7) * low };
+}
+function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings) {
+  const { leagueReflow: data2 } = source;
+  if (mode !== "auto" && mode !== "separate") throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  if (!data2.rows.length || data2.rows[0].top !== 0 || Math.abs(data2.rows.at(-1).bottom - source.height) > eps || data2.rows.some((r, i) => r.bottom <= r.top || i > 0 && Math.abs(r.top - data2.rows[i - 1].bottom) > eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u884C\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  const factors = chooseFontFactors(source, targetWidth, settings);
+  const { original, minimum } = columnGeometry(source, factors.body, factors.number), widths = allocateLeagueWidth(original, minimum, targetWidth), nameWidth = widths[0];
+  const edges = (ws) => ws.reduce((a, v2) => [...a, a.at(-1) + v2], [0]);
+  const oldEdges = edges(original), newEdges = edges(widths);
+  const measure = (text2, size) => [...text2].reduce((n2, c) => n2 + (c === "\n" ? 0 : Math.max((data2.glyphWidths[c] ?? 1.2) * 1.04, /^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * size), 0);
+  const rows = data2.rows.map((row) => {
+    const wrapped = wrapLeagueIdentity(row.names, row.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings).body);
+    return { old: row, wrapped, minHeight: Math.max(row.bottom - row.top, Math.max(wrapped.height + 8, wrapped.rows.length * wrapped.size * 1.32 + 4)), top: 0, bottom: 0 };
+  });
+  const naturalHeight = rows.reduce((n2, r) => n2 + r.minHeight, 0);
+  const height = targetHeight ?? naturalHeight;
+  if (!Number.isFinite(height) || height < naturalHeight - eps || height > 4e3) throw Error("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044");
+  let cursor = 0;
+  for (const row of rows) {
+    row.top = cursor;
+    cursor += row.minHeight + (height - naturalHeight) / rows.length;
+    row.bottom = cursor;
+  }
+  return { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors };
+}
+function leagueNaturalHeight(source, targetWidth, mode = "auto", settings) {
+  return leagueGeometry(source, targetWidth, mode, void 0, settings).naturalHeight;
+}
+function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings) {
+  const { rows, height, naturalHeight, nameWidth, original, widths, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings);
+  const data2 = source.leagueReflow;
+  const findRow = (y) => rows.find((r) => y >= r.old.top - eps && y < r.old.bottom - eps) ?? rows.at(-1);
+  const mapY = (y) => {
+    const row = findRow(y);
+    return row.top + (y - row.old.top) * (row.bottom - row.top) / (row.old.bottom - row.old.top);
+  };
+  const col = (x) => Math.max(0, oldEdges.findIndex((left, i) => i < original.length && x >= left - eps && x < oldEdges[i + 1] - eps));
+  const moveX = (x) => {
+    if (Math.abs(x - source.width) < eps) return targetWidth;
+    const i = col(x);
+    return newEdges[i] + (x - oldEdges[i]) * widths[i] / original[i];
+  };
+  const textX = (mark) => {
+    const i = col(mark.x), offset2 = mark.x - oldEdges[i];
+    if (Math.abs(widths[i] - original[i]) < eps) return newEdges[i] + offset2;
+    const textWidth = [...mark.text].reduce((n2, c) => n2 + (data2.glyphWidths[c] ?? 1.2) * mark.size, 0);
+    const centered = rows[0].old.bottom > mark.y - mark.size / 2 || i >= original.length - 2 || mark.text === "\u2014";
+    const preferred = centered ? (widths[i] - textWidth) / 2 : offset2;
+    return newEdges[i] + Math.max(3, Math.min(preferred, widths[i] - textWidth - 3));
+  };
+  const marks = [];
+  for (const mark of source.marks) {
+    if (mark.kind === "text") {
+      if (mark.x < data2.nameWidth - eps) continue;
+      const row = findRow(mark.y - mark.size / 2), area = mark.excelTextArea;
+      const size = mark.size * (mark.size < 8 ? factors.number : factors.body);
+      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings).number : fontMinimums(settings).body, x: textX({ ...mark, size }), y: mark.y + row.top - row.old.top, ...area ? { excelTextArea: { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y: mapY(area.y), height: mapY(area.y + area.height) - mapY(area.y) } } : {} });
+    } else marks.push({ ...mark, x: moveX(mark.x), x2: moveX(mark.x2), y: mapY(mark.y), y2: mapY(mark.y2) });
+  }
+  for (const row of rows) {
+    const { rows: wrapped, size, height: labelHeight } = row.wrapped;
+    const top = row.top + (row.bottom - row.top - labelHeight) / 2;
+    wrapped.forEach((text2, i) => marks.push({ kind: "text", text: text2, size, minimumFontPt: fontMinimums(settings).body, x: row.old.header ? (nameWidth - measure(text2, size)) / 2 : 3, y: top + i * (size + 2) + size }));
+  }
+  const areas = (list) => list?.map((area) => {
+    const row = findRow(area.y), y = area.y + row.top - row.old.top;
+    return { ...area, x: moveX(area.x), width: moveX(area.x + area.width) - moveX(area.x), y, height: row.bottom - y };
+  });
+  return { width: targetWidth, height, naturalHeight, nameWidth, columnWidths: widths, marks, resultAreas: areas(source.resultAreas), excelScoreAreas: areas(source.excelScoreAreas), rowBounds: rows.map(({ top, bottom }) => ({ top, bottom })) };
+}
+
 // src/distribution-editor.ts
 var mmToPt = (mm) => mm * 72 / 25.4;
 var ptToMm = (pt) => pt * 25.4 / 72;
-var eps = 1e-6;
+var eps2 = 1e-6;
 var finite = (...ns) => ns.every(Number.isFinite);
 var copy = structuredClone;
 var assert = (ok, msg) => {
@@ -30591,15 +30775,33 @@ function validateLayout(layout, items) {
         errors.push("invalid geometry " + a.id);
         continue;
       }
-      const w = source.width * a.scale, h = source.height * verticalScale(a);
-      if (a.x < 24 - eps || a.y < p.top - eps || a.x + w > p.width - 24 + eps || a.y + h > bottom + eps) errors.push("outside printable bounds " + a.id);
-      if (source.bodyPt * fontScale(a) < 8 - eps || source.numberPt * fontScale(a) < 7 - eps) errors.push("font too small " + a.id);
-      if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps)) errors.push("result area too small " + a.id);
+      if (a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) {
+        errors.push("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+        continue;
+      }
+      const floor = fontMinimums(a.fontMinimums), w = source.width * a.scale, h = source.height * verticalScale(a);
+      if (a.x < 24 - eps2 || a.y < p.top - eps2 || a.x + w > p.width - 24 + eps2 || a.y + h > bottom + eps2) errors.push("outside printable bounds " + a.id);
+      if (a.leagueWrap !== void 0) {
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps2)) errors.push("result area too small " + a.id);
+        if (!source.leagueReflow || !["auto", "separate"].includes(a.leagueWrap)) {
+          errors.push("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          const minHeight = leagueNaturalHeight({ width: source.width, height: source.height, leagueReflow: source.leagueReflow }, w, a.leagueWrap, a.fontMinimums);
+          if (h < minHeight - eps2) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else {
+        if (source.bodyPt * fontScale(a) < floor.body - eps2 || source.numberPt * fontScale(a) < floor.number - eps2) errors.push("font too small " + a.id);
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps2)) errors.push("result area too small " + a.id);
+      }
     }
     for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
       const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
       if (!sa || !sb) continue;
-      if (a.x < b.x + sb.width * b.scale - eps && b.x < a.x + sa.width * a.scale - eps && a.y < b.y + sb.height * verticalScale(b) - eps && b.y < a.y + sa.height * verticalScale(a) - eps) errors.push("overlap " + a.id + " " + b.id);
+      if (a.x < b.x + sb.width * b.scale - eps2 && b.x < a.x + sa.width * a.scale - eps2 && a.y < b.y + sb.height * verticalScale(b) - eps2 && b.y < a.y + sa.height * verticalScale(a) - eps2) errors.push("overlap " + a.id + " " + b.id);
     }
   }
   for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
@@ -30607,7 +30809,7 @@ function validateLayout(layout, items) {
 }
 function clampPlacement(p, x, y, w, h) {
   const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
-  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps || bottom < p.top - eps) return void 0;
+  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps2 || bottom < p.top - eps2) return void 0;
   return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
 }
 function createEditor(initial, items) {
@@ -30639,15 +30841,22 @@ function createEditor(initial, items) {
     state: () => copy(current),
     errors: () => check2(current),
     // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false) {
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings) {
       return apply3((next) => {
         assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
         const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
         p.items = p.items.filter((a) => a.id !== id);
-        const scale2 = mmToPt(widthMm) / s2.width, sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
+        const scale2 = mmToPt(widthMm) / s2.width;
+        let sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
+        if (leagueWrap) {
+          assert(s2.leagueReflow, "\u30EA\u30FC\u30B0\u8868\u4EE5\u5916\u306F\u81EA\u52D5\u6539\u884C\u3067\u304D\u307E\u305B\u3093");
+          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings ?? item.fontMinimums);
+          if (heightMm === void 0) sy2 = natural / s2.height;
+        }
         assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
-        const { scaleY: _2, ...rest } = item;
-        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps ? { scaleY: sy2 } : {} });
+        const selected2 = fontMinimums(settings ?? item.fontMinimums);
+        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, ...rest } = item;
+        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps2 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...selected2.body !== 8 || selected2.number !== 7 ? { fontMinimums: { ...selected2 } } : {} });
         if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
       });
     },
@@ -30730,6 +30939,7 @@ function createEditor(initial, items) {
         const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
         item.scale = mmToPt(widthMm) / s2.width;
         delete item.scaleY;
+        delete item.leagueWrap;
       });
     },
     blank(page2, mm) {
@@ -30783,12 +30993,12 @@ function placeItems(page2, remaining, byId, existing = []) {
     const last2 = placed.at(-1);
     let position;
     for (const y of ys) {
-      if (y + h > bottom + eps) break;
-      if (existing.length && last2 && y < last2.y - eps) continue;
+      if (y + h > bottom + eps2) break;
+      if (existing.length && last2 && y < last2.y - eps2) continue;
       for (const x of xs) {
-        if (x + w > page2.width - 24 + eps) break;
-        if (existing.length && last2 && Math.abs(y - last2.y) < eps && x < last2.x - eps) continue;
-        if (boxes.every((b) => x + w + gap <= b.x + eps || b.right + gap <= x + eps || y + h + gap <= b.y + eps || b.bottom + gap <= y + eps)) {
+        if (x + w > page2.width - 24 + eps2) break;
+        if (existing.length && last2 && Math.abs(y - last2.y) < eps2 && x < last2.x - eps2) continue;
+        if (boxes.every((b) => x + w + gap <= b.x + eps2 || b.right + gap <= x + eps2 || y + h + gap <= b.y + eps2 || b.bottom + gap <= y + eps2)) {
           position = { x, y };
           break;
         }
@@ -30843,7 +31053,8 @@ function drawEditorInput(reports, sheets2, top) {
       ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
       marks: structuredClone(r.marks),
       resultAreas: structuredClone(r.resultAreas),
-      excelScoreAreas: structuredClone(r.excelScoreAreas)
+      excelScoreAreas: structuredClone(r.excelScoreAreas),
+      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {}
     };
   });
   return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
@@ -30860,13 +31071,24 @@ function timetableEditorInput(plan2, previews) {
   }
   return { items, layout: { pages } };
 }
+function reflowed(item, placement) {
+  if (!placement.leagueWrap) return void 0;
+  if (!item.leagueReflow || item.width === void 0 || item.height === void 0 || item.marks.some((m) => m.kind === "rect")) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u81EA\u52D5\u6539\u884C\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093");
+  return reflowLeagueTable({ width: item.width, height: item.height, leagueReflow: item.leagueReflow, marks: item.marks, resultAreas: item.resultAreas, excelScoreAreas: item.excelScoreAreas }, item.width * placement.scale, placement.leagueWrap, item.height * verticalScale(placement), placement.fontMinimums);
+}
+function transformAreas(item, placement, kind) {
+  const r = reflowed(item, placement), s2 = r ? 1 : placement.scale, sy2 = r ? 1 : verticalScale(placement);
+  return ((r ? r[kind] : item[kind]) ?? []).map((a) => ({ x: placement.x + a.x * s2, y: placement.y + a.y * sy2, width: a.width * s2, height: a.height * sy2 }));
+}
 function transformMarks(item, placement) {
+  const r = reflowed(item, placement);
+  if (r) return transformMarks({ marks: r.marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
   const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
   return item.marks.map((m) => {
     const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
     if (m.kind === "text") {
       const area = "excelTextArea" in m ? m.excelTextArea : void 0;
-      return { ...m, ...base, size: m.size * sf, ...area ? { excelTextArea: { ...area, x: placement.x + area.x * s2, y: placement.y + area.y * sy2, width: area.width * s2, height: area.height * sy2 } } : {} };
+      return { ...m, ...base, size: m.size * sf, ...placement.fontMinimums ? { minimumFontPt: m.size < 8 ? fontMinimums(placement.fontMinimums).number : fontMinimums(placement.fontMinimums).body } : {}, ...area ? { excelTextArea: { ...area, x: placement.x + area.x * s2, y: placement.y + area.y * sy2, width: area.width * s2, height: area.height * sy2 } } : {} };
     }
     if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
     return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
@@ -30902,7 +31124,7 @@ var within = (value2, a, b) => value2 >= Math.min(a, b) - 0.11 && value2 <= Math
 var horizontal = (rule2) => coordinate(rule2.y) === coordinate(rule2.y2);
 var vertical = (rule2) => coordinate(rule2.x) === coordinate(rule2.x2);
 var overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-function fitWrappedFont(value2, width, height, preferred) {
+function fitWrappedFont(value2, width, height, preferred, minimum = 5) {
   const usableWidth = Math.max(1, width * 0.86 - 3);
   const usableHeight = Math.max(1, height - 3);
   const linesAt = (size2) => value2.split("\n").reduce((sum2, line) => {
@@ -30918,8 +31140,8 @@ function fitWrappedFont(value2, width, height, preferred) {
     }
     return sum2 + count;
   }, 0);
-  let size = preferred;
-  while (size > 5 && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(5, Math.round((size - 0.25) * 100) / 100);
+  let size = Math.max(minimum, preferred);
+  while (size > minimum && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(minimum, Math.round((size - 0.25) * 100) / 100);
   return size;
 }
 function tableCell(mark, rows, columns) {
@@ -31011,12 +31233,7 @@ async function distributionWorkbook(title3, input4, layout = input4.layout, onPa
     const areas = (kind) => page2.items.flatMap((placement) => {
       const item = items.get(placement.id);
       if (kind === "resultAreas" && item.excelScoreAreas?.length) return [];
-      const sy2 = verticalScale(placement);
-      return (item[kind] ?? []).map((area) => {
-        const x = placement.x + area.x * placement.scale;
-        const y = placement.y + area.y * sy2;
-        return box(x, y, x + area.width * placement.scale, y + area.height * sy2);
-      });
+      return transformAreas(item, placement, kind).map((area) => box(area.x, area.y, area.x + area.width, area.y + area.height));
     });
     const { rules, rectangles, blocks } = worksheetContent(marks, areas("excelScoreAreas"), areas("resultAreas"), right, Math.min(page2.top, 31), title3);
     const xs = /* @__PURE__ */ new Set([24, right]), ys = /* @__PURE__ */ new Set([0, bottom]);
@@ -31090,8 +31307,10 @@ async function distributionWorkbook(title3, input4, layout = input4.layout, onPa
       const value2 = labels.sort((a, b2) => a.y - b2.y || a.x - b2.x).map((mark) => mark.text).join("\n");
       cell.value = cell.value == null ? value2 : String(cell.value) + "\n" + value2;
       const preferred = Math.max(...labels.map((mark) => mark.size));
-      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? preferred : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred) };
-      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 ? { shrinkToFit: true } : { wrapText: true } };
+      const minimum = Math.max(5, ...labels.map((mark) => mark.minimumFontPt ?? 5));
+      const protectedFont = labels.some((mark) => mark.minimumFontPt !== void 0);
+      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? Math.max(preferred, minimum) : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred, minimum) };
+      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 && !protectedFont ? { shrinkToFit: true } : { wrapText: true } };
     }
     for (const line of rules) {
       const r = row(line.y), c = col(line.x), endR = row(line.y2), endC = col(line.x2);
@@ -33513,35 +33732,6 @@ function opponentHeadings(t2, e, ids) {
   const numbered = expanded.map((v2, i) => collision(expanded, i));
   return expanded.map((v2, i) => ({ names: numbered[i] ? v2.map((n2, j) => j === 0 ? "[" + (i + 1) + "] " + n2 : n2) : v2, reference: numbered[i] ? "[" + (i + 1) + "] " : "" }));
 }
-function readableLabel(text2, width, measure, base = 9, min2 = 8) {
-  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text2, base)) * 10) / 10));
-  if (measure(text2, size) <= span && !text2.includes("\n")) return { rows: [text2], size };
-  const rows = [];
-  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
-  for (const paragraph of text2.split("\n")) {
-    let rest = paragraph;
-    while (rest) {
-      const chars3 = [...rest];
-      let fit = 0;
-      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
-      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      if (fit === chars3.length) {
-        rows.push(rest);
-        break;
-      }
-      let cut = fit;
-      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
-        cut = j;
-        break;
-      }
-      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
-      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
-      rows.push(chars3.slice(0, cut).join(""));
-      rest = chars3.slice(cut).join("");
-    }
-  }
-  return { rows: rows.length ? rows : [""], size: min2 };
-}
 function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
   const ids = g.entries, entries = new Map(e.entries.map((a) => [a.id, a]));
   if (!ids.length) return [];
@@ -33597,6 +33787,9 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
   }
   const projection = results ? leagueResultProjection(t2, e, s2, g) : void 0;
   const titleParts = [e.name, s2.name + " \uFF0F " + g.name, ...projection ? [projection.ranked ? projection.complete ? "\u7D50\u679C" : "\u66AB\u5B9A\u7D50\u679C" : "\u4EA4\u6D41\u6226\u7D50\u679C\uFF08\u9806\u4F4D\u306A\u3057\uFF09"] : []];
+  const glyphWidths = /* @__PURE__ */ Object.create(null);
+  for (const text2 of [...titleParts, ...labels.flatMap((v2) => [...v2.names, v2.club ? "(" + v2.club + ")" : ""])])
+    for (const char of text2) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
   const nameNeed = Math.max(0, ...labels.map((v2) => Math.max(...v2.names.map((n2) => measure(n2 + (v2.club ? "(" + v2.club + ")" : ""), 8)))));
   const headerNeed = Math.max(0, ...headings2.flatMap((v2) => v2.names.map((n2) => measure(n2, 9))));
   const summary = results ? [35, 33] : [26, 22], summaryW = summary[0] + summary[1];
@@ -33623,6 +33816,7 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
       r.groupId = g.id;
       r.width = width;
       r.columnWidths = widths;
+      r.leagueReflow = { nameWidth: nameW, rows: [{ top: 0, bottom: headH, names: titleParts, club: "", header: true }], glyphWidths, columnWidths: [...widths] };
       let x = 0, y = 0;
       rule(r, 0, y, width, y);
       drawParts(r, [title3], 0, y, headH, nameW, true);
@@ -33660,6 +33854,7 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
           if (row === start) throw Error("\u9078\u624B\u540D\u307E\u305F\u306F\u5927\u4F1A\u898B\u51FA\u3057\u304C\u7528\u7D19\u306E\u9AD8\u3055\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
           break;
         }
+        r.leagueReflow.rows.push({ top: y, bottom: y + rh, names: [...labels[row].names], club: labels[row].club });
         r.rowHeight = Math.max(r.rowHeight, rh);
         drawParts(r, cellLabel(row, nameW), 0, y, rh, nameW);
         cols.forEach((_2, j) => {
@@ -33696,6 +33891,32 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
       }
       rule(r, x, 0, x, y);
       r.height = y;
+      const edges = [0];
+      for (const v2 of widths) edges.push(edges.at(-1) + v2);
+      const minimum = widths.map((v2, i) => i === 0 ? Math.min(v2, 48) : Math.min(v2, i <= cols.length ? 72 * 10 / 25.4 : 19));
+      const metrics = minimum.map((floor) => ({ floor, pdfBody: 0, excelBody: 0, pdfNumber: 0, excelNumber: 0 }));
+      for (const m of r.marks) if (m.kind === "text") {
+        for (const char of m.text) if (char !== "\n" && glyphWidths[char] === void 0) glyphWidths[char] = measure(char, 1);
+        const i = edges.findIndex((left, j) => j < widths.length && m.x >= left - 1e-6 && m.x < edges[j + 1] - 1e-6);
+        if (i <= 0) continue;
+        const actual = measure(m.text, m.size);
+        const excel = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
+        const metric = metrics[i];
+        if (m.size < 8) {
+          metric.pdfNumber = Math.max(metric.pdfNumber, actual);
+          metric.excelNumber = Math.max(metric.excelNumber, excel);
+        } else {
+          metric.pdfBody = Math.max(metric.pdfBody, actual);
+          metric.excelBody = Math.max(metric.excelBody, excel);
+        }
+        const required = Math.max(actual + 6, (excel + 3) / 0.86);
+        minimum[i] = Math.min(widths[i], Math.max(minimum[i], required));
+      }
+      const opponentMin = Math.max(...minimum.slice(1, cols.length + 1));
+      for (let j = 1; j <= cols.length; j++) minimum[j] = Math.min(widths[j], opponentMin);
+      r.leagueReflow.minimumWidths = minimum;
+      r.leagueReflow.columnMetrics = metrics;
+      r.leagueReflow.opponentCount = cols.length;
       out.push(r);
       start = row;
     }
@@ -82041,7 +82262,7 @@ function shape(value2, input4) {
     if (!input4.layout.pages.some((a) => a.width === p.width && a.height === p.height && a.top === p.top)) return false;
     count += p.items.length;
     if (count > input4.items.length) return false;
-    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY)) return false;
+    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY) || a.leagueWrap !== void 0 && a.leagueWrap !== "auto" && a.leagueWrap !== "separate" || a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) return false;
   }
   return count === input4.items.length;
 }
@@ -82102,21 +82323,31 @@ function distributionLayoutContext(t2, kind, scope, eventId) {
   ]);
   return { tournamentId: t2.id, kind, scope: JSON.stringify(scope), structure };
 }
+function validLayoutName(name6) {
+  return name6.length > 0 && name6.length <= 40 && !/[\u0000-\u001f\u007f]/u.test(name6);
+}
 
 // src/distribution-editor-ui.ts
 function openDistributionEditor(title3, input4, font, save, context3, initialLayout, excelTitle = title3) {
   const editor = createEditor(initialLayout ?? input4.layout, input4.items), byId = new Map(input4.items.map((i) => [i.id, i]));
   const panel = document.createElement("dialog");
   panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><div id="de-league-options" hidden><label for="de-league-wrap">\u30EA\u30FC\u30B0\u8868\u306E\u5E45\u8ABF\u6574\u65B9\u5F0F</label><select id="de-league-wrap"><option value="auto">\u81EA\u52D5\u6539\u884C\uFF08\u6C0F\u540D\u30FB\u6240\u5C5E\uFF09</option><option value="separate">\u6C0F\u540D\u30FB\u6240\u5C5E\u3092\u5E38\u306B\u5225\u884C</option><option value="legacy">\u5F93\u6765\u306E\u7E2E\u5C0F</option></select><p id="de-league-limit"></p><p>\u81EA\u52D5\u6539\u884C\u3067\u306F\u6587\u5B57\u30B5\u30A4\u30BA\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\u3057\u3001\u5217\u5E45\u3068\u9AD8\u3055\u3092\u81EA\u52D5\u8ABF\u6574\u3057\u307E\u3059\u3002\u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\u3059\u308B\u5834\u5408\u306F\u5F93\u6765\u65B9\u5F0F\u306B\u306A\u308A\u307E\u3059\u3002</p></div><details id="de-font-options"><summary>\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\uFF08\u8A73\u7D30\u8A2D\u5B9A\uFF09</summary><label for="de-min-body">\u672C\u6587\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-body" type="number" min="5" max="8" step="0.5" value="8"><label for="de-min-number">\u8A66\u5408\u756A\u53F7\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-number" type="number" min="5" max="7" step="0.5" value="7"><p>\u521D\u671F\u5024\u306F8pt\u30FB7pt\u3002\u5C0F\u3055\u306A\u5024\u306F\u5370\u5237\u6642\u306B\u8AAD\u307F\u3065\u3089\u304F\u306A\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u6539\u884C\u3067\u306F\u5FC5\u8981\u6642\u306E\u307F\u7E2E\u5C0F\u3057\u307E\u3059\u3002</p></details><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input4.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
   const field = (id) => panel.querySelector("#" + id);
   const select4 = (id) => field(id), number = (id) => {
     const raw = field(id).value;
     if (!raw.trim() || !Number.isFinite(Number(raw))) throw Error("\u6570\u5024\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
     return Number(raw);
   };
+  const exactFields = /* @__PURE__ */ new Map();
   const setNumber = (id, value2) => {
-    field(id).value = String(Number(value2.toFixed(8)));
+    const shown = String(Number(value2.toFixed(8)));
+    field(id).value = shown;
+    exactFields.set(id, { shown, value: value2 });
+  };
+  const exactNumber = (id) => {
+    const saved = exactFields.get(id), shown = field(id).value;
+    return saved && saved.shown === shown ? saved.value : number(id);
   };
   const addOption = (s2, value2, label4) => {
     const option = document.createElement("option");
@@ -82132,6 +82363,17 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   let layoutStore;
   const layoutStatus = field("de-layout-status");
   const ratio = field("de-ratio");
+  const wrapMode = (id) => {
+    const mode = select4("de-league-wrap").value;
+    return byId.get(id)?.leagueReflow && !ratio.checked && (mode === "auto" || mode === "separate") ? mode : void 0;
+  };
+  const selectedFloor = () => fontMinimums({ body: number("de-min-body"), number: number("de-min-number") });
+  function naturalHeight(id, width, mode) {
+    const item = byId.get(id);
+    return leagueNaturalHeight({ width: item.width, height: item.height, leagueReflow: item.leagueReflow }, width, mode, selectedFloor());
+  }
+  let previousSelection = "";
+  let heightExplicit = false, widthExplicit = false, modeExplicit = false;
   const status2 = field("de-status"), preview = field("de-preview"), saveButton = field("de-save");
   preview.style.maxHeight = "none";
   preview.style.overflow = "visible";
@@ -82152,6 +82394,19 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
       const a = p.items.find((v2) => v2.id === id);
       if (!a) continue;
       select4("de-page").value = String(i);
+      const item = byId.get(id), floor = fontMinimums(a.fontMinimums);
+      setNumber("de-min-body", floor.body);
+      setNumber("de-min-number", floor.number);
+      field("de-league-options").hidden = !item.leagueReflow;
+      if (item.leagueReflow) {
+        select4("de-league-wrap").value = a.leagueWrap ?? (Math.abs(a.scale - 1) > 1e-6 || Math.abs(verticalScale(a) - 1) > 1e-6 ? "legacy" : "auto");
+        if (previousSelection !== id || a.leagueWrap) ratio.checked = false;
+        field("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, selectedFloor())).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
+      }
+      previousSelection = id;
+      heightExplicit = false;
+      widthExplicit = false;
+      modeExplicit = false;
       setNumber("de-x", ptToMm(a.x));
       setNumber("de-y", ptToMm(a.y));
       setNumber("de-width", ptToMm(byId.get(id).width * a.scale));
@@ -82280,8 +82535,14 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   }
   function dragSize(d, dx, dy) {
     const w = d.resize === "x" || d.resize === "both" ? Math.max(1, d.width + dx) : d.width;
-    const h = d.resize === "y" || d.resize === "both" && !ratio.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
-    return { w, h };
+    let h = d.resize === "y" || d.resize === "both" && !ratio.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
+    const mode = wrapMode(d.id);
+    if (mode && d.resize !== "y") try {
+      const natural = naturalHeight(d.id, w, mode);
+      h = d.resize === "x" ? natural : Math.max(h, natural);
+    } catch {
+    }
+    return { w, h, mode };
   }
   const groups = () => Array.from(select4("de-group").selectedOptions, (o) => o.value);
   const zoom = field("de-zoom");
@@ -82364,8 +82625,8 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
             if (e.pointerType === "touch" || !e.isPrimary || e.button !== 0 || busy2 || closed || drag) return;
             e.preventDefault();
             e.stopPropagation();
-            if (resize === "x" || resize === "y") ratio.checked = false;
             begin(e, resize);
+            if (resize === "x" || resize === "y") ratio.checked = false;
           });
           element.addEventListener("touchstart", (e) => {
             if (busy2 || closed || drag || pinch || e.touches.length !== 1) return;
@@ -82373,8 +82634,8 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
             if (!t2) return;
             e.preventDefault();
             e.stopPropagation();
-            if (resize === "x" || resize === "y") ratio.checked = false;
             begin({ clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier }, resize, true);
+            if (resize === "x" || resize === "y") ratio.checked = false;
           }, { passive: false });
         };
         bindDrag(frame, "move");
@@ -82450,7 +82711,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
             return;
           }
           const size = dragSize(d, dx, dy);
-          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), ptToMm(size.h)));
+          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), size.mode && d.resize === "x" ? void 0 : ptToMm(size.h), false, size.mode, selectedFloor()));
         }
         if (!busy2) decorate();
       };
@@ -82530,17 +82791,50 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
     decorate();
   };
   select4("de-blank-page").onchange = () => setNumber("de-blank", editor.state().pages[Number(select4("de-blank-page").value)].blankMm);
-  on2("de-apply", () => change(() => editor.transform(select4("de-item").value, Number(select4("de-page").value), number("de-x"), number("de-y"), number("de-width"), ratio.checked ? void 0 : number("de-height"), field("de-auto-remove").checked)));
+  on2("de-apply", () => change(() => {
+    const id = select4("de-item").value, mode = wrapMode(id);
+    const current = editor.state().pages.flatMap((p) => p.items).find((a) => a.id === id);
+    if (!widthExplicit && !heightExplicit && !modeExplicit) {
+      return editor.transform(id, Number(select4("de-page").value), exactNumber("de-x"), exactNumber("de-y"), ptToMm(byId.get(id).width * current.scale), ptToMm(byId.get(id).height * verticalScale(current)), field("de-auto-remove").checked, current.leagueWrap, current.fontMinimums);
+    }
+    return editor.transform(id, Number(select4("de-page").value), exactNumber("de-x"), exactNumber("de-y"), exactNumber("de-width"), ratio.checked || mode && !heightExplicit ? void 0 : exactNumber("de-height"), field("de-auto-remove").checked, mode, selectedFloor());
+  }));
+  const syncWidth = () => {
+    const id = select4("de-item").value, mode = wrapMode(id), item = byId.get(id);
+    if (!item) return;
+    try {
+      if (mode) {
+        setNumber("de-height", ptToMm(naturalHeight(id, mmToPt(number("de-width")), mode)));
+        heightExplicit = false;
+      } else if (ratio.checked) setNumber("de-height", number("de-width") * item.height / item.width);
+    } catch {
+    }
+  };
   field("de-width").oninput = () => {
-    if (ratio.checked) {
+    widthExplicit = true;
+    syncWidth();
+  };
+  select4("de-league-wrap").onchange = () => {
+    modeExplicit = true;
+    ratio.checked = false;
+    syncWidth();
+  };
+  ratio.onchange = () => {
+    modeExplicit = true;
+    syncWidth();
+  };
+  for (const id of ["de-min-body", "de-min-number"]) field(id).oninput = () => {
+    modeExplicit = true;
+    try {
       const item = byId.get(select4("de-item").value);
-      if (item) try {
-        setNumber("de-height", number("de-width") * item.height / item.width);
-      } catch {
-      }
+      const floor = selectedFloor();
+      if (item?.leagueReflow) field("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, floor)).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
+      syncWidth();
+    } catch {
     }
   };
   field("de-height").oninput = () => {
+    heightExplicit = true;
     if (ratio.checked) {
       const item = byId.get(select4("de-item").value);
       if (item) try {
@@ -82638,7 +82932,7 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   function requestName(initial = "") {
     const result2 = prompt("\u914D\u7F6E\u306E\u540D\u524D\uFF0840\u6587\u5B57\u4EE5\u5185\uFF09", initial)?.trim();
     if (!result2) return;
-    if (result2.length > 40 || /[\\r\\n]/.test(result2)) throw Error("\u914D\u7F6E\u306E\u540D\u524D\u304C\u4E0D\u6B63\u3067\u3059");
+    if (!validLayoutName(result2)) throw Error("\u914D\u7F6E\u306E\u540D\u524D\u304C\u4E0D\u6B63\u3067\u3059");
     if (localStorage.getItem(namedPrefix() + result2) !== null) throw Error("\u540C\u3058\u540D\u524D\u306E\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059");
     return result2;
   }
