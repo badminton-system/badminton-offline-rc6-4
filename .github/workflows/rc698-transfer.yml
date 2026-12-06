@@ -1,0 +1,64 @@
+name: RC698 approved transfer verification
+on:
+  push:
+    branches: [rc698-deploy-staging]
+permissions:
+  contents: write
+concurrency:
+  group: rc698-deploy-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'badminton-system/badminton-offline-rc6-4' && github.ref == 'refs/heads/rc698-deploy-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact approved files
+        run: |
+          set -eu
+          base=1efd4c718b1ecb101ffbd0b8d022a14d88de14db
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
+          git worktree add --detach "$RUNNER_TEMP/rc698" "$base"
+          python - <<'PY'
+          import base64,hashlib,io,json,os,re
+          from pathlib import Path
+          from zipfile import ZipFile
+          root=Path(os.environ['RUNNER_TEMP'])/'rc698'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          parts=sorted(Path('.rc698-transfer').glob('part-*.b64'))
+          assert len(parts)==11
+          raw=base64.b64decode(''.join(p.read_text() for p in parts),validate=True)
+          assert h(raw)=='5496252014fd3b3521b73689576af14a37631cc34e68b3b510cde0ec4795144b'
+          expected=set(["app.js","build.json","index.html","manual/index.html","manual/league-reflow.html","sw.js"])
+          with ZipFile(io.BytesIO(raw)) as z:
+              assert len(z.namelist())==len(expected) and set(z.namelist())==expected
+              assert z.testzip() is None
+              for name in sorted(expected):
+                  data=z.read(name)
+                  print('APPROVED_FILE',name,len(data),h(data))
+                  p=root/name
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(data)
+          build=json.loads((root/'build.json').read_text())
+          assert build=={'version':'1.0.0-rc.6.9.8','assets':'46b8d66860c7cf54'}
+          sw=(root/'sw.js').read_text()
+          assert "const CACHE='bdmt-rc64-isolated-46b8d66860c7cf54'" in sw
+          assert 'Offline v1.0 RC6.9.8' in (root/'index.html').read_text()
+          manifest=json.loads(re.search(r'const INTEGRITY=(\{[^;]*\});',sw)[1])
+          assert len(manifest)==92
+          assert len(set(manifest)-{'./'})==91
+          for key,digest in manifest.items():
+              path='index.html' if key=='./' else key[2:]
+              assert h((root/path).read_bytes())==digest,path
+          print('ALL_92_ASSET_HASHES_PASS',build)
+          PY
+          cd "$RUNNER_TEMP/rc698"
+          git add -- app.js build.json index.html manual/index.html manual/league-reflow.html sw.js
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'app.js build.json index.html manual/index.html manual/league-reflow.html sw.js '
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Deploy verified RC6.9.8 (approved after backup)'
+          test "$(git rev-parse HEAD^)" = "$base"
+          git push origin "HEAD:refs/heads/rc698-deploy-verified-$GITHUB_RUN_ID"
+          echo "VERIFIED_DEPLOY_COMMIT $(git rev-parse HEAD)"
