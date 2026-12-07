@@ -24156,24 +24156,24 @@ var require_trees = __commonJS({
     }
     function compress_block(s2, ltree, dtree) {
       var dist;
-      var lc;
+      var lc2;
       var lx = 0;
       var code3;
       var extra;
       if (s2.last_lit !== 0) {
         do {
           dist = s2.pending_buf[s2.d_buf + lx * 2] << 8 | s2.pending_buf[s2.d_buf + lx * 2 + 1];
-          lc = s2.pending_buf[s2.l_buf + lx];
+          lc2 = s2.pending_buf[s2.l_buf + lx];
           lx++;
           if (dist === 0) {
-            send_code(s2, lc, ltree);
+            send_code(s2, lc2, ltree);
           } else {
-            code3 = _length_code[lc];
+            code3 = _length_code[lc2];
             send_code(s2, code3 + LITERALS + 1, ltree);
             extra = extra_lbits[code3];
             if (extra !== 0) {
-              lc -= base_length[code3];
-              send_bits(s2, lc, extra);
+              lc2 -= base_length[code3];
+              send_bits(s2, lc2, extra);
             }
             dist--;
             code3 = d_code(dist);
@@ -24452,17 +24452,17 @@ var require_trees = __commonJS({
         bi_windup(s2);
       }
     }
-    function _tr_tally(s2, dist, lc) {
+    function _tr_tally(s2, dist, lc2) {
       s2.pending_buf[s2.d_buf + s2.last_lit * 2] = dist >>> 8 & 255;
       s2.pending_buf[s2.d_buf + s2.last_lit * 2 + 1] = dist & 255;
-      s2.pending_buf[s2.l_buf + s2.last_lit] = lc & 255;
+      s2.pending_buf[s2.l_buf + s2.last_lit] = lc2 & 255;
       s2.last_lit++;
       if (dist === 0) {
-        s2.dyn_ltree[lc * 2]++;
+        s2.dyn_ltree[lc2 * 2]++;
       } else {
         s2.matches++;
         dist--;
-        s2.dyn_ltree[(_length_code[lc] + LITERALS + 1) * 2]++;
+        s2.dyn_ltree[(_length_code[lc2] + LITERALS + 1) * 2]++;
         s2.dyn_dtree[d_code(dist) * 2]++;
       }
       return s2.last_lit === s2.lit_bufsize - 1;
@@ -24479,8 +24479,8 @@ var require_trees = __commonJS({
 var require_adler32 = __commonJS({
   "node_modules/pako/lib/zlib/adler32.js"(exports, module) {
     "use strict";
-    function adler32(adler, buf, len2, pos) {
-      var s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n2 = 0;
+    function adler32(adler2, buf, len2, pos) {
+      var s1 = adler2 & 65535 | 0, s2 = adler2 >>> 16 & 65535 | 0, n2 = 0;
       while (len2 !== 0) {
         n2 = len2 > 2e3 ? 2e3 : len2;
         len2 -= n2;
@@ -36606,17 +36606,17 @@ UPNG.quantize.getKDtree = function(nimg, ps, err2) {
       node.est.L = 0;
       continue;
     }
-    var ln = { i0: node.i0, i1: s0, bst: null, est: null, tdst: 0, left: null, right: null };
-    ln.bst = UPNG.quantize.stats(nimg, ln.i0, ln.i1);
-    ln.est = UPNG.quantize.estats(ln.bst);
+    var ln2 = { i0: node.i0, i1: s0, bst: null, est: null, tdst: 0, left: null, right: null };
+    ln2.bst = UPNG.quantize.stats(nimg, ln2.i0, ln2.i1);
+    ln2.est = UPNG.quantize.estats(ln2.bst);
     var rn = { i0: s0, i1: node.i1, bst: null, est: null, tdst: 0, left: null, right: null };
-    rn.bst = { R: [], m: [], N: node.bst.N - ln.bst.N };
-    for (var i = 0; i < 16; i++) rn.bst.R[i] = node.bst.R[i] - ln.bst.R[i];
-    for (var i = 0; i < 4; i++) rn.bst.m[i] = node.bst.m[i] - ln.bst.m[i];
+    rn.bst = { R: [], m: [], N: node.bst.N - ln2.bst.N };
+    for (var i = 0; i < 16; i++) rn.bst.R[i] = node.bst.R[i] - ln2.bst.R[i];
+    for (var i = 0; i < 4; i++) rn.bst.m[i] = node.bst.m[i] - ln2.bst.m[i];
     rn.est = UPNG.quantize.estats(rn.bst);
-    node.left = ln;
+    node.left = ln2;
     node.right = rn;
-    leafs[mi] = ln;
+    leafs[mi] = ln2;
     leafs.push(rn);
   }
   leafs.sort(function(a, b) {
@@ -36636,10 +36636,10 @@ UPNG.quantize.getNearest = function(nd, r, g, b, a) {
     node0 = nd.right;
     node1 = nd.left;
   }
-  var ln = UPNG.quantize.getNearest(node0, r, g, b, a);
-  if (ln.tdst <= planeDst * planeDst) return ln;
+  var ln2 = UPNG.quantize.getNearest(node0, r, g, b, a);
+  if (ln2.tdst <= planeDst * planeDst) return ln2;
   var rn = UPNG.quantize.getNearest(node1, r, g, b, a);
-  return rn.tdst < ln.tdst ? rn : ln;
+  return rn.tdst < ln2.tdst ? rn : ln2;
 };
 UPNG.quantize.planeDst = function(est, r, g, b, a) {
   var e = est.e;
@@ -66814,8 +66814,8 @@ function tinf_decode_trees(d, lt, dt) {
     lengths[i] = 0;
   }
   for (i = 0; i < hclen; ++i) {
-    var clen = tinf_read_bits(d, 3, 0);
-    lengths[clcidx[i]] = clen;
+    var clen2 = tinf_read_bits(d, 3, 0);
+    lengths[clcidx[i]] = clen2;
   }
   tinf_build_tree(code_tree, lengths, 0, 19);
   for (num2 = 0; num2 < hlit + hdist; ) {
@@ -75121,8 +75121,8 @@ function tinf_decode_trees$1(d, lt, dt) {
     lengths$1[i] = 0;
   }
   for (i = 0; i < hclen; ++i) {
-    var clen = tinf_read_bits$1(d, 3, 0);
-    lengths$1[clcidx$1[i]] = clen;
+    var clen2 = tinf_read_bits$1(d, 3, 0);
+    lengths$1[clcidx$1[i]] = clen2;
   }
   tinf_build_tree$1(code_tree$1, lengths$1, 0, 19);
   for (num2 = 0; num2 < hlit + hdist; ) {
@@ -78893,7 +78893,7 @@ function validateDayOrder(t2) {
   }
 }
 function scheduleOrder(t2, fixtures = t2.matches) {
-  return fixtures.filter((m) => m.status !== "bye").sort((a, b) => (plannedDate(t2, a) ?? "9999").localeCompare(plannedDate(t2, b) ?? "9999") || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number);
+  return fixtures.filter((m) => m.status !== "bye").map((m) => ({ m, date: plannedDate(t2, m) ?? "9999" })).sort(({ m: a, date: ad }, { m: b, date: bd }) => ad.localeCompare(bd) || Number(a.court === 0) - Number(b.court === 0) || a.time - b.time || a.court - b.court || (a.queueOrder ?? a.number) - (b.queueOrder ?? b.number) || a.number - b.number).map(({ m }) => m);
 }
 function timetableRows(t2, fixtures = t2.matches, columns = t2.courts, layout = "time") {
   const output = [], byTime = /* @__PURE__ */ new Map(), waiting = /* @__PURE__ */ new Map();
@@ -78917,12 +78917,10 @@ function timetableRows(t2, fixtures = t2.matches, columns = t2.courts, layout = 
       continue;
     }
     const key5 = date + " " + m.time, rows = byTime.get(key5) ?? [];
-    let row = rows.find((r) => !r.cells[m.court - 1]);
-    if (!row) {
-      row = { date, time: m.time, cells: Array.from({ length: columns }) };
-      rows.push(row);
-      byTime.set(key5, rows);
-    }
+    const courtKey = key5 + " " + m.court, index = courtCounts.get(courtKey) ?? 0;
+    courtCounts.set(courtKey, index + 1);
+    if (!byTime.has(key5)) byTime.set(key5, rows);
+    const row = rows[index] ?? (rows[index] = { date, time: m.time, cells: Array.from({ length: columns }) });
     row.cells[m.court - 1] = m;
   }
   for (const rows of byTime.values()) output.push(...rows);
@@ -79091,6 +79089,39 @@ function report(id, eventId, stageId) {
   return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
 }
 
+// src/report-text-fit.ts
+function fitReportText(value2, width, preferred, maxLines, height, measure) {
+  const wrap2 = (size2) => lines(value2.replace(/[\r\n\t]+/g, " "), size2, width, measure);
+  const fits = (parts2, size2) => parts2.length <= maxLines && parts2.length * (size2 + 1) <= height && parts2.every((part) => measure(part, size2) <= width + 1e-3);
+  const original = wrap2(preferred);
+  if (fits(original, preferred)) return { size: preferred, parts: original };
+  let low = 0, high = preferred;
+  for (let pass = 0; pass < 16; pass++) {
+    const mid2 = (low + high) / 2;
+    if (fits(wrap2(mid2), mid2)) low = mid2;
+    else high = mid2;
+  }
+  const size = Math.max(0.01, low);
+  return { size, parts: wrap2(size) };
+}
+function excelTextLines(value2, units, fontSize = 11) {
+  const capacity = Math.max(1, (units - 1) * 11 / fontSize);
+  let count2 = 0;
+  for (const line of value2.split(/\r?\n/)) {
+    let width = 0;
+    count2++;
+    for (const char of line) {
+      const span = /[\u0000-\u024f]/u.test(char) ? 1 : 2;
+      if (width > 0 && width + span > capacity) {
+        count2++;
+        width = 0;
+      }
+      width += span;
+    }
+  }
+  return count2;
+}
+
 // src/team-order.ts
 var teamOrderLocked = (match) => !match.left || !match.right || match.status !== "waiting" || match.startedAt !== void 0 || !!match.rubbers?.some((r) => r.games.length);
 function orderSizes(t2, match) {
@@ -79170,16 +79201,20 @@ async function orderSheetPdf(pages, fontBytes) {
   pdf.registerFontkit(fontkit_es_default);
   const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
   const { width, height } = paper("landscape"), margin = 19, cardWidth = (width - 2 * margin) / 4, ink2 = rgb(0.1, 0.1, 0.1);
+  const widths = /* @__PURE__ */ new Map();
+  const measure = (value2, size) => {
+    let unit = widths.get(value2);
+    if (unit === void 0) {
+      unit = font.widthOfTextAtSize(value2, 1);
+      if (widths.size < 12e3) widths.set(value2, unit);
+    }
+    return unit * size;
+  };
   for (const item of pages) {
     let write4 = function(value2, x, y, w, size, rows = 1, center = false, maxHeight = Infinity) {
       if (!value2) return;
-      const measure = (s2, n2) => font.widthOfTextAtSize(s2, n2);
-      let wrapped = lines(value2, size, w, measure);
-      while ((wrapped.length > rows || wrapped.length * (size + 1) > maxHeight) && size > 2) {
-        size -= 0.25;
-        wrapped = lines(value2, size, w, measure);
-      }
-      wrapped.forEach((line3, i) => page2.drawText(line3, { x: x + (center ? Math.max(0, (w - measure(line3, size)) / 2) : 0), y: height - y - size - i * (size + 1), size, font, color: ink2 }));
+      const fitted = fitReportText(value2, w, size, rows, maxHeight, measure);
+      fitted.parts.forEach((line3, i) => page2.drawText(line3, { x: x + (center ? Math.max(0, (w - measure(line3, fitted.size)) / 2) : 0), y: height - y - fitted.size - i * (fitted.size + 1), size: fitted.size, font, color: ink2 }));
     }, line2 = function(x, y, endX, endY, cut = false) {
       page2.drawLine({ start: { x, y: height - y }, end: { x: endX, y: height - endY }, thickness: cut ? 0.7 : 0.5, color: ink2, ...cut ? { dashArray: [4, 4] } : {} });
     };
@@ -79222,6 +79257,7 @@ async function orderSheetWorkbook(pages) {
       margins: { left: 0.22, right: 0.22, top: 0.22, bottom: 0.22, header: 0, footer: 0 }
     } });
     const slots = Math.max(...item.cards.map((card) => card.columns.length)), span = slots + 3;
+    const heights = Array.from({ length: 18 }, (_2, i) => i < 2 ? 30 : i < 8 ? 24 : 36);
     for (let i = 0; i < 4; i++) {
       const start = 1 + i * (span + 1), end = start + span - 1;
       if (i < 3) sheet.getColumn(end + 1).width = 2;
@@ -79235,17 +79271,24 @@ async function orderSheetWorkbook(pages) {
         cell.alignment = { vertical: "middle", horizontal: center ? "center" : "left", wrapText: true, shrinkToFit: false };
         return cell;
       };
-      merge(1, start, end, item.name, true).font = { bold: true, size: item.name.length > 52 ? 6 : item.name.length > 30 ? 9 : 12 };
+      const fit = (row, from, to, value2, size, bold = false, center = false) => {
+        const cell = merge(row, from, to, value2, center);
+        const width = Array.from({ length: to - from + 1 }, (_2, i2) => sheet.getColumn(from + i2).width ?? 10).reduce((a, b) => a + b, 0);
+        cell.font = { size, bold };
+        heights[row - 1] = Math.max(heights[row - 1], Math.ceil(excelTextLines(value2, width, size) * (size + 2) + 4));
+        return cell;
+      };
+      fit(1, start, end, item.name, item.name.length > 52 ? 8 : item.name.length > 30 ? 9 : 12, true, true);
       merge(2, start, end, card.title, true).font = { bold: true, size: 12 };
       for (const [j, label4] of formHeaders.entries()) {
         merge(j + 3, start, start, label4);
-        merge(j + 3, start + 1, end, card.details[j]).font = { size: card.details[j].length > 55 ? 6 : card.details[j].length > 28 ? 8 : 11 };
+        fit(j + 3, start + 1, end, card.details[j], card.details[j].length > 28 ? 8 : 11);
       }
       merge(8, start, end, [card.part, instructions].filter(Boolean).join("\u3000"), true);
       const firstMark = end - card.columns.length + 1;
       for (let row = 9; row <= 17; row++) {
-        const name6 = merge(row, start, firstMark - 1, row === 9 ? "\u6C0F\u540D" : card.players[row - 10], row === 9);
-        if (row > 9) name6.font = { size: card.players[row - 10].length > 48 ? 6 : card.players[row - 10].length > 24 ? 8 : 11 };
+        const value2 = row === 9 ? "\u6C0F\u540D" : card.players[row - 10];
+        const name6 = fit(row, start, firstMark - 1, value2, value2.length > 24 ? 8 : 11, false, row === 9);
         name6.border = { top: rule2, bottom: rule2, left: rule2, right: rule2 };
         for (let col = firstMark; col <= end; col++) {
           const cell = merge(row, col, col, row === 9 ? card.columns[col - firstMark] : "", true);
@@ -79257,7 +79300,7 @@ async function orderSheetWorkbook(pages) {
         for (let row = 1; row <= 18; row++) sheet.getCell(row, end + 1).border = { right: dash };
       }
     }
-    for (let row = 1; row <= 18; row++) sheet.getRow(row).height = row <= 2 ? 30 : row <= 8 ? 24 : 36;
+    for (const [index2, height] of heights.entries()) sheet.getRow(index2 + 1).height = height;
     sheet.pageSetup.printArea = "A1:" + sheet.getCell(18, 4 * (span + 1) - 1).address;
   }
   return book.xlsx.writeBuffer();
@@ -80581,9 +80624,9 @@ function standings(t2, gid, applyRuling = true) {
   const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
   ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
   const ids = s2.groups.find((g) => g.id === gid).entries;
-  const pair = (a, b) => [a, b].sort().join("|");
-  const ms = /* @__PURE__ */ new Map();
-  if (s2.source && t2.stages.find((p) => p.id === s2.source)?.kind === "league") t2.matches.filter((m) => m.stageId === s2.source && finished(m) && ids.includes(m.left) && ids.includes(m.right)).forEach((m) => {
+  const pair = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+  const groupIds = new Set(ids), ms = /* @__PURE__ */ new Map();
+  if (s2.source && t2.stages.find((p) => p.id === s2.source)?.kind === "league") t2.matches.filter((m) => m.stageId === s2.source && finished(m) && groupIds.has(m.left) && groupIds.has(m.right)).forEach((m) => {
     const k = pair(m.left, m.right);
     ensure(!ms.has(k), "\u4E88\u9078\u7D50\u679C\u304C\u91CD\u8907");
     ms.set(k, m);
@@ -80591,10 +80634,14 @@ function standings(t2, gid, applyRuling = true) {
   t2.matches.filter((m) => m.groupId === gid && finished(m)).forEach((m) => ms.set(pair(m.left, m.right), m));
   const e = eventOf(t2, s2.eventId);
   const criteria = e.type === "team" ? e.team?.ranking || ["rate", "rubber", "game", "point"] : ["rate", "game", "point"];
+  const byPlayer = new Map(ids.map((id) => [id, []]));
+  for (const match of ms.values()) {
+    byPlayer.get(match.left)?.push(match);
+    if (match.right !== match.left) byPlayer.get(match.right)?.push(match);
+  }
   const rows = ids.map((id) => {
     let played = 0, wins = 0, draws = 0, gf = 0, ga = 0, pf = 0, pa = 0, rd = 0;
-    for (const m of ms.values()) {
-      if (m.left !== id && m.right !== id) continue;
+    for (const m of byPlayer.get(id)) {
       played++;
       if (m.draw) draws++;
       else if (m.winner === id) wins++;
@@ -80622,11 +80669,11 @@ function standings(t2, gid, applyRuling = true) {
   rows.sort(cmp);
   rows.forEach((r, i) => {
     r.rank = i && !cmp(r, rows[i - 1]) ? rows[i - 1].rank : i + 1;
-    r.tied = rows.some((o) => o !== r && !cmp(r, o));
+    r.tied = !!(i > 0 && !cmp(r, rows[i - 1]) || i + 1 < rows.length && !cmp(r, rows[i + 1]));
   });
-  if (applyRuling) {
+  if (applyRuling && t2.rulings?.some((r) => r.groupId === gid && !r.cancelled)) {
     const basis = rankingSignature(t2, gid, rows);
-    const ruling = t2.rulings?.find((r) => r.groupId === gid && !r.cancelled && r.basis === basis);
+    const ruling = t2.rulings.find((r) => r.groupId === gid && !r.cancelled && r.basis === basis);
     if (ruling) {
       rows.sort((a, b) => ruling.order.indexOf(a.id) - ruling.order.indexOf(b.id));
       rows.forEach((r, i) => {
@@ -84138,19 +84185,32 @@ async function distributionTimetable(t2, options2, fontBytes) {
   const pdf = await PDFDocument_default.create();
   pdf.registerFontkit(fontkit_es_default);
   const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
-  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
+  const widths = /* @__PURE__ */ new Map();
+  const measure = (s2, size) => {
+    let byText = widths.get(size);
+    if (!byText) {
+      byText = /* @__PURE__ */ new Map();
+      widths.set(size, byText);
+    }
+    const cached = byText.get(s2);
+    if (cached !== void 0) return cached;
+    const width = font.widthOfTextAtSize(s2, size);
+    if (byText.size < 12e3) byText.set(s2, width);
+    return width;
+  };
   const plan2 = timetablePlan(t2, options2, measure), previews = [];
   if (!plan2.pages.length) throw Error("\u5BFE\u8C61\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
   for (const p of plan2.pages) {
     const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
     const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     const text3 = (s2, x, y, size, centerWidth = 0, matchNumber2 = false) => {
-      if (centerWidth) x += (centerWidth - measure(s2, size)) / 2;
       if (!s2) return;
-      if (x < 23.99 || x + measure(s2, size) > p.width - 23.99 || y - size < 0 || y > p.height) throw Error("text outside page: " + s2);
+      const textWidth = measure(s2, size);
+      if (centerWidth) x += (centerWidth - textWidth) / 2;
+      if (x < 23.99 || x + textWidth > p.width - 23.99 || y - size < 0 || y > p.height) throw Error("text outside page: " + s2);
       page2.drawText(s2, { x, y: p.height - y, size, font, color: rgb(0.12, 0.12, 0.12) });
       svg.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="#222">' + esc2(s2) + "</text>");
-      marks.push({ kind: "text", text: s2, x, y, size, textWidth: measure(s2, size), ...matchNumber2 ? { matchNumber: true } : {} });
+      marks.push({ kind: "text", text: s2, x, y, size, textWidth, ...matchNumber2 ? { matchNumber: true } : {} });
     };
     const rect = (x, y, width2, height, head2 = false) => {
       page2.drawRectangle({ x, y: p.height - y - height, width: width2, height, borderWidth: 0.5, borderColor: rgb(0.25, 0.25, 0.25), ...head2 ? { color: rgb(0.94, 0.94, 0.94) } : {} });
@@ -84162,9 +84222,8 @@ async function distributionTimetable(t2, options2, fontBytes) {
     const cellTime = plan2.layout === "court" && options2.showTime !== false;
     const axis2 = timeAxis ? 42 : 30;
     const title3 = t2.name + "\u3000\u914D\u5E03\u7528\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB";
-    const titleLines = lines(title3, 12, width, measure);
-    if (titleLines.length > 2) throw Error("\u5927\u4F1A\u540D\u304C\u9577\u3059\u304E\u307E\u3059");
-    titleLines.forEach((v2, i) => text3(v2, 24, 17 + i * 14, 12));
+    const titleFit = fitReportText(title3, width, 12, 2, 28, measure);
+    titleFit.parts.forEach((v2, i) => text3(v2, 24, 17 + i * 14, titleFit.size));
     text3(p.day + "\u3000" + (assigned ? plan2.approximateTime ? "\u6D41\u3057\u8FBC\u307F\uFF08\u6642\u523B\u306F\u76EE\u5B89\uFF09" : "\u56FA\u5B9A\u6642\u523B" : "\u30B3\u30FC\u30C8\u672A\u5272\u5F53"), 24, 49, 9);
     const cols = assigned ? p.courts.length : Math.max(...p.rows.map((r) => r.cells.length));
     const cellWidth = assigned ? (width - axis2) / cols : p.rows.flatMap((r) => r.cells).find(Boolean)?.width ?? width;
@@ -84213,7 +84272,7 @@ function openManual() {
   const panel = document.createElement("dialog");
   panel.className = "manual-dialog";
   panel.setAttribute("aria-label", "\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB");
-  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.11.0</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
+  panel.innerHTML = '<div class="manual-head"><strong>\u4F7F\u3044\u65B9 \xB7 RC6.12.0</strong><button type="button" autofocus>\u9589\u3058\u308B</button></div><iframe src="./manual/index.html" title="\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"></iframe>';
   panel.querySelector("button").addEventListener("click", () => panel.close());
   panel.addEventListener("close", () => {
     panel.remove();
@@ -109545,11 +109604,11 @@ function parse_snappy_chunk(type, buf) {
         chunks = [u8concat(chunks)];
     }
   }
-  var clen = 0;
+  var clen2 = 0;
   for (var u8i = 0; u8i < chunks.length; ++u8i)
-    clen += chunks[u8i].length;
-  if (clen != usz)
-    throw new Error("Unexpected length: ".concat(clen, " != ").concat(usz));
+    clen2 += chunks[u8i].length;
+  if (clen2 != usz)
+    throw new Error("Unexpected length: ".concat(clen2, " != ").concat(usz));
   return chunks;
 }
 function decompress_iwa_file(buf) {
@@ -111397,7 +111456,9 @@ var fdt = new u8(32);
 for (i = 0; i < 32; ++i)
   fdt[i] = 5;
 var i;
+var flm = /* @__PURE__ */ hMap(flt, 9, 0);
 var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
 var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
 var max2 = function(a) {
   var m = a[0];
@@ -111593,7 +111654,355 @@ var inflt = function(dat, st, buf, dict) {
   } while (!final);
   return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
 };
+var wbits = function(d, p, v2) {
+  v2 <<= p & 7;
+  var o = p / 8 | 0;
+  d[o] |= v2;
+  d[o + 1] |= v2 >> 8;
+};
+var wbits16 = function(d, p, v2) {
+  v2 <<= p & 7;
+  var o = p / 8 | 0;
+  d[o] |= v2;
+  d[o + 1] |= v2 >> 8;
+  d[o + 2] |= v2 >> 16;
+};
+var hTree = function(d, mb) {
+  var t2 = [];
+  for (var i = 0; i < d.length; ++i) {
+    if (d[i])
+      t2.push({ s: i, f: d[i] });
+  }
+  var s2 = t2.length;
+  var t22 = t2.slice();
+  if (!s2)
+    return { t: et, l: 0 };
+  if (s2 == 1) {
+    var v2 = new u8(t2[0].s + 1);
+    v2[t2[0].s] = 1;
+    return { t: v2, l: 1 };
+  }
+  t2.sort(function(a, b) {
+    return a.f - b.f;
+  });
+  t2.push({ s: -1, f: 25001 });
+  var l = t2[0], r = t2[1], i0 = 0, i1 = 1, i2 = 2;
+  t2[0] = { s: -1, f: l.f + r.f, l, r };
+  while (i1 != s2 - 1) {
+    l = t2[t2[i0].f < t2[i2].f ? i0++ : i2++];
+    r = t2[i0 != i1 && t2[i0].f < t2[i2].f ? i0++ : i2++];
+    t2[i1++] = { s: -1, f: l.f + r.f, l, r };
+  }
+  var maxSym = t22[0].s;
+  for (var i = 1; i < s2; ++i) {
+    if (t22[i].s > maxSym)
+      maxSym = t22[i].s;
+  }
+  var tr = new u16(maxSym + 1);
+  var mbt = ln(t2[i1 - 1], tr, 0);
+  if (mbt > mb) {
+    var i = 0, dt = 0;
+    var lft = mbt - mb, cst = 1 << lft;
+    t22.sort(function(a, b) {
+      return tr[b.s] - tr[a.s] || a.f - b.f;
+    });
+    for (; i < s2; ++i) {
+      var i2_1 = t22[i].s;
+      if (tr[i2_1] > mb) {
+        dt += cst - (1 << mbt - tr[i2_1]);
+        tr[i2_1] = mb;
+      } else
+        break;
+    }
+    dt >>= lft;
+    while (dt > 0) {
+      var i2_2 = t22[i].s;
+      if (tr[i2_2] < mb)
+        dt -= 1 << mb - tr[i2_2]++ - 1;
+      else
+        ++i;
+    }
+    for (; i >= 0 && dt; --i) {
+      var i2_3 = t22[i].s;
+      if (tr[i2_3] == mb) {
+        --tr[i2_3];
+        ++dt;
+      }
+    }
+    mbt = mb;
+  }
+  return { t: new u8(tr), l: mbt };
+};
+var ln = function(n2, l, d) {
+  return n2.s == -1 ? Math.max(ln(n2.l, l, d + 1), ln(n2.r, l, d + 1)) : l[n2.s] = d;
+};
+var lc = function(c) {
+  var s2 = c.length;
+  while (s2 && !c[--s2])
+    ;
+  var cl = new u16(++s2);
+  var cli = 0, cln = c[0], cls = 1;
+  var w = function(v2) {
+    cl[cli++] = v2;
+  };
+  for (var i = 1; i <= s2; ++i) {
+    if (c[i] == cln && i != s2)
+      ++cls;
+    else {
+      if (!cln && cls > 2) {
+        for (; cls > 138; cls -= 138)
+          w(32754);
+        if (cls > 2) {
+          w(cls > 10 ? cls - 11 << 5 | 28690 : cls - 3 << 5 | 12305);
+          cls = 0;
+        }
+      } else if (cls > 3) {
+        w(cln), --cls;
+        for (; cls > 6; cls -= 6)
+          w(8304);
+        if (cls > 2)
+          w(cls - 3 << 5 | 8208), cls = 0;
+      }
+      while (cls--)
+        w(cln);
+      cls = 1;
+      cln = c[i];
+    }
+  }
+  return { c: cl.subarray(0, cli), n: s2 };
+};
+var clen = function(cf, cl) {
+  var l = 0;
+  for (var i = 0; i < cl.length; ++i)
+    l += cf[i] * cl[i];
+  return l;
+};
+var wfblk = function(out, pos, dat) {
+  var s2 = dat.length;
+  var o = shft(pos + 2);
+  out[o] = s2 & 255;
+  out[o + 1] = s2 >> 8;
+  out[o + 2] = out[o] ^ 255;
+  out[o + 3] = out[o + 1] ^ 255;
+  for (var i = 0; i < s2; ++i)
+    out[o + i + 4] = dat[i];
+  return (o + 4 + s2) * 8;
+};
+var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
+  wbits(out, p++, final);
+  ++lf[256];
+  var _a2 = hTree(lf, 15), dlt = _a2.t, mlb = _a2.l;
+  var _b2 = hTree(df, 15), ddt = _b2.t, mdb = _b2.l;
+  var _c = lc(dlt), lclt = _c.c, nlc = _c.n;
+  var _d = lc(ddt), lcdt = _d.c, ndc = _d.n;
+  var lcfreq = new u16(19);
+  for (var i = 0; i < lclt.length; ++i)
+    ++lcfreq[lclt[i] & 31];
+  for (var i = 0; i < lcdt.length; ++i)
+    ++lcfreq[lcdt[i] & 31];
+  var _e = hTree(lcfreq, 7), lct = _e.t, mlcb = _e.l;
+  var nlcc = 19;
+  for (; nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
+    ;
+  var flen = bl + 5 << 3;
+  var ftlen = clen(lf, flt) + clen(df, fdt) + eb;
+  var dtlen = clen(lf, dlt) + clen(df, ddt) + eb + 14 + 3 * nlcc + clen(lcfreq, lct) + 2 * lcfreq[16] + 3 * lcfreq[17] + 7 * lcfreq[18];
+  if (bs >= 0 && flen <= ftlen && flen <= dtlen)
+    return wfblk(out, p, dat.subarray(bs, bs + bl));
+  var lm, ll, dm, dl;
+  wbits(out, p, 1 + (dtlen < ftlen)), p += 2;
+  if (dtlen < ftlen) {
+    lm = hMap(dlt, mlb, 0), ll = dlt, dm = hMap(ddt, mdb, 0), dl = ddt;
+    var llm = hMap(lct, mlcb, 0);
+    wbits(out, p, nlc - 257);
+    wbits(out, p + 5, ndc - 1);
+    wbits(out, p + 10, nlcc - 4);
+    p += 14;
+    for (var i = 0; i < nlcc; ++i)
+      wbits(out, p + 3 * i, lct[clim[i]]);
+    p += 3 * nlcc;
+    var lcts = [lclt, lcdt];
+    for (var it = 0; it < 2; ++it) {
+      var clct = lcts[it];
+      for (var i = 0; i < clct.length; ++i) {
+        var len2 = clct[i] & 31;
+        wbits(out, p, llm[len2]), p += lct[len2];
+        if (len2 > 15)
+          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
+      }
+    }
+  } else {
+    lm = flm, ll = flt, dm = fdm, dl = fdt;
+  }
+  for (var i = 0; i < li; ++i) {
+    var sym = syms[i];
+    if (sym > 255) {
+      var len2 = sym >> 18 & 31;
+      wbits16(out, p, lm[len2 + 257]), p += ll[len2 + 257];
+      if (len2 > 7)
+        wbits(out, p, sym >> 23 & 31), p += fleb[len2];
+      var dst = sym & 31;
+      wbits16(out, p, dm[dst]), p += dl[dst];
+      if (dst > 3)
+        wbits16(out, p, sym >> 5 & 8191), p += fdeb[dst];
+    } else {
+      wbits16(out, p, lm[sym]), p += ll[sym];
+    }
+  }
+  wbits16(out, p, lm[256]);
+  return p + ll[256];
+};
+var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
 var et = /* @__PURE__ */ new u8(0);
+var dflt = function(dat, lvl, plvl, pre, post2, st) {
+  var s2 = st.z || dat.length;
+  var o = new u8(pre + s2 + 5 * (1 + Math.ceil(s2 / 7e3)) + post2);
+  var w = o.subarray(pre, o.length - post2);
+  var lst = st.l;
+  var pos = (st.r || 0) & 7;
+  if (lvl) {
+    if (pos)
+      w[0] = st.r >> 3;
+    var opt = deo[lvl - 1];
+    var n2 = opt >> 13, c = opt & 8191;
+    var msk_1 = (1 << plvl) - 1;
+    var prev = st.p || new u16(32768), head2 = st.h || new u16(msk_1 + 1);
+    var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
+    var hsh = function(i2) {
+      return (dat[i2] ^ dat[i2 + 1] << bs1_1 ^ dat[i2 + 2] << bs2_1) & msk_1;
+    };
+    var syms = new i32(25e3);
+    var lf = new u16(288), df = new u16(32);
+    var lc_1 = 0, eb = 0, i = st.i || 0, li = 0, wi = st.w || 0, bs = 0;
+    for (; i + 2 < s2; ++i) {
+      var hv = hsh(i);
+      var imod = i & 32767, pimod = head2[hv];
+      prev[imod] = pimod;
+      head2[hv] = imod;
+      if (wi <= i) {
+        var rem = s2 - i;
+        if ((lc_1 > 7e3 || li > 24576) && (rem > 423 || !lst)) {
+          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
+          li = lc_1 = eb = 0, bs = i;
+          for (var j = 0; j < 286; ++j)
+            lf[j] = 0;
+          for (var j = 0; j < 30; ++j)
+            df[j] = 0;
+        }
+        var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
+        if (rem > 2 && hv == hsh(i - dif)) {
+          var maxn = Math.min(n2, rem) - 1;
+          var maxd = Math.min(32767, i);
+          var ml = Math.min(258, rem);
+          while (dif <= maxd && --ch_1 && imod != pimod) {
+            if (dat[i + l] == dat[i + l - dif]) {
+              var nl = 0;
+              for (; nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
+                ;
+              if (nl > l) {
+                l = nl, d = dif;
+                if (nl > maxn)
+                  break;
+                var mmd = Math.min(dif, nl - 2);
+                var md = 0;
+                for (var j = 0; j < mmd; ++j) {
+                  var ti = i - dif + j & 32767;
+                  var pti = prev[ti];
+                  var cd = ti - pti & 32767;
+                  if (cd > md)
+                    md = cd, pimod = ti;
+                }
+              }
+            }
+            imod = pimod, pimod = prev[imod];
+            dif += imod - pimod & 32767;
+          }
+        }
+        if (d) {
+          syms[li++] = 268435456 | revfl[l] << 18 | revfd[d];
+          var lin = revfl[l] & 31, din = revfd[d] & 31;
+          eb += fleb[lin] + fdeb[din];
+          ++lf[257 + lin];
+          ++df[din];
+          wi = i + l;
+          ++lc_1;
+        } else {
+          syms[li++] = dat[i];
+          ++lf[dat[i]];
+        }
+      }
+    }
+    for (i = Math.max(i, wi); i < s2; ++i) {
+      syms[li++] = dat[i];
+      ++lf[dat[i]];
+    }
+    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
+    if (!lst) {
+      st.r = pos & 7 | w[pos / 8 | 0] << 3;
+      pos -= 7;
+      st.h = head2, st.p = prev, st.i = i, st.w = wi;
+    }
+  } else {
+    for (var i = st.w || 0; i < s2 + lst; i += 65535) {
+      var e = i + 65535;
+      if (e >= s2) {
+        w[pos / 8 | 0] = lst;
+        e = s2;
+      }
+      pos = wfblk(w, pos + 1, dat.subarray(i, e));
+    }
+    st.i = s2;
+  }
+  return slc(o, 0, pre + shft(pos) + post2);
+};
+var adler = function() {
+  var a = 1, b = 0;
+  return {
+    p: function(d) {
+      var n2 = a, m = b;
+      var l = d.length | 0;
+      for (var i = 0; i != l; ) {
+        var e = Math.min(i + 2655, l);
+        for (; i < e; ++i)
+          m += n2 += d[i];
+        n2 = (n2 & 65535) + 15 * (n2 >> 16), m = (m & 65535) + 15 * (m >> 16);
+      }
+      a = n2, b = m;
+    },
+    d: function() {
+      a %= 65521, b %= 65521;
+      return (a & 255) << 24 | (a & 65280) << 8 | (b & 255) << 8 | b >> 8;
+    }
+  };
+};
+var dopt = function(dat, opt, pre, post2, st) {
+  if (!st) {
+    st = { l: 1 };
+    if (opt.dictionary) {
+      var dict = opt.dictionary.subarray(-32768);
+      var newDat = new u8(dict.length + dat.length);
+      newDat.set(dict);
+      newDat.set(dat, dict.length);
+      dat = newDat;
+      st.w = dict.length;
+    }
+  }
+  return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post2, st);
+};
+var wbytes = function(d, b, v2) {
+  for (; v2; ++b)
+    d[b] = v2, v2 >>>= 8;
+};
+var zlh = function(c, o) {
+  var lv = o.level, fl2 = lv == 0 ? 0 : lv < 6 ? 1 : lv == 9 ? 3 : 2;
+  c[0] = 120, c[1] = fl2 << 6 | (o.dictionary && 32);
+  c[1] |= 31 - (c[0] << 8 | c[1]) % 31;
+  if (o.dictionary) {
+    var h = adler();
+    h.p(o.dictionary);
+    wbytes(c, 2, h.d());
+  }
+};
 var Inflate = /* @__PURE__ */ (function() {
   function Inflate2(opts2, cb) {
     if (typeof opts2 == "function")
@@ -111631,6 +112040,14 @@ var Inflate = /* @__PURE__ */ (function() {
   };
   return Inflate2;
 })();
+function zlibSync(data2, opts2) {
+  if (!opts2)
+    opts2 = {};
+  var a = adler();
+  a.p(data2);
+  var d = dopt(data2, opts2, opts2.dictionary ? 6 : 2, 4);
+  return zlh(d, opts2), wbytes(d, d.length - 4, a.d()), d;
+}
 var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
 var tds = 0;
 try {
@@ -111673,9 +112090,9 @@ function inspectZip(buffer2, maxExpanded = 30 * 1024 * 1024, maxEntries = 2e3) {
     ensure(total <= maxExpanded, "\u5C55\u958B\u5F8C\u30B5\u30A4\u30BA\u304C\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3059");
     ensure(!expanded || packed > 0 && expanded / packed <= 1e3, "ZIP\u5727\u7E2E\u6BD4\u304C\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3059");
     ensure(local + 30 <= offset2 && v2.getUint32(local, true) === 67324752, "ZIP\u30ED\u30FC\u30AB\u30EB\u30D8\u30C3\u30C0\u4E0D\u6B63");
-    const lf = v2.getUint16(local + 6, true), lm = v2.getUint16(local + 8, true), ln = v2.getUint16(local + 26, true), le = v2.getUint16(local + 28, true);
-    const data2 = local + 30 + ln + le, dataEnd = data2 + packed;
-    ensure(lf === flags2 && lm === method && ln === nameLen && dataEnd <= offset2 && text3(local + 30, ln) === name6, "ZIP\u30ED\u30FC\u30AB\u30EB\u540D\u30FB\u65B9\u5F0F\u30FB\u5883\u754C\u304C\u7D22\u5F15\u3068\u4E0D\u4E00\u81F4");
+    const lf = v2.getUint16(local + 6, true), lm = v2.getUint16(local + 8, true), ln2 = v2.getUint16(local + 26, true), le = v2.getUint16(local + 28, true);
+    const data2 = local + 30 + ln2 + le, dataEnd = data2 + packed;
+    ensure(lf === flags2 && lm === method && ln2 === nameLen && dataEnd <= offset2 && text3(local + 30, ln2) === name6, "ZIP\u30ED\u30FC\u30AB\u30EB\u540D\u30FB\u65B9\u5F0F\u30FB\u5883\u754C\u304C\u7D22\u5F15\u3068\u4E0D\u4E00\u81F4");
     let rangeEnd = dataEnd;
     if (flags2 & 8) {
       let pos = dataEnd;
@@ -112875,8 +113292,7 @@ var status = { waiting: "\u5F85\u6A5F", called: "\u547C\u51FA\u6E08", playing: "
 function schedulePdfMatches(t2, opts2) {
   return scheduleOrder(t2).filter((m) => (!opts2.date || plannedDate(t2, m) === opts2.date) && (!opts2.eventId || m.eventId === opts2.eventId));
 }
-function scheduleMatchNumber(t2, m) {
-  const event = t2.events.find((e) => e.id === m.eventId);
+function scheduleMatchNumber(t2, m, event = t2.events.find((e) => e.id === m.eventId)) {
   const code3 = event?.code ?? (event ? "E" + event.id.slice(0, 8) : "");
   const number = String(matchNumber(m, t2));
   return !code3 || number === code3 || number.startsWith(code3 + "-") ? number : code3 + " / " + number;
@@ -112885,6 +113301,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
   const [w, h] = opts2.landscape ? [PageSizes.A4[1], PageSizes.A4[0]] : PageSizes.A4;
   const left = 22, available = w - left * 2;
   const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p]));
+  const eventById = new Map(t2.events.map((e) => [e.id, e]));
   const all = schedulePdfMatches(t2, opts2);
   let page2, y = 0, headers = [], widths = [], title3 = "", pageNumber = 0;
   const widthsAtUnit = /* @__PURE__ */ new Map();
@@ -112892,12 +113309,19 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     let x = widthsAtUnit.get(s2);
     if (x === void 0) {
       x = font.widthOfTextAtSize(s2, 1);
-      widthsAtUnit.set(s2, x);
+      if (widthsAtUnit.size < 24e3) widthsAtUnit.set(s2, x);
     }
     return x * size;
   };
   const glyphs = new Set(font.getCharacterSet());
-  const clean = (s2) => [...s2.replace(/[\r\n\t]/g, " ")].map((c) => glyphs.has(c.codePointAt(0)) ? c : "\u25A1").join("");
+  const cleaned = /* @__PURE__ */ new Map();
+  const clean = (s2) => {
+    const cached = cleaned.get(s2);
+    if (cached !== void 0) return cached;
+    const result2 = [...s2.replace(/[\r\n\t]/g, " ")].map((c) => glyphs.has(c.codePointAt(0)) ? c : "\u25A1").join("");
+    if (cleaned.size < 12e3) cleaned.set(s2, result2);
+    return result2;
+  };
   function lines2(value2, span, base, atomic) {
     const s2 = clean(value2);
     const scaled = width(s2, base) ? Math.min(base, base * span / width(s2, base)) : base;
@@ -112950,7 +113374,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
   const detail = (m) => {
     const a = entries.get(m.left), b = entries.get(m.right);
     return [
-      { text: scheduleMatchNumber(t2, m) },
+      { text: scheduleMatchNumber(t2, m, eventById.get(m.eventId)) },
       ...opts2.names ? [{ text: a?.name || "\u672A\u78BA\u5B9A" }, { text: b?.name || "\u672A\u78BA\u5B9A" }] : [],
       ...opts2.clubs ? [{ text: a?.club || "\u672A\u767B\u9332" }, { text: b?.club || "\u672A\u767B\u9332" }] : [],
       ...opts2.status ? [{ text: status[m.status] }] : [],
@@ -113003,16 +113427,37 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
   const timeAxis = opts2.time !== false && !courtLayout;
   const previews = [];
   const parts2 = splitTimetable(t2, opts2.split, all);
-  const pages = opts2.autoPages && (!opts2.split || opts2.split.kind === "one" || opts2.split.kind === "days") ? parts2.flatMap((part) => {
-    const columns = part.fixtures.reduce((max3, m) => Math.max(max3, calendarCourts(t2, plannedDate(t2, m))), 1);
+  const standardCourtLimit = opts2.landscape ? 24 : 16;
+  const axisForFit = timeAxis ? 57 : 48;
+  let widestNumber = 0;
+  if (opts2.autoPages) for (const m of all) {
+    widestNumber = Math.max(widestNumber, width(clean(scheduleMatchNumber(t2, m, eventById.get(m.eventId))), 6));
+  }
+  const maxPrintCourts = opts2.autoPages ? Math.max(1, Math.min(standardCourtLimit, Math.floor((w - 32 - axisForFit) / Math.max(1, widestNumber + 3.2)))) : standardCourtLimit;
+  const pageColumns = (part) => part.fixtures.length ? part.fixtures.reduce((max3, m) => Math.max(max3, calendarCourts(t2, plannedDate(t2, m))), 1) : timetableCourts(t2);
+  const verticalPages = opts2.autoPages && (!opts2.split || opts2.split.kind === "one" || opts2.split.kind === "days") ? parts2.flatMap((part) => {
+    const columns = pageColumns(part);
     const rows = timetableRows(t2, part.fixtures, columns, opts2.layout);
     const details = Number(courtLayout && opts2.time !== false) + Number(!!opts2.names) * 2 + Number(!!opts2.clubs) * 2 + Number(!!opts2.status) + Number(!!opts2.score) + Number(!!opts2.referee);
-    const capacity = Math.floor((h - 105) / (13 + Math.ceil(columns / 6) * 8 * details));
+    const capacity = Math.max(1, Math.floor((h - 105) / (13 + Math.ceil(Math.min(columns, maxPrintCourts) / 6) * 8 * details)));
     return rows.length <= capacity ? [part] : Array.from({ length: Math.ceil(rows.length / capacity) }, (_2, i) => ({
       title: part.title + "\u3000" + (i + 1) + " / " + Math.ceil(rows.length / capacity),
-      fixtures: rows.slice(i * capacity, (i + 1) * capacity).flatMap((row2) => row2.cells.filter((m) => !!m))
+      fixtures: rows.slice(i * capacity, (i + 1) * capacity).flatMap((row2) => row2.cells.filter((m) => !!m)),
+      displayRows: rows.slice(i * capacity, (i + 1) * capacity),
+      columns
     }));
   }) : parts2;
+  const pages = verticalPages.flatMap((part) => {
+    const columns = part.columns ?? pageColumns(part);
+    if (columns <= maxPrintCourts) return [part];
+    const rows = part.displayRows ?? timetableRows(t2, part.fixtures, columns, opts2.layout);
+    return Array.from({ length: Math.ceil(columns / maxPrintCourts) }, (_2, index) => {
+      const start = index * maxPrintCourts, stop = Math.min(columns, start + maxPrintCourts);
+      const displayRows = rows.map((row2) => ({ ...row2, cells: row2.cells.slice(start, stop) }));
+      const fixtures = displayRows.flatMap((row2) => row2.cells.filter((m) => !!m));
+      return { title: part.title + "\u3000\u30B3\u30FC\u30C8 " + (start + 1) + "\u301C" + stop, fixtures, displayRows, columns: stop - start, courtOffset: start };
+    }).filter((panel) => panel.fixtures.length);
+  });
   ensure(pages.length <= 500, "\u5E33\u7968\u304C500\u30DA\u30FC\u30B8\u3092\u8D85\u3048\u307E\u3059\u3002\u65E5\u7A0B\u30FB\u7A2E\u76EE\u307E\u305F\u306F\u8868\u793A\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044");
   for (const part of pages) {
     let write4 = function(value2, x, baseline, size, span2) {
@@ -113023,19 +113468,23 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     };
     var write3 = write4;
     const dates = [...new Set(part.fixtures.map((m) => plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"))];
-    const events2 = [...new Set(part.fixtures.map((m) => t2.events.find((e) => e.id === m.eventId)?.code ?? t2.events.find((e) => e.id === m.eventId)?.name ?? ""))];
+    const events2 = [...new Set(part.fixtures.map((m) => eventById.get(m.eventId)?.code ?? eventById.get(m.eventId)?.name ?? ""))];
     const unassigned = part.fixtures.filter((m) => !m.court).length;
-    const columns = dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2);
+    const columns = part.columns ?? (dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2));
     const multi = dates.length > 1;
     const margin = 16, span = w - 2 * margin, axis2 = timeAxis ? multi ? 57 : 36 : multi ? 48 : 25, cell = (span - axis2) / columns;
     const pad2 = Math.min(1.6, cell * 0.09), inner = cell - 2 * pad2;
-    const sourceRows = timetableRows(t2, part.fixtures, columns, opts2.layout);
+    const sourceRows = part.displayRows ?? timetableRows(t2, part.fixtures, columns, opts2.layout);
     const assignedRows = sourceRows.filter((r) => r.order !== void 0 || r.time !== void 0);
     const rows = [...assignedRows, ...sourceRows.filter((r) => r.order === void 0 && r.time === void 0)];
     const unassignedHeader = unassigned ? 16 : 0;
     const top = h - 45, bottom = 28;
     const hasDetails = !!(courtLayout && opts2.time !== false || opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
+    const wrapped = /* @__PURE__ */ new Map();
     const wrapTo = (text3, size, limit = inner) => {
+      const cacheKey = size + " " + limit + " " + text3;
+      const cached = wrapped.get(cacheKey);
+      if (cached) return cached;
       const result2 = [];
       let line = "";
       for (const ch of text3) {
@@ -113046,6 +113495,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
         line += ch;
       }
       if (line) result2.push(line);
+      if (wrapped.size < 8192) wrapped.set(cacheKey, result2);
       return result2;
     };
     const fields = rows.map((r) => r.cells.map((m) => {
@@ -113107,7 +113557,7 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const rule2 = (y3) => page2.drawLine({ start: { x: margin, y: y3 }, end: { x: w - margin, y: y3 }, color: border, thickness: 0.28 });
     page2.drawRectangle({ x: margin, y: top - 15, width: span, height: 15, color: shade });
     write4(timeAxis ? "\u6642\u523B" : multi ? "\u958B\u50AC\u65E5" : "\u9806", margin + 2, top - 11, 8, axis2 - 4);
-    for (const [j, x] of linesX.slice(0, -1).entries()) write4(j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
+    for (const [j, x] of linesX.slice(0, -1).entries()) write4((part.courtOffset ?? 0) + j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
     let y2 = top - 15;
     rule2(top);
     rule2(y2);
@@ -113424,9 +113874,13 @@ async function loadPdfFont() {
   ensure(res.ok, "PDF\u30D5\u30A9\u30F3\u30C8\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u30AA\u30F3\u30E9\u30A4\u30F3\u5C0E\u5165\u3092\u5B8C\u4E86\u3057\u3066\u304B\u3089\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044");
   return new Uint8Array(await res.arrayBuffer());
 }
-async function document2(fontBytes) {
+async function document2(fontBytes, fastFont = false) {
   const pdf = await PDFDocument_default.create();
   pdf.registerFontkit(fontkit_es_default);
+  if (fastFont) {
+    const context3 = pdf.context, original = context3.flateStream.bind(context3);
+    context3.flateStream = (data2, dict) => data2 === fontBytes ? context3.stream(zlibSync(fontBytes, { level: 6 }), { ...dict, Filter: "FlateDecode" }) : original(data2, dict);
+  }
   const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
   return { pdf, font };
 }
@@ -113484,7 +113938,7 @@ function namedLeaguePdfParts(t2, gid) {
 async function generateReportPdf(t2, fontBytes, selection) {
   validate(t2);
   ensure(t2.matches.length <= 2e4, "\u76F4\u63A5PDF\u306F20,000\u8A66\u5408\u4EE5\u5185\u3067\u3059\u3002Excel\u307E\u305F\u306F\u7A2E\u76EE\u3092\u5206\u3051\u3066\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const { pdf, font } = await document2(fontBytes);
+  const { pdf, font } = await document2(fontBytes, selection?.kind === "all-courts" || selection?.kind === "court");
   const [width, height] = PageSizes.A4;
   let page2, y = 0;
   const margin = 32;
@@ -114055,7 +114509,7 @@ async function formsWorkbook(t2, layout = "time", showTime = false, includePlaye
   };
   const grid2 = (ws2, values2) => {
     const row = ws2.addRow(values2);
-    row.height = Math.max(22, ...values2.map((v2) => String(v2 ?? "").split("\n").length * 15));
+    row.height = Math.min(409, Math.max(22, ...values2.map((v2, i) => excelTextLines(String(v2 ?? ""), i ? 13 : 27) * 15 + 4)));
     values2.forEach((_2, i) => {
       const c = row.getCell(i + 1);
       c.alignment = { wrapText: true, vertical: "middle", horizontal: i ? "center" : "left" };
@@ -114064,6 +114518,13 @@ async function formsWorkbook(t2, layout = "time", showTime = false, includePlaye
       ws2.getColumn(i + 1).width = i ? 13 : 27;
       if (row.number === 2) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDDE7F5" } };
     });
+  };
+  const titleRow = (ws2) => {
+    const title3 = ws2.getCell("A1");
+    if (ws2.columnCount > 1) ws2.mergeCells(1, 1, 1, ws2.columnCount);
+    title3.alignment = { wrapText: true, vertical: "middle" };
+    const width = ws2.columns.reduce((sum2, column) => sum2 + (column.width ?? 9), 0);
+    ws2.getRow(1).height = Math.min(409, Math.max(22, excelTextLines(title3.text, width, 14) * 18 + 4));
   };
   let index = 0;
   for (const s2 of t2.stages) for (const g of s2.groups) {
@@ -114115,9 +114576,7 @@ async function formsWorkbook(t2, layout = "time", showTime = false, includePlaye
           for (let c = 1; c <= ws2.columnCount; c++) ws2.getColumn(c).width = 1.8;
           for (let r = 2; r <= ws2.rowCount; r++) ws2.getRow(r).height = 11;
         }
-        ws2.mergeCells(1, 1, 1, ws2.columnCount);
-        ws2.getCell("A1").alignment = { wrapText: true, vertical: "middle" };
-        ws2.getRow(1).height = title3.length > 44 ? 34 : 22;
+        titleRow(ws2);
         ws2.pageSetup.printArea = "A1:" + ws2.getCell(ws2.rowCount, ws2.columnCount).address;
       }
     }
@@ -114140,6 +114599,7 @@ async function formsWorkbook(t2, layout = "time", showTime = false, includePlaye
     });
   });
   ws.addRow(["\u659C\u4F53\u306F\u672A\u5272\u5F53\u306E\u4EEE\u8868\u793A\u3067\u3059\u3002"]);
+  titleRow(ws);
   ws.pageSetup.printTitlesRow = "1:2";
   ws.pageSetup.printArea = "A1:" + ws.getCell(ws.rowCount, ws.columnCount).address;
   if (index === 0) ws.addRow(["\u7D44\u5408\u305B\u30FB\u30B3\u30FC\u30C8\u5272\u5F53\u5F8C\u306B\u8A66\u5408\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002"]);
@@ -114147,6 +114607,7 @@ async function formsWorkbook(t2, layout = "time", showTime = false, includePlaye
     const individual = sheet("\u9078\u624B\u5225\u8A66\u5408\u4E88\u5B9A\u8868");
     grid2(individual, playerScheduleHeaders);
     for (const values2 of playerSchedule(t2)) grid2(individual, values2);
+    titleRow(individual);
     individual.pageSetup.printTitlesRow = "1:2";
     individual.pageSetup.printArea = "A1:" + individual.getCell(individual.rowCount, individual.columnCount).address;
   }
