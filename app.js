@@ -30391,6 +30391,11 @@ function validate(t2) {
   if (t2.scheduleMode !== void 0) ensure(["fixed", "flow"].includes(t2.scheduleMode), "\u9032\u884C\u65B9\u5F0F\u4E0D\u6B63");
   if (t2.certificate) ensure(typeof t2.certificate.background === "string" && t2.certificate.background.length <= 3e6 && (!t2.certificate.background || /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(t2.certificate.background)) && Number.isFinite(t2.certificate.x) && Math.abs(t2.certificate.x) <= 200 && Number.isFinite(t2.certificate.y) && Math.abs(t2.certificate.y) <= 300 && t2.certificate.fontSize >= 12 && t2.certificate.fontSize <= 80, "\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u4E0D\u6B63");
   ensure(Array.isArray(t2.events) && Array.isArray(t2.stages) && Array.isArray(t2.matches) && Array.isArray(t2.history) && t2.events.length <= 200 && t2.matches.length <= 5e4, "\u30C7\u30FC\u30BF\u4EF6\u6570\u30FB\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  if (t2.scorePartials !== void 0) {
+    const items = t2.scorePartials;
+    ensure(Array.isArray(items) && items.length <= 5e4 && items.every((p) => p && typeof p.matchId === "string" && p.matchId.length > 0 && p.matchId.length <= 120 && Number.isInteger(p.rubber) && p.rubber >= -2 && p.rubber <= 8 && typeof p.basis === "string" && p.basis.length > 0 && p.basis.length <= 2e4 && Array.isArray(p.games) && p.games.length <= 9 && p.games.every((g) => Array.isArray(g) && g.length === 2 && g.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 <= 199)) && ["", "left", "right"].includes(p.choice) && typeof p.reason === "string" && p.reason.length <= 1e3 && Number.isSafeInteger(p.savedAt) && p.savedAt >= 0), "\u9014\u4E2D\u4FDD\u5B58\u30C7\u30FC\u30BF\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+    ensure(new Set(items.map((p) => JSON.stringify([p.matchId, p.rubber]))).size === items.length, "\u9014\u4E2D\u4FDD\u5B58\u30C7\u30FC\u30BF\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+  }
   const isDate2 = (s2) => typeof s2 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
   const integer = (v2, min2, max3) => Number.isSafeInteger(v2) && v2 >= min2 && v2 <= max3;
   const ref = (v2) => typeof v2 === "string" && v2.length > 0 && v2.length <= 120;
@@ -30804,6 +30809,113 @@ function renameStage(t2, id, value2) {
     if (group.name === old) group.name = next;
     else if (group.name.startsWith(old + " ")) group.name = next + group.name.slice(old.length);
   }
+}
+
+// src/score-partial.ts
+function scorePartialBasis(t2, m, rubber) {
+  const e = eventOf(t2, m.eventId), r = e.rule;
+  if (!m.left || !m.right || m.status === "bye" || !Number.isInteger(rubber) || rubber < -2) return;
+  if (rubber === -2) {
+    const subs = m.rubbers ?? [];
+    if (e.type !== "team" || e.team?.tieBreak !== "representative" || m.walkover || !subs.length || !subs.every((s2) => s2.winner) || subs.filter((s2) => s2.winner === "left").length !== subs.filter((s2) => s2.winner === "right").length) return;
+    return JSON.stringify({ event: e.id, stage: m.stageId, group: m.groupId, rule: [r.base, r.cap, r.wins, r.deuce], sides: [m.left, m.right], order: m.orderSavedAt, rubbers: subs, official: m.decision ?? null });
+  }
+  if (rubber === -1 && e.type === "team" || rubber >= 0 && (e.type !== "team" || !m.rubbers?.[rubber])) return;
+  const sub = rubber >= 0 ? m.rubbers[rubber] : void 0;
+  if (sub && m.status === "completed" && (m.walkover || e.team?.mode === "first" && !sub.games.length)) return;
+  return JSON.stringify({
+    event: e.id,
+    stage: m.stageId,
+    group: m.groupId,
+    type: e.type,
+    rule: [r.base, r.cap, r.wins, r.deuce],
+    mode: e.team?.mode,
+    sides: [m.left, m.right],
+    players: sub ? [sub.left, sub.right] : [entryOf(t2, m.left)?.players, entryOf(t2, m.right)?.players],
+    order: sub ? m.orderSavedAt : void 0,
+    official: sub ? [sub.games, sub.winner] : [m.games, m.winner, m.status === "completed", m.walkover, m.termination, m.retirementGames],
+    terminal: sub ? m.termination : void 0
+  });
+}
+function findScorePartial(t2, matchId, rubber = -1) {
+  return t2.scorePartials?.find((p) => p.matchId === matchId && p.rubber === rubber);
+}
+function usableScorePartial(t2, m, rubber = -1) {
+  const p = findScorePartial(t2, m.id, rubber);
+  return p && p.basis === scorePartialBasis(t2, m, rubber) ? p : void 0;
+}
+function clearScorePartial(t2, matchId, rubber) {
+  if (!t2.scorePartials) return;
+  t2.scorePartials = t2.scorePartials.filter((p) => p.matchId !== matchId || rubber !== void 0 && p.rubber !== rubber);
+  if (!t2.scorePartials.length) delete t2.scorePartials;
+}
+function saveScorePartial(t2, matchId, rubber, games2, choice = "", reason2 = "") {
+  const m = t2.matches.find((m2) => m2.id === matchId);
+  ensure(m, "\u9014\u4E2D\u4FDD\u5B58\u5BFE\u8C61\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+  const basis = scorePartialBasis(t2, m, rubber);
+  ensure(basis, "\u3053\u306E\u8A66\u5408\u30FB\u5185\u8A33\u306F\u9014\u4E2D\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093");
+  const old = findScorePartial(t2, matchId, rubber);
+  ensure(!old || old.basis === basis, "\u5BFE\u6226\u8005\u30FB\u5F97\u70B9\u30EB\u30FC\u30EB\u30FB\u78BA\u5B9A\u7D50\u679C\u7B49\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u4EE5\u524D\u306E\u9014\u4E2D\u4FDD\u5B58\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  const rule2 = eventOf(t2, m.eventId).rule;
+  ensure(["", "left", "right"].includes(choice) && typeof reason2 === "string" && reason2.length <= 1e3, "\u9014\u4E2D\u5165\u529B\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059");
+  ensure(games2.length > 0 || choice || reason2.trim(), "\u9014\u4E2D\u4FDD\u5B58\u3059\u308B\u5165\u529B\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(games2.length <= 2 * rule2.wins - 1, "\u30B2\u30FC\u30E0\u6570\u304C\u4E0D\u6B63\u3067\u3059");
+  let left = 0, right = 0;
+  for (const g of games2) {
+    ensure(Math.max(left, right) < rule2.wins && gameValid(g, rule2), "\u7D42\u4E86\u5F97\u70B9\u307E\u305F\u306F\u30B2\u30FC\u30E0\u9806\u304C\u4E0D\u6B63\u3067\u3059");
+    g[0] > g[1] ? left++ : right++;
+  }
+  const value2 = { matchId, rubber, basis, games: structuredClone(games2), choice, reason: reason2, savedAt: Date.now() };
+  clearScorePartial(t2, matchId, rubber);
+  (t2.scorePartials ??= []).push(value2);
+  return value2;
+}
+function preserveSiblingScores(t2, matchId, inputs, except) {
+  const m = t2.matches.find((m2) => m2.id === matchId);
+  ensure(m && eventOf(t2, m.eventId).type === "team" && m.rubbers, "\u56E3\u4F53\u5185\u8A33\u304C\u3042\u308A\u307E\u305B\u3093");
+  const original = structuredClone(t2.scorePartials);
+  try {
+    for (const input4 of inputs) {
+      if (input4.rubber === except) continue;
+      const sub = m.rubbers[input4.rubber];
+      ensure(sub, "\u56E3\u4F53\u5185\u8A33\u304C\u3042\u308A\u307E\u305B\u3093");
+      const old = usableScorePartial(t2, m, input4.rubber);
+      const stored = findScorePartial(t2, matchId, input4.rubber);
+      const baseGames = old?.games ?? sub.games, baseChoice = old?.choice ?? "";
+      if (JSON.stringify(input4.games) === JSON.stringify(baseGames) && input4.choice === baseChoice) continue;
+      ensure(!stored || old, "\u4EE5\u524D\u306E\u9014\u4E2D\u4FDD\u5B58\u3068\u5BFE\u6226\u5185\u5BB9\u304C\u7570\u306A\u308A\u307E\u3059\u3002\u5148\u306B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+      if (!input4.games.length && !input4.choice) {
+        if (old) clearScorePartial(t2, matchId, input4.rubber);
+        continue;
+      }
+      saveScorePartial(t2, matchId, input4.rubber, input4.games, input4.choice);
+    }
+  } catch (error2) {
+    if (original === void 0) delete t2.scorePartials;
+    else t2.scorePartials = original;
+    throw error2;
+  }
+}
+function scoreDraftContexts(t2, m) {
+  const values2 = {};
+  for (const index of [-2, -1, ...(m.rubbers ?? []).map((_2, i) => i)]) {
+    const basis = scorePartialBasis(t2, m, index);
+    if (basis) values2[String(index)] = JSON.stringify([basis, findScorePartial(t2, m.id, index) ?? null]);
+  }
+  return values2;
+}
+function scoreDraftTarget(field) {
+  if (/^(game[0-8]|winnerChoice|reason)$/.test(field)) return -1;
+  if (/^rep(Left[0-8]|Right[0-8]|Reason)$/.test(field)) return -2;
+  const m = /^rubber([0-8])(game[0-8]|winnerChoice)$/.exec(field);
+  return m ? Number(m[1]) : void 0;
+}
+function safeScoreDraftFields(t2, m, fields, contexts) {
+  const current = scoreDraftContexts(t2, m);
+  return Object.entries(fields).filter(([field]) => {
+    const index = scoreDraftTarget(field);
+    return index !== void 0 && typeof contexts[String(index)] === "string" && contexts[String(index)] === current[String(index)];
+  });
 }
 
 // src/team-settings-ui.ts
@@ -80868,19 +80980,32 @@ function terminateMatch(t2, id, winner, kind, played = []) {
     const m = d.matches.find((x) => x.id === id);
     m.termination = kind;
     if (played.length) m.retirementGames = structuredClone(played);
+    clearScorePartial(d, id);
   });
 }
 function score(t2, id, games2, walkover = "") {
-  return atomicMutation(t2, (d) => scoreInto(d, id, games2, walkover));
+  return atomicMutation(t2, (d) => {
+    scoreInto(d, id, games2, walkover);
+    clearScorePartial(d, id);
+  });
 }
 function cancel(t2, id) {
-  return atomicMutation(t2, (d) => cancelInto(d, id));
+  return atomicMutation(t2, (d) => {
+    cancelInto(d, id);
+    clearScorePartial(d, id);
+  });
 }
 function teamScore(t2, id, index, games2) {
-  return atomicMutation(t2, (d) => teamScoreInto(d, id, index, games2));
+  return atomicMutation(t2, (d) => {
+    teamScoreInto(d, id, index, games2);
+    clearScorePartial(d, id, index);
+  });
 }
 function teamCancelRubber(t2, id, index) {
-  return atomicMutation(t2, (d) => teamCancelRubberInto(d, id, index));
+  return atomicMutation(t2, (d) => {
+    teamCancelRubberInto(d, id, index);
+    clearScorePartial(d, id, index);
+  });
 }
 function teamOrder(t2, id, orders) {
   return atomicMutation(t2, (d) => teamOrderInto(d, id, orders));
@@ -80915,7 +81040,10 @@ function teamDecide(t2, id, winner, reason2) {
   return atomicMutation(t2, (d) => teamDecideInto(d, id, winner, reason2));
 }
 function teamRepresentative(t2, id, games2, reason2) {
-  return atomicMutation(t2, (d) => teamDecideInto(d, id, "", reason2, games2));
+  return atomicMutation(t2, (d) => {
+    teamDecideInto(d, id, "", reason2, games2);
+    clearScorePartial(d, id, -2);
+  });
 }
 function swapEntries(t2, sid2, first, second) {
   return atomicMutation(t2, (d) => {
@@ -112439,6 +112567,8 @@ var Store = class _Store {
     t2.updated = (/* @__PURE__ */ new Date()).toISOString();
     t2.history.push({ at: t2.updated, op, action, revision: t2.revision });
     const json = JSON.stringify(t2), digest2 = await hash(json), env2 = { id: t2.id, revision: t2.revision, json, hash: digest2 };
+    const verified = await this.raw(t2.id);
+    if (verified) await this.decode(verified);
     let tx;
     try {
       tx = this.db.transaction(["tournaments", "snapshots", "operations", "trash"], "readwrite", { durability: "strict" });
@@ -112473,17 +112603,17 @@ var Store = class _Store {
       current.onsuccess = guard(() => {
         const old = current.result;
         const apply3 = () => {
-          if ((old ? old.revision : 0) !== expected) {
+          if ((old ? old.revision : 0) !== expected || !!old !== !!verified || old && verified && (old.id !== verified.id || old.revision !== verified.revision || old.hash !== verified.hash || old.json !== verified.json)) {
             fail("\u66F4\u65B0\u7AF6\u5408\uFF1A\u518D\u8AAD\u8FBC\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5165\u529B\u306F\u4E0B\u66F8\u304D\u306B\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059");
             return;
           }
           if (old) snaps.put({ ...old, id: t2.id + ":" + old.revision, tournamentId: t2.id, savedAt: Date.now() });
           ts.put(env2);
           ops.put({ id: t2.id + ":" + op, hash: digest2, requestHash, revision: t2.revision });
-          const all = snaps.getAll();
-          all.onsuccess = guard(() => {
-            const items = all.result.filter((x) => x.tournamentId === t2.id).sort((a, b) => b.revision - a.revision);
-            items.slice(20).forEach((x) => snaps.delete(x.id));
+          const keys4 = typeof IDBKeyRange === "undefined" ? snaps.getAllKeys() : snaps.getAllKeys(IDBKeyRange.bound(t2.id + ":", t2.id + ":\uFFFF"));
+          keys4.onsuccess = guard(() => {
+            const items = keys4.result.filter((key5) => typeof key5 === "string" && key5.startsWith(t2.id + ":") && /^\d+$/.test(key5.slice(t2.id.length + 1))).sort((a, b) => Number(b.slice(t2.id.length + 1)) - Number(a.slice(t2.id.length + 1)));
+            items.slice(20).forEach((key5) => snaps.delete(key5));
           });
         };
         if (old) apply3();
@@ -112535,24 +112665,51 @@ var Store = class _Store {
     await end;
   }
   async delete(id, expected) {
+    const verified = await this.raw(id);
+    ensure(verified && verified.revision === expected, "\u66F4\u65B0\u7AF6\u5408\uFF1A\u5927\u4F1A\u3092\u518D\u8AAD\u8FBC\u3057\u3066\u304F\u3060\u3055\u3044");
+    await this.decode(verified);
     const tx = this.db.transaction(["tournaments", "trash"], "readwrite"), end = done2(tx);
+    let failure;
     const r = tx.objectStore("tournaments").get(id);
     r.onsuccess = () => {
-      if (!r.result || r.result.revision !== expected) {
+      try {
+        const old = r.result;
+        ensure(old && old.id === id && old.revision === expected && old.hash === verified.hash && old.json === verified.json, "\u66F4\u65B0\u7AF6\u5408\uFF1A\u524A\u9664\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
+        tx.objectStore("trash").add({ ...old, deletedAt: Date.now() });
+        tx.objectStore("tournaments").delete(id);
+      } catch (error2) {
+        failure = error2;
         tx.abort();
-        return;
       }
-      tx.objectStore("trash").put({ ...r.result, deletedAt: Date.now() });
-      tx.objectStore("tournaments").delete(id);
     };
+    try {
+      await end;
+    } catch (error2) {
+      throw failure || error2;
+    }
+  }
+  async readSnapshot(id) {
+    const tx = this.db.transaction("snapshots"), end = done2(tx);
+    const request = tx.objectStore("snapshots").get(id);
     await end;
+    const r = request.result;
+    ensure(r, "\u4E16\u4EE3\u304C\u3042\u308A\u307E\u305B\u3093");
+    ensure(typeof r.tournamentId === "string" && r.tournamentId && Number.isSafeInteger(r.revision) && r.revision >= 0 && r.id === id && id === r.tournamentId + ":" + r.revision, "\u4E16\u4EE3\u306E\u7BA1\u7406\u60C5\u5831\u4E0D\u4E00\u81F4");
+    const t2 = await this.decode({ ...r, id: r.tournamentId });
+    return t2;
   }
   async restoreSnapshot(id) {
-    const rows = await this.rows("snapshots");
-    const r = rows.find((x) => x.id === id);
-    ensure(r, "\u4E16\u4EE3\u304C\u3042\u308A\u307E\u305B\u3093");
-    ensure(await hash(r.json) === r.hash, "\u4E16\u4EE3\u30C7\u30FC\u30BF\u7834\u640D");
-    return this.importCopy(validate(JSON.parse(r.json)));
+    return this.importCopy(await this.readSnapshot(id));
+  }
+  async readTrash(id) {
+    const tx = this.db.transaction("trash"), end = done2(tx), r = tx.objectStore("trash").get(id);
+    await end;
+    const row = r.result;
+    ensure(row && row.id === id, "\u524A\u9664\u6E08\u307F\u5927\u4F1A\u304C\u3042\u308A\u307E\u305B\u3093");
+    return this.decode(row);
+  }
+  async restoreTrash(id) {
+    return this.importCopy(await this.readTrash(id));
   }
   async importCopy(t2) {
     validate(t2);
@@ -112647,7 +112804,14 @@ var Store = class _Store {
     ensure(pending, "\u518D\u8A66\u884C\u8981\u6C42\u306A\u3057");
     ensure(tournamentId === void 0 || pending.t.id === tournamentId, "\u518D\u8A66\u884C\u3059\u308B\u64CD\u4F5C\u306E\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
     const t2 = await this.save(pending.t, pending.expected, pending.op, pending.action);
-    await this.remove("pending", op);
+    try {
+      await this.remove("pending", op);
+    } catch (error2) {
+      try {
+        await this.log("\u518D\u8A66\u884C\u8A18\u9332\u306E\u5F8C\u51E6\u7406", error2, "\u78BA\u5B9A\u6E08\u307F");
+      } catch {
+      }
+    }
     return t2;
   }
   async pruneLogs(keep = 500) {
@@ -114656,14 +114820,14 @@ async function pruneSnapshots(db2, t2, proof, keep) {
   };
   const r = tx.objectStore("tournaments").get(t2.id);
   r.onsuccess = () => {
-    if (r.result?.hash !== file.current.hash || r.result?.revision !== t2.revision) {
+    if (r.result?.hash !== file.current.hash || r.result?.revision !== t2.revision || r.result?.json !== file.current.json) {
       fail("\u66F4\u65B0\u7AF6\u5408\uFF1A\u6574\u7406\u3092\u4E2D\u6B62");
       return;
     }
     const rows = tx.objectStore("snapshots").getAll();
     rows.onsuccess = () => {
       const old = rows.result.filter((s2) => s2.tournamentId === t2.id).sort((a, b) => b.revision - a.revision).slice(keep);
-      if (old.some((s2) => !file.snapshots.some((p) => p.id === s2.id && p.hash === s2.hash))) {
+      if (old.some((s2) => !file.snapshots.some((p) => p.id === s2.id && p.hash === s2.hash && p.json === s2.json && p.tournamentId === s2.tournamentId && p.revision === s2.revision))) {
         fail("\u5916\u90E8\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u306B\u542B\u307E\u308C\u306A\u3044\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u3059");
         return;
       }
@@ -114679,6 +114843,7 @@ async function pruneSnapshots(db2, t2, proof, keep) {
 async function confirmBackup(db2, t2) {
   const current = await db2.raw(t2.id);
   ensure(current && current.revision === t2.revision, "\u66F4\u65B0\u7AF6\u5408");
+  await db2.decode(current);
   await db2.put("templates", { id: "backup:" + t2.id, revision: t2.revision, hash: current.hash, confirmedAt: Date.now() });
 }
 async function backupStatus(db2, t2) {
@@ -115893,7 +116058,10 @@ function refreshOrderPreview() {
   }
 }
 function renderScore(m, rubber = -1) {
-  const e = eventOf(t, m.eventId), r = e.rule, games2 = rubber >= 0 ? m.rubbers[rubber].games : m.retirementGames ?? m.games;
+  const e = eventOf(t, m.eventId), r = e.rule, partial = usableScorePartial(t, m, rubber), stored = findScorePartial(t, m.id, rubber), games2 = partial?.games ?? (rubber >= 0 ? m.rubbers[rubber].games : m.retirementGames ?? m.games);
+  const params = 'data-index="' + rubber + '" data-id="' + esc(m.id) + '"';
+  const partialNotice = stored ? (partial ? '<p role="status">\u9014\u4E2D\u4FDD\u5B58\u6E08\u307F\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09 ' + esc(new Date(stored.savedAt).toLocaleString("ja-JP")) + "</p>" : '<p role="alert">\u4EE5\u524D\u306E\u9014\u4E2D\u4FDD\u5B58\u306F\u5BFE\u6226\u5185\u5BB9\u306E\u5909\u66F4\u306B\u3088\u308A\u81EA\u52D5\u5FA9\u5143\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u4FDD\u5B58\u5185\u5BB9\uFF1A' + esc(stored.games.map((g) => g.join("-")).join(" / ") || "\u5F97\u70B9\u306A\u3057") + "\u3000\u52DD\u8005\u6307\u5B9A\uFF1A" + esc(stored.choice || "\u306A\u3057") + "\u3000\u7406\u7531\uFF1A" + esc(stored.reason) + "</p>") + button4("\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", "discardScorePartial", params) : "";
+  const partialActions = scorePartialBasis(t, m, rubber) ? button4("\u9014\u4E2D\u4FDD\u5B58", "saveScorePartial", params) + button4("\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u623B\u308B", "saveScorePartial", params + ' data-return="yes"') : "";
   const choices = [];
   for (let hi = r.base; hi <= r.cap; hi++) for (let low = 0; low < hi; low++) if (gameValid([hi, low], r)) {
     choices.push({ score: hi + "," + low, side: "left" }, { score: low + "," + hi, side: "right" });
@@ -115906,15 +116074,17 @@ function renderScore(m, rubber = -1) {
   }).join("");
   const people = playerDirectory(t);
   const sideLabel = (side) => name5(m[side]) + (rubber < 0 ? "" : "<br>" + m.rubbers[rubber][side].map((id) => esc(playerText(people, id, entryOf(t, m[side])?.players))).join("<br>"));
-  return `<div class="match"><strong>${sideLabel("left")}</strong><span>\u5BFE</span><strong>${sideLabel("right")}</strong></div><label>\u52DD\u8005\u5074\uFF08\u5148\u306B\u9078\u629E\u53EF\u30FB\u5F97\u70B9\u3068\u306E\u4E00\u81F4\u3092\u78BA\u8A8D\uFF09<select id="winnerChoice"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left">\u5DE6\u306E\u52DD\u3061</option><option value="right">\u53F3\u306E\u52DD\u3061</option></select></label><p>\u8A66\u5408 ${esc(label3(m, t))} \xB7 ${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6</p>${panels}<p id="${rubber >= 0 ? "rubber" + rubber + "Preview" : "scorePreview"}" aria-live="polite"></p><div class="actions">${button4("\u5F97\u70B9\u3092\u4FDD\u5B58", rubber >= 0 ? "rubberScore" : "saveScore", rubber >= 0 ? `data-index="${rubber}"` : "")}${rubber >= 0 ? button4("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : ""}${button4("\u623B\u308B", "back")}</div>${rubber < 0 ? `<div class="actions">${button4("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button4("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button4("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button4("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div><label>\u8A02\u6B63\u7406\u7531\uFF08\u65E2\u5B58\u7D50\u679C\u306E\u5909\u66F4\u6642\u306B\u5FC5\u9808\uFF09<input id="reason"></label>` : ""}`;
+  return `<div class="match"><strong>${sideLabel("left")}</strong><span>\u5BFE</span><strong>${sideLabel("right")}</strong></div><label>\u52DD\u8005\u5074\uFF08\u5148\u306B\u9078\u629E\u53EF\u30FB\u5F97\u70B9\u3068\u306E\u4E00\u81F4\u3092\u78BA\u8A8D\uFF09<select id="winnerChoice"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left" ${partial?.choice === "left" ? "selected" : ""}>\u5DE6\u306E\u52DD\u3061</option><option value="right" ${partial?.choice === "right" ? "selected" : ""}>\u53F3\u306E\u52DD\u3061</option></select></label><p>\u8A66\u5408 ${esc(label3(m, t))} \xB7 ${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6</p>${partialNotice}${panels}<p id="${rubber >= 0 ? "rubber" + rubber + "Preview" : "scorePreview"}" aria-live="polite"></p><div class="actions">${button4("\u5F97\u70B9\u3092\u4FDD\u5B58\uFF08\u7D50\u679C\u78BA\u5B9A\uFF09", rubber >= 0 ? "rubberScore" : "saveScore", rubber >= 0 ? `data-index="${rubber}"` : "")}${partialActions}${rubber >= 0 ? button4("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : ""}${button4("\u623B\u308B", "back")}</div>${rubber < 0 ? `<div class="actions">${button4("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button4("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button4("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button4("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div><label>\u8A02\u6B63\u7406\u7531\uFF08\u65E2\u5B58\u7D50\u679C\u306E\u5909\u66F4\u6642\u306B\u5FC5\u9808\uFF09<input id="reason" value="${esc(partial?.reason ?? "")}"></label>` : ""}`;
 }
 function representativePanel(t2, match) {
   const event = eventOf(t2, match.eventId), rule2 = event.rule, rubbers = match.rubbers ?? [];
   const tied = rubbers.length > 0 && rubbers.every((r) => r.winner) && rubbers.filter((r) => r.winner === "left").length === rubbers.filter((r) => r.winner === "right").length;
   if (!tied) return "";
-  const games2 = match.decision?.games;
+  const partial = usableScorePartial(t2, match, -2), stored = findScorePartial(t2, match.id, -2), games2 = partial?.games ?? match.decision?.games;
+  const params = 'data-index="-2" data-id="' + esc(match.id) + '"';
+  const noticeText = stored ? (partial ? "<p>\u4EE3\u8868\u6226\u9014\u4E2D\u4FDD\u5B58\u6E08\u307F\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09</p>" : '<p role="alert">\u4EE5\u524D\u306E\u4EE3\u8868\u6226\u9014\u4E2D\u4FDD\u5B58\u306F\u5185\u8A33\u5909\u66F4\u306E\u305F\u3081\u5FA9\u5143\u3057\u3066\u3044\u307E\u305B\u3093\uFF1A' + esc(stored.games.map((g) => g.join("-")).join(" / ")) + "</p>") + button4("\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", "discardScorePartial", params) : "";
   const fields = Array.from({ length: 2 * rule2.wins - 1 }, (_2, i) => `<fieldset><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0</legend><div class="row">${input3("\u5DE6\u5074\u306E\u5F97\u70B9", "repLeft" + i, games2?.[i]?.[0] ?? "", "number")}${input3("\u53F3\u5074\u306E\u5F97\u70B9", "repRight" + i, games2?.[i]?.[1] ?? "", "number")}</div></fieldset>`).join("");
-  return section("\u4EE3\u8868\u6226\u306E\u5F97\u70B9", `<p>${games2 ? "\u6C7A\u7740\u6E08\u307F\u3000" + esc(match.decision?.reason) : "\u56E3\u4F53\u5185\u8A33\u304C\u540C\u70B9\u3067\u3059\u3002\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u304B\u3089\u56E3\u4F53\u6226\u306E\u52DD\u8005\u3092\u78BA\u5B9A\u3057\u307E\u3059\u3002"}</p><p>${esc(competitionSummary(event))}</p>` + fields + input3("\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u7740\u6839\u62E0", "repReason", match.decision?.reason) + button4("\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3068\u52DD\u8005\u3092\u4FDD\u5B58", "teamRepresentative"));
+  return section("\u4EE3\u8868\u6226\u306E\u5F97\u70B9", `<p>${match.decision?.games ? "\u6C7A\u7740\u6E08\u307F\u3000" + esc(match.decision?.reason) : "\u56E3\u4F53\u5185\u8A33\u304C\u540C\u70B9\u3067\u3059\u3002\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u304B\u3089\u56E3\u4F53\u6226\u306E\u52DD\u8005\u3092\u78BA\u5B9A\u3057\u307E\u3059\u3002"}</p><p>${esc(competitionSummary(event))}</p>` + noticeText + fields + input3("\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u7740\u6839\u62E0", "repReason", partial?.reason ?? match.decision?.reason) + button4("\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3068\u52DD\u8005\u3092\u4FDD\u5B58", "teamRepresentative") + button4("\u9014\u4E2D\u4FDD\u5B58", "saveScorePartial", params) + button4("\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u623B\u308B", "saveScorePartial", params + ' data-return="yes"'));
 }
 function rangeGuide(t2) {
   return `<details><summary>\u7A2E\u76EE\u30FB\u7BC4\u56F2\u306E\u6307\u5B9A\u4F8B</summary><p>1\u884C\u5185\u306E\u8907\u6570\u6761\u4EF6\u306F ; \u3067\u533A\u5207\u308A\u307E\u3059\u3002* \u306F\u5168\u7A2E\u76EE\u3067\u3059\u3002\u5165\u529B\u4F8B BS:best:8; GS:round:2\u3002\u6E96\u3005\u6C7A\u52DD\u304B\u3089\u306F BS:after-best:8 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3002\u6C7A\u52DD\u306E\u4E88\u5B9A\u7BC4\u56F2\u306F *:finals\u3001\u6B8B\u308A\u3059\u3079\u3066\u306F *:all\u3002\u8A66\u5408\u306E\u6307\u5B9A\u306F BS:through-match:BS-41\u3001\u307E\u305F\u306F BS:matches:BS-1,BS-3\u3002</p>
@@ -116018,7 +116188,7 @@ async function render() {
     }).join("");
     $2("main").innerHTML = section(
       "\u5168\u5927\u4F1A\u306E\u5185\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7",
-      '<p>\u5FA9\u5143\u306F\u5225\u5927\u4F1A\u3068\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002</p><ul class="snapshot-list">' + rows + "</ul>" + button4("\u5927\u4F1A\u4E00\u89A7\u3078", "nav", 'data-page="home"')
+      '<p>\u5FA9\u5143\u306F\u5225\u5927\u4F1A\u3068\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002</p><ul class="snapshot-list">' + rows + "</ul>" + button4("\u524A\u9664\u6E08\u307F\u4E00\u89A7\u3092\u8868\u793A", "trash") + '<div id="trashList"></div>' + button4("\u5927\u4F1A\u4E00\u89A7\u3078", "nav", 'data-page="home"')
     );
     return;
   }
@@ -116116,6 +116286,14 @@ async function render() {
     html += section("\u6B21\u8A66\u5408\u5019\u88DC", table9(["\u756A\u53F7", "\u547C\u51FA\u6761\u4EF6"], candidates(t).slice(0, 10).map((c) => [esc(label3(t.matches.find((m) => m.id === c.id), t)), esc(c.reason || (c.court ? c.court + "\u30B3\u30FC\u30C8\u3078\u547C\u51FA\u53EF\u80FD" : "\u547C\u51FA\u53EF\u80FD"))])));
     html += section("\u7D5E\u8FBC\u30FB\u30DA\u30FC\u30B8", input3("\u756A\u53F7\u30FB\u9078\u624B\u540D\u691C\u7D22", "matchSearch", matchSearch) + select3("\u7A2E\u76EE\u3067\u7D5E\u8FBC", "matchFilter", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], matchEvent) + button4("\u7D5E\u8FBC", "matchFilter") + `<p>${filtered.length}\u8A66\u5408 / ${matchPage + 1}\u30DA\u30FC\u30B8\uFF08100\u4EF6\u305A\u3064\uFF09</p>` + button4("\u524D\u30DA\u30FC\u30B8", "matchPrev") + button4("\u6B21\u30DA\u30FC\u30B8", "matchNext"));
     html += section("\u8A66\u5408\u4E00\u89A7", '<div id="matchList">' + table9(["\u756A\u53F7", "\u30B9\u30C6\u30FC\u30B8", "\u5DE6", "\u53F3", "\u7D50\u679C\u30FB\u72B6\u614B", "\u30B3\u30FC\u30C8 / \u4E88\u5B9A", "\u64CD\u4F5C"], filtered.slice(matchPage * 100, (matchPage + 1) * 100).map((m) => [button4(label3(m, t), "matchEdit", `data-id="${m.id}"`), esc(t.stages.find((s2) => s2.id === m.stageId)?.name), name5(m.left), name5(m.right), `${m.games.map((g) => g.join("-")).join("/")} ${esc(m.draw ? "\u5F15\u5206\u3051" : matchStateName[m.status])}`, `${progress.get(m.id)?.delayMinutes || 0}\u5206\u9045\u5EF6 / ${m.startedAt ? esc(new Date(m.startedAt).toLocaleTimeString("ja-JP")) : "\u958B\u59CB\u672A\u8A18\u9332"} / ${m.finishedAt ? esc(new Date(m.finishedAt).toLocaleTimeString("ja-JP")) : "\u7D42\u4E86\u672A\u8A18\u9332"}<br>${m.court || (m.status === "completed" ? "\u672A\u8A18\u9332\uFF08\u7D42\u4E86\uFF09" : "\u2014")} / ${m.time ? `${String(Math.floor(m.time / 60)).padStart(2, "0")}:${String(m.time % 60).padStart(2, "0")}` : "\u2014"}`, m.status === "bye" ? "BYE" : button4("\u5165\u529B\u30FB\u8A02\u6B63", "editScore", `data-id="${m.id}"`) + button4("\u8A66\u5408\u958B\u59CB", "startMatch", `data-id="${m.id}"`) + button4("\u9806\u5E8F\u30FB\u30B3\u30FC\u30C8", "matchEdit", `data-id="${m.id}"`)])) + "</div>");
+  }
+  if (page === "matches" && t.scorePartials?.length) {
+    const items = t.scorePartials, matchIndex = new Map(t.matches.map((m) => [m.id, m]));
+    html += section("\u9014\u4E2D\u4FDD\u5B58\u3057\u305F\u5F97\u70B9\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09", table9(["\u8A66\u5408", "\u5165\u529B\u5185\u5BB9", "\u72B6\u614B", "\u64CD\u4F5C"], items.map((p) => {
+      const m = matchIndex.get(p.matchId), usable = m && usableScorePartial(t, m, p.rubber);
+      const params = 'data-id="' + esc(p.matchId) + '" data-index="' + p.rubber + '"';
+      return [esc(m ? label3(m, t) : "\u7D44\u5408\u305B\u5909\u66F4\u6E08\u307F") + (p.rubber === -2 ? " / \u4EE3\u8868\u6226" : p.rubber >= 0 ? " / " + (p.rubber + 1) + "\u672C\u76EE" : ""), esc(p.games.map((g) => g.join("-")).join(" / ") || "\u5F97\u70B9\u306A\u3057"), usable ? "\u9014\u4E2D\u4FDD\u5B58\u3042\u308A" : "\u8981\u78BA\u8A8D\uFF08\u81EA\u52D5\u5FA9\u5143\u306A\u3057\uFF09", (m && m.left && m.right ? button4("\u5165\u529B\u518D\u958B", "editScore", params) : "") + button4("\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", "discardScorePartial", params)];
+    })));
   }
   if (page === "matches") for (const x of t.stages.filter((s2) => s2.exchange)) {
     const controls = t.events.find((e) => e.id === x.eventId);
@@ -116257,7 +116435,8 @@ function captureDraft(force = false) {
   $2("main").querySelectorAll("input:not([type=file]):not([type=password]),select,textarea").forEach((e) => {
     if (e.id) fields[e.id] = e instanceof HTMLInputElement && e.type === "checkbox" ? String(e.checked) : e.value;
   });
-  const value2 = { id: draftKey(), tab, tournamentId: t.id, page, mid, eid, sid, base: t.revision, fields, at: Date.now() };
+  const match = page === "score" ? t.matches.find((m) => m.id === mid) : void 0;
+  const value2 = { id: draftKey(), tab, tournamentId: t.id, page, mid, eid, sid, base: t.revision, fields, at: Date.now(), ...match ? { scoreContexts: scoreDraftContexts(t, match) } : {} };
   draftQueue = draftQueue.then(() => db.put("drafts", value2)).catch(async (e) => {
     notice("\u4E0B\u66F8\u304D\u4FDD\u5B58\u5931\u6557\uFF1A\u753B\u9762\u3092\u9589\u3058\u305A\u306B\u5165\u529B\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044 " + String(e), true);
     await db.log("\u4E0B\u66F8\u304D", e, "IndexedDB");
@@ -116284,7 +116463,10 @@ async function restoreDraft() {
   const draft = drafts.find((d) => d.id === key5);
   if (!draft || draft.eid && draft.eid !== eid || draft.sid && draft.sid !== sid) return;
   if (draft.base !== t.revision) {
-    notice("\u53E4\u3044\u66F4\u65B0\u756A\u53F7\u306E\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059\u3002\u4FDD\u5B58\u30FB\u5FA9\u65E7\u306E\u8A3A\u65AD\u30D5\u30A1\u30A4\u30EB\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002", true);
+    const match = page === "score" ? t.matches.find((m) => m.id === mid) : void 0;
+    const safe = match && draft.scoreContexts ? safeScoreDraftFields(t, match, draft.fields, draft.scoreContexts) : [];
+    for (const [id, value2] of safe) applyDraftField(id, value2);
+    notice(safe.length ? "\u4ED6\u8A66\u5408\u306E\u66F4\u65B0\u524D\u306E\u5F97\u70B9\u4E0B\u66F8\u304D\u3092\u5B89\u5168\u306A\u9805\u76EE\u3060\u3051\u5FA9\u5143\u3057\u307E\u3057\u305F\u3002\u305D\u306E\u4ED6\u306E\u53E4\u3044\u5165\u529B\u306F\u904B\u55B6\u8A2D\u5B9A\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002" : "\u53E4\u3044\u66F4\u65B0\u756A\u53F7\u306E\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059\u3002\u904B\u55B6\u8A2D\u5B9A\u3067\u6BD4\u8F03\u3067\u304D\u307E\u3059\u3002", !safe.length);
     return;
   }
   const grid2 = document.getElementById("competitionGrid");
@@ -116326,9 +116508,18 @@ async function persistRetry() {
   t = await db.retryPending(pending.op, pending.t.id);
   changes?.postMessage({ id: t.id, revision: t.revision, tab });
   retry = void 0;
-  await db.removeDraft(pending.draftId);
+  let cleanupFailed = false;
+  try {
+    await db.removeDraft(pending.draftId);
+  } catch (error2) {
+    cleanupFailed = true;
+    try {
+      await db.log("\u78BA\u5B9A\u5F8C\u306E\u4E0B\u66F8\u304D\u6574\u7406", error2, "\u78BA\u5B9A\u6E08\u307F");
+    } catch {
+    }
+  }
   await render();
-  notice(`\u4FDD\u5B58\u5B8C\u4E86 \xB7 \u66F4\u65B0 ${t.revision}\uFF08\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3082\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\uFF09`);
+  notice(cleanupFailed ? "\u5927\u4F1A\u306E\u4FDD\u5B58\u306F\u5B8C\u4E86\u3057\u307E\u3057\u305F\u3002\u53E4\u3044\u4E0B\u66F8\u304D\u306E\u6574\u7406\u3060\u3051\u5931\u6557\u3057\u305F\u305F\u3081\u3001\u904B\u55B6\u8A2D\u5B9A\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : `\u4FDD\u5B58\u5B8C\u4E86 \xB7 \u66F4\u65B0 ${t.revision}\uFF08\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3082\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\uFF09`, cleanupFailed);
 }
 function games(prefix3 = "game") {
   const e = eventOf(t, t.matches.find((m) => m.id === mid).eventId);
@@ -116344,6 +116535,31 @@ function games(prefix3 = "game") {
     list2.push(s2.split(",").map(Number));
   }
   return list2;
+}
+function representativeGames(m) {
+  const rule2 = eventOf(t, m.eventId).rule, values2 = [];
+  let blank = false;
+  for (let i = 0; i < 2 * rule2.wins - 1; i++) {
+    const left = val2("repLeft" + i), right = val2("repRight" + i);
+    if (!left && !right) {
+      blank = true;
+      continue;
+    }
+    ensure(!blank && /^\d+$/.test(left) && /^\d+$/.test(right), "\u30B2\u30FC\u30E0\u9806\u306B\u5DE6\u53F3\u4E21\u65B9\u306E\u5F97\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    values2.push([Number(left), Number(right)]);
+  }
+  return values2;
+}
+function siblingScoreInputs(m, except) {
+  return (m.rubbers ?? []).flatMap((sub, rubber) => {
+    if (rubber === except || !scorePartialBasis(t, m, rubber)) return [];
+    const prefix3 = "rubber" + rubber;
+    try {
+      return [{ rubber, games: games(prefix3 + "game"), choice: val2(prefix3 + "winnerChoice") }];
+    } catch (error2) {
+      throw Error(rubber + 1 + "\u672C\u76EE\u306E\u5165\u529B\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + String(error2));
+    }
+  });
 }
 function readSchedulePdf() {
   return {
@@ -116751,6 +116967,7 @@ async function act(action, b) {
       document.querySelector("#draftCompare")?.close();
       syncGamePickers();
       updateScorePreview();
+      captureDraft(true);
       notice("\u9078\u629E\u3057\u305F\u4E0B\u66F8\u304D\u3092\u5165\u529B\u6B04\u3078\u623B\u3057\u307E\u3057\u305F\u3002\u78BA\u8A8D\u3057\u3066\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
       break;
     }
@@ -117430,6 +117647,32 @@ async function act(action, b) {
       }
       break;
     }
+    case "saveScorePartial": {
+      const m = t.matches.find((m2) => m2.id === mid);
+      ensure(m && m.id === b.dataset.id, "\u9014\u4E2D\u4FDD\u5B58\u5BFE\u8C61\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+      const index = Number(b.dataset.index);
+      const prefix3 = index < 0 ? "" : "rubber" + index;
+      const gs = index === -2 ? representativeGames(m) : games(prefix3 + "game"), choice = index === -2 ? "" : val2(prefix3 + "winnerChoice"), reason2 = index === -2 ? val2("repReason") : index < 0 ? val2("reason") : "";
+      const siblings = index !== -1 ? siblingScoreInputs(m, index) : [];
+      await mutate("\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58", (c) => {
+        if (index !== -1) preserveSiblingScores(c, m.id, siblings, index);
+        saveScorePartial(c, m.id, index, gs, choice, reason2);
+      });
+      if (b.dataset.return === "yes") await act("back", b);
+      notice("\u9014\u4E2D\u4FDD\u5B58\u5B8C\u4E86\uFF08\u7D50\u679C\u306F\u672A\u78BA\u5B9A\u3067\u3059\uFF09");
+      break;
+    }
+    case "discardScorePartial": {
+      const id = b.dataset.id, index = Number(b.dataset.index);
+      ensure(findScorePartial(t, id, index), "\u9014\u4E2D\u4FDD\u5B58\u304C\u3042\u308A\u307E\u305B\u3093");
+      if (!await confirmWithHelp("\u3053\u306E\u9014\u4E2D\u4FDD\u5B58\u3060\u3051\u3092\u7834\u68C4\u3057\u307E\u3059\u304B\uFF1F\u78BA\u5B9A\u6E08\u307F\u7D50\u679C\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002")) return;
+      const m = t.matches.find((m2) => m2.id === id), siblings = page === "score" && id === mid && index >= 0 && m ? siblingScoreInputs(m, index) : [];
+      await mutate("\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", (c) => {
+        if (siblings.length) preserveSiblingScores(c, id, siblings, index);
+        clearScorePartial(c, id, index);
+      });
+      break;
+    }
     case "saveScore": {
       const m = t.matches.find((m2) => m2.id === mid);
       ensure(!finished(m) || val2("reason").trim(), "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -117482,19 +117725,11 @@ async function act(action, b) {
       break;
     }
     case "teamRepresentative": {
-      const match = t.matches.find((m) => m.id === mid), rule2 = eventOf(t, match.eventId).rule, values2 = [];
-      let blank = false;
-      for (let i = 0; i < 2 * rule2.wins - 1; i++) {
-        const left = val2("repLeft" + i), right = val2("repRight" + i);
-        if (!left && !right) {
-          blank = true;
-          continue;
-        }
-        ensure(!blank && /^\d+$/.test(left) && /^\d+$/.test(right), "\u30B2\u30FC\u30E0\u9806\u306B\u5DE6\u53F3\u4E21\u65B9\u306E\u5F97\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-        values2.push([Number(left), Number(right)]);
-      }
-      const reason2 = val2("repReason");
-      await mutate("\u56E3\u4F53\u4EE3\u8868\u6226\u5F97\u70B9", (c) => teamRepresentative(c, mid, values2, reason2));
+      const match = t.matches.find((m) => m.id === mid), values2 = representativeGames(match), reason2 = val2("repReason"), siblings = siblingScoreInputs(match, -2);
+      await mutate("\u56E3\u4F53\u4EE3\u8868\u6226\u5F97\u70B9", (c) => {
+        preserveSiblingScores(c, mid, siblings, -2);
+        teamRepresentative(c, mid, values2, reason2);
+      });
       break;
     }
     case "teamDecide": {
@@ -117570,7 +117805,9 @@ async function act(action, b) {
       const index = Number(b.dataset.index), before = structuredClone(t.matches.find((m) => m.id === mid));
       const reason2 = await promptWithHelp("\u3053\u306E\u56E3\u4F53\u5185\u8A33\u306E\u53D6\u6D88\u7406\u7531");
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+      const siblings = siblingScoreInputs(before, index);
       await mutate("\u56E3\u4F53\u5185\u8A33\u53D6\u6D88", (c) => {
+        preserveSiblingScores(c, mid, siblings, index);
         teamCancelRubber(c, mid, index);
         recordCorrection(c, mid, reason2, before, c.matches.find((m) => m.id === mid));
       });
@@ -117582,7 +117819,9 @@ async function act(action, b) {
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const gs = games("rubber" + index + "game"), choice = val2("rubber" + index + "winnerChoice");
       ensure(!choice || choice === result(gs, eventOf(t, before.eventId).rule), "\u52DD\u8005\u3068\u5F97\u70B9\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      const siblings = siblingScoreInputs(before, index);
       await mutate("\u56E3\u4F53\u5185\u8A33\u5F97\u70B9", (c) => {
+        preserveSiblingScores(c, mid, siblings, index);
         teamScore(c, mid, index, gs);
         recordCorrection(c, mid, reason2, before, c.matches.find((m) => m.id === mid));
       });
@@ -117647,21 +117886,29 @@ async function act(action, b) {
       break;
     }
     case "snapshot":
-      t = await db.restoreSnapshot(b.dataset.id);
+    case "rescue": {
+      const source = action === "snapshot" ? "\u5185\u90E8\u4E16\u4EE3" : "\u524A\u9664\u6E08\u307F\u5927\u4F1A";
+      const incoming = await (action === "snapshot" ? db.readSnapshot(b.dataset.id) : db.readTrash(b.dataset.id));
+      const complete = incoming.matches.filter(finished).length;
+      const partial = incoming.scorePartials?.length ?? 0;
+      if (!await confirmWithHelp(source + "\u306E\u5FA9\u5143\u30D7\u30EC\u30D3\u30E5\u30FC\uFF1A" + incoming.name + " / \u66F4\u65B0" + incoming.revision + " / " + incoming.matches.length + "\u8A66\u5408\uFF08\u7D42\u4E86" + complete + "\u3001\u9014\u4E2D\u4FDD\u5B58" + partial + "\u4EF6\uFF09\u3002\u5143\u306E\u5927\u4F1A\u3092\u5909\u66F4\u305B\u305A\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143\u3057\u307E\u3059\u304B\uFF1F")) break;
+      t = await db.importCopy(incoming);
       page = "backup";
       await render();
-      notice("\u4E16\u4EE3\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3057\u305F");
-      break;
-    case "trash": {
-      const rows = await db.rows("trash");
-      $2("trashList").innerHTML = table9(["\u5927\u4F1A", "\u66F4\u65B0", "\u64CD\u4F5C"], rows.map((r) => [esc(JSON.parse(r.json).name), r.revision, button4("\u5225\u5927\u4F1A\u3078\u6551\u51FA", "rescue", `data-id="${r.id}"`)]));
+      notice(source + "\u3092\u5225\u5927\u4F1A\u3078\u5FA9\u5143\u3057\u307E\u3057\u305F");
       break;
     }
-    case "rescue": {
-      const row = (await db.rows("trash")).find((r) => r.id === b.dataset.id);
-      t = await db.importCopy(await db.decode(row));
-      page = "backup";
-      await render();
+    case "trash": {
+      const rows = await db.rows("trash");
+      const checkedRows = await Promise.all(rows.map(async (r) => {
+        try {
+          const value2 = await db.decode(r);
+          return [esc(value2.name), r.revision, "SHA\u7167\u5408\u6E08\u307F", button4("\u5225\u5927\u4F1A\u3078\u6551\u51FA", "rescue", 'data-id="' + esc(r.id) + '"')];
+        } catch {
+          return ["\u7834\u640D\u3057\u305F\u524A\u9664\u6E08\u307F\u5927\u4F1A", r.revision, "\u7834\u640D\u30FB\u4FDD\u6301", "\u5FA9\u5143\u4E0D\u53EF"];
+        }
+      }));
+      $2("trashList").innerHTML = table9(["\u5927\u4F1A", "\u66F4\u65B0", "\u72B6\u614B", "\u64CD\u4F5C"], checkedRows);
       break;
     }
     case "retry":
