@@ -1,0 +1,74 @@
+name: RC6130 approved transfer verification
+on:
+  push:
+    branches: [rc6130-deploy-staging]
+permissions:
+  contents: write
+concurrency:
+  group: rc6130-deploy-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'badminton-system/badminton-offline-rc6-4' && github.ref == 'refs/heads/rc6130-deploy-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact approved files
+        run: |
+          set -eu
+          base=f34247b8a1523ea765aa6c86bd6edaa4e9271832
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
+          git worktree add --detach "$RUNNER_TEMP/rc6130" "$base"
+          python - <<'PY'
+          import base64,hashlib,io,json,os,re
+          from pathlib import Path
+          from zipfile import ZipFile
+          root=Path(os.environ['RUNNER_TEMP'])/'rc6130'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          parts=sorted(Path('.rc6130-transfer').glob('part-*.b64'))
+          assert len(parts)==11
+          raw=base64.b64decode(''.join(p.read_text() for p in parts),validate=True)
+          assert len(raw)==1434770 and h(raw)=='b4ac36b5c7dff380e668993c19e4d8a42654db3226332e1f35442a4b53e4e57f'
+          expected={'app.js','build.json','index.html','manual/index.html','manual/persistence-recovery.html','sw.js'}
+          with ZipFile(io.BytesIO(raw)) as z:
+              names=set(z.namelist())
+              assert len(z.namelist())==len(names) and names==expected,names
+              assert z.testzip() is None
+              for name in sorted(names):
+                  data=z.read(name)
+                  print('APPROVED_FILE',name,len(data),h(data))
+                  p=root/name
+                  assert not p.exists() or p.read_bytes()!=data,name
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(data)
+          build=json.loads((root/'build.json').read_text())
+          assert build=={'version':'1.0.0-rc.6.13.0','assets':'ea3e41b41db8fead'},build
+          sw=(root/'sw.js').read_text()
+          assert "const CACHE='bdmt-rc64-isolated-ea3e41b41db8fead'" in sw
+          assert 'RC6.13.0' in (root/'index.html').read_text()
+          contents=(root/'manual/index.html').read_text()
+          assert contents.count('<li><a href="persistence-recovery.html">RC6.13.0 得点途中保存・保存と復旧</a></li>')==1
+          assert 'href="report-quality.html">RC6.12.0' in contents
+          manifest=json.loads(re.search(r'const INTEGRITY=(\{[^;]*\});',sw)[1])
+          assert len(manifest)==97
+          for key,digest in manifest.items():
+              assert key=='./' or (key.startswith('./') and '..' not in Path(key[2:]).parts)
+              path='index.html' if key=='./' else key[2:]
+              assert h((root/path).read_bytes())==digest,path
+          assert {'./'+p for p in names}<=set(manifest)|{'./sw.js'},names
+          files={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and not set(p.relative_to(root).parts)&{'.github','.git','app.js.map'}}
+          assert len(files)==99,len(files)
+          (Path(os.environ['RUNNER_TEMP'])/'rc6130-files.txt').write_text('\n'.join(sorted(names))+'\n')
+          print('ALL_ASSET_HASHES_PASS',len(manifest),build)
+          PY
+          cd "$RUNNER_TEMP/rc6130"
+          while IFS= read -r path; do git add -- "$path"; done < "$RUNNER_TEMP/rc6130-files.txt"
+          git diff --cached --name-only | sort > "$RUNNER_TEMP/rc6130-staged.txt"
+          diff -u "$RUNNER_TEMP/rc6130-files.txt" "$RUNNER_TEMP/rc6130-staged.txt"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Deploy verified RC6.13.0 (approved after backup)'
+          test "$(git rev-parse HEAD^)" = "$base"
+          git push origin "HEAD:refs/heads/rc6130-deploy-verified-$GITHUB_RUN_ID"
+          echo "VERIFIED_DEPLOY_COMMIT $(git rev-parse HEAD)"
