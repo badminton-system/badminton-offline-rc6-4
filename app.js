@@ -30391,11 +30391,11 @@ function validate(t2) {
   if (t2.scheduleMode !== void 0) ensure(["fixed", "flow"].includes(t2.scheduleMode), "\u9032\u884C\u65B9\u5F0F\u4E0D\u6B63");
   if (t2.certificate) ensure(typeof t2.certificate.background === "string" && t2.certificate.background.length <= 3e6 && (!t2.certificate.background || /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(t2.certificate.background)) && Number.isFinite(t2.certificate.x) && Math.abs(t2.certificate.x) <= 200 && Number.isFinite(t2.certificate.y) && Math.abs(t2.certificate.y) <= 300 && t2.certificate.fontSize >= 12 && t2.certificate.fontSize <= 80, "\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u4E0D\u6B63");
   ensure(Array.isArray(t2.events) && Array.isArray(t2.stages) && Array.isArray(t2.matches) && Array.isArray(t2.history) && t2.events.length <= 200 && t2.matches.length <= 5e4, "\u30C7\u30FC\u30BF\u4EF6\u6570\u30FB\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  if (t2.scorePartials !== void 0) {
-    const items = t2.scorePartials;
+  const validatePartials = (items) => {
     ensure(Array.isArray(items) && items.length <= 5e4 && items.every((p) => p && typeof p.matchId === "string" && p.matchId.length > 0 && p.matchId.length <= 120 && Number.isInteger(p.rubber) && p.rubber >= -2 && p.rubber <= 8 && typeof p.basis === "string" && p.basis.length > 0 && p.basis.length <= 2e4 && Array.isArray(p.games) && p.games.length <= 9 && p.games.every((g) => Array.isArray(g) && g.length === 2 && g.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 <= 199)) && ["", "left", "right"].includes(p.choice) && typeof p.reason === "string" && p.reason.length <= 1e3 && Number.isSafeInteger(p.savedAt) && p.savedAt >= 0), "\u9014\u4E2D\u4FDD\u5B58\u30C7\u30FC\u30BF\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
     ensure(new Set(items.map((p) => JSON.stringify([p.matchId, p.rubber]))).size === items.length, "\u9014\u4E2D\u4FDD\u5B58\u30C7\u30FC\u30BF\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-  }
+  };
+  if (t2.scorePartials !== void 0) validatePartials(t2.scorePartials);
   const isDate2 = (s2) => typeof s2 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s2) && Number.isFinite(Date.parse(s2)) && new Date(s2).toISOString().slice(0, 10) === s2;
   const integer = (v2, min2, max3) => Number.isSafeInteger(v2) && v2 >= min2 && v2 <= max3;
   const ref = (v2) => typeof v2 === "string" && v2.length > 0 && v2.length <= 120;
@@ -30543,9 +30543,9 @@ function validate(t2) {
     if (m.finishedAt !== void 0) ensure(typeof m.finishedAt === "number" && Number.isFinite(m.finishedAt) && m.finishedAt >= 0 && (m.startedAt === void 0 || m.finishedAt >= m.startedAt), "\u7D42\u4E86\u65E5\u6642\u304C\u4E0D\u6B63\u307E\u305F\u306F\u958B\u59CB\u524D\u3067\u3059");
     if (s2.kind === "league") ensure(s2.groups.find((g) => g.id === m.groupId).entries.includes(m.left) && s2.groups.find((g) => g.id === m.groupId).entries.includes(m.right), "\u8A66\u5408\u306E\u30EA\u30FC\u30B0\u6240\u5C5E\u304C\u4E0D\u6B63");
     if (m.feeds !== void 0) {
-      const group = s2.groups.find((g) => g.id === m.groupId);
-      ensure(s2.kind === "bracket" && Array.isArray(m.feeds) && m.feeds.length === 2 && m.feeds.every((x) => typeof x === "string") && JSON.stringify(m.feeds.filter(Boolean)) === JSON.stringify(m.deps) && Number.isInteger(m.node) && m.node > 0 && group.slots !== void 0 && m.status !== "bye", "\u8A66\u5408\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
-      ensure(m.feeds.every((id, i) => id ? map.get(id)?.groupId === m.groupId : group.entries.includes(i ? m.right : m.left)), "\u9032\u51FA\u5143\u307E\u305F\u306F\u521D\u6226\u514D\u9664\u9078\u624B\u306E\u53C2\u7167\u304C\u4E0D\u6B63");
+      const group2 = s2.groups.find((g) => g.id === m.groupId);
+      ensure(s2.kind === "bracket" && Array.isArray(m.feeds) && m.feeds.length === 2 && m.feeds.every((x) => typeof x === "string") && JSON.stringify(m.feeds.filter(Boolean)) === JSON.stringify(m.deps) && Number.isInteger(m.node) && m.node > 0 && group2.slots !== void 0 && m.status !== "bye", "\u8A66\u5408\u306E\u9032\u51FA\u5143\u304C\u4E0D\u6B63");
+      ensure(m.feeds.every((id, i) => id ? map.get(id)?.groupId === m.groupId : group2.entries.includes(i ? m.right : m.left)), "\u9032\u51FA\u5143\u307E\u305F\u306F\u521D\u6226\u514D\u9664\u9078\u624B\u306E\u53C2\u7167\u304C\u4E0D\u6B63");
     } else if (m.deps.length) ensure(m.deps.length === 2, "\u4F9D\u5B58\u8A66\u5408\u6570\u304C\u4E0D\u6B63");
     for (const side of [0, 1]) {
       const d = feeder(m, side);
@@ -30613,12 +30613,19 @@ function validate(t2) {
     ensure(stage.kind === "league" && stage.excludeClub && stage.groups.length === 1 && ["all", "balanced"].includes(x.mode) && Number.isInteger(x.target) && x.target >= 1 && x.target <= 511 && typeof x.byLevel === "boolean" && typeof x.ranked === "boolean" && Number.isInteger(x.end) && x.end >= 0 && x.end <= 1440 && Number.isInteger(x.duration) && x.duration >= 1 && x.duration <= 600 && Number.isSafeInteger(x.created) && x.created >= 0 && (x.sequence === void 0 || Number.isSafeInteger(x.sequence) && x.sequence >= 0) && Array.isArray(x.inactive) && new Set(x.inactive).size === x.inactive.length && x.inactive.every((p) => stage.groups[0].entries.includes(p)), "\u4EA4\u6D41\u6226\u8A2D\u5B9A\u304C\u4E0D\u6B63");
   }
   if (t2.archives) ensure(Array.isArray(t2.archives) && t2.archives.every((a) => typeof a.id === "string" && typeof a.reason === "string" && a.reason.trim() && Array.isArray(a.stages) && Array.isArray(a.matches)), "\u4FDD\u7BA1\u7D44\u5408\u305B\u304C\u4E0D\u6B63");
+  if (t2.archives) for (const archive2 of t2.archives) {
+    if (archive2.scorePartials !== void 0) {
+      validatePartials(archive2.scorePartials);
+      const matchIds = new Set(archive2.matches.map((m) => m.id));
+      ensure(archive2.scorePartials.every((p) => matchIds.has(p.matchId)), "\u4FDD\u7BA1\u9014\u4E2D\u4FDD\u5B58\u306E\u8A66\u5408\u53C2\u7167\u304C\u4E0D\u6B63\u3067\u3059");
+    }
+  }
   if (t2.corrections) ensure(Array.isArray(t2.corrections) && t2.corrections.every((c) => typeof c.matchId === "string" && typeof c.reason === "string" && c.reason.trim()), "\u8A02\u6B63\u5C65\u6B74\u4E0D\u6B63");
   if (t2.rulings) for (const r of t2.rulings) {
     ensure(typeof r.reason === "string" && r.reason.trim() && typeof r.basis === "string" && Array.isArray(r.order) && new Set(r.order).size === r.order.length, "\u88C1\u5B9A\u8A18\u9332\u4E0D\u6B63");
-    const group = t2.stages.flatMap((s2) => s2.groups).find((g) => g.id === r.groupId);
-    ensure(group || r.cancelled, "\u88C1\u5B9A\u53C2\u7167\u4E0D\u6B63");
-    if (!r.cancelled && group) ensure(r.order.length === group.entries.length && r.order.every((id) => group.entries.includes(id)), "\u88C1\u5B9A\u306E\u53C2\u52A0\u8005\u96C6\u5408\u304C\u4E0D\u6B63");
+    const group2 = t2.stages.flatMap((s2) => s2.groups).find((g) => g.id === r.groupId);
+    ensure(group2 || r.cancelled, "\u88C1\u5B9A\u53C2\u7167\u4E0D\u6B63");
+    if (!r.cancelled && group2) ensure(r.order.length === group2.entries.length && r.order.every((id) => group2.entries.includes(id)), "\u88C1\u5B9A\u306E\u53C2\u52A0\u8005\u96C6\u5408\u304C\u4E0D\u6B63");
   }
   for (const e of t2.events) {
     const ordinals = t2.matches.filter((m) => m.eventId === e.id && m.scheduleOrdinal !== void 0).map((m) => m.scheduleOrdinal);
@@ -30805,9 +30812,9 @@ function renameStage(t2, id, value2) {
   ensure(next.length > 0 && next.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u306F1\u301C120\u6587\u5B57");
   const old = stage.name;
   stage.name = next;
-  for (const group of stage.groups) {
-    if (group.name === old) group.name = next;
-    else if (group.name.startsWith(old + " ")) group.name = next + group.name.slice(old.length);
+  for (const group2 of stage.groups) {
+    if (group2.name === old) group2.name = next;
+    else if (group2.name.startsWith(old + " ")) group2.name = next + group2.name.slice(old.length);
   }
 }
 
@@ -30916,6 +30923,25 @@ function safeScoreDraftFields(t2, m, fields, contexts) {
     const index = scoreDraftTarget(field);
     return index !== void 0 && typeof contexts[String(index)] === "string" && contexts[String(index)] === current[String(index)];
   });
+}
+function representativeInputFields(t2, m) {
+  const partial = usableScorePartial(t2, m, -2), games2 = partial?.games ?? m.decision?.games ?? [];
+  const fields = { repReason: partial?.reason ?? m.decision?.reason ?? "" };
+  const rule2 = eventOf(t2, m.eventId).rule;
+  for (let i = 0; i < 2 * rule2.wins - 1; i++) {
+    fields["repLeft" + i] = games2[i] === void 0 ? "" : String(games2[i][0]);
+    fields["repRight" + i] = games2[i] === void 0 ? "" : String(games2[i][1]);
+  }
+  return fields;
+}
+function representativeInputChanged(t2, m, fields) {
+  return Object.entries(representativeInputFields(t2, m)).some(([id, expected]) => Object.hasOwn(fields, id) && fields[id] !== expected);
+}
+function restorableScoreDraftFields(t2, matchId, draft) {
+  const match = t2.matches.find((m) => m.id === matchId);
+  ensure(match, "\u4E0B\u66F8\u304D\u306E\u5BFE\u8C61\u8A66\u5408\u306F\u73FE\u5728\u306E\u7D44\u5408\u305B\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u904B\u55B6\u8A2D\u5B9A\u306E\u5165\u529B\u5024\u78BA\u8A8D\u304B\u3089\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (draft.base === t2.revision) return Object.entries(draft.fields);
+  return draft.scoreContexts ? safeScoreDraftFields(t2, match, draft.fields, draft.scoreContexts) : [];
 }
 
 // src/team-settings-ui.ts
@@ -33631,9 +33657,9 @@ var PDFContext = (
         return array;
       } else {
         var dict = PDFDict_default.withContext(this);
-        var keys4 = Object.keys(literal);
-        for (var idx = 0, len2 = keys4.length; idx < len2; idx++) {
-          var key5 = keys4[idx];
+        var keys5 = Object.keys(literal);
+        for (var idx = 0, len2 = keys5.length; idx < len2; idx++) {
+          var key5 = keys5[idx];
           var value2 = literal[key5];
           if (value2 !== void 0)
             dict.set(PDFName_default.of(key5), this.obj(value2));
@@ -39262,9 +39288,9 @@ var PDFWidgetAnnotation = (
       var _a2;
       var normal = (_a2 = this.getAppearances()) === null || _a2 === void 0 ? void 0 : _a2.normal;
       if (normal instanceof PDFDict_default) {
-        var keys4 = normal.keys();
-        for (var idx = 0, len2 = keys4.length; idx < len2; idx++) {
-          var key5 = keys4[idx];
+        var keys5 = normal.keys();
+        for (var idx = 0, len2 = keys5.length; idx < len2; idx++) {
+          var key5 = keys5[idx];
           if (key5 !== PDFName_default.of("Off"))
             return key5;
         }
@@ -48172,9 +48198,9 @@ EventEmitter.prototype.removeAllListeners = function removeAllListeners(type) {
     return this;
   }
   if (arguments.length === 0) {
-    var keys4 = Object.keys(events2);
-    for (var i = 0, key5; i < keys4.length; ++i) {
-      key5 = keys4[i];
+    var keys5 = Object.keys(events2);
+    for (var i = 0, key5; i < keys5.length; ++i) {
+      key5 = keys5[i];
       if (key5 === "removeListener") continue;
       this.removeAllListeners(key5);
     }
@@ -48622,15 +48648,15 @@ function formatValue2(ctx, value2, recurseTimes) {
   if (primitive) {
     return primitive;
   }
-  var keys4 = Object.keys(value2);
-  var visibleKeys = arrayToHash(keys4);
+  var keys5 = Object.keys(value2);
+  var visibleKeys = arrayToHash(keys5);
   if (ctx.showHidden) {
-    keys4 = Object.getOwnPropertyNames(value2);
+    keys5 = Object.getOwnPropertyNames(value2);
   }
-  if (isError(value2) && (keys4.indexOf("message") >= 0 || keys4.indexOf("description") >= 0)) {
+  if (isError(value2) && (keys5.indexOf("message") >= 0 || keys5.indexOf("description") >= 0)) {
     return formatError(value2);
   }
-  if (keys4.length === 0) {
+  if (keys5.length === 0) {
     if (isFunction(value2)) {
       var name6 = value2.name ? ": " + value2.name : "";
       return ctx.stylize("[Function" + name6 + "]", "special");
@@ -48663,7 +48689,7 @@ function formatValue2(ctx, value2, recurseTimes) {
   if (isError(value2)) {
     base = " " + formatError(value2);
   }
-  if (keys4.length === 0 && (!array || value2.length == 0)) {
+  if (keys5.length === 0 && (!array || value2.length == 0)) {
     return braces[0] + base + braces[1];
   }
   if (recurseTimes < 0) {
@@ -48676,9 +48702,9 @@ function formatValue2(ctx, value2, recurseTimes) {
   ctx.seen.push(value2);
   var output;
   if (array) {
-    output = formatArray(ctx, value2, recurseTimes, visibleKeys, keys4);
+    output = formatArray(ctx, value2, recurseTimes, visibleKeys, keys5);
   } else {
-    output = keys4.map(function(key5) {
+    output = keys5.map(function(key5) {
       return formatProperty(ctx, value2, recurseTimes, visibleKeys, key5, array);
     });
   }
@@ -48698,7 +48724,7 @@ function formatPrimitive(ctx, value2) {
 function formatError(value2) {
   return "[" + Error.prototype.toString.call(value2) + "]";
 }
-function formatArray(ctx, value2, recurseTimes, visibleKeys, keys4) {
+function formatArray(ctx, value2, recurseTimes, visibleKeys, keys5) {
   var output = [];
   for (var i = 0, l = value2.length; i < l; ++i) {
     if (hasOwnProperty(value2, String(i))) {
@@ -48707,7 +48733,7 @@ function formatArray(ctx, value2, recurseTimes, visibleKeys, keys4) {
       output.push("");
     }
   }
-  keys4.forEach(function(key5) {
+  keys5.forEach(function(key5) {
     if (!key5.match(/^\d+$/)) {
       output.push(formatProperty(ctx, value2, recurseTimes, visibleKeys, key5, true));
     }
@@ -48843,10 +48869,10 @@ function log() {
 }
 function _extend(origin, add) {
   if (!add || !isObject(add)) return origin;
-  var keys4 = Object.keys(add);
-  var i = keys4.length;
+  var keys5 = Object.keys(add);
+  var i = keys5.length;
   while (i--) {
-    origin[keys4[i]] = add[keys4[i]];
+    origin[keys5[i]] = add[keys5[i]];
   }
   return origin;
 }
@@ -61143,14 +61169,14 @@ var Bitfield = createCommonjsModule(function(module) {
       Bitfield3.prototype.size = function() {
         return this.type.size();
       };
-      Bitfield3.prototype.encode = function(stream2, keys4) {
+      Bitfield3.prototype.encode = function(stream2, keys5) {
         var flag3, i, val3, _i, _len, _ref;
         val3 = 0;
         _ref = this.flags;
         for (i = _i = 0, _len = _ref.length; _i < _len; i = ++_i) {
           flag3 = _ref[i];
           if (flag3 != null) {
-            if (keys4[flag3]) {
+            if (keys5[flag3]) {
               val3 |= 1 << i;
             }
           }
@@ -63100,7 +63126,7 @@ if (!Object.keys) {
       return false;
     }
   };
-  keysShim = function keys4(object) {
+  keysShim = function keys5(object) {
     var isObject2 = object !== null && typeof object === "object";
     var isFunction3 = toStr$1.call(object) === "[object Function]";
     var isArguments5 = isArgs(object);
@@ -63162,7 +63188,7 @@ keysShim$1.shim = function shimObjectKeys() {
       return args && args.length === arguments.length;
     })(1, 2);
     if (!keysWorksWithArguments) {
-      Object.keys = function keys4(object) {
+      Object.keys = function keys5(object) {
         if (isArguments(object)) {
           return originalKeys(slice.call(object));
         }
@@ -66548,16 +66574,16 @@ var CmapProcessor = (_class = /* @__PURE__ */ (function() {
         var _max = cmap2.nGroups - 1;
         while (_min <= _max) {
           var _mid = _min + _max >> 1;
-          var group = cmap2.groups.get(_mid);
-          if (codepoint < group.startCharCode) {
+          var group2 = cmap2.groups.get(_mid);
+          if (codepoint < group2.startCharCode) {
             _max = _mid - 1;
-          } else if (codepoint > group.endCharCode) {
+          } else if (codepoint > group2.endCharCode) {
             _min = _mid + 1;
           } else {
             if (cmap2.version === 12) {
-              return group.glyphID + (codepoint - group.startCharCode);
+              return group2.glyphID + (codepoint - group2.startCharCode);
             } else {
-              return group.glyphID;
+              return group2.glyphID;
             }
           }
         }
@@ -66617,8 +66643,8 @@ var CmapProcessor = (_class = /* @__PURE__ */ (function() {
       case 13: {
         var _res = [];
         for (var _iterator4 = _createForOfIteratorHelperLoose$4(cmap2.groups.toArray()), _step4; !(_step4 = _iterator4()).done; ) {
-          var group = _step4.value;
-          _res.push.apply(_res, range2(group.startCharCode, group.endCharCode + 1));
+          var group2 = _step4.value;
+          _res.push.apply(_res, range2(group2.startCharCode, group2.endCharCode + 1));
         }
         return _res;
       }
@@ -66668,9 +66694,9 @@ var CmapProcessor = (_class = /* @__PURE__ */ (function() {
       case 12: {
         var _res3 = [];
         for (var _iterator5 = _createForOfIteratorHelperLoose$4(cmap2.groups.toArray()), _step5; !(_step5 = _iterator5()).done; ) {
-          var group = _step5.value;
-          if (gid >= group.glyphID && gid <= group.glyphID + (group.endCharCode - group.startCharCode)) {
-            _res3.push(group.startCharCode + (gid - group.glyphID));
+          var group2 = _step5.value;
+          if (gid >= group2.glyphID && gid <= group2.glyphID + (group2.endCharCode - group2.startCharCode)) {
+            _res3.push(group2.startCharCode + (gid - group2.glyphID));
           }
         }
         return _res3;
@@ -79702,9 +79728,55 @@ function nextPairRank(t2, e, players) {
 
 // src/ranking-basis.ts
 function rankingSignature(t2, gid, rows) {
-  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid)), group = stage?.groups.find((g) => g.id === gid);
-  const ids = new Set(group?.entries || []);
+  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid)), group2 = stage?.groups.find((g) => g.id === gid);
+  const ids = new Set(group2?.entries || []);
   return JSON.stringify({ stats: rows.map(({ id, played, wins, rate, gd, pd, rd }) => ({ id, played, wins, rate, gd, pd, rd })).sort((a, b) => a.id.localeCompare(b.id)), matches: t2.matches.filter((m) => (m.groupId === gid || m.stageId === stage?.source) && ids.has(m.left) && ids.has(m.right)).map((m) => ({ id: m.id, left: m.left, right: m.right, status: m.status, winner: m.winner, games: m.games, rubbers: m.rubbers })).sort((a, b) => a.id.localeCompare(b.id)) });
+}
+
+// src/compare-history.ts
+var normalize = (v2) => {
+  if (Array.isArray(v2)) return v2.map(normalize);
+  if (v2 && typeof v2 === "object") return Object.fromEntries(Object.entries(v2).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, x]) => [k, normalize(x)]));
+  return v2;
+};
+var signature = (v2) => JSON.stringify(normalize(v2));
+function group(items, key5) {
+  const out = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const k = key5(item), list2 = out.get(k);
+    if (list2) list2.push(item);
+    else out.set(k, [item]);
+  }
+  return out;
+}
+var keys3 = (a, b) => [.../* @__PURE__ */ new Set([...a.keys(), ...b.keys()])].sort();
+function compareHistory(a, b) {
+  const out = [];
+  const check2 = (item, main, sub) => {
+    if (signature(main) !== signature(sub)) out.push({ item, main, sub });
+  };
+  const correctionsA = group(a.corrections ?? [], (c) => c.matchId), correctionsB = group(b.corrections ?? [], (c) => c.matchId);
+  for (const id of keys3(correctionsA, correctionsB)) check2("\u8A02\u6B63\u5C65\u6B74 / " + id, correctionsA.get(id) ?? [], correctionsB.get(id) ?? []);
+  const rulingsA = group(a.rulings ?? [], (r) => r.groupId), rulingsB = group(b.rulings ?? [], (r) => r.groupId);
+  for (const id of keys3(rulingsA, rulingsB)) check2("\u9806\u4F4D\u88C1\u5B9A\u5C65\u6B74 / " + id, rulingsA.get(id) ?? [], rulingsB.get(id) ?? []);
+  const archivesA = new Map((a.archives ?? []).map((r) => [r.id, r])), archivesB = new Map((b.archives ?? []).map((r) => [r.id, r]));
+  const summary = (r) => r && { at: r.at, reason: r.reason, stages: r.stages.length, matches: r.matches.length, partials: r.scorePartials?.length ?? 0 };
+  const ordered2 = (rows) => [...rows].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+  for (const id of keys3(archivesA, archivesB)) {
+    const x = archivesA.get(id), y = archivesB.get(id), label4 = "\u4FDD\u7BA1\u7D44\u5408\u305B / " + id;
+    if (!x || !y) {
+      check2(label4, summary(x), summary(y));
+      continue;
+    }
+    check2(label4 + " / \u4FDD\u7BA1\u60C5\u5831", summary(x), summary(y));
+    check2(label4 + " / \u7A2E\u76EE\u8A2D\u5B9A", ordered2(x.events ?? []), ordered2(y.events ?? []));
+    check2(label4 + " / \u30B9\u30C6\u30FC\u30B8", ordered2(x.stages), ordered2(y.stages));
+    const ma = new Map(x.matches.map((m) => [m.id, m])), mb = new Map(y.matches.map((m) => [m.id, m]));
+    for (const mid2 of keys3(ma, mb)) check2(label4 + " / \u8A66\u5408 " + mid2, ma.get(mid2), mb.get(mid2));
+    const pa = group(x.scorePartials ?? [], (p) => JSON.stringify([p.matchId, p.rubber])), pb = group(y.scorePartials ?? [], (p) => JSON.stringify([p.matchId, p.rubber]));
+    for (const key5 of keys3(pa, pb)) check2(label4 + " / \u9014\u4E2D\u4FDD\u5B58 " + key5, pa.get(key5) ?? [], pb.get(key5) ?? []);
+  }
+  return out;
 }
 
 // src/exchange.ts
@@ -80011,9 +80083,9 @@ function startMatch(t2, id, now = Date.now()) {
 function validateSchedule(t2, now) {
   const playerIds = schedulingPlayers(t2), byId = new Map(t2.matches.map((m) => [m.id, m])), stages = new Map(t2.stages.map((s2) => [s2.id, s2])), byStage = /* @__PURE__ */ new Map();
   for (const m of t2.matches) {
-    const group = byStage.get(m.stageId) ?? [];
-    group.push(m);
-    byStage.set(m.stageId, group);
+    const group2 = byStage.get(m.stageId) ?? [];
+    group2.push(m);
+    byStage.set(m.stageId, group2);
   }
   for (const m of t2.matches) {
     const date = plannedDate(t2, m), day = dayConfig(t2, date);
@@ -80030,9 +80102,9 @@ function validateSchedule(t2, now) {
   const slots = t2.matches.filter((m) => m.court > 0 && m.status !== "bye").map((m) => absolute(t2, m, now));
   const end = new Map(slots.map((m) => [m.id, m.time + m.duration]));
   const stageEnd = /* @__PURE__ */ new Map();
-  for (const [id, group] of byStage) {
+  for (const [id, group2] of byStage) {
     let latest = 0;
-    for (const m of group) {
+    for (const m of group2) {
       if (m.status === "bye" || m.status === "completed" && !m.court) continue;
       latest = Math.max(latest, end.get(m.id) ?? Infinity);
     }
@@ -80690,6 +80762,8 @@ function scoreInto(t2, id, games2, walkover = "") {
   ensure(walkover || eventOf(t2, m.eventId).type !== "team", "\u56E3\u4F53\u6226\u306F\u30AA\u30FC\u30C0\u30FC\u5185\u8A33\u304B\u3089\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
   const win = walkover ? (ensure([m.left, m.right].includes(walkover), "\u4E0D\u6226\u52DD\u8005\u304C\u4E0D\u6B63"), walkover) : m[result(games2, eventOf(t2, m.eventId).rule)];
   const changed = m.status !== "completed" || m.winner !== win;
+  const league = t2.stages.find((s2) => s2.id === m.stageId)?.kind === "league";
+  const rankingChanged = league && (JSON.stringify(m.games) !== JSON.stringify(walkover ? [] : games2) || !!m.walkover !== !!walkover);
   if (changed) {
     guardCorrection(t2, m, true);
     for (const d of descendants(t2, m.id)) delete d.rubbers;
@@ -80706,7 +80780,7 @@ function scoreInto(t2, id, games2, walkover = "") {
   m.status = "completed";
   if (walkover) t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action: "walkover:" + id, revision: t2.revision + 1 });
   propagate(t2, m.stageId);
-  if (changed) updateQualifications(t2, m.stageId);
+  if (changed || rankingChanged) updateQualifications(t2, m.stageId);
 }
 function cancelInto(t2, id) {
   const m = t2.matches.find((m2) => m2.id === id);
@@ -80904,12 +80978,19 @@ function refreshTeam(t2, m, priorStatus) {
 function teamScoreInto(t2, id, index, games2) {
   const m = t2.matches.find((m2) => m2.id === id);
   ensure(m && eventOf(t2, m.eventId).type === "team" && Number.isInteger(index) && m.rubbers?.[index], "\u30AA\u30FC\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093");
-  guardCorrection(t2, m);
   const priorStatus = m.status, w = result(games2, eventOf(t2, m.eventId).rule), tr = eventOf(t2, m.eventId).team;
+  const sameOutcomeCorrection = priorStatus === "completed" && !m.decision && t2.stages.find((s2) => s2.id === m.stageId)?.kind === "league" && !!m.rubbers[index].games.length && m.rubbers[index].winner === w;
+  guardCorrection(t2, m, sameOutcomeCorrection);
   ensure(tr?.mode !== "first" || !m.winner || m.rubbers[index].games.length, "\u5148\u53D6\u5236\u306E\u52DD\u6557\u306F\u78BA\u5B9A\u6E08\u307F\u3067\u3059");
+  const previousWinner = m.winner, previousDraw = !!m.draw;
+  const changed = JSON.stringify(m.rubbers[index].games) !== JSON.stringify(games2);
   m.rubbers[index].games = games2;
   m.rubbers[index].winner = w;
   refreshTeam(t2, m, priorStatus);
+  if (sameOutcomeCorrection) {
+    ensure(m.status === "completed" && m.winner === previousWinner && !!m.draw === previousDraw, "\u56E3\u4F53\u52DD\u6557\u304C\u5909\u308F\u308A\u307E\u3059\u3002\u5148\u306B\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u308A\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (changed) updateQualifications(t2, m.stageId);
+  }
 }
 function teamCancelRubberInto(t2, id, index) {
   const m = t2.matches.find((m2) => m2.id === id);
@@ -80932,6 +81013,13 @@ function compare(a, b) {
     mode: t2.scheduleMode,
     playerRest: [...t2.playerRest ?? []].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
   });
+  const entries = (t2) => new Map(t2.events.flatMap((event) => event.entries).map((entry) => [entry.id, entry]));
+  const entryA = entries(a), entryB = entries(b);
+  const staff = (m, map) => ["left", "right"].map((side) => {
+    const { manager, coach } = matchStaffFor(m, side, map.get(m[side]));
+    return { manager, coach };
+  });
+  const closures = (t2) => (t2.courtClosures ?? []).map(({ date, court, start, end }) => ({ date, court, start, end })).sort((x, y) => x.date.localeCompare(y.date) || x.court - y.court || x.start - y.start || x.end - y.end);
   const fixture2 = (t2, m) => m && {
     number: m.number,
     displayNumber: m.displayNumber,
@@ -80939,7 +81027,10 @@ function compare(a, b) {
     right: m.right,
     winner: m.winner,
     draw: m.draw || false,
+    walkover: !!(m.walkover ?? (t2.schema === 1 && t2.history.some((h) => h.action === "walkover:" + m.id))),
     decision: m.decision,
+    calledAt: m.calledAt,
+    courtBeforeCall: m.courtBeforeCall,
     startedAt: m.startedAt,
     finishedAt: m.finishedAt,
     games: m.games,
@@ -80955,9 +81046,27 @@ function compare(a, b) {
     manualSchedule: !!m.manualSchedule,
     referee: m.referee ?? ""
   };
+  const ordered2 = (items) => [...items].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+  const normalized = (value2) => {
+    if (Array.isArray(value2)) return value2.map(normalized);
+    if (value2 && typeof value2 === "object") return Object.fromEntries(Object.entries(value2).sort(([x], [y]) => x < y ? -1 : x > y ? 1 : 0).map(([key5, v2]) => [key5, normalized(v2)]));
+    return value2;
+  };
+  const eventSettings = (e) => normalized({ name: e.name, code: e.code ?? "", type: e.type, rule: e.rule, team: e.team, entryEligibility: e.entryEligibility, schedulePriority: e.schedulePriority });
+  const entryView = (e) => normalized({ name: e.name, club: e.club, competitionClub: e.competitionClub, players: e.players, seed: e.seed, rank: e.rank, pairRank: e.pairRank, pairNo: e.pairNo, registrationTeamId: e.registrationTeamId, kana: e.kana, gender: e.gender, grade: e.grade, status: e.status, reception: e.reception, level: e.level });
+  const evA = new Map(a.events.map((e) => [e.id, e])), evB = new Map(b.events.map((e) => [e.id, e]));
+  for (const id of [.../* @__PURE__ */ new Set([...evA.keys(), ...evB.keys()])].sort()) {
+    const x = evA.get(id), y = evB.get(id), label4 = x?.name ?? y?.name ?? id;
+    check2("\u7A2E\u76EE\u8A2D\u5B9A " + label4 + " / " + id, x && eventSettings(x), y && eventSettings(y));
+    check2("\u7A2E\u76EE\u767B\u9332 " + label4 + " / " + id, x && ordered2(x.entries).map((e) => ({ id: e.id, value: entryView(e) })), y && ordered2(y.entries).map((e) => ({ id: e.id, value: entryView(e) })));
+  }
+  const rosterView = (t2) => ordered2(t2.roster ?? []).map((p) => normalized({ id: p.id, name: p.name, club: p.club, teamId: p.teamId, kana: p.kana, teamRank: p.teamRank, gender: p.gender, age: p.age, grade: p.grade }));
+  check2("\u5927\u4F1A\u5185\u9078\u624B\u540D\u7C3F", rosterView(a), rosterView(b));
+  check2("\u767B\u9332\u56E3\u4F53", ordered2(a.registrationTeams ?? []).map((t2) => ({ id: t2.id, name: t2.name })), ordered2(b.registrationTeams ?? []).map((t2) => ({ id: t2.id, name: t2.name })));
   check2("\u7DCF\u8A66\u5408\u6570", a.matches.length, b.matches.length);
   check2("\u9032\u884C\u8A2D\u5B9A", progressSettings(a), progressSettings(b));
   check2("\u958B\u50AC\u65E5\u7A0B", a.competitionDays ?? [], b.competitionDays ?? []);
+  check2("\u30B3\u30FC\u30C8\u505C\u6B62\u8A2D\u5B9A", closures(a), closures(b));
   check2("\u5165\u529B\u6E08\u307F\u8A66\u5408\u6570", a.matches.filter(finished).length, b.matches.filter(finished).length);
   const byIdA = new Map(a.matches.map((m) => [m.id, m]));
   const byIdB = new Map(b.matches.map((m) => [m.id, m]));
@@ -80965,8 +81074,29 @@ function compare(a, b) {
     const x = byIdA.get(id), y = byIdB.get(id);
     const label4 = x ? matchNumber(x, a) : matchNumber(y, b);
     check2(`\u8A66\u5408 ${label4} / ${id}`, fixture2(a, x), fixture2(b, y));
+    if (x && y && x.status !== "bye" && y.status !== "bye") check2(`\u76E3\u7763\u30FB\u30B3\u30FC\u30C1 ${label4} / ${id}`, staff(x, entryA), staff(y, entryB));
+  }
+  const partialKey = (p) => JSON.stringify([p.matchId, p.rubber]);
+  const partialA = new Map((a.scorePartials ?? []).map((p) => [partialKey(p), p]));
+  const partialB = new Map((b.scorePartials ?? []).map((p) => [partialKey(p), p]));
+  const partialView = (t2, p, m) => {
+    if (!p) return void 0;
+    const basis = m ? scorePartialBasis(t2, m, p.rubber) : void 0;
+    return { \u72B6\u614B: !m ? "\u5BFE\u8C61\u8A66\u5408\u306A\u3057" : p.basis === basis ? "\u9014\u4E2D\u4FDD\u5B58\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09" : "\u5BFE\u6226\u5185\u5BB9\u5909\u66F4\u30FB\u8981\u78BA\u8A8D", \u5F97\u70B9: p.games, \u52DD\u8005\u6307\u5B9A: p.choice, \u7406\u7531: p.reason };
+  };
+  for (const key5 of [.../* @__PURE__ */ new Set([...partialA.keys(), ...partialB.keys()])].sort()) {
+    const x = partialA.get(key5), y = partialB.get(key5), p = x ?? y;
+    const ma = byIdA.get(p.matchId), mb = byIdB.get(p.matchId);
+    const label4 = ma ? matchNumber(ma, a) : mb ? matchNumber(mb, b) : p.matchId;
+    const target = p.rubber === -2 ? "\u4EE3\u8868\u6226" : p.rubber === -1 ? "\u500B\u4EBA\u6226" : p.rubber + 1 + "\u672C\u76EE";
+    const title3 = "\u9014\u4E2D\u4FDD\u5B58 " + label4 + " / " + target + " / " + p.matchId;
+    const main = partialView(a, x, ma), sub = partialView(b, y, mb);
+    if (JSON.stringify(main) === JSON.stringify(sub) && x && y && x.basis !== y.basis) {
+      diff.push({ item: title3 + "\uFF08\u4FDD\u5B58\u6642\u306E\u5BFE\u6226\u57FA\u70B9\u304C\u7570\u306A\u308A\u307E\u3059\uFF09", main, sub });
+    } else check2(title3, main, sub);
   }
   check2("\u6C7A\u52DD\u9032\u51FA\u30FB\u7D44\u5408\u305B", a.stages, b.stages);
+  for (const item of compareHistory(a, b)) diff.push(item);
   for (const s2 of a.stages.filter((s3) => s3.kind === "league")) {
     for (const g of s2.groups) {
       if (b.stages.some((s3) => s3.groups.some((x) => x.id === g.id))) check2("\u9806\u4F4D " + g.name, standings(a, g.id), standings(b, g.id));
@@ -81122,23 +81252,31 @@ function stageDependents(t2, sid2) {
       changed = true;
     }
   }
-  return { stages: t2.stages.filter((s2) => ids.has(s2.id)), matches: t2.matches.filter((m) => ids.has(m.stageId)), protected: t2.matches.filter((m) => ids.has(m.stageId) && (m.status === "completed" || ["called", "playing"].includes(m.status) || m.rubbers?.some((r) => r.games.length))) };
+  const matches = t2.matches.filter((m) => ids.has(m.stageId)), matchIds = new Set(matches.map((m) => m.id));
+  const partials = (t2.scorePartials ?? []).filter((p) => matchIds.has(p.matchId)), partialIds = new Set(partials.map((p) => p.matchId));
+  return { stages: t2.stages.filter((s2) => ids.has(s2.id)), matches, partials, protected: matches.filter((m) => m.status === "completed" || ["called", "playing"].includes(m.status) || m.rubbers?.some((r) => r.games.length) || partialIds.has(m.id)) };
 }
 function cancelFinalsInto(t2, sid2, reason2, acknowledgedResults = false) {
   ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
   const impact = stageDependents(t2, sid2);
   ensure(impact.stages.length, "\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
   ensure(!impact.matches.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u6C7A\u52DD\u306F\u5148\u306B\u9032\u884C\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!impact.protected.length || acknowledgedResults, "\u5165\u529B\u6E08\u307F\u6C7A\u52DD\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u5F71\u97FF\u4E00\u89A7\u3092\u78BA\u8A8D\u3057\u7D50\u679C\u4FDD\u7BA1\u3092\u660E\u793A\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!impact.protected.length || acknowledgedResults, "\u5165\u529B\u6E08\u307F\u6C7A\u52DD\u7D50\u679C\u307E\u305F\u306F\u9014\u4E2D\u4FDD\u5B58\u304C\u3042\u308A\u307E\u3059\u3002\u5F71\u97FF\u4E00\u89A7\u3092\u78BA\u8A8D\u3057\u7D50\u679C\u4FDD\u7BA1\u3092\u660E\u793A\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
   archive(t2, impact.stages.map((s2) => s2.id), reason2);
   audit(t2, "\u6C7A\u52DD\u53D6\u6D88\uFF1A" + reason2);
 }
 function archiveInto(t2, sids, reason2) {
   ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
   const ids = new Set(sids);
-  (t2.archives ??= []).push({ id: uid(), at: (/* @__PURE__ */ new Date()).toISOString(), reason: reason2, events: structuredClone(t2.events.filter((e) => t2.stages.some((s2) => ids.has(s2.id) && s2.eventId === e.id))), stages: structuredClone(t2.stages.filter((s2) => ids.has(s2.id))), matches: structuredClone(t2.matches.filter((m) => ids.has(m.stageId))) });
+  const stages = t2.stages.filter((s2) => ids.has(s2.id)), matches = t2.matches.filter((m) => ids.has(m.stageId)), matchIds = new Set(matches.map((m) => m.id));
+  const partials = (t2.scorePartials ?? []).filter((p) => matchIds.has(p.matchId));
+  (t2.archives ??= []).push({ id: uid(), at: (/* @__PURE__ */ new Date()).toISOString(), reason: reason2, events: structuredClone(t2.events.filter((e) => stages.some((s2) => s2.eventId === e.id))), stages: structuredClone(stages), matches: structuredClone(matches), ...partials.length ? { scorePartials: structuredClone(partials) } : {} });
   t2.stages = t2.stages.filter((s2) => !ids.has(s2.id));
   t2.matches = t2.matches.filter((m) => !ids.has(m.stageId));
+  if (partials.length) {
+    t2.scorePartials = t2.scorePartials.filter((p) => !matchIds.has(p.matchId));
+    if (!t2.scorePartials.length) delete t2.scorePartials;
+  }
   for (const r of t2.rulings || []) if (!t2.stages.some((s2) => s2.groups.some((g) => g.id === r.groupId))) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
 }
 function adjudicateInto(t2, gid, order, reason2) {
@@ -81195,7 +81333,8 @@ function regenerateInto(t2, sid2, reason2, ack = false) {
   ensure(!stageDependents(t2, sid2).stages.length, "\u5148\u306B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
   const ms = t2.matches.filter((m) => m.stageId === sid2);
   ensure(!ms.some((m) => ["called", "playing"].includes(m.status)), "\u9032\u884C\u4E2D\u306F\u518D\u751F\u6210\u3067\u304D\u307E\u305B\u3093");
-  ensure(!ms.some((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)) || ack, "\u65E2\u5B58\u7D50\u679C\u306E\u4FDD\u7BA1\u30FB\u7D44\u5408\u305B\u518D\u751F\u6210\u3078\u306E\u627F\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
+  const matchIds = new Set(ms.map((m) => m.id));
+  ensure(!(ms.some((m) => m.status === "completed" || m.rubbers?.some((r) => r.games.length)) || (t2.scorePartials ?? []).some((p) => matchIds.has(p.matchId))) || ack, "\u65E2\u5B58\u7D50\u679C\u30FB\u9014\u4E2D\u4FDD\u5B58\u306E\u4FDD\u7BA1\u3068\u7D44\u5408\u305B\u518D\u751F\u6210\u3078\u306E\u627F\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
   const old = structuredClone(s2);
   archive(t2, [sid2], reason2);
   const next = draw(t2, old.eventId, old.kind, old.groups.length, "seed", old.groups.flatMap((g) => g.entries), old.source, old.name);
@@ -81203,10 +81342,7 @@ function regenerateInto(t2, sid2, reason2, ack = false) {
   return next;
 }
 function regenerate(t2, sid2, reason2, ack = false) {
-  validate(t2);
-  const draft = structuredClone(t2), next = regenerateInto(draft, sid2, reason2, ack);
-  validate(draft);
-  Object.assign(t2, draft);
+  const next = atomicMutation(t2, (d) => regenerateInto(d, sid2, reason2, ack));
   return t2.stages.find((s2) => s2.id === next.id);
 }
 function recordCorrectionInto(t2, id, reason2, before, after) {
@@ -84115,8 +84251,8 @@ function openDistributionEditor(title3, input4, font, save, context3, initialLay
   function listNames() {
     named.replaceChildren(new Option("\u5F93\u6765\u306E\u4FDD\u5B58\u67A0", ""));
     const prefix3 = namedPrefix();
-    const keys4 = Array.from({ length: localStorage.length }, (_2, i) => localStorage.key(i)).filter((k) => !!k && k.startsWith(prefix3)).sort();
-    for (const key5 of keys4) {
+    const keys5 = Array.from({ length: localStorage.length }, (_2, i) => localStorage.key(i)).filter((k) => !!k && k.startsWith(prefix3)).sort();
+    for (const key5 of keys5) {
       const saved = createLayoutStorage(localStorage, { ...namedIdentity, key: key5 }, input4).read();
       const name6 = key5.slice(prefix3.length);
       named.add(new Option(name6 + (saved.status === "ok" ? " \uFF0F " + new Date(saved.at).toLocaleString("ja-JP") : " \uFF0F " + (saved.status === "stale" ? "\u5BFE\u8C61\u5909\u66F4" : "\u8AAD\u8FBC\u4E0D\u53EF")), name6));
@@ -84490,7 +84626,7 @@ function matchScore(m) {
 function leagueCrossTable(t2, gid, pendingNumbers = false) {
   const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
   ensure(stage?.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
-  const group = stage.groups.find((g) => g.id === gid), ids = group.entries, pair = (a, b) => [a, b].sort().join("|"), selected2 = /* @__PURE__ */ new Map();
+  const group2 = stage.groups.find((g) => g.id === gid), ids = group2.entries, pair = (a, b) => [a, b].sort().join("|"), selected2 = /* @__PURE__ */ new Map();
   if (stage.source && t2.stages.find((s2) => s2.id === stage.source)?.kind === "league") for (const m of t2.matches.filter((m2) => m2.stageId === stage.source && finished(m2) && ids.includes(m2.left) && ids.includes(m2.right))) selected2.set(pair(m.left, m.right), m);
   for (const m of t2.matches.filter((m2) => m2.groupId === gid)) {
     const key5 = pair(m.left, m.right);
@@ -88074,13 +88210,13 @@ function read_binary(path) {
   }
   throw new Error("Cannot access file " + path);
 }
-function keys3(o) {
+function keys4(o) {
   var ks = Object.keys(o), o2 = [];
   for (var i = 0; i < ks.length; ++i) if (Object.prototype.hasOwnProperty.call(o, ks[i])) o2.push(ks[i]);
   return o2;
 }
 function evert(obj) {
-  var o = [], K = keys3(obj);
+  var o = [], K = keys4(obj);
   for (var i = 0; i !== K.length; ++i) o[obj[K[i]]] = K[i];
   return o;
 }
@@ -88456,7 +88592,7 @@ function getdata(data2) {
   return data2 && data2.name.slice(-4) === ".bin" ? getdatabin(data2) : getdatastr(data2);
 }
 function safegetzipfile(zip, file) {
-  var k = zip.FullPaths || keys3(zip.files);
+  var k = zip.FullPaths || keys4(zip.files);
   var f = file.toLowerCase().replace(/[\/]/g, "\\"), g = f.replace(/\\/g, "/");
   for (var i = 0; i < k.length; ++i) {
     var n2 = k[i].replace(/^Root Entry[\/]/, "").toLowerCase();
@@ -88497,7 +88633,7 @@ function getzipbin(zip, file, safe) {
   }
 }
 function zipentries(zip) {
-  var k = zip.FullPaths || keys3(zip.files), o = [];
+  var k = zip.FullPaths || keys4(zip.files), o = [];
   for (var i = 0; i < k.length; ++i) if (k[i].slice(-1) != "/") o.push(k[i].replace(/^Root Entry[\/]/, ""));
   return o.sort();
 }
@@ -88782,7 +88918,7 @@ function parseVector(data2, opts2) {
 }
 var wtregex = /(^\s|\s$|\n)/;
 function wxt_helper(h) {
-  return keys3(h).map(function(k) {
+  return keys4(h).map(function(k) {
     return " " + k + '="' + h[k] + '"';
   }).join("");
 }
@@ -92467,9 +92603,9 @@ var SYLK = /* @__PURE__ */ (function() {
     "?": 191,
     "{": 223
   };
-  var sylk_char_regex = new RegExp("\x1BN(" + keys3(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1").replace("{", "\\{") + "|\\|)", "gm");
+  var sylk_char_regex = new RegExp("\x1BN(" + keys4(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1").replace("{", "\\{") + "|\\|)", "gm");
   try {
-    sylk_char_regex = new RegExp("\x1BN(" + keys3(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1") + "|\\|)", "gm");
+    sylk_char_regex = new RegExp("\x1BN(" + keys4(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1") + "|\\|)", "gm");
   } catch (e) {
   }
   var sylk_char_fn = function(_2, $1) {
@@ -92719,11 +92855,11 @@ var SYLK = /* @__PURE__ */ (function() {
     var _opts = dup(opts2);
     _opts.date1904 = (((wb || {}).Workbook || {}).WBProps || {}).date1904;
     var o = aoa_to_sheet(aoa, _opts);
-    keys3(ws).forEach(function(k) {
+    keys4(ws).forEach(function(k) {
       o[k] = ws[k];
     });
     var outwb = sheet_to_workbook(o, opts2);
-    keys3(wb).forEach(function(k) {
+    keys4(wb).forEach(function(k) {
       outwb[k] = wb[k];
     });
     outwb.bookType = "sylk";
@@ -95896,7 +96032,7 @@ function parse_fonts(t2, styles, themes, opts2) {
 }
 function parse_numFmts(t2, styles, opts2) {
   styles.NumberFmt = [];
-  var k = keys3(table_fmt);
+  var k = keys4(table_fmt);
   for (var i = 0; i < k.length; ++i) styles.NumberFmt[k[i]] = table_fmt[k[i]];
   var m = t2.match(tagregex);
   if (!m) return;
@@ -103240,7 +103376,7 @@ function parse_workbook(blob, options2) {
       blob.l += length;
     }
   }
-  wb.SheetNames = keys3(Directory2).sort(function(a, b) {
+  wb.SheetNames = keys4(Directory2).sort(function(a, b) {
     return Number(a) - Number(b);
   }).map(function(x) {
     return Directory2[x].name;
@@ -110549,7 +110685,7 @@ function safe_parse_sheet(zip, path, relsPath, sheet, idx, sheetRels, sheets2, s
     }
     sheets2[sheet] = _ws;
     var comments = [], tcomments = [];
-    if (sheetRels && sheetRels[sheet]) keys3(sheetRels[sheet]).forEach(function(n2) {
+    if (sheetRels && sheetRels[sheet]) keys4(sheetRels[sheet]).forEach(function(n2) {
       var dfile2 = "";
       if (sheetRels[sheet][n2].Type == RELS.CMNT) {
         dfile2 = resolve_path(sheetRels[sheet][n2].Target, path);
@@ -111227,7 +111363,7 @@ function sheet_add_json(_ws, js, opts2) {
   js.forEach(function(JS, R) {
     if (dense && !ws["!data"][_R + R + offset2]) ws["!data"][_R + R + offset2] = [];
     if (dense) ROW = ws["!data"][_R + R + offset2];
-    keys3(JS).forEach(function(k) {
+    keys4(JS).forEach(function(k) {
       if ((C = hdr.indexOf(k)) == -1) hdr[C = hdr.length] = k;
       var v2 = JS[k];
       var t2 = "z";
@@ -112610,9 +112746,9 @@ var Store = class _Store {
           if (old) snaps.put({ ...old, id: t2.id + ":" + old.revision, tournamentId: t2.id, savedAt: Date.now() });
           ts.put(env2);
           ops.put({ id: t2.id + ":" + op, hash: digest2, requestHash, revision: t2.revision });
-          const keys4 = typeof IDBKeyRange === "undefined" ? snaps.getAllKeys() : snaps.getAllKeys(IDBKeyRange.bound(t2.id + ":", t2.id + ":\uFFFF"));
-          keys4.onsuccess = guard(() => {
-            const items = keys4.result.filter((key5) => typeof key5 === "string" && key5.startsWith(t2.id + ":") && /^\d+$/.test(key5.slice(t2.id.length + 1))).sort((a, b) => Number(b.slice(t2.id.length + 1)) - Number(a.slice(t2.id.length + 1)));
+          const keys5 = typeof IDBKeyRange === "undefined" ? snaps.getAllKeys() : snaps.getAllKeys(IDBKeyRange.bound(t2.id + ":", t2.id + ":\uFFFF"));
+          keys5.onsuccess = guard(() => {
+            const items = keys5.result.filter((key5) => typeof key5 === "string" && key5.startsWith(t2.id + ":") && /^\d+$/.test(key5.slice(t2.id.length + 1))).sort((a, b) => Number(b.slice(t2.id.length + 1)) - Number(a.slice(t2.id.length + 1)));
             items.slice(20).forEach((key5) => snaps.delete(key5));
           });
         };
@@ -112777,7 +112913,7 @@ var Store = class _Store {
   async queue(input4, expected, op, action, tab2) {
     validate(input4);
     ensure(op && op.length <= 150 && input4.revision === expected, "\u518D\u8A66\u884C\u64CD\u4F5CID\u30FB\u66F4\u65B0\u756A\u53F7\u304C\u4E0D\u6B63");
-    const signature = JSON.stringify({ input: input4, expected, action });
+    const signature2 = JSON.stringify({ input: input4, expected, action });
     const value2 = { id: op, t: structuredClone(input4), expected, op, action, tab: tab2, at: Date.now() };
     const tx = this.db.transaction("pending", "readwrite"), end = done2(tx);
     let failure;
@@ -112785,7 +112921,7 @@ var Store = class _Store {
     r.onsuccess = () => {
       if (r.result) {
         const p = r.result;
-        if (JSON.stringify({ input: p.t, expected: p.expected, action: p.action }) !== signature) {
+        if (JSON.stringify({ input: p.t, expected: p.expected, action: p.action }) !== signature2) {
           failure = Error("\u64CD\u4F5CID\u304C\u7570\u306A\u308B\u5185\u5BB9\u3067\u518D\u5229\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
           tx.abort();
         }
@@ -113271,10 +113407,10 @@ async function communityAction(c, action, id) {
     case "Previous": {
       const p = sessionsOf(before).find((x) => x.id === id);
       ensure(p, "\u524D\u56DE\u8A18\u9332\u304C\u3042\u308A\u307E\u305B\u3093");
-      const keys4 = new Set(p.members.filter((x) => !x.inactive).map((x) => x.masterId));
+      const keys5 = new Set(p.members.filter((x) => !x.inactive).map((x) => x.masterId));
       const scope = document.querySelector("#cm-choices");
       scope.querySelectorAll("input").forEach((x) => {
-        x.checked = keys4.has(x.value);
+        x.checked = keys5.has(x.value);
         if (x.checked) x.closest("details").open = true;
       });
       scope.querySelector("input")?.dispatchEvent(new Event("change", { bubbles: true }));
@@ -113677,10 +113813,10 @@ function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
     const legend = [];
     for (const [value2, count2] of [...clubCounts].sort((a, b) => b[1] - a[1])) {
       if (count2 < 2 || width(value2, 6) < inner * 2) continue;
-      const ref = "\u6240\u5C5E" + (key5.size + 1), group = wrapTo(ref + " " + value2, legendSize, keyWidth - 5);
-      if (legend.flat().length + group.length > legendColumns * 7) continue;
+      const ref = "\u6240\u5C5E" + (key5.size + 1), group2 = wrapTo(ref + " " + value2, legendSize, keyWidth - 5);
+      if (legend.flat().length + group2.length > legendColumns * 7) continue;
       key5.set(value2, ref);
-      legend.push(group);
+      legend.push(group2);
     }
     if (key5.size) {
       for (const row2 of fields) for (const item of row2) if (item)
@@ -114162,11 +114298,11 @@ async function generateReportPdf(t2, fontBytes, selection) {
   };
   const name6 = (id) => entryOf(t2, id)?.name || "\u672A\u78BA\u5B9A";
   const diagram = (stage, results) => {
-    for (const group of stage.groups) {
-      const matches = t2.matches.filter((m) => m.groupId === group.id);
+    for (const group2 of stage.groups) {
+      const matches = t2.matches.filter((m) => m.groupId === group2.id);
       for (const { title: title3, layout } of printableBrackets(t2, matches, results, true)) {
         fresh();
-        heading((t2.events.find((e) => e.id === stage.eventId)?.name ?? "") + " " + group.name + " " + title3);
+        heading((t2.events.find((e) => e.id === stage.eventId)?.name ?? "") + " " + group2.name + " " + title3);
         const scale2 = (width - 32) / layout.width, small = layout.captions.filter((c) => c.kind === "player").length <= 8;
         const vertical2 = Math.min(small ? 2.15 : Math.max(scale2 * 1.5, 1.04), (y - 39) / layout.height);
         const x0 = (width - layout.width * scale2) / 2, top = small ? y - Math.min(54, Math.max(0, (y - 40 - layout.height * vertical2) / 5)) : y;
@@ -114204,8 +114340,8 @@ async function generateReportPdf(t2, fontBytes, selection) {
   const namedLeagues = (eventId, teamOnly = false) => {
     const stages = t2.stages.filter((s2) => s2.kind === "league" && (!eventId || s2.eventId === eventId) && (!teamOnly || t2.events.some((e) => e.id === s2.eventId && e.type === "team")));
     let first = !!selection;
-    for (const stage of stages) for (const group of stage.groups) {
-      const report2 = namedLeaguePdfParts(t2, group.id);
+    for (const stage of stages) for (const group2 of stage.groups) {
+      const report2 = namedLeaguePdfParts(t2, group2.id);
       for (const part of report2.parts) {
         if (!first) fresh();
         first = false;
@@ -114467,24 +114603,24 @@ function bracketSlots(t2, sid2, gid) {
 function editBracketInto(t2, sid2, slots, reason2, gid) {
   const s2 = t2.stages.find((s3) => s3.id === sid2);
   ensure(s2 && s2.kind === "bracket" && !s2.locked, "\u672A\u78BA\u5B9A\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  const group = gid ? s2.groups.find((g) => g.id === gid) : s2.groups.length === 1 ? s2.groups[0] : void 0;
-  ensure(group, "\u7DE8\u96C6\u3059\u308B\u4E88\u9078\u7D44\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  const group2 = gid ? s2.groups.find((g) => g.id === gid) : s2.groups.length === 1 ? s2.groups[0] : void 0;
+  ensure(group2, "\u7DE8\u96C6\u3059\u308B\u4E88\u9078\u7D44\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
   ensure(!stageDependents(t2, sid2).stages.length && !t2.matches.some((m) => m.stageId === sid2 && (m.status === "completed" || ["called", "playing"].includes(m.status) || m.rubbers?.some((r) => r.games.length))), "\u7D50\u679C\u30FB\u9032\u884C\u3092\u4FDD\u8B77\u3057\u3066\u3044\u307E\u3059\u3002\u5148\u306B\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const first = t2.matches.filter((m) => m.stageId === sid2 && m.groupId === group.id && m.round === 1);
-  ensure(slots.length === (group.slots?.length ?? first.length * 2), "\u67A0\u6570\u304C\u4E0D\u4E00\u81F4");
-  const members = group.entries;
+  const first = t2.matches.filter((m) => m.stageId === sid2 && m.groupId === group2.id && m.round === 1);
+  ensure(slots.length === (group2.slots?.length ?? first.length * 2), "\u67A0\u6570\u304C\u4E0D\u4E00\u81F4");
+  const members = group2.entries;
   ensure(slots.filter(Boolean).length === members.length && new Set(slots.filter(Boolean)).size === members.length && slots.every((id) => !id || members.includes(id)), "\u5168\u53C2\u52A0\u8005\u3092\u91CD\u8907\u306A\u304F\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(slots.every((id, i) => i % 2 || id || slots[i + 1]), "\u4E21\u5074\u7A7A\u67A0\u306E\u521D\u6226\u306F\u4F5C\u308C\u307E\u305B\u3093");
-  if (group.slots) {
-    buildBracketGroup(t2, s2, group, slots);
+  if (group2.slots) {
+    buildBracketGroup(t2, s2, group2, slots);
     numberBracket(t2, sid2);
     propagate(t2, sid2);
     if (t2.matches.some((m) => m.stageId === sid2 && m.court)) validateSchedule(t2);
     audit(t2, "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0\u5909\u66F4\uFF1A" + reason2);
     return;
   }
-  for (const m of t2.matches.filter((m2) => m2.stageId === sid2 && m2.groupId === group.id)) {
+  for (const m of t2.matches.filter((m2) => m2.stageId === sid2 && m2.groupId === group2.id)) {
     m.status = "waiting";
     m.winner = "";
     m.games = [];
@@ -114565,21 +114701,21 @@ var label3 = (m, t2) => String(matchNumber(m, t2));
 var stateClass = (m) => finished(m) ? "done" : m.status === "called" || m.status === "playing" ? "called" : "waiting";
 function leagueForm(t2, gid) {
   const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
-  const group = stage.groups.find((g) => g.id === gid);
+  const group2 = stage.groups.find((g) => g.id === gid);
   const ranked2 = !stage.exchange || stage.exchange.ranked;
   const matches = t2.matches.filter((m) => m.groupId === gid);
   const cross = leagueCrossTable(t2, gid), ranks = new Map(standings(t2, gid).map((r) => [r.id, r]));
   const entries = new Map(t2.events.flatMap((e) => e.entries).map((e) => [e.id, e]));
   const pair = (a, b) => [a, b].sort().join("|");
   const fixtures = new Map(matches.map((m) => [pair(m.left, m.right), m]));
-  const complete = (stage.excludeClub || matches.length === group.entries.length * (group.entries.length - 1) / 2) && matches.length > 0 && matches.every(finished);
+  const complete = (stage.excludeClub || matches.length === group2.entries.length * (group2.entries.length - 1) / 2) && matches.length > 0 && matches.every(finished);
   return {
-    headers: ["\u9078\u624B\u30FB\u6240\u5C5E", ...group.entries.map((id) => entries.get(id)?.name || id), ...ranked2 ? ["\u52DD", "\u6557", "\u52DD\u7387", "\u5F97G", "\u5931G", "\u5DEEG", "\u5F97\u70B9", "\u5931\u70B9", "\u70B9\u5DEE", "\u9806\u4F4D"] : []],
-    rows: group.entries.map((id, i) => {
+    headers: ["\u9078\u624B\u30FB\u6240\u5C5E", ...group2.entries.map((id) => entries.get(id)?.name || id), ...ranked2 ? ["\u52DD", "\u6557", "\u52DD\u7387", "\u5F97G", "\u5931G", "\u5DEEG", "\u5F97\u70B9", "\u5931\u70B9", "\u70B9\u5DEE", "\u9806\u4F4D"] : []],
+    rows: group2.entries.map((id, i) => {
       const e = entries.get(id), r = ranks.get(id);
       return {
         name: [e.name, e.club].filter(Boolean).join("\n"),
-        cells: group.entries.map((other, j) => ({ match: fixtures.get(pair(id, other)), text: cross.rows[i][j + 1] })),
+        cells: group2.entries.map((other, j) => ({ match: fixtures.get(pair(id, other)), text: cross.rows[i][j + 1] })),
         stats: ranked2 ? [r.wins, r.losses, (100 * r.rate).toFixed(1) + "%", r.gf, r.ga, r.gd, r.pf, r.pa, r.pd, (complete && !r.tied ? "\u78BA\u5B9A " : complete ? "\u540C\u9806\u4F4D " : "\u66AB\u5B9A ") + r.rank] : []
       };
     })
@@ -115115,8 +115251,8 @@ function migrateTeams(t2, rows, options2 = {}) {
       stage.groups.push({ id: uid(), name: stage.name + " \u56E3\u4F53", entries: [...new Set(fixtures.filter((x) => s(x, "\u30B9\u30C6\u30FC\u30B8ID") === stage.id).flatMap((x) => [s(x, "\u5DE6\u53C2\u52A0ID"), s(x, "\u53F3\u53C2\u52A0ID")]))] });
       warnings.push(stage.name + "\uFF1A\u56E3\u4F53\u5BFE\u6226\u304B\u3089\u30EA\u30FC\u30B0\u6240\u5C5E\u3092\u518D\u69CB\u6210\u3057\u307E\u3057\u305F");
     }
-    const group = stage.groups.find((g) => g.entries.includes(l.id) && g.entries.includes(r.id));
-    ensure(group, "\u56E3\u4F53\u30EA\u30FC\u30B0\u3092\u4E00\u610F\u306B\u5224\u5B9A\u3067\u304D\u307E\u305B\u3093\uFF1A" + fid);
+    const group2 = stage.groups.find((g) => g.entries.includes(l.id) && g.entries.includes(r.id));
+    ensure(group2, "\u56E3\u4F53\u30EA\u30FC\u30B0\u3092\u4E00\u610F\u306B\u5224\u5B9A\u3067\u304D\u307E\u305B\u3093\uFF1A" + fid);
     const existing = t2.matches.filter((m2) => m2.stageId === stage.id && [m2.left, m2.right].includes(l.id) && [m2.left, m2.right].includes(r.id));
     ensure(existing.length <= 1, "\u56E3\u4F53\u306E\u57FA\u790E\u8A66\u5408\u304C\u91CD\u8907\uFF1A" + fid);
     let m = existing[0];
@@ -115127,7 +115263,7 @@ function migrateTeams(t2, rows, options2 = {}) {
       aliases.push({ sourceId: fid, matchId: m.id });
     } else {
       ensure(stage.kind === "league", "\u56E3\u4F53T\u306F\u5143\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0\u304C\u5FC5\u8981\u3067\u3059\uFF1A" + fid);
-      m = { id: fid, eventId: event.id, stageId: stage.id, groupId: group.id, number: ++next, round: 1, left: l.id, right: r.id, deps: [], games: [], winner: "", status: "waiting", court: 0, time: 0, duration: 20 };
+      m = { id: fid, eventId: event.id, stageId: stage.id, groupId: group2.id, number: ++next, round: 1, left: l.id, right: r.id, deps: [], games: [], winner: "", status: "waiting", court: 0, time: 0, duration: 20 };
       t2.matches.push(m);
     }
     const at = rows("\u5927\u4F1A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB").find((x) => s(x, "\u8A66\u5408ID") === fid);
@@ -115325,10 +115461,10 @@ function migrateGas(input4, options2 = {}) {
       const teams = migrateTeams(t2, rows, options2);
       warnings.push(...teams.warnings);
       for (const r of rows("\u9806\u4F4D\u7D50\u679C")) {
-        const group = t2.stages.flatMap((s2) => s2.groups).find((g) => g.id === str(r, "\u30EA\u30FC\u30B0ID"));
-        if (!group) continue;
-        const actual = standings(t2, group.id).find((a) => a.id === str(r, "\u53C2\u52A0ID"));
-        if (actual && actual.rank !== num2(r, "\u9806\u4F4D")) warnings.push(t2.name + " / " + group.name + "\uFF1A\u4FDD\u5B58\u9806\u4F4D\u3068\u518D\u8A08\u7B97\u9806\u4F4D\u306B\u5DEE\u304C\u3042\u308A\u307E\u3059\uFF08\u540C\u7387\u88C1\u5B9A\u542B\u3080\uFF09");
+        const group2 = t2.stages.flatMap((s2) => s2.groups).find((g) => g.id === str(r, "\u30EA\u30FC\u30B0ID"));
+        if (!group2) continue;
+        const actual = standings(t2, group2.id).find((a) => a.id === str(r, "\u53C2\u52A0ID"));
+        if (actual && actual.rank !== num2(r, "\u9806\u4F4D")) warnings.push(t2.name + " / " + group2.name + "\uFF1A\u4FDD\u5B58\u9806\u4F4D\u3068\u518D\u8A08\u7B97\u9806\u4F4D\u306B\u5DEE\u304C\u3042\u308A\u307E\u3059\uFF08\u540C\u7387\u88C1\u5B9A\u542B\u3080\uFF09");
       }
       validate(t2);
       counts.push({ tournamentId: t2.id, sourceId: tid, tournament: t2.name, events: es.length, entries: t2.events.reduce((n2, e) => n2 + e.entries.length, 0), matches: t2.matches.length, completed: t2.matches.filter((m) => m.status === "completed").length, sourceMatches: rows("\u8A66\u5408\u4E00\u89A7").filter((m) => str(m, "\u5927\u4F1AID") === tid).length + bs.length, sourceTeamFixtures: teams.sourceFixtures, convertedTeamFixtures: teams.convertedFixtures, teamAliases: teams.aliases });
@@ -115407,7 +115543,7 @@ async function renderAdvanced(c) {
       return `<h3>${escapeHtml(g.name)}</h3><p>\u72B6\u614B\u3000${status2}${complete ? "" : "\uFF08\u5168\u8A66\u5408\u7D42\u4E86\u5F8C\u306B\u88C1\u5B9A\u3067\u304D\u307E\u3059\uFF09"}${protectedFinal ? "\uFF0F\u6C7A\u52DD\u9032\u51FA\u3092\u4FDD\u8B77\u4E2D" : ""}</p>` + (active ? `<p>\u88C1\u5B9A\u6839\u62E0\u3000${escapeHtml(active.reason)}\u3000${escapeHtml(new Date(active.at).toLocaleString("ja-JP"))}</p>` : "") + (tie ? controls : "") + (tie && complete && !protectedFinal ? button3("\u3053\u306E\u30EA\u30FC\u30B0\u306E\u9806\u4F4D\u3092\u88C1\u5B9A", "xAdjudicate", `data-group="${g.id}"`) : "") + (active && !protectedFinal ? button3("\u88C1\u5B9A\u3092\u53D6\u6D88", "xRevoke", `data-group="${g.id}"`) : "");
     }).join("") : "\u30EA\u30FC\u30B0\u30B9\u30C6\u30FC\u30B8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
     const impact = stageDependents(t2, s2.id);
-    html += sec("\u6C7A\u52DD\u53D6\u6D88\u30FB\u4E88\u9078\u8A02\u6B63\u30FB\u518D\u751F\u6210", `<p>\u9078\u629E\u4E2D\uFF1A${escapeHtml(s2.name)}\u3002\u4F9D\u5B58\u6C7A\u52DD${impact.stages.length}\u3001\u8A66\u5408${impact.matches.length}\u3001\u4FDD\u8B77\u5BFE\u8C61${impact.protected.length}\u3002</p><ul>${impact.matches.map((m) => `<li>#${m.number} ${escapeHtml(matchStateName[m.status])} ${escapeHtml(entryOf(t2, m.left)?.name)} \u5BFE ${escapeHtml(entryOf(t2, m.right)?.name)}</li>`).join("")}</ul>${button3("\u4F9D\u5B58\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88", "xCancelFinals")}${button3("\u9078\u629E\u30B9\u30C6\u30FC\u30B8\u3092\u4FDD\u7BA1\u3057\u3066\u518D\u751F\u6210", "xRegenerate")}<p>\u53D6\u6D88\u5F8C\u3001\u5F97\u70B9\u753B\u9762\u3067\u4E88\u9078\u3092\u8A02\u6B63\u3057\u3001\u300C\u7D44\u5408\u305B\u300D\u3067\u6C7A\u52DD\u3092\u518D\u751F\u6210\u3057\u307E\u3059\u3002\u64CD\u4F5C\u524D\u72B6\u614B\u306F\u81EA\u52D5\u4E16\u4EE3\u3001\u53D6\u6D88\u6E08\u307F\u7D50\u679C\u306F\u5927\u4F1A\u5185\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u6301\u3057\u307E\u3059\u3002</p>`);
+    html += sec("\u6C7A\u52DD\u53D6\u6D88\u30FB\u4E88\u9078\u8A02\u6B63\u30FB\u518D\u751F\u6210", `<p>\u9078\u629E\u4E2D\uFF1A${escapeHtml(s2.name)}\u3002\u4F9D\u5B58\u6C7A\u52DD${impact.stages.length}\u3001\u8A66\u5408${impact.matches.length}\u3001\u4FDD\u8B77\u5BFE\u8C61${impact.protected.length}\u3001\u9014\u4E2D\u4FDD\u5B58${impact.partials.length}\u4EF6\u3002</p><ul>${impact.matches.map((m) => `<li>#${m.number} ${escapeHtml(matchStateName[m.status])} ${escapeHtml(entryOf(t2, m.left)?.name)} \u5BFE ${escapeHtml(entryOf(t2, m.right)?.name)}</li>`).join("")}</ul>${button3("\u4F9D\u5B58\u6C7A\u52DD\u3092\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88", "xCancelFinals")}${button3("\u9078\u629E\u30B9\u30C6\u30FC\u30B8\u3092\u4FDD\u7BA1\u3057\u3066\u518D\u751F\u6210", "xRegenerate")}<p>\u53D6\u6D88\u5F8C\u3001\u5F97\u70B9\u753B\u9762\u3067\u4E88\u9078\u3092\u8A02\u6B63\u3057\u3001\u300C\u7D44\u5408\u305B\u300D\u3067\u6C7A\u52DD\u3092\u518D\u751F\u6210\u3057\u307E\u3059\u3002\u64CD\u4F5C\u524D\u72B6\u614B\u306F\u81EA\u52D5\u4E16\u4EE3\u3001\u53D6\u6D88\u6E08\u307F\u7D50\u679C\u30FB\u9014\u4E2D\u4FDD\u5B58\u30FB\u30AA\u30FC\u30C0\u30FC\u306F\u5927\u4F1A\u5185\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u6301\u3057\u3001\u65B0\u3057\u3044\u7D44\u5408\u305B\u3078\u5F15\u304D\u7D99\u304E\u307E\u305B\u3093\u3002</p>`);
     html += sec("\u7D44\u5408\u305B\u78BA\u5B9A\u30FB\u624B\u52D5\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0", `<p>\u72B6\u614B\uFF1A${s2.locked ? "\u78BA\u5B9A" : "\u672A\u78BA\u5B9A"}</p><p>\u7AF6\u6280\u8A2D\u5B9A\u3000${escapeHtml(competitionSummary(eventOf(t2, s2.eventId)))}</p>${button3("\u78BA\u5B9A\u30FB\u89E3\u9664", "xLock")}${s2.kind === "bracket" ? `<p>\u5404\u67A0\u306E\u53C2\u52A0\u756A\u53F7\u3092\u9806\u756A\u306B1\u884C\u305A\u3064\u8A18\u5165\u3002\u7A7A\u67A0\u306F - \u3002\u5168\u54E11\u56DE\u305A\u3064\u3001\u521D\u6226\u306E\u4E21\u5074\u7A7A\u6B04\u306F\u7981\u6B62\u3002</p><textarea id="bracketSlots">${escapeHtml(bracketSlots(t2, s2.id).map((id) => id ? String(s2.groups[0].entries.indexOf(id) + 1) : "-").join("\n"))}</textarea><ul>${s2.groups[0].entries.map((id, i) => `<li>${i + 1}\u3000${escapeHtml(entryOf(t2, id)?.name)}</li>`).join("")}</ul>${button3("\u67A0\u914D\u7F6E\u3092\u4FDD\u5B58", "xBracket")}${button3("\u540C\u6240\u5C5E\u521D\u6226\u3092\u56DE\u907F\uFF08\u30B7\u30FC\u30C9\u56FA\u5B9A\uFF09", "xAvoid")}<p>${escapeHtml(s2.warnings?.join("\n") || "")}</p>` : ""}`);
   }
   html += sec("\u7A2E\u76EE\u30EB\u30FC\u30EB\u30FB\u56E3\u4F53\u6226\u8A2D\u5B9A", `<h3>${escapeHtml(e.name)}</h3>${select2("\u7AF6\u6280\u5F62\u5F0F", "xType", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }], e.type)}${input2("\u57FA\u672C\u70B9", "xBase", e.rule.base, "number")}${input2("\u4E0A\u9650", "xCap", e.rule.cap, "number")}${input2("\u5FC5\u8981\u52DD\u6570", "xWins", e.rule.wins, "number")}${select2("\u30C7\u30E5\u30FC\u30B9", "xDeuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }], e.rule.deuce ? "yes" : "no")}<fieldset id="existingTeamSettings"><legend>\u56E3\u4F53\u6226\u8A2D\u5B9A</legend>${select2("\u56E3\u4F53\u6226\u7D42\u4E86\u6761\u4EF6", "xTeamMode", [{ id: "first", name: "\u5148\u53D6\u5236" }, { id: "all", name: "\u5168\u672C\u6D88\u5316" }], e.team?.mode)}${teamSettingsFields("xTeam", e.team, [2, 1, 1])}${input2("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "xMaxAppear", e.team?.maxAppearances || 2, "number")}${select2("\u56E3\u4F53T\u540C\u70B9\u306E\u6C7A\u7740\u65B9\u5F0F", "xTieBreak", [{ id: "reject", name: "\u540C\u70B9\u3092\u78BA\u5B9A\u3057\u306A\u3044" }, { id: "manual", name: "\u898F\u5B9A\u306B\u3088\u308B\u5F79\u54E1\u306E\u6C7A\u7740\u8A18\u9332" }, { id: "representative", name: "\u4EE3\u8868\u6226\uFF08\u7A2E\u76EE\u3068\u540C\u3058\u5F97\u70B9\u30EB\u30FC\u30EB\uFF09" }], e.team?.tieBreak || "reject")}${select2("\u5F15\u5206\u3051\u8A31\u53EF\uFF08\u30EA\u30FC\u30B0\u306E\u307F\uFF09", "xAllowDraw", [{ id: "no", name: "\u8A8D\u3081\u306A\u3044" }, { id: "yes", name: "\u8A8D\u3081\u308B" }], e.team?.allowDraw ? "yes" : "no")}${select2("\u5F15\u5206\u3051\u306E\u52DD\u7387\u7B97\u5165", "xDrawValue", [{ id: "0.5", name: "0.5\u52DD" }, { id: "0", name: "0\u52DD" }], String(e.team?.drawValue ?? 0.5))}<label>\u51FA\u5834\u8CC7\u683CJSON\uFF08\u7701\u7565\u53EF\uFF09<textarea id="xEligibility">${escapeHtml(e.team?.eligibility ? JSON.stringify(e.team.eligibility) : "")}</textarea></label><p>\u4F8B {"genders":["\u5973"],"grades":["2"],"players":{"p1":{"gender":"\u5973","grade":"2","active":true}}}\u3002\u5236\u9650\u3092\u8A2D\u5B9A\u3059\u308B\u3068\u672A\u78BA\u8A8D\u9078\u624B\u306F\u62D2\u5426\u3057\u307E\u3059\u3002</p></fieldset>${button3("\u7A2E\u76EE\u30FB\u56E3\u4F53\u30EB\u30FC\u30EB\u3092\u4FDD\u5B58", "xEventRule")}`);
@@ -115444,14 +115580,14 @@ async function advancedAction(c, act2, b) {
       const impact = stageDependents(t2, s2.id);
       const r = await reason("\u6C7A\u52DD\u53D6\u6D88\u30FB\u5143\u7D50\u679C\u8A02\u6B63\u306E\u7406\u7531");
       ensure(await confirmWithHelp(`\u6C7A\u52DD${impact.matches.length}\u8A66\u5408\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u9032\u884C\u304B\u3089\u9664\u5916\u3057\u307E\u3059\u304B\uFF1F`), "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
-      const ack = impact.protected.length ? await confirmWithHelp(`\u5165\u529B\u6E08\u307F\u7D50\u679C${impact.protected.length}\u8A66\u5408\u3082\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88\u3059\u3053\u3068\u3092\u627F\u8A8D\u3057\u307E\u3059\u304B\uFF1F`) : false;
+      const ack = impact.protected.length ? await confirmWithHelp(`\u5165\u529B\u6E08\u307F\u7D50\u679C\u30FB\u9014\u4E2D\u4FDD\u5B58\u3092\u542B\u3080\u4FDD\u8B77\u5BFE\u8C61${impact.protected.length}\u8A66\u5408\uFF08\u9014\u4E2D\u4FDD\u5B58${impact.partials.length}\u4EF6\uFF09\u3082\u4FDD\u7BA1\u3057\u3066\u53D6\u6D88\u3059\u3053\u3068\u3092\u627F\u8A8D\u3057\u307E\u3059\u304B\uFF1F`) : false;
       await c.save("\u6C7A\u52DD\u53D6\u6D88\u30FB\u7D50\u679C\u4FDD\u7BA1", (x) => cancelFinals(x, s2.id, r, ack));
       break;
     }
     case "xRegenerate": {
       ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
       const r = await reason("\u518D\u751F\u6210\u7406\u7531");
-      const ack = await confirmWithHelp("\u73FE\u5728\u306E\u7D50\u679C\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u65B0\u3057\u3044\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u307E\u3059\u304B\uFF1F");
+      const ack = await confirmWithHelp("\u73FE\u5728\u306E\u7D50\u679C\u30FB\u9014\u4E2D\u4FDD\u5B58\u30FB\u30AA\u30FC\u30C0\u30FC\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u4FDD\u7BA1\u3057\u3001\u65B0\u3057\u3044\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3057\u307E\u3059\u304B\uFF1F");
       ensure(ack, "\u64CD\u4F5C\u3092\u4E2D\u6B62\u3057\u307E\u3057\u305F");
       await c.save("\u7D44\u5408\u305B\u518D\u751F\u6210", (x) => {
         regenerate(x, s2.id, r, ack);
@@ -115881,10 +116017,10 @@ var ranked = (id) => {
   const p = t && lookupEntry(id);
   return p ? `${p.club}${p.rank || ""}${p.name}` : "\u672A\u78BA\u5B9A";
 };
-var visualSlot = (id, group, index) => `<button class="draw-slot" data-act="slotChoose" data-id="${esc(id)}" data-group="${esc(group)}" data-index="${index}" title="\u9078\u624B\u3092\u5909\u66F4">${esc(ranked(id))} \u270E</button>`;
+var visualSlot = (id, group2, index) => `<button class="draw-slot" data-act="slotChoose" data-id="${esc(id)}" data-group="${esc(group2)}" data-index="${index}" title="\u9078\u624B\u3092\u5909\u66F4">${esc(ranked(id))} \u270E</button>`;
 var bracketOverview = (matches) => {
-  const group = t.stages.flatMap((s2) => s2.groups).find((g) => g.id === matches[0]?.groupId);
-  if (group?.slots) return '<div class="bracket-overview">' + group.slots.map((id, i) => button4(id ? ranked(id) : "\uFF0B \u7A7A\u67A0", "bracketSlot", `data-group="${esc(group.id)}" data-position="${i}"`)).join("") + "</div>";
+  const group2 = t.stages.flatMap((s2) => s2.groups).find((g) => g.id === matches[0]?.groupId);
+  if (group2?.slots) return '<div class="bracket-overview">' + group2.slots.map((id, i) => button4(id ? ranked(id) : "\uFF0B \u7A7A\u67A0", "bracketSlot", `data-group="${esc(group2.id)}" data-position="${i}"`)).join("") + "</div>";
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
   return `<div class="bracket-overview" aria-label="\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5BFE\u6226\u8868">${rounds.map((round) => `<div class="bracket-round"><h4>${round === rounds[rounds.length - 1] ? "\u6C7A\u52DD" : `${round}\u56DE\u6226`}</h4>${matches.filter((m) => m.round === round).sort((a, b) => a.number - b.number).map((m) => `<div class="bracket-game">${m.status === "bye" ? "" : button4(label3(m, t), "editScore", `data-id="${esc(m.id)}"`)}<div>${m.round === 1 ? `<button class="draw-slot" data-act="bracketSlot" data-group="${esc(m.groupId)}" data-position="${matches.filter((x) => x.round === 1).sort((a, b) => a.number - b.number).indexOf(m) * 2}">${m.left ? esc(ranked(m.left)) : "\uFF0B \u7A7A\u67A0"} \u270E</button>` : esc(ranked(m.left))}</div><div>${m.round === 1 ? `<button class="draw-slot" data-act="bracketSlot" data-group="${esc(m.groupId)}" data-position="${matches.filter((x) => x.round === 1).sort((a, b) => a.number - b.number).indexOf(m) * 2 + 1}">${m.right ? esc(ranked(m.right)) : "\uFF0B \u7A7A\u67A0"} \u270E</button>` : esc(ranked(m.right))}</div><small>${m.status === "completed" ? "\u7D42\u4E86" : m.status === "called" ? "\u30B3\u30FC\u30EB\u6E08" : m.status === "playing" ? "\u8A66\u5408\u4E2D" : m.status === "bye" ? "\u521D\u6226\u514D\u9664" : "\u672A\u5B9F\u65BD"}</small></div>`).join("")}</div>`).join("")}</div>`;
 };
@@ -116051,7 +116187,7 @@ function refreshOrderPreview() {
     const status2 = orderIssues(t, match, side, members);
     for (const count2 of output.closest("fieldset").querySelectorAll("[data-order-count]")) {
       const id = count2.dataset.orderCount;
-      count2.value = String(members.filter((group) => group.includes(id)).length);
+      count2.value = String(members.filter((group2) => group2.includes(id)).length);
     }
     const messages = [...status2.issues, ...status2.over.map((id) => display(id) + "\uFF1A\u51FA\u5834\u4E0A\u9650 " + status2.limit + "\u672C\u3092\u8D85\u3048\u3066\u3044\u307E\u3059")];
     output.innerHTML = "<ul>" + columns.map((c, i) => `<li>${c.label} ${members[i].length}/${c.size}\u540D\u3000${esc(members[i].map(display).join("\u30FB") || "\u2014")}</li>`).join("") + "</ul><p>\u672A\u51FA\u5834\u3000" + esc(status2.unused.map(display).join("\u30FB") || "\u306A\u3057") + "</p>" + (messages.length ? '<p role="status">' + messages.map(esc).join("<br>") + "</p>" : "");
@@ -116084,7 +116220,7 @@ function representativePanel(t2, match) {
   const params = 'data-index="-2" data-id="' + esc(match.id) + '"';
   const noticeText = stored ? (partial ? "<p>\u4EE3\u8868\u6226\u9014\u4E2D\u4FDD\u5B58\u6E08\u307F\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09</p>" : '<p role="alert">\u4EE5\u524D\u306E\u4EE3\u8868\u6226\u9014\u4E2D\u4FDD\u5B58\u306F\u5185\u8A33\u5909\u66F4\u306E\u305F\u3081\u5FA9\u5143\u3057\u3066\u3044\u307E\u305B\u3093\uFF1A' + esc(stored.games.map((g) => g.join("-")).join(" / ")) + "</p>") + button4("\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", "discardScorePartial", params) : "";
   const fields = Array.from({ length: 2 * rule2.wins - 1 }, (_2, i) => `<fieldset><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0</legend><div class="row">${input3("\u5DE6\u5074\u306E\u5F97\u70B9", "repLeft" + i, games2?.[i]?.[0] ?? "", "number")}${input3("\u53F3\u5074\u306E\u5F97\u70B9", "repRight" + i, games2?.[i]?.[1] ?? "", "number")}</div></fieldset>`).join("");
-  return section("\u4EE3\u8868\u6226\u306E\u5F97\u70B9", `<p>${match.decision?.games ? "\u6C7A\u7740\u6E08\u307F\u3000" + esc(match.decision?.reason) : "\u56E3\u4F53\u5185\u8A33\u304C\u540C\u70B9\u3067\u3059\u3002\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u304B\u3089\u56E3\u4F53\u6226\u306E\u52DD\u8005\u3092\u78BA\u5B9A\u3057\u307E\u3059\u3002"}</p><p>${esc(competitionSummary(event))}</p>` + noticeText + fields + input3("\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u7740\u6839\u62E0", "repReason", partial?.reason ?? match.decision?.reason) + button4("\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3068\u52DD\u8005\u3092\u4FDD\u5B58", "teamRepresentative") + button4("\u9014\u4E2D\u4FDD\u5B58", "saveScorePartial", params) + button4("\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u623B\u308B", "saveScorePartial", params + ' data-return="yes"'));
+  return section("\u4EE3\u8868\u6226\u306E\u5F97\u70B9", `<p>${match.decision?.games ? "\u6C7A\u7740\u6E08\u307F\u3000" + esc(match.decision?.reason) : "\u56E3\u4F53\u5185\u8A33\u304C\u540C\u70B9\u3067\u3059\u3002\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u304B\u3089\u56E3\u4F53\u6226\u306E\u52DD\u8005\u3092\u78BA\u5B9A\u3057\u307E\u3059\u3002"}</p><p>${esc(competitionSummary(event))}</p>` + noticeText + fields + input3("\u5927\u4F1A\u898F\u5B9A\u30FB\u6C7A\u7740\u6839\u62E0", "repReason", partial?.reason ?? match.decision?.reason) + button4("\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3068\u52DD\u8005\u3092\u4FDD\u5B58", "teamRepresentative") + button4("\u9014\u4E2D\u4FDD\u5B58", "saveScorePartial", params) + button4("\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u623B\u308B", "saveScorePartial", params + ' data-return="yes"') + button4("\u4EE3\u8868\u6226\u306E\u672A\u4FDD\u5B58\u5165\u529B\u3092\u5143\u306B\u623B\u3059", "resetRepresentativeInput") + '<p class="muted">\u4ED6\u306E\u5185\u8A33\u3092\u8A02\u6B63\u30FB\u4FDD\u5B58\u3059\u308B\u524D\u306B\u3001\u4EE3\u8868\u6226\u306E\u5909\u66F4\u3092\u9014\u4E2D\u4FDD\u5B58\u3059\u308B\u304B\u5143\u306B\u623B\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p>');
 }
 function rangeGuide(t2) {
   return `<details><summary>\u7A2E\u76EE\u30FB\u7BC4\u56F2\u306E\u6307\u5B9A\u4F8B</summary><p>1\u884C\u5185\u306E\u8907\u6570\u6761\u4EF6\u306F ; \u3067\u533A\u5207\u308A\u307E\u3059\u3002* \u306F\u5168\u7A2E\u76EE\u3067\u3059\u3002\u5165\u529B\u4F8B BS:best:8; GS:round:2\u3002\u6E96\u3005\u6C7A\u52DD\u304B\u3089\u306F BS:after-best:8 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3002\u6C7A\u52DD\u306E\u4E88\u5B9A\u7BC4\u56F2\u306F *:finals\u3001\u6B8B\u308A\u3059\u3079\u3066\u306F *:all\u3002\u8A66\u5408\u306E\u6307\u5B9A\u306F BS:through-match:BS-41\u3001\u307E\u305F\u306F BS:matches:BS-1,BS-3\u3002</p>
@@ -116550,6 +116686,11 @@ function representativeGames(m) {
   }
   return values2;
 }
+function guardRepresentativeInput(m) {
+  if (!document.getElementById("repLeft0")) return;
+  const fields = Object.fromEntries(Object.keys(representativeInputFields(t, m)).map((id) => [id, val2(id)]));
+  ensure(!representativeInputChanged(t, m, fields), "\u4EE3\u8868\u6226\u306B\u672A\u4FDD\u5B58\u306E\u5165\u529B\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u4EE3\u8868\u6226\u306E\u9014\u4E2D\u4FDD\u5B58\u3001\u307E\u305F\u306F\u672A\u4FDD\u5B58\u5165\u529B\u3092\u5143\u306B\u623B\u3057\u3066\u304F\u3060\u3055\u3044");
+}
 function siblingScoreInputs(m, except) {
   return (m.rubbers ?? []).flatMap((sub, rubber) => {
     if (rubber === except || !scorePartialBasis(t, m, rubber)) return [];
@@ -116585,17 +116726,25 @@ async function fileTournament() {
 }
 async function compareDraft(draft) {
   ensure(t && draftBelongsTo(draft, t.id), "\u4E0B\u66F8\u304D\u306E\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
-  page = draft.page || draft.id.split(":").at(-2) || "manage";
-  mid = draft.mid || draft.id.split(":").at(-1) || "";
+  const nextPage = draft.page || draft.id.split(":").at(-2) || "manage";
+  const nextMid = draft.mid || draft.id.split(":").at(-1) || "";
+  ensure(!draft.eid || t.events.some((e) => e.id === draft.eid), "\u4E0B\u66F8\u304D\u306E\u5BFE\u8C61\u7A2E\u76EE\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u5165\u529B\u5024\u78BA\u8A8D\u304B\u3089\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!draft.sid || t.stages.some((s2) => s2.id === draft.sid), "\u4E0B\u66F8\u304D\u306E\u5BFE\u8C61\u30B9\u30C6\u30FC\u30B8\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u5165\u529B\u5024\u78BA\u8A8D\u304B\u3089\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const fields = Object.fromEntries(nextPage === "score" ? restorableScoreDraftFields(t, nextMid, draft) : Object.entries(draft.fields));
+  ensure(Object.keys(fields).length, "\u73FE\u5728\u306E\u5BFE\u6226\u5185\u5BB9\u306B\u5B89\u5168\u306B\u5FA9\u5143\u3067\u304D\u308B\u5165\u529B\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u5165\u529B\u5024\u78BA\u8A8D\u304B\u3089\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const tournamentId = t.id, revision = t.revision;
+  page = nextPage;
+  mid = nextMid;
   eid = draft.eid || eid;
   sid = draft.sid || sid;
   await render();
-  draftToApply = draft;
+  ensure(t && t.id === tournamentId && t.revision === revision && page === nextPage && mid === nextMid, "\u6BD4\u8F03\u4E2D\u306B\u5927\u4F1A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u4E0B\u66F8\u304D\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+  draftToApply = { draft, fields, tournamentId, revision, epoch, page, mid, eid, sid };
   const overlay = document.createElement("dialog");
   overlay.id = "draftCompare";
   overlay.className = "draft-dialog";
   overlay.setAttribute("aria-labelledby", "draftCompareTitle");
-  const comparison = Object.entries(draft.fields).flatMap(([id, value2], index) => {
+  const comparison = Object.entries(fields).flatMap(([id, value2], index) => {
     const field = draftField(id);
     if (!field) return [];
     const label4 = field.labels?.[0]?.textContent?.trim() || field.getAttribute("aria-label") || id;
@@ -116608,7 +116757,7 @@ async function compareDraft(draft) {
     };
     return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label4)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value2))}</label>`;
   });
-  overlay.innerHTML = '<h2 id="draftCompareTitle">\u53E4\u3044\u4E0B\u66F8\u304D\u3068\u73FE\u5728\u753B\u9762\u3092\u6BD4\u8F03</h2><p>\u9078\u629E\u9805\u76EE\u3060\u3051\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143\u3057\u307E\u3059\u3002\u5927\u4F1A\u3078\u306E\u78BA\u5B9A\u4FDD\u5B58\u306F\u5225\u64CD\u4F5C\u3067\u3059\u3002</p>' + comparison.join("") + button4("\u9078\u629E\u9805\u76EE\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143", "draftApply") + button4("\u6BD4\u8F03\u3092\u9589\u3058\u308B", "draftClose");
+  overlay.innerHTML = '<h2 id="draftCompareTitle">\u53E4\u3044\u4E0B\u66F8\u304D\u3068\u73FE\u5728\u753B\u9762\u3092\u6BD4\u8F03</h2><p>\u9078\u629E\u9805\u76EE\u3060\u3051\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143\u3057\u307E\u3059\u3002\u5BFE\u6226\u6761\u4EF6\u304C\u7570\u306A\u308B\u53E4\u3044\u5F97\u70B9\u5165\u529B\u306F\u5BFE\u8C61\u5916\u3067\u3059\u3002\u5927\u4F1A\u3078\u306E\u78BA\u5B9A\u4FDD\u5B58\u306F\u5225\u64CD\u4F5C\u3067\u3059\u3002</p>' + comparison.join("") + button4("\u9078\u629E\u9805\u76EE\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143", "draftApply") + button4("\u6BD4\u8F03\u3092\u9589\u3058\u308B", "draftClose");
   overlay.addEventListener("close", () => {
     overlay.remove();
     draftToApply = void 0;
@@ -116959,10 +117108,16 @@ async function act(action, b) {
       document.querySelector("#draftCompare")?.close();
       break;
     case "draftApply": {
-      ensure(draftToApply, "\u4E0B\u66F8\u304D\u306A\u3057");
+      const pending = draftToApply;
+      ensure(t && pending, "\u4E0B\u66F8\u304D\u306A\u3057");
+      ensure(t.id === pending.tournamentId && t.revision === pending.revision && epoch === pending.epoch && page === pending.page && mid === pending.mid && eid === pending.eid && sid === pending.sid, "\u6BD4\u8F03\u4E2D\u306B\u753B\u9762\u307E\u305F\u306F\u5927\u4F1A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u4E0B\u66F8\u304D\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+      const stored = await db.raw(pending.tournamentId);
+      ensure(stored?.revision === pending.revision, "\u5225\u30BF\u30D6\u3067\u5927\u4F1A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u5927\u4F1A\u3092\u958B\u304D\u76F4\u3057\u3066\u4E0B\u66F8\u304D\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(t && draftToApply === pending && t.id === pending.tournamentId && t.revision === pending.revision && epoch === pending.epoch && page === pending.page && mid === pending.mid && eid === pending.eid && sid === pending.sid, "\u6BD4\u8F03\u4E2D\u306B\u753B\u9762\u307E\u305F\u306F\u5927\u4F1A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u4E0B\u66F8\u304D\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+      const allowed2 = page === "score" ? Object.fromEntries(restorableScoreDraftFields(t, mid, pending.draft)) : pending.fields;
       for (const choice of document.querySelectorAll("#draftCompare input:checked")) {
         const id = choice.dataset.field;
-        applyDraftField(id, draftToApply.fields[id]);
+        if (Object.hasOwn(pending.fields, id) && Object.hasOwn(allowed2, id)) applyDraftField(id, allowed2[id]);
       }
       document.querySelector("#draftCompare")?.close();
       syncGamePickers();
@@ -117647,12 +117802,22 @@ async function act(action, b) {
       }
       break;
     }
+    case "resetRepresentativeInput": {
+      const match = t.matches.find((m) => m.id === mid);
+      ensure(match && document.getElementById("repLeft0"), "\u4EE3\u8868\u6226\u306E\u5165\u529B\u753B\u9762\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044");
+      if (!await confirmWithHelp("\u4EE3\u8868\u6226\u306E\u672A\u4FDD\u5B58\u5165\u529B\u3060\u3051\u3092\u3001\u4FDD\u5B58\u6E08\u307F\u306E\u5185\u5BB9\u306B\u623B\u3057\u307E\u3059\u304B\uFF1F")) return;
+      for (const [id, value2] of Object.entries(representativeInputFields(t, match))) applyDraftField(id, value2);
+      captureDraft(true);
+      notice("\u4EE3\u8868\u6226\u306E\u672A\u4FDD\u5B58\u5165\u529B\u3092\u5143\u306B\u623B\u3057\u307E\u3057\u305F");
+      break;
+    }
     case "saveScorePartial": {
       const m = t.matches.find((m2) => m2.id === mid);
       ensure(m && m.id === b.dataset.id, "\u9014\u4E2D\u4FDD\u5B58\u5BFE\u8C61\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
       const index = Number(b.dataset.index);
       const prefix3 = index < 0 ? "" : "rubber" + index;
       const gs = index === -2 ? representativeGames(m) : games(prefix3 + "game"), choice = index === -2 ? "" : val2(prefix3 + "winnerChoice"), reason2 = index === -2 ? val2("repReason") : index < 0 ? val2("reason") : "";
+      if (index >= 0) guardRepresentativeInput(m);
       const siblings = index !== -1 ? siblingScoreInputs(m, index) : [];
       await mutate("\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58", (c) => {
         if (index !== -1) preserveSiblingScores(c, m.id, siblings, index);
@@ -117666,7 +117831,10 @@ async function act(action, b) {
       const id = b.dataset.id, index = Number(b.dataset.index);
       ensure(findScorePartial(t, id, index), "\u9014\u4E2D\u4FDD\u5B58\u304C\u3042\u308A\u307E\u305B\u3093");
       if (!await confirmWithHelp("\u3053\u306E\u9014\u4E2D\u4FDD\u5B58\u3060\u3051\u3092\u7834\u68C4\u3057\u307E\u3059\u304B\uFF1F\u78BA\u5B9A\u6E08\u307F\u7D50\u679C\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002")) return;
-      const m = t.matches.find((m2) => m2.id === id), siblings = page === "score" && id === mid && index >= 0 && m ? siblingScoreInputs(m, index) : [];
+      const m = t.matches.find((m2) => m2.id === id);
+      const current = page === "score" && id === mid && m;
+      if (current && index >= 0) guardRepresentativeInput(current);
+      const siblings = current && index >= -2 && eventOf(t, current.eventId).type === "team" && current.rubbers?.length ? siblingScoreInputs(current, index) : [];
       await mutate("\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", (c) => {
         if (siblings.length) preserveSiblingScores(c, id, siblings, index);
         clearScorePartial(c, id, index);
@@ -117803,6 +117971,7 @@ async function act(action, b) {
     }
     case "rubberCancel": {
       const index = Number(b.dataset.index), before = structuredClone(t.matches.find((m) => m.id === mid));
+      guardRepresentativeInput(before);
       const reason2 = await promptWithHelp("\u3053\u306E\u56E3\u4F53\u5185\u8A33\u306E\u53D6\u6D88\u7406\u7531");
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const siblings = siblingScoreInputs(before, index);
@@ -117815,7 +117984,9 @@ async function act(action, b) {
     }
     case "rubberScore": {
       const before = structuredClone(t.matches.find((m) => m.id === mid));
-      const index = Number(b.dataset.index), reason2 = before.rubbers[index].games.length ? await promptWithHelp("\u5185\u8A33\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
+      const index = Number(b.dataset.index);
+      guardRepresentativeInput(before);
+      const reason2 = before.rubbers[index].games.length ? await promptWithHelp("\u5185\u8A33\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
       ensure(reason2?.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
       const gs = games("rubber" + index + "game"), choice = val2("rubber" + index + "winnerChoice");
       ensure(!choice || choice === result(gs, eventOf(t, before.eventId).rule), "\u52DD\u8005\u3068\u5F97\u70B9\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
@@ -118262,33 +118433,62 @@ changes?.addEventListener("message", (e) => {
   }
   if (t && e.data.id === t.id && e.data.revision > t.revision) notice("\u5225\u30BF\u30D6\u3067\u5927\u4F1A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3001\u5927\u4F1A\u4E00\u89A7\u304B\u3089\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002", true);
 });
+var offlineCheck;
 async function checkOffline() {
+  if (offlineCheck) return offlineCheck;
   const service = navigator.serviceWorker;
-  if (!service.controller) await new Promise((resolve) => {
-    const finish = () => {
-      clearTimeout(timeout);
-      service.removeEventListener("controllerchange", finish);
-      resolve();
-    };
-    const timeout = setTimeout(finish, 8e3);
-    service.addEventListener("controllerchange", finish);
-    if (service.controller) finish();
+  const run = async () => {
+    offlineAssetsReady = void 0;
+    network();
+    if (!service.controller) await new Promise((resolve) => {
+      const finish = () => {
+        clearTimeout(timeout);
+        service.removeEventListener("controllerchange", finish);
+        resolve();
+      };
+      const timeout = setTimeout(finish, 1e4);
+      service.addEventListener("controllerchange", finish);
+      if (service.controller) finish();
+    });
+    let result2 = { complete: false, error: "Service Worker\u672A\u5236\u5FA1" };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const worker = service.controller;
+      if (!worker) break;
+      result2 = await new Promise((resolve) => {
+        const channel = new MessageChannel();
+        const finish = (value2) => {
+          clearTimeout(timeout);
+          channel.port1.close();
+          resolve(value2);
+        };
+        const timeout = setTimeout(() => finish({ complete: false, error: "\u30AA\u30D5\u30E9\u30A4\u30F3\u8CC7\u7523\u691C\u8A3C\u306E\u5FDC\u7B54\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F" }), 15e3);
+        channel.port1.onmessage = (e) => finish({ complete: e.data?.complete === true, error: typeof e.data?.error === "string" ? e.data.error : void 0 });
+        channel.port1.onmessageerror = () => finish({ complete: false, error: "\u30AA\u30D5\u30E9\u30A4\u30F3\u8CC7\u7523\u691C\u8A3C\u306E\u5FDC\u7B54\u304C\u4E0D\u6B63\u3067\u3059" });
+        try {
+          worker.postMessage(attempt === 1 && navigator.onLine ? "OFFLINE_REPAIR" : "OFFLINE_STATUS", [channel.port2]);
+        } catch (error2) {
+          finish({ complete: false, error: String(error2) });
+        }
+      });
+      if (worker !== service.controller) {
+        result2 = { complete: false, error: "\u5236\u5FA1\u3059\u308B\u66F4\u65B0\u7248\u304C\u5207\u308A\u66FF\u308F\u308A\u307E\u3057\u305F" };
+        continue;
+      }
+      if (result2.complete) break;
+      if (!navigator.onLine) break;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    offlineAssetsReady = result2.complete;
+    network();
+    if (!result2.complete) {
+      console.warn("BDMT offline readiness", result2.error ?? "\u8CC7\u7523\u691C\u8A3C\u672A\u5B8C\u4E86");
+      if (!t && !busy) notice("\u30AA\u30D5\u30E9\u30A4\u30F3\u6E96\u5099\u672A\u5B8C\u4E86\uFF1A\u901A\u4FE1\u3092\u6709\u52B9\u306B\u3057\u3066\u540C\u3058URL\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5927\u4F1A\u30C7\u30FC\u30BF\u306F\u6D88\u53BB\u3057\u306A\u3044\u3067\u304F\u3060\u3055\u3044\u3002", true);
+    }
+  };
+  offlineCheck = run().finally(() => {
+    offlineCheck = void 0;
   });
-  const worker = service.controller;
-  const cached = worker && await new Promise((resolve) => {
-    const channel = new MessageChannel();
-    const finish = (ok) => {
-      clearTimeout(timeout);
-      channel.port1.close();
-      resolve(ok);
-    };
-    const timeout = setTimeout(() => finish(false), 8e3);
-    channel.port1.onmessage = (e) => finish(e.data?.complete === true);
-    worker.postMessage("OFFLINE_STATUS", [channel.port2]);
-  });
-  offlineAssetsReady = !!cached;
-  network();
-  if (!cached && !t && !busy) notice("\u30DB\u30FC\u30E0\u753B\u9762\u3067\u901A\u4FE1\u3092\u6709\u52B9\u306B\u3057\u305F\u307E\u307E\u540C\u3058URL\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002", true);
+  return offlineCheck;
 }
 (async () => {
   try {
@@ -118297,7 +118497,9 @@ async function checkOffline() {
     const pending = await db.rows("pending");
     notice(pending.length ? `\u518D\u8A66\u884C\u5F85\u3061\u304C${pending.length}\u4EF6\u3042\u308A\u307E\u3059\u3002\u904B\u55B6\u8A2D\u5B9A\u304B\u3089\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044` : "\u7AEF\u672B\u5185\u30C7\u30FC\u30BF\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u3002\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
     if ("serviceWorker" in navigator) {
-      const reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+      const service = navigator.serviceWorker, scope = new URL("./", location.href).href;
+      const registered = await service.getRegistration(scope);
+      const reg = registered?.scope === scope ? registered : await service.register("./sw.js", { updateViaCache: "none" });
       mountPwaUpdate(reg, async () => {
         if (page !== "home" || busy || saving || retry || visualDraft || document.querySelector("dialog[open]")) throw Error("\u7DE8\u96C6\u30FB\u4FDD\u5B58\u3092\u5B8C\u4E86\u3057\u3066\u5927\u4F1A\u4E00\u89A7\u306B\u623B\u3063\u3066\u304B\u3089\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044");
         if (!window.confirm("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3068\u5FC5\u8981\u306A\u5165\u529B\u306E\u4FDD\u5B58\u306F\u5B8C\u4E86\u3057\u307E\u3057\u305F\u304B\uFF1F\u66F4\u65B0\u3057\u3066\u30A2\u30D7\u30EA\u3092\u518D\u8D77\u52D5\u3057\u307E\u3059\u3002")) return;
@@ -118319,6 +118521,8 @@ async function checkOffline() {
           $2("nav").inert = false;
         };
       });
+      navigator.serviceWorker.addEventListener("controllerchange", () => void checkOffline());
+      window.addEventListener("online", () => void checkOffline());
       await checkOffline();
     }
   } catch (e) {
