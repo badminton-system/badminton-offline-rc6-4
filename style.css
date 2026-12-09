@@ -197,3 +197,29 @@ input[data-order-check] { appearance: auto; width: 1.5rem; height: 1.5rem; min-h
 
 /* Optional competition fields must not override native hidden semantics. */
 [data-special-control][hidden] {display:none!important;}
+
+@media screen {
+  #nav.home-navigation .nav-primary { font-weight: 700; }
+  #nav.home-navigation button:not(.nav-primary):not(.selected) { color: #59333b; }
+  button[data-next-action] { background: #8e2032; color: #fff; }
+  #newRelaySettings [data-new-relay-leg] { margin-block: .5rem; }
+  dialog:has([data-columns]) [data-columns] { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+  dialog:has([data-columns]) [data-columns] label { min-height: 44px; display: inline-flex; align-items: center; gap: .35rem; }
+  @media (max-width: 500px) {
+    #nav.home-navigation { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
+    #nav.home-navigation .nav-primary { grid-column: span 1; }
+    #nav.home-navigation .nav-primary:first-child { grid-column: span 3; }
+    #nav.home-navigation button { padding-inline: .3rem; }
+  }
+}
+@media screen {
+  #newRelaySettings [hidden], #newRelaySettings[hidden], #newIndividualScoring[hidden] { display: none; }
+}
+
+.numbered-buttons,.numbered-groups{display:flex;flex-wrap:wrap;gap:.35rem;margin-block:.5rem}
+.numbered-buttons button,.numbered-groups button{min-width:44px;min-height:44px}
+.numbered-buttons button[aria-pressed=true],.numbered-groups button[aria-pressed=true]{background:#a32231;color:white}
+.numbered-groups>div{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;border:1px solid #ccc;border-radius:.4rem;padding:.25rem}
+.score-editor-actions .score-primary{background:#a32231;color:white}
+[data-report-group][hidden],[data-pdf-schedule][hidden],label[hidden]{display:none}
+[data-act=reportPurpose][aria-pressed=true]{background:#a32231;color:white}

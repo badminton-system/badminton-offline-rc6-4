@@ -48,10 +48,10 @@ var init_invariant = __esm({
 });
 
 // src/relay-procedure.ts
-function checkRelayProcedure(value3, legs) {
-  if (value3 === void 0) return;
-  if (!value3 || typeof value3 !== "object" || Array.isArray(value3)) throw Error("\u30EA\u30EC\u30FC\u306E\u4EA4\u63DB\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
-  const p = value3;
+function checkRelayProcedure(value4, legs) {
+  if (value4 === void 0) return;
+  if (!value4 || typeof value4 !== "object" || Array.isArray(value4)) throw Error("\u30EA\u30EC\u30FC\u306E\u4EA4\u63DB\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
+  const p = value4;
   if (!["manual", "previous-winner", "previous-loser"].includes(p.service ?? "") || !["manual", "each", "none", "selected"].includes(p.ends ?? "")) throw Error("\u30B5\u30FC\u30D3\u30B9\u30FB\u30A8\u30F3\u30C9\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
   if (p.ends === "selected") {
     if (!Array.isArray(p.after) || !p.after.length || new Set(p.after).size !== p.after.length || p.after.some((n2) => !Number.isInteger(n2) || n2 < 1 || n2 >= legs)) throw Error("\u4EA4\u63DB\u533A\u9593\u306F\u6700\u7D42\u533A\u9593\u3092\u9664\u304F\u91CD\u8907\u306E\u306A\u3044\u533A\u9593\u756A\u53F7\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -74,7 +74,7 @@ function relayProcedureAt(p, index, previous) {
   return { service, ends };
 }
 function relayProcedureFields(prefix3, p) {
-  const options3 = (rows, value3) => rows.map(([id, name6]) => '<option value="' + id + '"' + (id === value3 ? " selected" : "") + ">" + name6 + "</option>").join("");
+  const options3 = (rows, value4) => rows.map(([id, name6]) => '<option value="' + id + '"' + (id === value4 ? " selected" : "") + ">" + name6 + "</option>").join("");
   const service = p?.service ?? "manual", ends = p?.ends ?? "manual";
   return '<details><summary>\u30B5\u30FC\u30D3\u30B9\u30FB\u30A8\u30F3\u30C9\u4EA4\u63DB\uFF08\u4EFB\u610F\uFF09</summary><label>\u533A\u9593\u958B\u59CB\u6642\u306E\u30B5\u30FC\u30D3\u30B9<select id="' + prefix3 + 'Service">' + options3([["manual", "\u90FD\u5EA6\u78BA\u8A8D\uFF08\u521D\u671F\u8A2D\u5B9A\uFF09"], ["previous-winner", "\u524D\u533A\u9593\u306E\u5230\u9054\u5074"], ["previous-loser", "\u524D\u533A\u9593\u306E\u975E\u5230\u9054\u5074"]], service) + '</select></label><label>\u533A\u9593\u9593\u306E\u30A8\u30F3\u30C9\u4EA4\u63DB<select id="' + prefix3 + 'Ends" data-special-toggle>' + options3([["manual", "\u90FD\u5EA6\u78BA\u8A8D\uFF08\u521D\u671F\u8A2D\u5B9A\uFF09"], ["each", "\u5168\u533A\u9593\u306E\u5207\u66FF\u6642"], ["none", "\u4EA4\u63DB\u3057\u306A\u3044"], ["selected", "\u6307\u5B9A\u533A\u9593\u7D42\u4E86\u5F8C"]], ends) + '</select></label><div data-special-control="' + prefix3 + 'Ends" data-special-value="selected"' + (ends === "selected" ? "" : " hidden") + '><label>\u4EA4\u63DB\u3059\u308B\u533A\u9593\u756A\u53F7\uFF08\u4F8B 1,2\uFF09<input id="' + prefix3 + 'After" value="' + (p?.after ?? []).join(",") + '"></label></div><p>\u5927\u4F1A\u72EC\u81EA\u898F\u5B9A\u306E\u78BA\u8A8D\u7528\u3067\u3059\u3002\u6700\u521D\u306E\u30B5\u30FC\u30D3\u30B9\u3001\u9078\u624B\u306E\u30B5\u30FC\u30D3\u30B9\u9806\u3001\u533A\u9593\u5185\u306E\u4EA4\u63DB\u306F\u5BE9\u5224\u304C\u78BA\u8A8D\u3057\u307E\u3059\u3002\u5F97\u70B9\u3068\u52DD\u6557\u306B\u306F\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002</p></details>';
 }
@@ -151,8 +151,8 @@ function relayFormatSize(format4) {
   if (typeof format4 !== "string" || !Object.hasOwn(counts, format4)) throw Error("\u533A\u9593\u5F62\u5F0F\u306F S/D/MS/WS/MD/WD/XD \u304B\u3089\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
   return counts[format4];
 }
-function parseRelayFormats(value3) {
-  const formats2 = value3.toUpperCase().split(/[,、]/).map((v2) => v2.trim());
+function parseRelayFormats(value4) {
+  const formats2 = value4.toUpperCase().split(/[,、]/).map((v2) => v2.trim());
   formats2.forEach(relayFormatSize);
   return formats2;
 }
@@ -160,9 +160,9 @@ function checkRelayFormats(formats2, sizes) {
   if (formats2 === void 0) return;
   if (!Array.isArray(formats2) || formats2.length !== sizes.length || formats2.some((f, i) => relayFormatSize(f) !== sizes[i])) throw Error("\u30EA\u30EC\u30FC\u533A\u9593\u5F62\u5F0F\u3068S/D\u4EBA\u6570\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
 }
-function relayGender(value3) {
-  if (typeof value3 !== "string") return;
-  const normalized = value3.trim().toLowerCase();
+function relayGender(value4) {
+  if (typeof value4 !== "string") return;
+  const normalized = value4.trim().toLowerCase();
   if (["\u7537", "\u7537\u5B50", "\u7537\u6027", "m", "male"].includes(normalized)) return "M";
   if (["\u5973", "\u5973\u5B50", "\u5973\u6027", "f", "female", "w"].includes(normalized)) return "F";
 }
@@ -170,9 +170,9 @@ function checkRelayGender(format4, ids3, gender) {
   if (format4 === void 0 || format4 === "S" || format4 === "D") return;
   if (ids3.length !== relayFormatSize(format4)) throw Error(format4 + "\u306E\u51FA\u5834\u4EBA\u6570\u304C\u4E0D\u6B63\u3067\u3059");
   const genders = ids3.map((id) => {
-    const value3 = relayGender(gender(id));
-    if (!value3) throw Error(format4 + "\u306E\u9078\u624B\u5C5E\u6027\u304C\u672A\u78BA\u8A8D\u3067\u3059\uFF1A" + id);
-    return value3;
+    const value4 = relayGender(gender(id));
+    if (!value4) throw Error(format4 + "\u306E\u9078\u624B\u5C5E\u6027\u304C\u672A\u78BA\u8A8D\u3067\u3059\uFF1A" + id);
+    return value4;
   });
   const men = genders.filter((v2) => v2 === "M").length;
   const expected = format4 === "XD" ? 1 : format4 === "MS" || format4 === "MD" ? ids3.length : 0;
@@ -587,6 +587,8 @@ function validate(t2) {
   if (t2.scheduleNumbersLocked !== void 0) ensure(typeof t2.scheduleNumbersLocked === "boolean", "\u63A1\u756A\u30ED\u30C3\u30AF\u304C\u4E0D\u6B63");
   for (const e of t2.events) for (const p of e.entries) ensure(p.registrationTeamId === void 0 || e.type === "team" && teamIds.has(p.registrationTeamId), "\u56E3\u4F53\u306E\u30C1\u30FC\u30E0\u53C2\u7167\u304C\u4E0D\u6B63");
   const masterIds = new Set(t2.roster?.map((p) => p.id)), members = new Map((t2.roster ?? []).map((p) => [p.id, p.teamId ?? ""]));
+  const rosterNumbers = (t2.roster ?? []).flatMap((p) => p.registrationNumber === void 0 ? [] : [p.registrationNumber]);
+  ensure(new Set(rosterNumbers).size === rosterNumbers.length && rosterNumbers.every((n2) => Number.isInteger(n2) && n2 >= 1 && n2 <= 2e3), "\u9078\u624B\u756A\u53F7\u304C\u4E0D\u6B63\u3067\u3059");
   const rosterLinks = (t2.roster ?? []).flatMap((p) => p.masterId === void 0 ? [] : [p.masterId]);
   ensure(new Set(rosterLinks).size === rosterLinks.length && rosterLinks.every((id) => typeof id === "string" && id.length > 0 && id.length <= 120), "\u5171\u901A\u540D\u7C3F\u53C2\u7167\u304C\u4E0D\u6B63\u3067\u3059");
   for (const p of t2.roster ?? []) ensure((p.defaultStaff === void 0 || validStaff(p.defaultStaff)) && (p.teamId === void 0 || teamIds.has(p.teamId)) && (p.teamRank === void 0 || Number.isSafeInteger(p.teamRank) && p.teamRank > 0) && (p.age === void 0 || Number.isInteger(p.age) && p.age >= 0 && p.age <= 120) && [p.kana, p.grade, p.gender].every((x) => x === void 0 || typeof x === "string" && x.length <= 120), "\u53C2\u52A0\u8005\u5C5E\u6027\u304C\u4E0D\u6B63");
@@ -783,16 +785,16 @@ function setMatchStaff(t2, id, updates) {
   if (next.size) m.staff = [...next.values()];
   else delete m.staff;
 }
-function setMatchReferee(t2, id, value3) {
+function setMatchReferee(t2, id, value4) {
   const match = t2.matches.find((m) => m.id === id && m.status !== "bye");
   ensure(match, "\u5BE9\u5224\u62C5\u5F53\u3092\u767B\u9332\u3067\u304D\u308B\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-  const name6 = value3.trim();
+  const name6 = value4.trim();
   ensure(validReferee(name6), "\u5BE9\u5224\u62C5\u5F53\u306F\u6539\u884C\u306A\u3057\u306780\u6587\u5B57\u4EE5\u5185\u3067\u3059");
   if (name6) match.referee = name6;
   else delete match.referee;
 }
-function setEventCode(t2, eventId, value3) {
-  const e = eventOf(t2, eventId), code4 = value3.normalize("NFKC").trim().toUpperCase();
+function setEventCode(t2, eventId, value4) {
+  const e = eventOf(t2, eventId), code4 = value4.normalize("NFKC").trim().toUpperCase();
   ensure(code4.length <= 12 && eventCodePattern.test(code4), "\u7A2E\u76EE\u8A18\u53F7\u306F\u65E5\u672C\u8A9E\u30FB\u82F1\u6570\u5B57\u30FB\u4E2D\u9593\u30CF\u30A4\u30D5\u30F3\u30671\u301C12\u6587\u5B57");
   ensure(!t2.events.some((x) => x.id !== eventId && x.code === code4), "\u7A2E\u76EE\u8A18\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
   const matches = t2.matches.filter((m) => m.eventId === eventId), ordinals = eventOrdinals(t2).ordinals;
@@ -809,8 +811,8 @@ function setEventCode(t2, eventId, value3) {
   for (const m of matches) if (m.displayNumber && /^(?:No\.)?\d+$/.test(m.displayNumber)) delete m.displayNumber;
   e.code = code4;
 }
-function renameStage(t2, id, value3) {
-  const stage = t2.stages.find((s2) => s2.id === id), next = value3.trim();
+function renameStage(t2, id, value4) {
+  const stage = t2.stages.find((s2) => s2.id === id), next = value4.trim();
   ensure(stage, "\u30B9\u30C6\u30FC\u30B8\u304C\u3042\u308A\u307E\u305B\u3093");
   ensure(next.length > 0 && next.length <= 120, "\u30B9\u30C6\u30FC\u30B8\u540D\u306F1\u301C120\u6587\u5B57");
   const old = stage.name;
@@ -835,10 +837,10 @@ var init_model = __esm({
     eventCodePattern = /^[\p{Script=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}A-Z0-9]+(?:[-‐‑－][\p{Script=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}A-Z0-9]+)*$/u;
     finished = (m) => m.status === "completed" || m.status === "bye";
     numberingCache = /* @__PURE__ */ new WeakMap();
-    validStaffName = (value3) => typeof value3 === "string" && value3.length <= 80 && !/[\x00-\x1F\x7F]/.test(value3);
+    validStaffName = (value4) => typeof value4 === "string" && value4.length <= 80 && !/[\x00-\x1F\x7F]/.test(value4);
     validStaff = (staff) => staff && validStaffName(staff.manager) && validStaffName(staff.coach);
     staffDefaultsLocked = (m) => m.status !== "waiting" || m.startedAt !== void 0 || matchHasRelayInput(m) || !!m.rubbers?.some((r) => r.games.length);
-    validReferee = (value3) => typeof value3 === "string" && value3.length <= 80 && !/[\x00-\x1F\x7F]/.test(value3);
+    validReferee = (value4) => typeof value4 === "string" && value4.length <= 80 && !/[\x00-\x1F\x7F]/.test(value4);
     terminationName = (m) => m.termination === "retirement" ? "\u9014\u4E2D\u68C4\u6A29" : m.termination === "withdrawal" ? "\u68C4\u6A29" : m.walkover ? "\u4E0D\u6226\u52DD" : "";
   }
 });
@@ -856,7 +858,7 @@ function reconcile(target, source) {
     const out = target && typeof target === "object" && !Array.isArray(target) ? target : {};
     const row2 = source;
     for (const key6 of Object.keys(out)) if (!Object.hasOwn(row2, key6)) delete out[key6];
-    for (const [key6, value3] of Object.entries(row2)) Object.defineProperty(out, key6, { value: reconcile(Object.hasOwn(out, key6) ? out[key6] : void 0, value3), writable: true, enumerable: true, configurable: true });
+    for (const [key6, value4] of Object.entries(row2)) Object.defineProperty(out, key6, { value: reconcile(Object.hasOwn(out, key6) ? out[key6] : void 0, value4), writable: true, enumerable: true, configurable: true });
     return out;
   }
   return source;
@@ -1268,7 +1270,7 @@ function clearScorePartial(t2, matchId, rubber) {
   t2.scorePartials = t2.scorePartials.filter((p) => p.matchId !== matchId || rubber !== void 0 && p.rubber !== rubber);
   if (!t2.scorePartials.length) delete t2.scorePartials;
 }
-function saveScorePartial(t2, matchId, rubber, games2, choice = "", reason2 = "") {
+function saveScorePartial(t2, matchId, rubber, games2, choice = "", reason2 = "", allowLive = false) {
   const m = t2.matches.find((m2) => m2.id === matchId);
   ensure(m, "\u9014\u4E2D\u4FDD\u5B58\u5BFE\u8C61\u306E\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
   const basis = scorePartialBasis(t2, m, rubber);
@@ -1281,14 +1283,15 @@ function saveScorePartial(t2, matchId, rubber, games2, choice = "", reason2 = ""
   ensure(games2.length > 0 || choice || reason2.trim(), "\u9014\u4E2D\u4FDD\u5B58\u3059\u308B\u5165\u529B\u304C\u3042\u308A\u307E\u305B\u3093");
   ensure(games2.length <= 2 * rule2.wins - 1, "\u30B2\u30FC\u30E0\u6570\u304C\u4E0D\u6B63\u3067\u3059");
   let left = 0, right = 0;
-  for (const [index, g] of games2.entries()) {
+  if (allowLive && rubber !== -2) practiceDraftCheck(games2, rule2, handicap);
+  else for (const [index, g] of games2.entries()) {
     ensure(Math.max(left, right) < rule2.wins && handicapGameValid(g, startingPoints(handicap, index + 1), rule2), "\u7D42\u4E86\u5F97\u70B9\u307E\u305F\u306F\u30B2\u30FC\u30E0\u9806\u304C\u4E0D\u6B63\u3067\u3059");
     g[0] > g[1] ? left++ : right++;
   }
-  const value3 = { matchId, rubber, basis, games: structuredClone(games2), choice, reason: reason2, savedAt: Date.now() };
+  const value4 = { matchId, rubber, basis, games: structuredClone(games2), choice, reason: reason2, savedAt: Date.now() };
   clearScorePartial(t2, matchId, rubber);
-  (t2.scorePartials ??= []).push(value3);
-  return value3;
+  (t2.scorePartials ??= []).push(value4);
+  return value4;
 }
 function preserveSiblingScores(t2, matchId, inputs, except) {
   const m = t2.matches.find((m2) => m2.id === matchId);
@@ -1308,7 +1311,7 @@ function preserveSiblingScores(t2, matchId, inputs, except) {
         if (old) clearScorePartial(t2, matchId, input6.rubber);
         continue;
       }
-      saveScorePartial(t2, matchId, input6.rubber, input6.games, input6.choice);
+      saveScorePartial(t2, matchId, input6.rubber, input6.games, input6.choice, "", input6.allowLive);
     }
   } catch (error2) {
     if (original === void 0) delete t2.scorePartials;
@@ -1324,16 +1327,16 @@ function scoreDraftContexts(t2, m) {
   }
   return values2;
 }
-function scoreDraftTarget(field4) {
-  if (/^(game[0-8]|winnerChoice|reason)$/.test(field4)) return -1;
-  if (/^rep(Left[0-8]|Right[0-8]|Reason)$/.test(field4)) return -2;
-  const m = /^rubber([0-8])(game[0-8]|winnerChoice)$/.exec(field4);
+function scoreDraftTarget(field5) {
+  if (/^(game(?:[0-8]|LiveLeft|LiveRight)|winnerChoice|reason)$/.test(field5)) return -1;
+  if (/^rep(Left[0-8]|Right[0-8]|Reason)$/.test(field5)) return -2;
+  const m = /^rubber([0-8])(game(?:[0-8]|LiveLeft|LiveRight)|winnerChoice)$/.exec(field5);
   return m ? Number(m[1]) : void 0;
 }
 function safeScoreDraftFields(t2, m, fields, contexts) {
   const current = scoreDraftContexts(t2, m);
-  return Object.entries(fields).filter(([field4]) => {
-    const index = scoreDraftTarget(field4);
+  return Object.entries(fields).filter(([field5]) => {
+    const index = scoreDraftTarget(field5);
     return index !== void 0 && typeof contexts[String(index)] === "string" && contexts[String(index)] === current[String(index)];
   });
 }
@@ -1508,25 +1511,25 @@ function putParticipant(t2, input6, id) {
   ensure(!id || p, "\u9078\u624BID\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
   ensure(!p || p.teamId === team.id || !t2.events.some((e) => e.entries.some((x) => x.players.includes(p.id)) || e.pairDrafts?.some((x) => x.players.includes(p.id))), "\u51FA\u5834\u4E2D\u306E\u9078\u624B\u306E\u6240\u5C5E\u5909\u66F4\u306F\u5148\u306B\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
   const peers = t2.roster.filter((x) => x.id !== id && x.teamId === team.id && x.teamRank !== void 0);
-  const value3 = { ...input6, id: p?.id ?? uid(), name: name6, club: team.name, teamRank: input6.teamRank ?? p?.teamRank ?? nextTeamRank(t2, team.id) };
-  if (p && p.teamId === team.id && p.teamRank !== void 0 && value3.teamRank !== p.teamRank) {
-    const old = p.teamRank, next = value3.teamRank;
+  const value4 = { ...input6, id: p?.id ?? uid(), name: name6, club: team.name, teamRank: input6.teamRank ?? p?.teamRank ?? nextTeamRank(t2, team.id) };
+  if (p && p.teamId === team.id && p.teamRank !== void 0 && value4.teamRank !== p.teamRank) {
+    const old = p.teamRank, next = value4.teamRank;
     for (const peer of peers) {
       const rank = peer.teamRank;
       if (next < old && rank >= next && rank < old) peer.teamRank = rank + 1;
       if (next > old && rank <= next && rank > old) peer.teamRank = rank - 1;
     }
-  } else ensure(!peers.some((x) => x.teamRank === value3.teamRank), "\u540C\u3058\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
-  if (p) Object.assign(p, value3);
-  else t2.roster.push(value3);
+  } else ensure(!peers.some((x) => x.teamRank === value4.teamRank), "\u540C\u3058\u30C1\u30FC\u30E0\u5185\u9806\u4F4D\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
+  if (p) Object.assign(p, value4);
+  else t2.roster.push(value4);
   for (const e of t2.events.filter((e2) => !t2.stages.some((s2) => s2.eventId === e2.id))) {
-    if (e.entries.some((entry) => entry.players.includes(value3.id)) || e.pairDrafts?.some((x) => x.players.includes(value3.id))) eligible(e, value3);
-    for (const entry of e.entries.filter((e2) => e2.players.includes(value3.id))) {
-      if (e.type === "singles") Object.assign(entry, { name: value3.name, club: value3.club, kana: value3.kana, gender: value3.gender, grade: value3.grade });
+    if (e.entries.some((entry) => entry.players.includes(value4.id)) || e.pairDrafts?.some((x) => x.players.includes(value4.id))) eligible(e, value4);
+    for (const entry of e.entries.filter((e2) => e2.players.includes(value4.id))) {
+      if (e.type === "singles") Object.assign(entry, { name: value4.name, club: value4.club, kana: value4.kana, gender: value4.gender, grade: value4.grade });
       if (e.type === "doubles" && entry.pairNo !== void 0) Object.assign(entry, pairDetails(t2, entry.players));
     }
   }
-  return value3;
+  return value4;
 }
 function eligible(e, p) {
   const q = e.entryEligibility;
@@ -1560,7 +1563,7 @@ function pairDetails(t2, players) {
 }
 function defaultStaff(t2, players) {
   const saved = players.flatMap((id) => t2.roster?.find((person) => person.id === id)?.defaultStaff ?? []);
-  const names = (field4) => [...new Set(saved.map((staff) => staff[field4]).filter(Boolean))];
+  const names = (field5) => [...new Set(saved.map((staff) => staff[field5]).filter(Boolean))];
   const managers = names("manager"), coaches = names("coach");
   const manager = managers.length === 1 ? managers[0] : "", coach = coaches.length === 1 ? coaches[0] : "";
   return manager || coach ? { defaultStaff: { manager, coach } } : {};
@@ -1748,9 +1751,9 @@ function plan(t2, s2) {
   const existing = t2.matches.filter((m) => m.stageId === s2.id);
   const used = new Set(existing.map((m) => pairKey(m.left, m.right))), counts2 = new Map(entries.map((p) => [p.id, 0]));
   for (const m of existing) for (const id of [m.left, m.right]) if (counts2.has(id)) counts2.set(id, counts2.get(id) + 1);
-  const choices2 = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => allowed(s2, a, b) && !used.has(pairKey(a.id, b.id))).map((b) => [a, b]));
+  const choices3 = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => allowed(s2, a, b) && !used.has(pairKey(a.id, b.id))).map((b) => [a, b]));
   const capacity = new Map(entries.map((p) => [p.id, 0]));
-  for (const [a, b] of choices2) {
+  for (const [a, b] of choices3) {
     capacity.set(a.id, capacity.get(a.id) + 1);
     capacity.set(b.id, capacity.get(b.id) + 1);
   }
@@ -1761,7 +1764,7 @@ function plan(t2, s2) {
     for (const p of [a, b]) counts2.set(p.id, counts2.get(p.id) + 1);
   };
   if (options3.mode === "all") {
-    for (const [a, b] of choices2) append(a, b);
+    for (const [a, b] of choices3) append(a, b);
     return;
   }
   const selected3 = /* @__PURE__ */ new Map();
@@ -1769,7 +1772,7 @@ function plan(t2, s2) {
     selected3.set(pairKey(a.id, b.id), [a, b]);
     for (const p of [a, b]) counts2.set(p.id, counts2.get(p.id) + 1);
   }
-  const viable = choices2.filter(([a, b]) => counts2.get(a.id) < options3.target && counts2.get(b.id) < options3.target);
+  const viable = choices3.filter(([a, b]) => counts2.get(a.id) < options3.target && counts2.get(b.id) < options3.target);
   const neighbours = new Map(entries.map((e) => [e.id, /* @__PURE__ */ new Set()]));
   for (const [a, b] of viable) {
     neighbours.get(a.id).add(b);
@@ -1788,7 +1791,7 @@ function plan(t2, s2) {
     remove(a, b);
     for (const p of [a, b]) if (counts2.get(p.id) >= options3.target) for (const q of neighbours.get(p.id)) remove(p, q);
   }
-  const eligible2 = new Set(choices2.map(([a, b]) => pairKey(a.id, b.id)));
+  const eligible2 = new Set(choices3.map(([a, b]) => pairKey(a.id, b.id)));
   for (const [key6, [a, b]] of [...selected3]) {
     const under = entries.filter((p) => counts2.get(p.id) < options3.target).sort(order);
     if (!under.length) break;
@@ -2816,10 +2819,10 @@ function standings(t2, gid, applyRuling = true) {
     }
     return { id, played, wins, draws, losses: played - wins - draws, gf, ga, pf, pa, rate: played ? (wins + draws * (e.team?.drawValue ?? 0.5)) / played : 0, gd: gf - ga, pd: pf - pa, rd, rank: 0, tied: false };
   });
-  const value3 = (r, key6) => key6 === "rate" ? r.rate : key6 === "rubber" ? r.rd : key6 === "game" ? r.gd : r.pd;
+  const value4 = (r, key6) => key6 === "rate" ? r.rate : key6 === "rubber" ? r.rd : key6 === "game" ? r.gd : r.pd;
   const cmp = (a, b) => {
     for (const k of criteria) {
-      const d = value3(b, k) - value3(a, k);
+      const d = value4(b, k) - value4(a, k);
       if (d) return d;
     }
     return 0;
@@ -3028,10 +3031,10 @@ function compare(a, b) {
     referee: m.referee ?? ""
   };
   const ordered2 = (items) => [...items].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
-  const normalized = (value3) => {
-    if (Array.isArray(value3)) return value3.map(normalized);
-    if (value3 && typeof value3 === "object") return Object.fromEntries(Object.entries(value3).sort(([x], [y]) => x < y ? -1 : x > y ? 1 : 0).map(([key6, v2]) => [key6, normalized(v2)]));
-    return value3;
+  const normalized = (value4) => {
+    if (Array.isArray(value4)) return value4.map(normalized);
+    if (value4 && typeof value4 === "object") return Object.fromEntries(Object.entries(value4).sort(([x], [y]) => x < y ? -1 : x > y ? 1 : 0).map(([key6, v2]) => [key6, normalized(v2)]));
+    return value4;
   };
   const eventSettings = (e) => normalized({ name: e.name, code: e.code ?? "", type: e.type, rule: e.rule, team: e.team, relay: e.relay, handicap: e.handicap, entryEligibility: e.entryEligibility, schedulePriority: e.schedulePriority });
   const entryView = (e) => normalized({ name: e.name, club: e.club, competitionClub: e.competitionClub, players: e.players, seed: e.seed, rank: e.rank, pairRank: e.pairRank, pairNo: e.pairNo, registrationTeamId: e.registrationTeamId, kana: e.kana, gender: e.gender, grade: e.grade, status: e.status, reception: e.reception, level: e.level });
@@ -3343,9 +3346,318 @@ var init_engine = __esm({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/exceljs/dist/exceljs.min.js
+// src/bracket-layout.ts
+function bracketLayout(t2, matches, results = true, resultNumbers = false, scoreOnly = false) {
+  const segments = [], captions = [];
+  const index = new Map(matches.map((m) => [m.id, m]));
+  const used = new Set(matches.flatMap((m) => m.deps));
+  const final = matches.find((m) => !used.has(m.id));
+  if (!final) return { width: 680, height: 100, segments, captions };
+  const entries = new Map(t2.events.flatMap((e) => e.entries.map((p) => [p.id, p])));
+  const step = 120, edge = 200, center = edge + step * final.round, w = 2 * center;
+  const team = t2.events.find((e) => e.id === final.eventId)?.team;
+  const leaves = new Set(matches.flatMap((m) => [m.left, m.right]).filter(Boolean));
+  const labelHeight = Math.max(32, ...[...leaves].map((id) => {
+    const entry = entries.get(id);
+    return [entry?.name, entry?.club].filter(Boolean).reduce((height2, text3) => height2 + 16 * Math.ceil([...text3].length / 12), 0);
+  }));
+  const padding = Math.max(42, labelHeight / 2 + 8);
+  const hasRepresentative = results && matches.some((m) => m.decision?.games);
+  const pitch = Math.max(resultNumbers ? 78 : 64, ((team?.rubbers ?? 0) + Number(hasRepresentative)) * 16 + 16, labelHeight + 14);
+  function line(x1, y1, x2, y2, red = false) {
+    if (x1 !== x2 || y1 !== y2) segments.push({ x1, y1, x2, y2, red });
+  }
+  function players(m) {
+    return [0, 1].reduce((n2, i) => {
+      const child = index.get(feeder(m, i));
+      return n2 + (child ? players(child) : Number(!!(i ? m.right : m.left)));
+    }, 0);
+  }
+  function player(id, side, y2) {
+    const entry = entries.get(id), x = side < 0 ? edge : w - edge;
+    if (entry) captions.push({
+      x: x + side * 10,
+      y: y2,
+      align: side < 0 ? "end" : "start",
+      kind: "player",
+      entryId: id,
+      lines: [entry.name, entry.club].filter(Boolean)
+    });
+    return { x, y: y2, red: false };
+  }
+  function games2(m) {
+    if (m.relayProgress && m.games.length) return m.games.map((g) => g.join(" \u2212 "));
+    if (m.rubbers?.length) {
+      const scores = m.rubbers.map((r, i) => i + 1 + "\u672C " + r.games.map((g) => g.join("-")).join("/"));
+      if (m.decision?.games) scores.push("\u4EE3\u8868\u6226 " + m.decision.games.map((g) => g.join("-")).join("/"));
+      return scores;
+    }
+    return (m.retirementGames ?? m.games).map((g) => (m.winner === m.right && !scoreOnly ? [g[1], g[0]] : g).join("-"));
+  }
+  function counts2(m) {
+    return [0, 1].map((i) => {
+      if (m.walkover) return m.winner === (i === 0 ? m.left : m.right) ? "" : "\xD7";
+      if (m.relayProgress && m.games.length) return String(m.games[0][i]);
+      return String(m.rubbers?.length ? m.rubbers.filter((r) => r.winner === (i === 0 ? "left" : "right")).length : m.games.filter((g) => g[i] > g[1 - i]).length);
+    });
+  }
+  function caption(m, x, y2, side) {
+    const done3 = results && m.status === "completed", score2 = done3 ? games2(m) : [];
+    if (scoreOnly && !done3) return;
+    if (done3 && m.walkover && !score2.length && !resultNumbers) return;
+    captions.push({
+      x: x + side * 9,
+      y: y2 + (side === 0 ? 17 : done3 ? -8 * Math.max(1, score2.length + (resultNumbers ? 1 : 0)) : -8),
+      align: side < 0 ? "end" : side > 0 ? "start" : "middle",
+      kind: done3 ? "score" : "number",
+      lines: done3 ? resultNumbers ? [String(matchNumber(m, t2)), ...score2] : score2.length ? score2 : ["\u7D50\u679C\u3092\u78BA\u8A8D"] : [String(matchNumber(m, t2))],
+      match: m
+    });
+  }
+  function branch(m, side, cursor, outlet) {
+    const leaf = (id) => {
+      const p = player(id, side, cursor.y);
+      cursor.y += cursor.pitch;
+      return p;
+    };
+    if (m.status === "bye" && !m.deps.length) return leaf(m.left || m.right);
+    const [a, b] = [0, 1].map((i) => {
+      const child = index.get(feeder(m, i));
+      return child ? branch(child, side, cursor) : leaf(i ? m.right : m.left);
+    });
+    const x = center + side * step * (final.round - m.round), y2 = outlet ?? (a.y + b.y) / 2;
+    const done3 = results && m.status === "completed";
+    const low = Math.min(a.y, b.y), high = Math.max(a.y, b.y);
+    const joint = Math.min(high, Math.max(low, y2));
+    line(x, joint, x, y2, done3 && !!m.winner);
+    [a, b].forEach((p, i) => {
+      const won = done3 && !!m.winner && m.winner === (i === 0 ? m.left : m.right);
+      line(p.x, p.y, x, p.y, done3 ? won : p.red);
+      line(x, p.y, x, joint, won);
+      if (done3) {
+        const text3 = counts2(m)[i];
+        if (text3) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text3], match: m.walkover ? m : void 0 });
+      }
+    });
+    caption(m, x, y2, side);
+    return { x, y: y2, red: done3 && !!m.winner };
+  }
+  const halves = [0, 1].map((i) => index.get(feeder(final, i)));
+  let height = 145;
+  let left, right;
+  if (halves.some(Boolean)) {
+    const counts3 = halves.map((half2) => half2 ? players(half2) : 1);
+    const span = (Math.max(2, ...counts3) - 1) * pitch;
+    const half = (i) => {
+      const side = i === 0 ? -1 : 1;
+      return halves[i] ? branch(halves[i], side, { y: padding + (counts3[i] === 1 ? span / 2 : 0), pitch: span / Math.max(1, counts3[i] - 1) }, padding + span / 2) : player(i === 0 ? final.left : final.right, side, padding + span / 2);
+    };
+    left = half(0);
+    right = half(1);
+    height = span + padding * 2 + 26;
+  } else {
+    const row2 = Math.max(65, padding);
+    left = player(final.left, -1, row2);
+    right = player(final.right, 1, row2);
+    height = Math.max(height, 2 * row2 + 30);
+  }
+  const y = halves.some(Boolean) ? (height - 26) / 2 : (left.y + right.y) / 2, finished4 = results && final.status === "completed";
+  [left, right].forEach((p, i) => {
+    const won = finished4 && !!final.winner && final.winner === (i === 0 ? final.left : final.right);
+    const red = finished4 ? won : p.red;
+    line(p.x, p.y, center, p.y, red);
+    const count2 = finished4 ? counts2(final)[i] : "";
+    if (count2) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count2], match: final.walkover ? final : void 0 });
+  });
+  line(center, y, center, y - 35, finished4 && !!final.winner);
+  caption(final, center, y, 0);
+  if (hasRepresentative) for (const item of captions) height = Math.max(height, item.y + 16 * (item.lines.length - 1) + 12);
+  return { width: w, height, segments, captions };
+}
+var init_bracket_layout = __esm({
+  "src/bracket-layout.ts"() {
+    "use strict";
+    init_model();
+  }
+});
+
+// src/print-bracket.ts
+function printableBrackets(t2, matches, results, resultNumbers = false, fits, scoreOnly = false) {
+  const used = new Set(matches.flatMap((m) => m.deps)), root = matches.find((m) => !used.has(m.id));
+  if (!root) return [];
+  const index = new Map(matches.map((m) => [m.id, m]));
+  const collect = (m) => [m, ...m.deps.flatMap((id) => index.has(id) ? collect(index.get(id)) : [])];
+  const pages = [];
+  function section2(m) {
+    const tree = collect(m), layout = bracketLayout(t2, tree, results, resultNumbers, scoreOnly);
+    if (tree.length === 1 || layout.height / layout.width <= 1.62 && tree.length <= 31 && (!fits || fits(layout))) {
+      pages.push({ title: "\u5BFE\u6226\u56F3 \xB7 " + matchNumber(m, t2), layout });
+      return;
+    }
+    const ids3 = [0, 1].map((i) => feeder(m, i));
+    for (const id of ids3) {
+      const child = index.get(id);
+      if (child) section2(child);
+    }
+    const event = t2.events.find((e) => e.id === m.eventId);
+    const extra = ids3.flatMap((id, i) => {
+      const x = index.get(id);
+      const side = i ? "right" : "left";
+      if (!x || m[side]) return [];
+      return [{ id: "print-source-" + i, name: String(matchNumber(x, t2)) + " \u306E\u52DD\u8005", club: "", seed: 0, players: [] }];
+    });
+    const resolved = {
+      ...m,
+      left: m.left || (ids3[0] ? "print-source-0" : ""),
+      right: m.right || (ids3[1] ? "print-source-1" : ""),
+      feeds: void 0,
+      deps: [],
+      round: 1,
+      displayNumber: String(matchNumber(m, t2))
+    };
+    const local = { ...t2, events: t2.events.map((e) => e === event ? { ...e, entries: [...e.entries, ...extra] } : e) };
+    pages.push({ title: "\u63A5\u7D9A \xB7 " + matchNumber(m, t2), layout: bracketLayout(local, [resolved], results, resultNumbers, scoreOnly) });
+  }
+  section2(root);
+  return pages;
+}
+var init_print_bracket = __esm({
+  "src/print-bracket.ts"() {
+    "use strict";
+    init_bracket_layout();
+    init_model();
+  }
+});
+
+// src/reports.ts
+function matchScore(m) {
+  if (m.status === "bye") return "\u521D\u6226\u514D\u9664";
+  if (m.termination) return [terminationName(m), ...(m.retirementGames ?? []).map((g) => g.join("-"))].join(" ");
+  if (m.walkover || m.status === "completed" && m.winner && !m.games.length && !m.rubbers) return "\u4E0D\u6226\u52DD";
+  if (m.relayProgress) {
+    const points = m.relayProgress.completed.at(-1);
+    return points ? points.join(" \u2212 ") + (finished(m) ? "" : "\uFF08\u9014\u4E2D\uFF09") : "\u9014\u4E2D\u4FDD\u5B58";
+  }
+  if (m.rubbers) return m.rubbers.filter((r) => r.winner === "left").length + "-" + m.rubbers.filter((r) => r.winner === "right").length + (m.decision?.games ? "\uFF08\u4EE3\u8868\u6226 " + m.decision.games.map((g) => g.join("-")).join(" / ") + "\uFF09" : m.decision ? "\uFF08\u5F79\u54E1\u6C7A\u7740\uFF09" : !finished(m) ? "\uFF08\u9014\u4E2D\uFF09" : "");
+  return m.games.map((g) => g.join("-")).join("/");
+}
+function leagueCrossTable(t2, gid, pendingNumbers = false, includeMatrix = true) {
+  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
+  ensure(stage?.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
+  const group2 = stage.groups.find((g) => g.id === gid), ids3 = group2.entries, pair = (a, b) => [a, b].sort().join("|"), selected3 = /* @__PURE__ */ new Map();
+  const membership = new Set(ids3);
+  if (stage.source && t2.stages.find((s2) => s2.id === stage.source)?.kind === "league") for (const m of t2.matches.filter((m2) => m2.stageId === stage.source && finished(m2) && membership.has(m2.left) && membership.has(m2.right))) selected3.set(pair(m.left, m.right), m);
+  for (const m of t2.matches.filter((m2) => m2.groupId === gid)) {
+    const key6 = pair(m.left, m.right);
+    if (finished(m) || !selected3.has(key6)) selected3.set(key6, m);
+  }
+  const entries = new Map(ids3.map((id) => [id, entryOf(t2, id)]));
+  const members = ids3.map((id, i) => ({ id, number: i + 1, name: entries.get(id)?.name || "\u672A\u767B\u9332" }));
+  const rows = includeMatrix ? ids3.map((id, i) => [String(i + 1), ...ids3.map((other) => {
+    if (id === other) return "\u2014";
+    const m = selected3.get(pair(id, other));
+    if (!m) return stage.excludeClub && !opposing(entries.get(id), entries.get(other)) ? "\u5BFE\u8C61\u5916" : stage.excludeClub ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B";
+    if (!finished(m)) return pendingNumbers ? String(matchNumber(m, t2)) : "\u672A\u5165\u529B";
+    const left = m.left === id, marker2 = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
+    let score2 = m.walkover ? "\u4E0D\u6226\u52DD" : m.rubbers && !m.relayProgress ? m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : 0), 0) + "-" + m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "right" : "left") ? 1 : 0), 0) : m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join("/");
+    if (m.decision?.games) score2 += "\uFF08\u4EE3\u8868\u6226 " + m.decision.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join(" / ") + "\uFF09";
+    return marker2 + " " + score2 + (m.stageId !== stage.id ? "\uFF08\u4E88\u9078\uFF09" : "");
+  })]) : [];
+  return { members, headers: ["\u9078\u624B\u756A\u53F7 / \u5BFE\u6226\u76F8\u624B", ...ids3.map((_2, i) => String(i + 1))], rows, matches: [...selected3.values()], note: "\u5404\u884C\u304B\u3089\u898B\u305F\u5F97\u70B9\u3002\u25CB\u306F\u52DD\u3061\u3001\xD7\u306F\u8CA0\u3051\u3001\u5206\u306F\u5F15\u5206\u3051\u3002\u5BFE\u8C61\u5916\u306F\u540C\u6240\u5C5E\u7B49\u306B\u3088\u308B\u9664\u5916\u3001\u2014\u306F\u81EA\u5DF1\u5BFE\u6226\u3002\u4E88\u9078\u7D50\u679C\u306F\u6C7A\u52DD\u306E\u518D\u8A66\u5408\u304C\u78BA\u5B9A\u3059\u308B\u307E\u3067\u63A1\u7528\u3057\u307E\u3059\u3002" };
+}
+function teamLeagueReport(t2, gid) {
+  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
+  ensure(stage, "\u5BFE\u8C61\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
+  const cross = leagueCrossTable(t2, gid, true), ranks = new Map(standings(t2, gid).map((row2) => [row2.id, row2]));
+  const decided = cross.matches.length > 0 && cross.matches.every(finished);
+  const title3 = (t2.events.find((e) => e.id === stage.eventId)?.name || "\u56E3\u4F53\u6226") + " / " + stage.name + " / " + stage.groups.find((g) => g.id === gid).name + "\u3000\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868";
+  const pages = [];
+  for (let start = 0; start < cross.members.length; start += 6) {
+    const stop = Math.min(start + 6, cross.members.length);
+    pages.push({
+      heading: title3 + "\uFF08\u5BFE\u6226 " + (start + 1) + "\u301C" + stop + "\uFF09",
+      headers: ["\u756A\u53F7\u30FB\u30C1\u30FC\u30E0", ...cross.members.slice(start, stop).map((m) => m.number + " " + m.name), "\u52DD\uFF0F\u6557", "\u5BFE\u6226\u5DEE", "\u5F97\u5931G", "\u5F97\u5931\u70B9", "\u9806\u4F4D"],
+      rows: cross.members.map((member, index) => {
+        const rank = ranks.get(member.id);
+        return [member.number + " " + member.name, ...cross.rows[index].slice(start + 1, stop + 1).map((cell) => cell === "\u2014" ? "\u2015" : cell), rank.wins + "\uFF0F" + rank.losses, rank.rd, rank.gd, rank.pd, (!decided ? "\u66AB\u5B9A" : rank.tied ? "\u88C1\u5B9A\u5F85\u3061" : "\u78BA\u5B9A") + " " + rank.rank];
+      })
+    });
+  }
+  return pages;
+}
+function diagramReport(t2, sid2) {
+  const stage = t2.stages.find((s2) => s2.id === sid2);
+  return stage.groups.flatMap((g) => printableBrackets(t2, t2.matches.filter((m) => m.groupId === g.id), true).map(({ title: title3, layout }) => {
+    const lines2 = [...layout.segments].sort((a, b) => Number(a.red) - Number(b.red)).map((p) => `<path d="M ${p.x1} ${p.y1} L ${p.x2} ${p.y2}" stroke="${p.red ? "#c31329" : "#000"}" stroke-width="${p.red ? 3.5 : 1.2}"/>`).join("");
+    const text3 = layout.captions.flatMap((p) => p.lines.map((value4, i) => `<text x="${p.x}" y="${p.y + i * 16}" text-anchor="${p.align}" font-size="14">${escapeHtml(value4)}</text>`)).join("");
+    return `<div class="table"><h4>${escapeHtml(g.name + " " + title3)}</h4><svg role="img" aria-label="\u5BFE\u6226\u8868" viewBox="0 0 ${layout.width} ${layout.height}" width="100%">${lines2}${text3}</svg></div>`;
+  })).join("");
+}
+function reportHtml(t2) {
+  validate(t2);
+  const entryNames = new Map(t2.events.flatMap((event) => event.entries.map((entry) => [entry.id, entry.name])));
+  const byCourt = /* @__PURE__ */ new Map();
+  for (const match of t2.matches) {
+    const matches = byCourt.get(match.court);
+    if (matches) matches.push(match);
+    else byCourt.set(match.court, [match]);
+  }
+  const name6 = (id) => entryNames.get(id) || "\u672A\u78BA\u5B9A", time2 = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
+  let out = `<style>.report-grid{table-layout:fixed}.report-grid thead{display:table-header-group}h2,h3,h4{break-after:avoid}.certificate{overflow-wrap:anywhere;word-break:normal}@media print{.report-grid tr{break-inside:avoid}svg{break-inside:avoid}}</style><h2>${escapeHtml(t2.name)} \u5E33\u7968</h2>`;
+  for (const s2 of t2.stages) {
+    out += `<h3>${escapeHtml(s2.name)}</h3>`;
+    if (s2.kind === "bracket") out += `<div class="table">${diagramReport(t2, s2.id)}</div>`;
+    else for (const g of s2.groups) {
+      out += `<h4>${escapeHtml(g.name)}</h4>` + (s2.exchange && !s2.exchange.ranked ? "" : grid(["\u9806\u4F4D", "\u9078\u624B", "\u52DD", "\u6557", "\u5206", "\u5BFE\u6226\u5DEE", "\u5F97\u5931G", "\u5F97\u5931\u70B9"], standings(t2, g.id).map((r) => [r.rank, name6(r.id), r.wins, r.losses, r.draws, r.rd, r.gd, r.pd])));
+      const cross = leagueCrossTable(t2, g.id, false, g.entries.length <= 12);
+      out += "<h4>\u76F8\u4E92\u5BFE\u6226\u8868</h4><p>" + escapeHtml(cross.note) + "</p>";
+      if (cross.members.length <= 12) out += grid(["\u9078\u624B\u756A\u53F7", "\u9078\u624B\u540D"], cross.members.map((m) => [m.number, m.name])) + grid(cross.headers, cross.rows);
+      else out += "<p>13\u7D44\u4EE5\u4E0A\u306F\u53EF\u8AAD\u6027\u306E\u305F\u3081\u76F8\u4E92\u8868\u3092\u5BFE\u6226\u4E00\u89A7\u306B\u5206\u5272\u3057\u307E\u3059\u3002</p>" + grid(["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u7D50\u679C"], cross.matches.map((m) => [matchNumber(m, t2), name6(m.left), name6(m.right), matchScore(m), m.draw ? "\u5F15\u5206\u3051" : m.winner ? name6(m.winner) : "\u672A\u5165\u529B"]));
+    }
+  }
+  out += "<h3>\u8A66\u5408\u7D50\u679C\u4E00\u89A7</h3>" + grid(["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u52DD\u8005", "\u72B6\u614B", "\u6C7A\u7740\u7406\u7531"], t2.matches.filter((m) => m.status !== "bye").map((m) => [matchNumber(m, t2), name6(m.left), name6(m.right), matchScore(m), m.draw ? "\u5F15\u5206\u3051" : m.winner ? name6(m.winner) : "", matchStateName[m.status], m.decision ? m.decision.reason + " / " + m.decision.at : ""]));
+  for (let court = 1; court <= timetableCourts(t2); court++) out += `<h3>${court}\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868</h3>` + grid(["\u4E88\u5B9A", "\u5206", "\u756A\u53F7", "\u5DE6", "\u53F3", "\u72B6\u614B"], (byCourt.get(court) ?? []).sort((a, b) => a.time - b.time).map((m) => [time2(m.time), m.duration, matchNumber(m, t2), name6(m.left), name6(m.right), matchStateName[m.status]]));
+  out += "<h3>\u9078\u624B\u5225\u8A66\u5408\u4E00\u89A7</h3>" + grid(["\u9078\u624B\u540D", "\u6240\u5C5E", "\u8A66\u5408\u756A\u53F7"], playerMatchRows(t2));
+  const directory = playerDirectory(t2);
+  for (const m of t2.matches.filter((m2) => m2.rubbers)) out += `<h3>\u56E3\u4F53\u6226 #${escapeHtml(String(matchNumber(m, t2)))} ${escapeHtml(name6(m.left))} \u5BFE ${escapeHtml(name6(m.right))}</h3>` + grid(["\u9806", "\u5DE6\u30AA\u30FC\u30C0\u30FC", "\u53F3\u30AA\u30FC\u30C0\u30FC", "\u5F97\u70B9", "\u52DD\u8005"], rubberReportRows(t2, m, directory));
+  for (const stage of t2.stages.filter((s2) => s2.kind === "league" && t2.events.some((e) => e.id === s2.eventId && e.type === "team")))
+    for (const g of stage.groups) for (const part of teamLeagueReport(t2, g.id)) out += "<h3>" + escapeHtml(part.heading) + "</h3>" + grid(part.headers, part.rows);
+  return out;
+}
+function certificateHtml(t2, sid2) {
+  validate(t2);
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
+  const matches = t2.matches.filter((m) => m.stageId === sid2);
+  ensure(matches.length && matches.every(finished), "\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+  const ranks = s2.kind === "league" ? s2.groups.flatMap((g) => standings(t2, g.id).filter((r) => r.rank <= 3).map((r) => ({ rank: r.rank, id: r.id }))) : (() => {
+    const final = [...matches].sort((a, b) => b.round - a.round)[0];
+    ensure(final?.winner, "\u6C7A\u52DD\u7D50\u679C\u306A\u3057");
+    return [{ rank: 1, id: final.winner }, { rank: 2, id: final.winner === final.left ? final.right : final.left }];
+  })();
+  const c = t2.certificate || { background: "", x: 0, y: 0, fontSize: 28 };
+  ensure(Number.isFinite(c.x) && Math.abs(c.x) <= 200 && Number.isFinite(c.y) && Math.abs(c.y) <= 300 && c.fontSize >= 12 && c.fontSize <= 80 && (!c.background || /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(c.background)), "\u8CDE\u72B6\u8A2D\u5B9A\u4E0D\u6B63");
+  return ranks.map((r) => `<section class="certificate" style="position:relative;min-height:800px;${c.background ? `background-image:url('${c.background}');background-size:100% 100%;` : ""}"><div style="transform:translate(${c.x}px,${c.y}px);font-size:${c.fontSize}px;overflow-wrap:anywhere;word-break:normal"><h2>\u8CDE \u72B6</h2><p>${escapeHtml(t2.name)} ${escapeHtml(s2.name)}</p><p>\u7B2C ${r.rank} \u4F4D</p><h3>${escapeHtml(entryOf(t2, r.id)?.name)} \u69D8</h3><p>\u3053\u3053\u306B\u305D\u306E\u6804\u8A89\u3092\u79F0\u3048\u8868\u5F70\u3057\u307E\u3059\u3002</p><p>${escapeHtml(t2.date)}\u3000${escapeHtml(t2.organizer || "")}</p></div></section>`).join("");
+}
+var escapeHtml, grid;
+var init_reports = __esm({
+  "src/reports.ts"() {
+    "use strict";
+    init_display();
+    init_calendar();
+    init_exchange();
+    init_print_bracket();
+    init_model();
+    init_model();
+    init_engine();
+    escapeHtml = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    grid = (heads, rows) => `<div class="table"><table class="report-grid"><thead><tr>${heads.map((h) => `<th style="white-space:normal;overflow-wrap:anywhere">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr style="break-inside:avoid">${r.map((v2) => `<td style="white-space:normal;overflow-wrap:anywhere">${escapeHtml(v2)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+});
+
+// node_modules/exceljs/dist/exceljs.min.js
 var require_exceljs_min = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/exceljs/dist/exceljs.min.js"(exports, module) {
+  "node_modules/exceljs/dist/exceljs.min.js"(exports, module) {
     /*! ExcelJS 19-10-2023 */
     !(function(e) {
       if ("object" == typeof exports && "undefined" != typeof module) module.exports = e();
@@ -27055,9 +27367,9 @@ var require_exceljs_min = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/utils/common.js
+// node_modules/pako/lib/utils/common.js
 var require_common = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/utils/common.js"(exports) {
+  "node_modules/pako/lib/utils/common.js"(exports) {
     "use strict";
     var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
     function _has(obj, key6) {
@@ -27146,9 +27458,9 @@ var require_common = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/trees.js
+// node_modules/pako/lib/zlib/trees.js
 var require_trees = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/trees.js"(exports) {
+  "node_modules/pako/lib/zlib/trees.js"(exports) {
     "use strict";
     var utils3 = require_common();
     var Z_FIXED = 4;
@@ -27228,14 +27540,14 @@ var require_trees = __commonJS({
       s2.pending_buf[s2.pending++] = w & 255;
       s2.pending_buf[s2.pending++] = w >>> 8 & 255;
     }
-    function send_bits(s2, value3, length) {
+    function send_bits(s2, value4, length) {
       if (s2.bi_valid > Buf_size - length) {
-        s2.bi_buf |= value3 << s2.bi_valid & 65535;
+        s2.bi_buf |= value4 << s2.bi_valid & 65535;
         put_short(s2, s2.bi_buf);
-        s2.bi_buf = value3 >> Buf_size - s2.bi_valid;
+        s2.bi_buf = value4 >> Buf_size - s2.bi_valid;
         s2.bi_valid += length - Buf_size;
       } else {
-        s2.bi_buf |= value3 << s2.bi_valid & 65535;
+        s2.bi_buf |= value4 << s2.bi_valid & 65535;
         s2.bi_valid += length;
       }
     }
@@ -27788,9 +28100,9 @@ var require_trees = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/adler32.js
+// node_modules/pako/lib/zlib/adler32.js
 var require_adler32 = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/adler32.js"(exports, module) {
+  "node_modules/pako/lib/zlib/adler32.js"(exports, module) {
     "use strict";
     function adler32(adler2, buf, len2, pos) {
       var s1 = adler2 & 65535 | 0, s2 = adler2 >>> 16 & 65535 | 0, n2 = 0;
@@ -27810,9 +28122,9 @@ var require_adler32 = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/crc32.js
+// node_modules/pako/lib/zlib/crc32.js
 var require_crc32 = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/crc32.js"(exports, module) {
+  "node_modules/pako/lib/zlib/crc32.js"(exports, module) {
     "use strict";
     function makeTable() {
       var c, table11 = [];
@@ -27838,9 +28150,9 @@ var require_crc32 = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/messages.js
+// node_modules/pako/lib/zlib/messages.js
 var require_messages = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/messages.js"(exports, module) {
+  "node_modules/pako/lib/zlib/messages.js"(exports, module) {
     "use strict";
     module.exports = {
       2: "need dictionary",
@@ -27865,9 +28177,9 @@ var require_messages = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/deflate.js
+// node_modules/pako/lib/zlib/deflate.js
 var require_deflate = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/deflate.js"(exports) {
+  "node_modules/pako/lib/zlib/deflate.js"(exports) {
     "use strict";
     var utils3 = require_common();
     var trees = require_trees();
@@ -28914,9 +29226,9 @@ var require_deflate = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/utils/strings.js
+// node_modules/pako/lib/utils/strings.js
 var require_strings = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/utils/strings.js"(exports) {
+  "node_modules/pako/lib/utils/strings.js"(exports) {
     "use strict";
     var utils3 = require_common();
     var STR_APPLY_OK = true;
@@ -29056,9 +29368,9 @@ var require_strings = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/zstream.js
+// node_modules/pako/lib/zlib/zstream.js
 var require_zstream = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/zstream.js"(exports, module) {
+  "node_modules/pako/lib/zlib/zstream.js"(exports, module) {
     "use strict";
     function ZStream() {
       this.input = null;
@@ -29078,9 +29390,9 @@ var require_zstream = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/deflate.js
+// node_modules/pako/lib/deflate.js
 var require_deflate2 = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/deflate.js"(exports) {
+  "node_modules/pako/lib/deflate.js"(exports) {
     "use strict";
     var zlib_deflate = require_deflate();
     var utils3 = require_common();
@@ -29239,9 +29551,9 @@ var require_deflate2 = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/inffast.js
+// node_modules/pako/lib/zlib/inffast.js
 var require_inffast = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/inffast.js"(exports, module) {
+  "node_modules/pako/lib/zlib/inffast.js"(exports, module) {
     "use strict";
     var BAD = 30;
     var TYPE = 12;
@@ -29468,9 +29780,9 @@ var require_inffast = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/inftrees.js
+// node_modules/pako/lib/zlib/inftrees.js
 var require_inftrees = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/inftrees.js"(exports, module) {
+  "node_modules/pako/lib/zlib/inftrees.js"(exports, module) {
     "use strict";
     var utils3 = require_common();
     var MAXBITS = 15;
@@ -29784,9 +30096,9 @@ var require_inftrees = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/inflate.js
+// node_modules/pako/lib/zlib/inflate.js
 var require_inflate = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/inflate.js"(exports) {
+  "node_modules/pako/lib/zlib/inflate.js"(exports) {
     "use strict";
     var utils3 = require_common();
     var adler32 = require_adler32();
@@ -31023,9 +31335,9 @@ var require_inflate = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/constants.js
+// node_modules/pako/lib/zlib/constants.js
 var require_constants = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/constants.js"(exports, module) {
+  "node_modules/pako/lib/zlib/constants.js"(exports, module) {
     "use strict";
     module.exports = {
       /* Allowed flush values; see deflate() and inflate() below for details */
@@ -31070,9 +31382,9 @@ var require_constants = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/gzheader.js
+// node_modules/pako/lib/zlib/gzheader.js
 var require_gzheader = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/zlib/gzheader.js"(exports, module) {
+  "node_modules/pako/lib/zlib/gzheader.js"(exports, module) {
     "use strict";
     function GZheader() {
       this.text = 0;
@@ -31090,9 +31402,9 @@ var require_gzheader = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/lib/inflate.js
+// node_modules/pako/lib/inflate.js
 var require_inflate2 = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/lib/inflate.js"(exports) {
+  "node_modules/pako/lib/inflate.js"(exports) {
     "use strict";
     var zlib_inflate = require_inflate();
     var utils3 = require_common();
@@ -31264,9 +31576,9 @@ var require_inflate2 = __commonJS({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/pako/index.js
+// node_modules/pako/index.js
 var require_pako = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/pako/index.js"(exports, module) {
+  "node_modules/pako/index.js"(exports, module) {
     "use strict";
     var assign = require_common().assign;
     var deflate = require_deflate2();
@@ -31278,316 +31590,7 @@ var require_pako = __commonJS({
   }
 });
 
-// src/bracket-layout.ts
-function bracketLayout(t2, matches, results = true, resultNumbers = false, scoreOnly = false) {
-  const segments = [], captions = [];
-  const index = new Map(matches.map((m) => [m.id, m]));
-  const used = new Set(matches.flatMap((m) => m.deps));
-  const final = matches.find((m) => !used.has(m.id));
-  if (!final) return { width: 680, height: 100, segments, captions };
-  const entries = new Map(t2.events.flatMap((e) => e.entries.map((p) => [p.id, p])));
-  const step = 120, edge = 200, center = edge + step * final.round, w = 2 * center;
-  const team = t2.events.find((e) => e.id === final.eventId)?.team;
-  const leaves = new Set(matches.flatMap((m) => [m.left, m.right]).filter(Boolean));
-  const labelHeight = Math.max(32, ...[...leaves].map((id) => {
-    const entry = entries.get(id);
-    return [entry?.name, entry?.club].filter(Boolean).reduce((height2, text3) => height2 + 16 * Math.ceil([...text3].length / 12), 0);
-  }));
-  const padding = Math.max(42, labelHeight / 2 + 8);
-  const hasRepresentative = results && matches.some((m) => m.decision?.games);
-  const pitch = Math.max(resultNumbers ? 78 : 64, ((team?.rubbers ?? 0) + Number(hasRepresentative)) * 16 + 16, labelHeight + 14);
-  function line(x1, y1, x2, y2, red = false) {
-    if (x1 !== x2 || y1 !== y2) segments.push({ x1, y1, x2, y2, red });
-  }
-  function players(m) {
-    return [0, 1].reduce((n2, i) => {
-      const child = index.get(feeder(m, i));
-      return n2 + (child ? players(child) : Number(!!(i ? m.right : m.left)));
-    }, 0);
-  }
-  function player(id, side, y2) {
-    const entry = entries.get(id), x = side < 0 ? edge : w - edge;
-    if (entry) captions.push({
-      x: x + side * 10,
-      y: y2,
-      align: side < 0 ? "end" : "start",
-      kind: "player",
-      entryId: id,
-      lines: [entry.name, entry.club].filter(Boolean)
-    });
-    return { x, y: y2, red: false };
-  }
-  function games2(m) {
-    if (m.relayProgress && m.games.length) return m.games.map((g) => g.join(" \u2212 "));
-    if (m.rubbers?.length) {
-      const scores = m.rubbers.map((r, i) => i + 1 + "\u672C " + r.games.map((g) => g.join("-")).join("/"));
-      if (m.decision?.games) scores.push("\u4EE3\u8868\u6226 " + m.decision.games.map((g) => g.join("-")).join("/"));
-      return scores;
-    }
-    return (m.retirementGames ?? m.games).map((g) => (m.winner === m.right && !scoreOnly ? [g[1], g[0]] : g).join("-"));
-  }
-  function counts2(m) {
-    return [0, 1].map((i) => {
-      if (m.walkover) return m.winner === (i === 0 ? m.left : m.right) ? "" : "\xD7";
-      if (m.relayProgress && m.games.length) return String(m.games[0][i]);
-      return String(m.rubbers?.length ? m.rubbers.filter((r) => r.winner === (i === 0 ? "left" : "right")).length : m.games.filter((g) => g[i] > g[1 - i]).length);
-    });
-  }
-  function caption(m, x, y2, side) {
-    const done3 = results && m.status === "completed", score2 = done3 ? games2(m) : [];
-    if (scoreOnly && !done3) return;
-    if (done3 && m.walkover && !score2.length && !resultNumbers) return;
-    captions.push({
-      x: x + side * 9,
-      y: y2 + (side === 0 ? 17 : done3 ? -8 * Math.max(1, score2.length + (resultNumbers ? 1 : 0)) : -8),
-      align: side < 0 ? "end" : side > 0 ? "start" : "middle",
-      kind: done3 ? "score" : "number",
-      lines: done3 ? resultNumbers ? [String(matchNumber(m, t2)), ...score2] : score2.length ? score2 : ["\u7D50\u679C\u3092\u78BA\u8A8D"] : [String(matchNumber(m, t2))],
-      match: m
-    });
-  }
-  function branch(m, side, cursor, outlet) {
-    const leaf = (id) => {
-      const p = player(id, side, cursor.y);
-      cursor.y += cursor.pitch;
-      return p;
-    };
-    if (m.status === "bye" && !m.deps.length) return leaf(m.left || m.right);
-    const [a, b] = [0, 1].map((i) => {
-      const child = index.get(feeder(m, i));
-      return child ? branch(child, side, cursor) : leaf(i ? m.right : m.left);
-    });
-    const x = center + side * step * (final.round - m.round), y2 = outlet ?? (a.y + b.y) / 2;
-    const done3 = results && m.status === "completed";
-    const low = Math.min(a.y, b.y), high = Math.max(a.y, b.y);
-    const joint = Math.min(high, Math.max(low, y2));
-    line(x, joint, x, y2, done3 && !!m.winner);
-    [a, b].forEach((p, i) => {
-      const won = done3 && !!m.winner && m.winner === (i === 0 ? m.left : m.right);
-      line(p.x, p.y, x, p.y, done3 ? won : p.red);
-      line(x, p.y, x, joint, won);
-      if (done3) {
-        const text3 = counts2(m)[i];
-        if (text3) captions.push({ x: x - side * 6, y: p.y, align: side < 0 ? "start" : "end", kind: "count", lines: [text3], match: m.walkover ? m : void 0 });
-      }
-    });
-    caption(m, x, y2, side);
-    return { x, y: y2, red: done3 && !!m.winner };
-  }
-  const halves = [0, 1].map((i) => index.get(feeder(final, i)));
-  let height = 145;
-  let left, right;
-  if (halves.some(Boolean)) {
-    const counts3 = halves.map((half2) => half2 ? players(half2) : 1);
-    const span = (Math.max(2, ...counts3) - 1) * pitch;
-    const half = (i) => {
-      const side = i === 0 ? -1 : 1;
-      return halves[i] ? branch(halves[i], side, { y: padding + (counts3[i] === 1 ? span / 2 : 0), pitch: span / Math.max(1, counts3[i] - 1) }, padding + span / 2) : player(i === 0 ? final.left : final.right, side, padding + span / 2);
-    };
-    left = half(0);
-    right = half(1);
-    height = span + padding * 2 + 26;
-  } else {
-    const row2 = Math.max(65, padding);
-    left = player(final.left, -1, row2);
-    right = player(final.right, 1, row2);
-    height = Math.max(height, 2 * row2 + 30);
-  }
-  const y = halves.some(Boolean) ? (height - 26) / 2 : (left.y + right.y) / 2, finished4 = results && final.status === "completed";
-  [left, right].forEach((p, i) => {
-    const won = finished4 && !!final.winner && final.winner === (i === 0 ? final.left : final.right);
-    const red = finished4 ? won : p.red;
-    line(p.x, p.y, center, p.y, red);
-    const count2 = finished4 ? counts2(final)[i] : "";
-    if (count2) captions.push({ x: center + (i === 0 ? -1 : 1) * 20, y: y - 10, align: "middle", kind: "count", lines: [count2], match: final.walkover ? final : void 0 });
-  });
-  line(center, y, center, y - 35, finished4 && !!final.winner);
-  caption(final, center, y, 0);
-  if (hasRepresentative) for (const item of captions) height = Math.max(height, item.y + 16 * (item.lines.length - 1) + 12);
-  return { width: w, height, segments, captions };
-}
-var init_bracket_layout = __esm({
-  "src/bracket-layout.ts"() {
-    "use strict";
-    init_model();
-  }
-});
-
-// src/print-bracket.ts
-function printableBrackets(t2, matches, results, resultNumbers = false, fits, scoreOnly = false) {
-  const used = new Set(matches.flatMap((m) => m.deps)), root = matches.find((m) => !used.has(m.id));
-  if (!root) return [];
-  const index = new Map(matches.map((m) => [m.id, m]));
-  const collect = (m) => [m, ...m.deps.flatMap((id) => index.has(id) ? collect(index.get(id)) : [])];
-  const pages = [];
-  function section2(m) {
-    const tree = collect(m), layout = bracketLayout(t2, tree, results, resultNumbers, scoreOnly);
-    if (tree.length === 1 || layout.height / layout.width <= 1.62 && tree.length <= 31 && (!fits || fits(layout))) {
-      pages.push({ title: "\u5BFE\u6226\u56F3 \xB7 " + matchNumber(m, t2), layout });
-      return;
-    }
-    const ids3 = [0, 1].map((i) => feeder(m, i));
-    for (const id of ids3) {
-      const child = index.get(id);
-      if (child) section2(child);
-    }
-    const event = t2.events.find((e) => e.id === m.eventId);
-    const extra = ids3.flatMap((id, i) => {
-      const x = index.get(id);
-      const side = i ? "right" : "left";
-      if (!x || m[side]) return [];
-      return [{ id: "print-source-" + i, name: String(matchNumber(x, t2)) + " \u306E\u52DD\u8005", club: "", seed: 0, players: [] }];
-    });
-    const resolved = {
-      ...m,
-      left: m.left || (ids3[0] ? "print-source-0" : ""),
-      right: m.right || (ids3[1] ? "print-source-1" : ""),
-      feeds: void 0,
-      deps: [],
-      round: 1,
-      displayNumber: String(matchNumber(m, t2))
-    };
-    const local = { ...t2, events: t2.events.map((e) => e === event ? { ...e, entries: [...e.entries, ...extra] } : e) };
-    pages.push({ title: "\u63A5\u7D9A \xB7 " + matchNumber(m, t2), layout: bracketLayout(local, [resolved], results, resultNumbers, scoreOnly) });
-  }
-  section2(root);
-  return pages;
-}
-var init_print_bracket = __esm({
-  "src/print-bracket.ts"() {
-    "use strict";
-    init_bracket_layout();
-    init_model();
-  }
-});
-
-// src/reports.ts
-function matchScore(m) {
-  if (m.status === "bye") return "\u521D\u6226\u514D\u9664";
-  if (m.termination) return [terminationName(m), ...(m.retirementGames ?? []).map((g) => g.join("-"))].join(" ");
-  if (m.walkover || m.status === "completed" && m.winner && !m.games.length && !m.rubbers) return "\u4E0D\u6226\u52DD";
-  if (m.relayProgress) {
-    const points = m.relayProgress.completed.at(-1);
-    return points ? points.join(" \u2212 ") + (finished(m) ? "" : "\uFF08\u9014\u4E2D\uFF09") : "\u9014\u4E2D\u4FDD\u5B58";
-  }
-  if (m.rubbers) return m.rubbers.filter((r) => r.winner === "left").length + "-" + m.rubbers.filter((r) => r.winner === "right").length + (m.decision?.games ? "\uFF08\u4EE3\u8868\u6226 " + m.decision.games.map((g) => g.join("-")).join(" / ") + "\uFF09" : m.decision ? "\uFF08\u5F79\u54E1\u6C7A\u7740\uFF09" : !finished(m) ? "\uFF08\u9014\u4E2D\uFF09" : "");
-  return m.games.map((g) => g.join("-")).join("/");
-}
-function leagueCrossTable(t2, gid, pendingNumbers = false, includeMatrix = true) {
-  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
-  ensure(stage?.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
-  const group2 = stage.groups.find((g) => g.id === gid), ids3 = group2.entries, pair = (a, b) => [a, b].sort().join("|"), selected3 = /* @__PURE__ */ new Map();
-  const membership = new Set(ids3);
-  if (stage.source && t2.stages.find((s2) => s2.id === stage.source)?.kind === "league") for (const m of t2.matches.filter((m2) => m2.stageId === stage.source && finished(m2) && membership.has(m2.left) && membership.has(m2.right))) selected3.set(pair(m.left, m.right), m);
-  for (const m of t2.matches.filter((m2) => m2.groupId === gid)) {
-    const key6 = pair(m.left, m.right);
-    if (finished(m) || !selected3.has(key6)) selected3.set(key6, m);
-  }
-  const entries = new Map(ids3.map((id) => [id, entryOf(t2, id)]));
-  const members = ids3.map((id, i) => ({ id, number: i + 1, name: entries.get(id)?.name || "\u672A\u767B\u9332" }));
-  const rows = includeMatrix ? ids3.map((id, i) => [String(i + 1), ...ids3.map((other) => {
-    if (id === other) return "\u2014";
-    const m = selected3.get(pair(id, other));
-    if (!m) return stage.excludeClub && !opposing(entries.get(id), entries.get(other)) ? "\u5BFE\u8C61\u5916" : stage.excludeClub ? "\u5BFE\u8C61\u5916" : "\u672A\u5165\u529B";
-    if (!finished(m)) return pendingNumbers ? String(matchNumber(m, t2)) : "\u672A\u5165\u529B";
-    const left = m.left === id, marker2 = m.draw ? "\u5206" : m.winner === id ? "\u25CB" : "\xD7";
-    let score2 = m.walkover ? "\u4E0D\u6226\u52DD" : m.rubbers && !m.relayProgress ? m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "left" : "right") ? 1 : 0), 0) + "-" + m.rubbers.reduce((n2, r) => n2 + (r.winner === (left ? "right" : "left") ? 1 : 0), 0) : m.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join("/");
-    if (m.decision?.games) score2 += "\uFF08\u4EE3\u8868\u6226 " + m.decision.games.map((g) => (left ? g : [g[1], g[0]]).join("-")).join(" / ") + "\uFF09";
-    return marker2 + " " + score2 + (m.stageId !== stage.id ? "\uFF08\u4E88\u9078\uFF09" : "");
-  })]) : [];
-  return { members, headers: ["\u9078\u624B\u756A\u53F7 / \u5BFE\u6226\u76F8\u624B", ...ids3.map((_2, i) => String(i + 1))], rows, matches: [...selected3.values()], note: "\u5404\u884C\u304B\u3089\u898B\u305F\u5F97\u70B9\u3002\u25CB\u306F\u52DD\u3061\u3001\xD7\u306F\u8CA0\u3051\u3001\u5206\u306F\u5F15\u5206\u3051\u3002\u5BFE\u8C61\u5916\u306F\u540C\u6240\u5C5E\u7B49\u306B\u3088\u308B\u9664\u5916\u3001\u2014\u306F\u81EA\u5DF1\u5BFE\u6226\u3002\u4E88\u9078\u7D50\u679C\u306F\u6C7A\u52DD\u306E\u518D\u8A66\u5408\u304C\u78BA\u5B9A\u3059\u308B\u307E\u3067\u63A1\u7528\u3057\u307E\u3059\u3002" };
-}
-function teamLeagueReport(t2, gid) {
-  const stage = t2.stages.find((s2) => s2.groups.some((g) => g.id === gid));
-  ensure(stage, "\u5BFE\u8C61\u30EA\u30FC\u30B0\u304C\u3042\u308A\u307E\u305B\u3093");
-  const cross = leagueCrossTable(t2, gid, true), ranks = new Map(standings(t2, gid).map((row2) => [row2.id, row2]));
-  const decided = cross.matches.length > 0 && cross.matches.every(finished);
-  const title3 = (t2.events.find((e) => e.id === stage.eventId)?.name || "\u56E3\u4F53\u6226") + " / " + stage.name + " / " + stage.groups.find((g) => g.id === gid).name + "\u3000\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868";
-  const pages = [];
-  for (let start = 0; start < cross.members.length; start += 6) {
-    const stop = Math.min(start + 6, cross.members.length);
-    pages.push({
-      heading: title3 + "\uFF08\u5BFE\u6226 " + (start + 1) + "\u301C" + stop + "\uFF09",
-      headers: ["\u756A\u53F7\u30FB\u30C1\u30FC\u30E0", ...cross.members.slice(start, stop).map((m) => m.number + " " + m.name), "\u52DD\uFF0F\u6557", "\u5BFE\u6226\u5DEE", "\u5F97\u5931G", "\u5F97\u5931\u70B9", "\u9806\u4F4D"],
-      rows: cross.members.map((member, index) => {
-        const rank = ranks.get(member.id);
-        return [member.number + " " + member.name, ...cross.rows[index].slice(start + 1, stop + 1).map((cell) => cell === "\u2014" ? "\u2015" : cell), rank.wins + "\uFF0F" + rank.losses, rank.rd, rank.gd, rank.pd, (!decided ? "\u66AB\u5B9A" : rank.tied ? "\u88C1\u5B9A\u5F85\u3061" : "\u78BA\u5B9A") + " " + rank.rank];
-      })
-    });
-  }
-  return pages;
-}
-function diagramReport(t2, sid2) {
-  const stage = t2.stages.find((s2) => s2.id === sid2);
-  return stage.groups.flatMap((g) => printableBrackets(t2, t2.matches.filter((m) => m.groupId === g.id), true).map(({ title: title3, layout }) => {
-    const lines2 = [...layout.segments].sort((a, b) => Number(a.red) - Number(b.red)).map((p) => `<path d="M ${p.x1} ${p.y1} L ${p.x2} ${p.y2}" stroke="${p.red ? "#c31329" : "#000"}" stroke-width="${p.red ? 3.5 : 1.2}"/>`).join("");
-    const text3 = layout.captions.flatMap((p) => p.lines.map((value3, i) => `<text x="${p.x}" y="${p.y + i * 16}" text-anchor="${p.align}" font-size="14">${escapeHtml(value3)}</text>`)).join("");
-    return `<div class="table"><h4>${escapeHtml(g.name + " " + title3)}</h4><svg role="img" aria-label="\u5BFE\u6226\u8868" viewBox="0 0 ${layout.width} ${layout.height}" width="100%">${lines2}${text3}</svg></div>`;
-  })).join("");
-}
-function reportHtml(t2) {
-  validate(t2);
-  const entryNames = new Map(t2.events.flatMap((event) => event.entries.map((entry) => [entry.id, entry.name])));
-  const byCourt = /* @__PURE__ */ new Map();
-  for (const match of t2.matches) {
-    const matches = byCourt.get(match.court);
-    if (matches) matches.push(match);
-    else byCourt.set(match.court, [match]);
-  }
-  const name6 = (id) => entryNames.get(id) || "\u672A\u78BA\u5B9A", time2 = (n2) => String(Math.floor(n2 / 60)).padStart(2, "0") + ":" + String(n2 % 60).padStart(2, "0");
-  let out = `<style>.report-grid{table-layout:fixed}.report-grid thead{display:table-header-group}h2,h3,h4{break-after:avoid}.certificate{overflow-wrap:anywhere;word-break:normal}@media print{.report-grid tr{break-inside:avoid}svg{break-inside:avoid}}</style><h2>${escapeHtml(t2.name)} \u5E33\u7968</h2>`;
-  for (const s2 of t2.stages) {
-    out += `<h3>${escapeHtml(s2.name)}</h3>`;
-    if (s2.kind === "bracket") out += `<div class="table">${diagramReport(t2, s2.id)}</div>`;
-    else for (const g of s2.groups) {
-      out += `<h4>${escapeHtml(g.name)}</h4>` + (s2.exchange && !s2.exchange.ranked ? "" : grid(["\u9806\u4F4D", "\u9078\u624B", "\u52DD", "\u6557", "\u5206", "\u5BFE\u6226\u5DEE", "\u5F97\u5931G", "\u5F97\u5931\u70B9"], standings(t2, g.id).map((r) => [r.rank, name6(r.id), r.wins, r.losses, r.draws, r.rd, r.gd, r.pd])));
-      const cross = leagueCrossTable(t2, g.id, false, g.entries.length <= 12);
-      out += "<h4>\u76F8\u4E92\u5BFE\u6226\u8868</h4><p>" + escapeHtml(cross.note) + "</p>";
-      if (cross.members.length <= 12) out += grid(["\u9078\u624B\u756A\u53F7", "\u9078\u624B\u540D"], cross.members.map((m) => [m.number, m.name])) + grid(cross.headers, cross.rows);
-      else out += "<p>13\u7D44\u4EE5\u4E0A\u306F\u53EF\u8AAD\u6027\u306E\u305F\u3081\u76F8\u4E92\u8868\u3092\u5BFE\u6226\u4E00\u89A7\u306B\u5206\u5272\u3057\u307E\u3059\u3002</p>" + grid(["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u7D50\u679C"], cross.matches.map((m) => [matchNumber(m, t2), name6(m.left), name6(m.right), matchScore(m), m.draw ? "\u5F15\u5206\u3051" : m.winner ? name6(m.winner) : "\u672A\u5165\u529B"]));
-    }
-  }
-  out += "<h3>\u8A66\u5408\u7D50\u679C\u4E00\u89A7</h3>" + grid(["\u756A\u53F7", "\u5DE6", "\u53F3", "\u5F97\u70B9", "\u52DD\u8005", "\u72B6\u614B", "\u6C7A\u7740\u7406\u7531"], t2.matches.filter((m) => m.status !== "bye").map((m) => [matchNumber(m, t2), name6(m.left), name6(m.right), matchScore(m), m.draw ? "\u5F15\u5206\u3051" : m.winner ? name6(m.winner) : "", matchStateName[m.status], m.decision ? m.decision.reason + " / " + m.decision.at : ""]));
-  for (let court = 1; court <= timetableCourts(t2); court++) out += `<h3>${court}\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868</h3>` + grid(["\u4E88\u5B9A", "\u5206", "\u756A\u53F7", "\u5DE6", "\u53F3", "\u72B6\u614B"], (byCourt.get(court) ?? []).sort((a, b) => a.time - b.time).map((m) => [time2(m.time), m.duration, matchNumber(m, t2), name6(m.left), name6(m.right), matchStateName[m.status]]));
-  out += "<h3>\u9078\u624B\u5225\u8A66\u5408\u4E00\u89A7</h3>" + grid(["\u9078\u624B\u540D", "\u6240\u5C5E", "\u8A66\u5408\u756A\u53F7"], playerMatchRows(t2));
-  const directory = playerDirectory(t2);
-  for (const m of t2.matches.filter((m2) => m2.rubbers)) out += `<h3>\u56E3\u4F53\u6226 #${escapeHtml(String(matchNumber(m, t2)))} ${escapeHtml(name6(m.left))} \u5BFE ${escapeHtml(name6(m.right))}</h3>` + grid(["\u9806", "\u5DE6\u30AA\u30FC\u30C0\u30FC", "\u53F3\u30AA\u30FC\u30C0\u30FC", "\u5F97\u70B9", "\u52DD\u8005"], rubberReportRows(t2, m, directory));
-  for (const stage of t2.stages.filter((s2) => s2.kind === "league" && t2.events.some((e) => e.id === s2.eventId && e.type === "team")))
-    for (const g of stage.groups) for (const part of teamLeagueReport(t2, g.id)) out += "<h3>" + escapeHtml(part.heading) + "</h3>" + grid(part.headers, part.rows);
-  return out;
-}
-function certificateHtml(t2, sid2) {
-  validate(t2);
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
-  const matches = t2.matches.filter((m) => m.stageId === sid2);
-  ensure(matches.length && matches.every(finished), "\u5168\u8A66\u5408\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-  const ranks = s2.kind === "league" ? s2.groups.flatMap((g) => standings(t2, g.id).filter((r) => r.rank <= 3).map((r) => ({ rank: r.rank, id: r.id }))) : (() => {
-    const final = [...matches].sort((a, b) => b.round - a.round)[0];
-    ensure(final?.winner, "\u6C7A\u52DD\u7D50\u679C\u306A\u3057");
-    return [{ rank: 1, id: final.winner }, { rank: 2, id: final.winner === final.left ? final.right : final.left }];
-  })();
-  const c = t2.certificate || { background: "", x: 0, y: 0, fontSize: 28 };
-  ensure(Number.isFinite(c.x) && Math.abs(c.x) <= 200 && Number.isFinite(c.y) && Math.abs(c.y) <= 300 && c.fontSize >= 12 && c.fontSize <= 80 && (!c.background || /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(c.background)), "\u8CDE\u72B6\u8A2D\u5B9A\u4E0D\u6B63");
-  return ranks.map((r) => `<section class="certificate" style="position:relative;min-height:800px;${c.background ? `background-image:url('${c.background}');background-size:100% 100%;` : ""}"><div style="transform:translate(${c.x}px,${c.y}px);font-size:${c.fontSize}px;overflow-wrap:anywhere;word-break:normal"><h2>\u8CDE \u72B6</h2><p>${escapeHtml(t2.name)} ${escapeHtml(s2.name)}</p><p>\u7B2C ${r.rank} \u4F4D</p><h3>${escapeHtml(entryOf(t2, r.id)?.name)} \u69D8</h3><p>\u3053\u3053\u306B\u305D\u306E\u6804\u8A89\u3092\u79F0\u3048\u8868\u5F70\u3057\u307E\u3059\u3002</p><p>${escapeHtml(t2.date)}\u3000${escapeHtml(t2.organizer || "")}</p></div></section>`).join("");
-}
-var escapeHtml, grid;
-var init_reports = __esm({
-  "src/reports.ts"() {
-    "use strict";
-    init_display();
-    init_calendar();
-    init_exchange();
-    init_print_bracket();
-    init_model();
-    init_model();
-    init_engine();
-    escapeHtml = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    grid = (heads, rows) => `<div class="table"><table class="report-grid"><thead><tr>${heads.map((h) => `<th style="white-space:normal;overflow-wrap:anywhere">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr style="break-inside:avoid">${r.map((v2) => `<td style="white-space:normal;overflow-wrap:anywhere">${escapeHtml(v2)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  }
-});
-
-// ../../4ede8631e4aa/rc80/node_modules/fflate/esm/browser.js
+// node_modules/fflate/esm/browser.js
 function zlibSync(data2, opts2) {
   if (!opts2)
     opts2 = {};
@@ -31601,7 +31604,7 @@ function unzlibSync(data2, opts2) {
 }
 var u8, u16, i32, fleb, fdeb, clim, freb, _a, fl, revfl, _b, fd, revfd, rev, x, i, hMap, flt, i, i, i, i, fdt, i, flm, flrm, fdm, fdrm, max2, bits3, bits16, shft, slc, ec, err, inflt, wbits, wbits16, hTree, ln, lc, clen, wfblk, wblk, deo, et, dflt, adler, dopt, wbytes, zlh, zls, Inflate, td, tds;
 var init_browser = __esm({
-  "../../4ede8631e4aa/rc80/node_modules/fflate/esm/browser.js"() {
+  "node_modules/fflate/esm/browser.js"() {
     u8 = Uint8Array;
     u16 = Uint16Array;
     i32 = Int32Array;
@@ -32353,7 +32356,7 @@ var init_browser = __esm({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/xlsx/xlsx.mjs
+// node_modules/xlsx/xlsx.mjs
 function reset_ansi() {
   set_ansi(1252);
 }
@@ -34218,8 +34221,8 @@ function escapehtml(text3) {
     return "&#x" + ("000" + s3.charCodeAt(0).toString(16)).slice(-4) + ";";
   });
 }
-function parsexmlbool(value3) {
-  switch (value3) {
+function parsexmlbool(value4) {
+  switch (value4) {
     case 1:
     case true:
     case "1":
@@ -40083,45 +40086,45 @@ function parse_BrtShortIsst(data2) {
 }
 function parse_BrtCellReal(data2) {
   var cell = parse_XLSBCell(data2);
-  var value3 = parse_Xnum(data2);
-  return [cell, value3, "n"];
+  var value4 = parse_Xnum(data2);
+  return [cell, value4, "n"];
 }
 function parse_BrtShortReal(data2) {
   var cell = parse_XLSBShortCell(data2);
-  var value3 = parse_Xnum(data2);
-  return [cell, value3, "n"];
+  var value4 = parse_Xnum(data2);
+  return [cell, value4, "n"];
 }
 function parse_BrtCellRk(data2) {
   var cell = parse_XLSBCell(data2);
-  var value3 = parse_RkNumber(data2);
-  return [cell, value3, "n"];
+  var value4 = parse_RkNumber(data2);
+  return [cell, value4, "n"];
 }
 function parse_BrtShortRk(data2) {
   var cell = parse_XLSBShortCell(data2);
-  var value3 = parse_RkNumber(data2);
-  return [cell, value3, "n"];
+  var value4 = parse_RkNumber(data2);
+  return [cell, value4, "n"];
 }
 function parse_BrtCellRString(data2) {
   var cell = parse_XLSBCell(data2);
-  var value3 = parse_RichStr(data2);
-  return [cell, value3, "is"];
+  var value4 = parse_RichStr(data2);
+  return [cell, value4, "is"];
 }
 function parse_BrtCellSt(data2) {
   var cell = parse_XLSBCell(data2);
-  var value3 = parse_XLWideString(data2);
-  return [cell, value3, "str"];
+  var value4 = parse_XLWideString(data2);
+  return [cell, value4, "str"];
 }
 function parse_BrtShortSt(data2) {
   var cell = parse_XLSBShortCell(data2);
-  var value3 = parse_XLWideString(data2);
-  return [cell, value3, "str"];
+  var value4 = parse_XLWideString(data2);
+  return [cell, value4, "str"];
 }
 function parse_BrtFmlaBool(data2, length, opts2) {
   var end = data2.l + length;
   var cell = parse_XLSBCell(data2);
   cell.r = opts2["!row"];
-  var value3 = data2.read_shift(1);
-  var o = [cell, value3, "b"];
+  var value4 = data2.read_shift(1);
+  var o = [cell, value4, "b"];
   if (opts2.cellFormula) {
     data2.l += 2;
     var formula = parse_XLSBCellParsedFormula(data2, end - data2.l, opts2);
@@ -40133,8 +40136,8 @@ function parse_BrtFmlaError(data2, length, opts2) {
   var end = data2.l + length;
   var cell = parse_XLSBCell(data2);
   cell.r = opts2["!row"];
-  var value3 = data2.read_shift(1);
-  var o = [cell, value3, "e"];
+  var value4 = data2.read_shift(1);
+  var o = [cell, value4, "e"];
   if (opts2.cellFormula) {
     data2.l += 2;
     var formula = parse_XLSBCellParsedFormula(data2, end - data2.l, opts2);
@@ -40146,8 +40149,8 @@ function parse_BrtFmlaNum(data2, length, opts2) {
   var end = data2.l + length;
   var cell = parse_XLSBCell(data2);
   cell.r = opts2["!row"];
-  var value3 = parse_Xnum(data2);
-  var o = [cell, value3, "n"];
+  var value4 = parse_Xnum(data2);
+  var o = [cell, value4, "n"];
   if (opts2.cellFormula) {
     data2.l += 2;
     var formula = parse_XLSBCellParsedFormula(data2, end - data2.l, opts2);
@@ -40159,8 +40162,8 @@ function parse_BrtFmlaString(data2, length, opts2) {
   var end = data2.l + length;
   var cell = parse_XLSBCell(data2);
   cell.r = opts2["!row"];
-  var value3 = parse_XLWideString(data2);
-  var o = [cell, value3, "str"];
+  var value4 = parse_XLWideString(data2);
+  var o = [cell, value4, "str"];
   if (opts2.cellFormula) {
     data2.l += 2;
     var formula = parse_XLSBCellParsedFormula(data2, end - data2.l, opts2);
@@ -41278,10 +41281,10 @@ function xlml_parsexmltagobj(tag2) {
   }
   return z;
 }
-function xlml_format(format4, value3, date1904) {
+function xlml_format(format4, value4, date1904) {
   var fmt = XLMLFormatMap[format4] || unescapexml(format4);
-  if (fmt === "General") return SSF_general(value3);
-  return SSF_format(fmt, value3, { date1904: !!date1904 });
+  if (fmt === "General") return SSF_general(value4);
+  return SSF_format(fmt, value4, { date1904: !!date1904 });
 }
 function xlml_set_custprop(Custprops, key6, cp, val4) {
   var oval = val4;
@@ -46688,7 +46691,7 @@ function sheet_set_array_formula(ws, range3, formula, dynamic) {
 }
 var XLSX, current_codepage, current_ansi, $cptable, VALID_ANSI, CS2CP, set_ansi, set_cp, debom, _getchar, _getansi, DENSE, DIF_XL, Base64_map, has_buf, Buffer_from, buf_utf16le, s2a, bconcat, chr0, chr1, p2_32, days, months2, table_fmt, SSF_default_map, SSF_default_str, pct1, frac1, dec1, closeparen, phone, SSF_abstime, cfregex2, SSFImplicit, dateNFregex, bad_formats, CRC32, CFB, _fs, dnthresh, dnthresh1, dnthresh2, pdre1, pdre2, pdre3, FDRE1, FDRE2, FDISO, utc_append_works, lower_months, split_regex, xml_boundary, str_match_xml_ns, str_match_xml_ns_g, str_remove_xml_ns_g, str_match_xml_ig, XML_HEADER, attregexg, tagregex1, tagregex2, tagregex, nsregex, nsregex2, encodings2, rencoding, unescapexml, decregex, htmlcharegex, xlml_fixstr, utf8corpus, utf8read, utf8write, htmldecode, vtvregex, vtmregex, wtregex, xlmlregex, XMLNS, XMLNS_main, ___toBuffer, __toBuffer, ___utf16le, __utf16le, ___hexlify, __hexlify, ___utf8, __utf8, ___lpstr, __lpstr, ___cpstr, __cpstr, ___lpwstr, __lpwstr, ___lpp4, __lpp4, ___8lpp4, __8lpp4, ___double, __double, is_buf, __readUInt8, __readUInt16LE, __readInt16LE, __readUInt32LE, __readInt32LE, __readInt32BE, __writeUInt32LE, __writeInt32LE, __writeUInt16LE, parse_BrtCommentText, parse_XLSBCodeName, parse_XLNameWideString, parse_RelID, parse_UncheckedRfX, VT_I2, VT_I4, VT_BOOL, VT_VARIANT, VT_UI4, VT_FILETIME, VT_BLOB, VT_CF, VT_VECTOR_VARIANT, VT_VECTOR_LPSTR, VT_STRING, VT_USTR, VT_CUSTOM, DocSummaryPIDDSI, SummaryPIDSI, CountryEnum, XLSFillPattern, _XLSIcv, XLSIcv, BErr, RBErr, XLSLblBuiltIn, ct2type, RELS, CT_ODS, CORE_PROPS, EXT_PROPS, custregex, XLMLDocPropsMap, evert_XLMLDPM, parse_Ref, FtTab, parse_BIFF2Format, parse_XLHeaderFooter, parse_BIFF5OT, parse_Blank, parse_Scl, parse_String, DBF_SUPPORTED_VERSIONS, DBF, SYLK, DIF, ETH, PRN, WK_, parse_rs, rs_to_html, sitregex, sirregex, sstr1, sstr2, crypto_CreateXorArray_Method1, crypto_DecryptData_Method1, crypto_MakeXorDecryptor, DEF_MDW, MAX_MDW, MIN_MDW, MDW, DEF_PPI, PPI, XLMLPatternTypeMap, cellXF_uint, cellXF_bool, parse_sty_xml, parse_BrtFill, parse_BrtBorder, XLSXThemeClrScheme, parse_BrtCommentAuthor, CT_VBA, rc_to_a1, crefregex, a1_to_rc, parse_PtgMemErr, parse_PtgMemNoMem, parse_PtgTbl, parse_PtgElfCol, parse_PtgElfColS, parse_PtgElfColSV, parse_PtgElfColV, parse_PtgElfRadical, parse_PtgElfRadicalLel, parse_PtgElfRadicalS, parse_PtgElfRw, parse_PtgElfRwV, PtgListRT, PtgTypes, PtgDupes, Ptg18, Ptg19, PtgBinOp, parse_XLSBArrayParsedFormula, parse_XLSBCellParsedFormula, parse_XLSBNameParsedFormula, parse_XLSBSharedParsedFormula, Cetab, Ftab, FtabArgc, strs, _ssfopts, mergecregex, hlinkregex, dimregex, colregex, afregex, marginregex, sheetprregex, sviewregex, parse_ws_xml_data, parse_BrtWsDim, parse_BrtMergeCell, BrtMarginKeys, WBPropsDef, WBViewDef, SheetDef, CalcPrDef, badchars, wbnsregex, attregexg2, attregex2, XLMLFormatMap, CONTINUE_RT, PSCLSID, XLSBRecordEnum, XLSRecordEnum, HTML_BEGIN, HTML_END, subarray, numbers_lut_new, qreg, utils2, version2;
 var init_xlsx = __esm({
-  "../../4ede8631e4aa/rc80/node_modules/xlsx/xlsx.mjs"() {
+  "node_modules/xlsx/xlsx.mjs"() {
     /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
     XLSX = {};
     XLSX.version = "0.20.3";
@@ -49924,28 +49927,28 @@ var init_xlsx = __esm({
           d.l += 2;
         }
         if (l7) d.l += 36;
-        var fields = [], field4 = {};
+        var fields = [], field5 = {};
         var hend = Math.min(d.length, ft == 2 ? 521 : fpos - 10 - (vfp ? 264 : 0));
         var ww = l7 ? 32 : 11;
         while (d.l < hend && d[d.l] != 13) {
-          field4 = {};
-          field4.name = (typeof $cptable !== "undefined" ? $cptable.utils.decode(current_cp, d.slice(d.l, d.l + ww)) : a2s(d.slice(d.l, d.l + ww))).replace(/[\u0000\r\n][\S\s]*$/g, "");
+          field5 = {};
+          field5.name = (typeof $cptable !== "undefined" ? $cptable.utils.decode(current_cp, d.slice(d.l, d.l + ww)) : a2s(d.slice(d.l, d.l + ww))).replace(/[\u0000\r\n][\S\s]*$/g, "");
           d.l += ww;
-          field4.type = String.fromCharCode(d.read_shift(1));
-          if (ft != 2 && !l7) field4.offset = d.read_shift(4);
-          field4.len = d.read_shift(1);
-          if (ft == 2) field4.offset = d.read_shift(2);
-          field4.dec = d.read_shift(1);
-          if (field4.name.length) fields.push(field4);
+          field5.type = String.fromCharCode(d.read_shift(1));
+          if (ft != 2 && !l7) field5.offset = d.read_shift(4);
+          field5.len = d.read_shift(1);
+          if (ft == 2) field5.offset = d.read_shift(2);
+          field5.dec = d.read_shift(1);
+          if (field5.name.length) fields.push(field5);
           if (ft != 2) d.l += l7 ? 13 : 14;
-          switch (field4.type) {
+          switch (field5.type) {
             case "B":
-              if ((!vfp || field4.len != 8) && opts2.WTF) console.log("Skipping " + field4.name + ":" + field4.type);
+              if ((!vfp || field5.len != 8) && opts2.WTF) console.log("Skipping " + field5.name + ":" + field5.type);
               break;
             case "G":
             // General (FoxPro and dBASE L7)
             case "P":
-              if (opts2.WTF) console.log("Skipping " + field4.name + ":" + field4.type);
+              if (opts2.WTF) console.log("Skipping " + field5.name + ":" + field5.type);
               break;
             case "+":
             // Autoincrement (dBASE L7 only)
@@ -49974,7 +49977,7 @@ var init_xlsx = __esm({
             case "Y":
               break;
             default:
-              throw new Error("Unknown Field Type: " + field4.type);
+              throw new Error("Unknown Field Type: " + field5.type);
           }
         }
         if (d[d.l] !== 13) d.l = fpos - 1;
@@ -50087,10 +50090,10 @@ var init_xlsx = __esm({
         var o = opts2 || {};
         if (!o.dateNF) o.dateNF = "yyyymmdd";
         var ws = aoa_to_sheet(dbf_to_aoa(buf, o), o);
-        ws["!cols"] = o.DBF.map(function(field4) {
+        ws["!cols"] = o.DBF.map(function(field5) {
           return {
-            wch: field4.len,
-            DBF: field4
+            wch: field5.len,
+            DBF: field5
           };
         });
         delete o.DBF;
@@ -50745,7 +50748,7 @@ var init_xlsx = __esm({
           }
           if (R < 0) continue;
           var metadata2 = records[ri].trim().split(",");
-          var type = metadata2[0], value3 = metadata2[1];
+          var type = metadata2[0], value4 = metadata2[1];
           ++ri;
           var data2 = records[ri] || "";
           while ((data2.match(/["]/g) || []).length & 1 && ri < records.length - 1) data2 += "\n" + records[++ri];
@@ -50761,13 +50764,13 @@ var init_xlsx = __esm({
             case 0:
               if (data2 === "TRUE") arr[R][C] = true;
               else if (data2 === "FALSE") arr[R][C] = false;
-              else if (!isNaN(fuzzynum(value3))) arr[R][C] = fuzzynum(value3);
-              else if (!isNaN(fuzzydate(value3).getDate())) {
-                arr[R][C] = parseDate2(value3);
+              else if (!isNaN(fuzzynum(value4))) arr[R][C] = fuzzynum(value4);
+              else if (!isNaN(fuzzydate(value4).getDate())) {
+                arr[R][C] = parseDate2(value4);
                 if (!(opts2 && opts2.UTC)) {
                   arr[R][C] = utc_to_local(arr[R][C]);
                 }
-              } else arr[R][C] = value3;
+              } else arr[R][C] = value4;
               ++C;
               break;
             case 1:
@@ -59238,7 +59241,7 @@ function inspectZip(buffer2, maxExpanded = 30 * 1024 * 1024, maxEntries = 2e3) {
       if (pos + 4 <= offset2 && v2.getUint32(pos, true) === 134695760) pos += 4;
       ensure(pos + 12 <= offset2 && v2.getUint32(pos, true) === crc && v2.getUint32(pos + 4, true) === packed && v2.getUint32(pos + 8, true) === expanded, "ZIP\u30C7\u30FC\u30BF\u8A18\u8FF0\u5B50\u304C\u4E0D\u4E00\u81F4");
       rangeEnd = pos + 12;
-      for (const [off3, value3] of [[14, crc], [18, packed], [22, expanded]]) ensure(v2.getUint32(local + off3, true) === 0 || v2.getUint32(local + off3, true) === value3, "ZIP\u30ED\u30FC\u30AB\u30EB\u30B5\u30A4\u30BA\u304C\u4E0D\u4E00\u81F4");
+      for (const [off3, value4] of [[14, crc], [18, packed], [22, expanded]]) ensure(v2.getUint32(local + off3, true) === 0 || v2.getUint32(local + off3, true) === value4, "ZIP\u30ED\u30FC\u30AB\u30EB\u30B5\u30A4\u30BA\u304C\u4E0D\u4E00\u81F4");
     } else ensure(v2.getUint32(local + 14, true) === crc && v2.getUint32(local + 18, true) === packed && v2.getUint32(local + 22, true) === expanded, "ZIP\u30ED\u30FC\u30AB\u30EBCRC\u30FB\u30B5\u30A4\u30BA\u304C\u4E0D\u4E00\u81F4");
     let actual = 0, checksum = 4294967295;
     const consume = (chunk) => {
@@ -59334,13 +59337,13 @@ function schedule(rotation, fixed2, random) {
 function createRotation(settings2, random = Math.random) {
   const { players, courts, rounds, format: format4 } = settings2;
   ensure(format4 === "singles" || format4 === "doubles", "\u30B7\u30F3\u30B0\u30EB\u30B9\u307E\u305F\u306F\u30C0\u30D6\u30EB\u30B9\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(within(players, sideSize(format4) * 2, 200), format4 === "singles" ? "\u4EBA\u6570\u306F2\u301C200\u540D\u3067\u3059" : "\u4EBA\u6570\u306F4\u301C200\u540D\u3067\u3059");
-  ensure(within(courts, 1, 64) && within(rounds, 1, maxRounds), "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64\u3001\u5DE1\u6570\u306F1\u301C50\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(within2(players, sideSize(format4) * 2, 200), format4 === "singles" ? "\u4EBA\u6570\u306F2\u301C200\u540D\u3067\u3059" : "\u4EBA\u6570\u306F4\u301C200\u540D\u3067\u3059");
+  ensure(within2(courts, 1, 64) && within2(rounds, 1, maxRounds), "\u30B3\u30FC\u30C8\u6570\u306F1\u301C64\u3001\u5DE1\u6570\u306F1\u301C50\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
   const rotation = { ...settings2, names: Array.from({ length: players }, () => ""), matches: [] };
   return { ...rotation, matches: schedule(rotation, [], random) };
 }
 function extendRotation(rotation, count2, random = Math.random) {
-  ensure(within(count2, 1, maxRounds - rotation.rounds), "\u5DE1\u6570\u306E\u5408\u8A08\u306F50\u307E\u3067\u3067\u3059");
+  ensure(within2(count2, 1, maxRounds - rotation.rounds), "\u5DE1\u6570\u306E\u5408\u8A08\u306F50\u307E\u3067\u3067\u3059");
   const next = { ...rotation, rounds: rotation.rounds + count2 };
   return { ...next, matches: schedule(next, rotation.matches, random) };
 }
@@ -59352,7 +59355,7 @@ function markRotation(rotation, round, court, done3) {
   return { ...rotation, matches: rotation.matches.map((match) => match.round === round && (!court || match.court === court) ? { ...match, done: done3 } : match) };
 }
 function swapRotationPlayers(rotation, round, a, b) {
-  ensure(within(a, 1, rotation.players) && within(b, 1, rotation.players) && a !== b, "\u7570\u306A\u308B2\u3064\u306E\u9078\u624B\u756A\u53F7\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(within2(a, 1, rotation.players) && within2(b, 1, rotation.players) && a !== b, "\u7570\u306A\u308B2\u3064\u306E\u9078\u624B\u756A\u53F7\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
   const involved = rotation.matches.filter((match) => match.round === round && [...match.left, ...match.right].some((player) => player === a || player === b));
   ensure(involved.length && involved.every((match) => !match.done), "\u8A66\u5408\u6E08\u307F\u306E\u67A0\u306F\u5165\u308C\u66FF\u3048\u3067\u304D\u307E\u305B\u3093");
   const swap2 = (player) => player === a ? b : player === b ? a : player;
@@ -59364,13 +59367,13 @@ function renameRotationPlayers(rotation, text3) {
   ensure(supplied.length <= rotation.players && supplied.every((name6) => name6.length <= 80), "\u6C0F\u540D\u306F\u4EBA\u6570\u5206\u307E\u3067\u3001\u540480\u6587\u5B57\u4EE5\u5185\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
   return { ...rotation, names: Array.from({ length: rotation.players }, (_2, index) => supplied[index] ?? "") };
 }
-var maxRounds, within, sideSize, activeCourts, pairKey2;
+var maxRounds, within2, sideSize, activeCourts, pairKey2;
 var init_quick_rotation = __esm({
   "src/quick-rotation.ts"() {
     "use strict";
     init_model();
     maxRounds = 50;
-    within = (value3, min2, max3) => Number.isSafeInteger(value3) && value3 >= min2 && value3 <= max3;
+    within2 = (value4, min2, max3) => Number.isSafeInteger(value4) && value4 >= min2 && value4 <= max3;
     sideSize = (format4) => format4 === "singles" ? 1 : 2;
     activeCourts = (rotation) => Math.min(rotation.courts, Math.floor(rotation.players / (2 * sideSize(rotation.format))));
     pairKey2 = (a, b) => Math.min(a, b) * 201 + Math.max(a, b);
@@ -59482,34 +59485,34 @@ var init_practice = __esm({
 function parseCsv(text3) {
   text3 = text3.replace(/^\uFEFF/, "");
   const rows = [];
-  let row2 = [], field4 = "", quoted = false, closed = false;
+  let row2 = [], field5 = "", quoted = false, closed = false;
   for (let i = 0; i < text3.length; i++) {
     const c = text3[i];
     if (closed && c !== "," && c !== "\n" && c !== "\r") throw Error("CSV\u9589\u3058\u5F15\u7528\u7B26\u306E\u5F8C\u304C\u4E0D\u6B63");
     if (c === '"') {
       if (quoted && text3[i + 1] === '"') {
-        field4 += '"';
+        field5 += '"';
         i++;
       } else if (quoted) {
         quoted = false;
         closed = true;
-      } else if (!field4 && !closed) quoted = true;
+      } else if (!field5 && !closed) quoted = true;
       else throw Error("CSV\u5F15\u7528\u7B26\u304C\u4E0D\u6B63");
     } else if (c === "," && !quoted) {
-      row2.push(field4);
-      field4 = "";
+      row2.push(field5);
+      field5 = "";
       closed = false;
     } else if ((c === "\n" || c === "\r") && !quoted) {
       if (c === "\r" && text3[i + 1] === "\n") i++;
-      row2.push(field4);
+      row2.push(field5);
       if (row2.some((x) => x.trim())) rows.push(row2);
       row2 = [];
-      field4 = "";
+      field5 = "";
       closed = false;
-    } else field4 += c;
+    } else field5 += c;
   }
   ensure(!quoted, "CSV\u306E\u5F15\u7528\u7B26\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093");
-  row2.push(field4);
+  row2.push(field5);
   if (row2.some((x) => x.trim())) rows.push(row2);
   return rows;
 }
@@ -59544,7 +59547,7 @@ function download(blob, name6) {
   setTimeout(() => URL.revokeObjectURL(url), 6e4);
 }
 async function workbookBytes(t2) {
-  const wb = new import_exceljs.default.Workbook();
+  const wb = new import_exceljs2.default.Workbook();
   const directory = playerDirectory(t2);
   const add2 = (name6, rows) => {
     const ws = wb.addWorksheet(name6, { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:1" } });
@@ -59605,7 +59608,7 @@ async function readSheets(buffer2, name6, encoding = "utf-8") {
   }
   ensure(/\.xlsx$/i.test(name6), "CSV / .xlsx / OLE .xls\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
   inspectZip(buffer2, 25 * 1024 * 1024, 2e3);
-  const wb = new import_exceljs.default.Workbook();
+  const wb = new import_exceljs2.default.Workbook();
   await wb.xlsx.load(buffer2);
   ensure(wb.worksheets.length > 0 && wb.worksheets.length <= 100, "\u30B7\u30FC\u30C8\u6570\u304C\u4E0D\u6B63\u3067\u3059");
   return wb.worksheets.map((ws) => {
@@ -59615,7 +59618,7 @@ async function readSheets(buffer2, name6, encoding = "utf-8") {
       const row2 = ws.getRow(r), values2 = [];
       for (let c = 1; c <= ws.columnCount; c++) {
         const cell = row2.getCell(c), source = cell.isMerged ? cell.master : cell;
-        ensure(source.type !== import_exceljs.default.ValueType.Formula, "\u6570\u5F0F\u3092\u5024\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
+        ensure(source.type !== import_exceljs2.default.ValueType.Formula, "\u6570\u5F0F\u3092\u5024\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
         values2.push(source.text);
       }
       rows.push(values2);
@@ -59642,7 +59645,7 @@ function rosterRows(rows) {
   const hasHeader = positions[0] >= 0 && (positions.slice(1).some((i) => i >= 0) || header.filter(Boolean).length === 1);
   return hasHeader ? rowsWithData.slice(1).map((r) => positions.map((i) => r[i] || "")) : rowsWithData;
 }
-var import_exceljs, headings;
+var import_exceljs2, headings;
 var init_io = __esm({
   "src/io.ts"() {
     "use strict";
@@ -59650,7 +59653,7 @@ var init_io = __esm({
     init_display();
     init_model();
     init_xlsx();
-    import_exceljs = __toESM(require_exceljs_min(), 1);
+    import_exceljs2 = __toESM(require_exceljs_min(), 1);
     init_zip_safety();
     init_model();
     init_engine();
@@ -59661,9 +59664,9 @@ var init_io = __esm({
   }
 });
 
-// ../../4ede8631e4aa/rc80/node_modules/jszip/dist/jszip.min.js
+// node_modules/jszip/dist/jszip.min.js
 var require_jszip_min = __commonJS({
-  "../../4ede8631e4aa/rc80/node_modules/jszip/dist/jszip.min.js"(exports, module) {
+  "node_modules/jszip/dist/jszip.min.js"(exports, module) {
     /*!
     
     JSZip v3.10.1 - A JavaScript class for generating and reading zip files
@@ -62038,104 +62041,8 @@ var require_jszip_min = __commonJS({
   }
 });
 
-// src/blank-forms.ts
-var blankKinds = {
-  singles: "\u7DF4\u7FD2\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8\uFF08\u5358\uFF09",
-  doubles: "\u7DF4\u7FD2\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8\uFF08\u8907\uFF09",
-  team: "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u7528\u7D19",
-  relay: "\u7D2F\u7A4D\u30EA\u30EC\u30FC\u8A18\u5165\u7528\u7D19",
-  courts: "\u30B3\u30FC\u30C8\u5225\u5BFE\u6226\u9806"
-};
-function blankFormCount(value3, max3 = 60) {
-  if (!Number.isInteger(value3) || value3 < 1 || value3 > max3) throw Error("\u8A18\u5165\u884C\u6570\u30FB\u90E8\u6570\u306F1\u301C" + max3 + "\u306E\u6574\u6570\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  return value3;
-}
-function blankReport(kind2, count2) {
-  if (!Object.hasOwn(blankKinds, kind2)) throw Error("\u7528\u7D19\u306E\u7A2E\u985E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-  blankFormCount(count2);
-  const headers = kind2 === "singles" ? ["\u8A66\u5408\u756A\u53F7", "\u30B3\u30FC\u30C8", "\u5DE6\u9078\u624B", "\u53F3\u9078\u624B", "\u7B2C1G", "\u7B2C2G", "\u7B2C3G", "\u52DD\u8005\u30FB\u78BA\u8A8D"] : kind2 === "doubles" ? ["\u8A66\u5408\u756A\u53F7", "\u30B3\u30FC\u30C8", "\u5DE6\u9078\u624B1", "\u5DE6\u9078\u624B2", "\u53F3\u9078\u624B1", "\u53F3\u9078\u624B2", "\u7B2C1G", "\u7B2C2G", "\u7B2C3G", "\u52DD\u8005\u30FB\u78BA\u8A8D"] : kind2 === "team" ? ["\u8A66\u5408\u756A\u53F7", "\u672C\u6570", "\u5F62\u5F0F", "\u5DE6\u30C1\u30FC\u30E0", "\u5DE6\u9078\u624B1", "\u5DE6\u9078\u624B2", "\u53F3\u30C1\u30FC\u30E0", "\u53F3\u9078\u624B1", "\u53F3\u9078\u624B2", "\u78BA\u8A8D"] : kind2 === "relay" ? ["\u8A66\u5408\u756A\u53F7", "\u533A\u9593", "\u5F62\u5F0F", "\u5230\u9054\u70B9", "\u5DE6\u9078\u624B", "\u53F3\u9078\u624B", "\u958B\u59CB \u5DE6", "\u958B\u59CB \u53F3", "\u7D42\u4E86 \u5DE6", "\u7D42\u4E86 \u53F3", "\u78BA\u8A8D"] : ["\u5DE1", "\u30B3\u30FC\u30C8", "\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u30C1\u30FC\u30E0", "\u53F3\u9078\u624B\u30FB\u30C1\u30FC\u30E0", "\u958B\u59CB\u6642\u523B", "\u7D42\u4E86\u6642\u523B", "\u78BA\u8A8D"];
-  return { title: blankKinds[kind2], tables: [{ name: blankKinds[kind2], headers, rows: Array.from({ length: count2 }, () => headers.map(() => "")) }] };
-}
-
-// src/report-line-settings.ts
-var linePreferenceKey = "bdmt-rc80-report-lines-v1";
-var baseLineWidths = { frame: 1.2, major: 1, cell: 0.7, branch: 0.9, advance: 1.5, guide: 0.5 };
-var scales = { thin: 0.85, standard: 1, bold: 1.35 };
-function normalizeLinePreference(value3) {
-  if (!value3 || typeof value3 !== "object") throw Error("\u7F6B\u7DDA\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
-  const { preset, scale: scale2 } = value3;
-  if (preset === "thin" || preset === "standard" || preset === "bold") return { preset, scale: scales[preset] };
-  if (preset === "custom" && typeof scale2 === "number" && Number.isFinite(scale2) && scale2 >= 0.8 && scale2 <= 2) return { preset, scale: scale2 };
-  throw Error("\u7F6B\u7DDA\u306E\u500D\u7387\u306F0.8\u301C2.0\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-}
-function lineWidths(value3) {
-  const { scale: scale2 } = normalizeLinePreference(value3);
-  const widths3 = {};
-  for (const role of Object.keys(baseLineWidths)) widths3[role] = Math.round(baseLineWidths[role] * scale2 * 1e3) / 1e3;
-  return widths3;
-}
-function readLinePreference(storage) {
-  try {
-    const value3 = (storage ?? globalThis.localStorage).getItem(linePreferenceKey);
-    if (value3 !== null) return normalizeLinePreference(JSON.parse(value3));
-  } catch {
-  }
-  return { preset: "standard", scale: 1 };
-}
-var preference;
-var widths;
-function currentLinePreference() {
-  return { ...preference ??= readLinePreference() };
-}
-function currentLineWidth(role) {
-  widths ??= lineWidths(currentLinePreference());
-  return widths[role];
-}
-function saveLinePreference(value3, storage) {
-  const normalized = normalizeLinePreference(value3);
-  (storage ?? globalThis.localStorage).setItem(linePreferenceKey, JSON.stringify(normalized));
-  preference = normalized;
-  widths = lineWidths(normalized);
-  return { ...normalized };
-}
-
-// src/special-settings-ui.ts
-var relayPresets = {
-  "sds": { sizes: "S,D,S", targets: "11,22,33", limit: 2 },
-  "ddd": { sizes: "D,D,D", targets: "11,22,33", limit: 2 },
-  "xdmdxd": { sizes: "XD,MD,XD", targets: "11,22,33", limit: 2 },
-  "sss": { sizes: "S,S,S", targets: "11,22,33", limit: 1 }
-};
-function syncSpecialFields(root = document) {
-  for (const group2 of root.querySelectorAll("[data-special-control]")) {
-    const control = group2.ownerDocument.getElementById(group2.dataset.specialControl ?? "");
-    if (!control) continue;
-    const value3 = control instanceof HTMLInputElement && control.type === "checkbox" ? String(control.checked) : control.value;
-    const expected = group2.dataset.specialValue;
-    const excluded = group2.dataset.specialExclude;
-    group2.hidden = expected !== void 0 ? value3 !== expected : excluded !== void 0 && value3 === excluded;
-  }
-}
-function applyRelayPreset(control) {
-  const preset = relayPresets[control.value];
-  if (!preset) return false;
-  const scope = control.closest("details");
-  if (!scope) return false;
-  const sizes = scope.querySelector("#eventRelaySizes");
-  const targets = scope.querySelector("#eventRelayTargets");
-  const limit = scope.querySelector("#eventRelayAppearances");
-  const deuce = scope.querySelector("#eventRelayDeuce");
-  const cap = scope.querySelector("#eventRelayCap");
-  if (!sizes || !targets || !limit || !deuce || !cap) return false;
-  sizes.value = preset.sizes;
-  targets.value = preset.targets;
-  limit.value = String(preset.limit);
-  deuce.checked = false;
-  cap.value = String(Number(preset.targets.split(",").at(-1)));
-  control.value = "";
-  syncSpecialFields(scope);
-  return true;
-}
+// src/practice-distribution.ts
+init_model();
 
 // src/supplemental-reports.ts
 init_model();
@@ -62148,8 +62055,8 @@ function validateRelayLinks(links, legs) {
   if (links === void 0) return;
   const participants = new Set(relayParticipants(legs)), used = /* @__PURE__ */ new Set();
   if (!links || typeof links !== "object" || Array.isArray(links)) throw Error("\u30EA\u30EC\u30FC\u540D\u7C3F\u9023\u643A\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  for (const [id, value3] of Object.entries(links)) {
-    const p = value3;
+  for (const [id, value4] of Object.entries(links)) {
+    const p = value4;
     if (!participants.has(id) || !p || typeof p !== "object" || typeof p.masterId !== "string" || !p.masterId.trim() || p.masterId.length > 120 || typeof p.name !== "string" || !p.name.trim() || p.name.length > 120 || typeof p.club !== "string" || p.club.length > 120) throw Error("\u30EA\u30EC\u30FC\u540D\u7C3F\u9023\u643A\u304C\u4E0D\u6B63\u3067\u3059");
     if (used.has(p.masterId)) throw Error("\u540C\u3058\u5171\u901A\u9078\u624B\u3092\u8907\u6570\u306E\u9078\u624B\u306B\u5272\u308A\u5F53\u3066\u3089\u308C\u307E\u305B\u3093");
     used.add(p.masterId);
@@ -62427,8 +62334,8 @@ function analysePlayers(tournaments, sessions, options3, masterIds = [], relays 
           group2(partnerGroups, leg[side].filter((member) => member.key !== player.key), leg);
           group2(opponentGroups, leg[side === "left" ? "right" : "left"], leg);
         }
-        for (const [id, value3] of partnerGroups) split(pairs, id, value3.group, player, { ...match, relayLegs: value3.legs }, side);
-        for (const [id, value3] of opponentGroups) split(opponents, id, value3.group, player, { ...match, relayLegs: value3.legs }, side);
+        for (const [id, value4] of partnerGroups) split(pairs, id, value4.group, player, { ...match, relayLegs: value4.legs }, side);
+        for (const [id, value4] of opponentGroups) split(opponents, id, value4.group, player, { ...match, relayLegs: value4.legs }, side);
         continue;
       }
       const partners = match[side].filter((teammate) => teammate.key !== player.key);
@@ -62693,111 +62600,1111 @@ function tournamentRelayReports(t2, eventId, only) {
   return reports;
 }
 
-// src/excel-report-layout.ts
-function textWidth(value3) {
-  return Array.from(value3).reduce((n2, c) => n2 + (/[\u0000-\u00ff\uff61-\uff9f]/.test(c) ? 1 : 2), 0);
-}
-function lineWidth(value3) {
-  return Math.max(0, ...String(value3).split(/\r\n|\r|\n/).map(textWidth));
-}
-function excelReportLayout(table11) {
-  const { headers, rows } = table11;
-  if (!headers.length || rows.some((r) => r.length !== headers.length)) throw Error("Excel\u5E33\u7968\u306E\u5217\u6570\u304C\u4E0D\u6B63\u3067\u3059");
-  const widths3 = headers.map((h) => Math.max(10, Math.min(44, lineWidth(h) + 4)));
-  const ids3 = headers.map((h) => h === "\u9078\u624BID" || h === "\u30C1\u30FC\u30E0ID");
-  for (const row2 of rows) row2.forEach((v2, i) => {
-    widths3[i] = Math.max(widths3[i], Math.min(44, lineWidth(v2) + 4));
-  });
-  ids3.forEach((id, i) => {
-    if (id) widths3[i] = 36;
-  });
-  const heights = [headers, ...rows].map((row2) => {
-    const lines2 = Math.max(1, ...row2.map((v2, i) => String(v2).split(/\r\n|\r|\n/).reduce((n2, line) => n2 + Math.max(1, Math.ceil(textWidth(line) / Math.max(1, widths3[i] - 4))), 0)));
-    return Math.min(409, Math.max(22, lines2 * 15 + 6));
-  });
-  return { widths: widths3, heights, lastRow: rows.length + 1, lastColumn: headers.length };
-}
-var excelReportInk = "FF000000";
+// src/practice-distribution.ts
+init_reports();
 
-// src/excel-report-style.ts
-function addReportWorksheet(book, table11, filter = false) {
-  const plan2 = excelReportLayout(table11);
-  const sheet = book.addWorksheet(table11.name, { views: [{ state: "frozen", ySplit: 1 }], pageSetup: {
-    paperSize: 9,
-    orientation: "landscape",
-    fitToPage: true,
-    fitToWidth: 1,
-    fitToHeight: 0,
-    margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.15, footer: 0.15 }
-  } });
-  sheet.addRow(table11.headers);
-  sheet.addRows(table11.rows);
-  sheet.columns.forEach((col, i) => {
-    col.width = plan2.widths[i];
-    col.alignment = { vertical: "middle", wrapText: true };
-  });
-  const thin = { style: "thin", color: { argb: excelReportInk } }, major = { style: "medium", color: { argb: excelReportInk } };
-  for (let r = 1; r <= plan2.lastRow; r++) {
-    const row2 = sheet.getRow(r);
-    row2.height = plan2.heights[r - 1];
-    for (let c = 1; c <= plan2.lastColumn; c++) {
-      const cell = row2.getCell(c);
-      cell.border = { top: r === 1 ? major : thin, bottom: r === 1 || r === plan2.lastRow ? major : thin, left: c === 1 ? major : thin, right: c === plan2.lastColumn ? major : thin };
-      cell.font = { name: "Yu Gothic", size: 10, bold: r === 1, color: { argb: excelReportInk } };
-      cell.alignment = { vertical: "middle", wrapText: true, horizontal: r === 1 || typeof cell.value === "number" ? "center" : "left" };
-      if (r === 1) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
+// src/distribution-label.ts
+function readableLabel(text3, width, measure, base = 9, min2 = 8) {
+  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text3, base)) * 10) / 10));
+  if (measure(text3, size) <= span && !text3.includes("\n")) return { rows: [text3], size };
+  const rows = [];
+  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
+  for (const paragraph of text3.split("\n")) {
+    let rest = paragraph;
+    while (rest) {
+      const chars3 = [...rest];
+      let fit = 0;
+      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
+      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      if (fit === chars3.length) {
+        rows.push(rest);
+        break;
+      }
+      let cut = fit;
+      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
+        cut = j;
+        break;
+      }
+      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
+      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
+      rows.push(chars3.slice(0, cut).join(""));
+      rest = chars3.slice(cut).join("");
     }
   }
-  sheet.pageSetup.printTitlesRow = "1:1";
-  sheet.pageSetup.printArea = "A1:" + sheet.getCell(plan2.lastRow, plan2.lastColumn).address;
-  if (filter) sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: plan2.lastColumn } };
-  return sheet;
+  return { rows: rows.length ? rows : [""], size: min2 };
 }
 
-// src/supplemental-output.ts
-var import_exceljs2 = __toESM(require_exceljs_min(), 1);
-init_model();
-
-// src/referee-lines.ts
-var originals = /* @__PURE__ */ new Map([[8602, 2772099501], [8716, 1153163641]]);
-var marker = "[]0 d 0 0 0 RG 1 J 1 j ";
-var widths2 = { ".48": 0.7, ".95999": 1.05, "1.43999": 1.5 };
-function strengthenRefereeContent(content, scale2) {
-  if (!Number.isFinite(scale2) || scale2 < 0.8 || scale2 > 2) throw Error("\u7F6B\u7DDA\u500D\u7387\u304C\u4E0D\u6B63\u3067\u3059");
-  const start = content.indexOf(marker);
-  if (start < 0 || start !== content.lastIndexOf(marker)) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u7F6B\u7DDA\u69CB\u9020\u304C\u4E0D\u660E\u3067\u3059");
-  const prefix3 = content.slice(0, start + marker.length), tail = content.slice(prefix3.length);
-  let count2 = 0;
-  const adjusted = tail.replace(new RegExp("(?:^|(?<=\\s))(\\.48|\\.95999|1\\.43999) w(?=\\s)", "g"), (_2, w) => {
-    count2++;
-    return Math.round(widths2[w] * scale2 * 1e3) / 1e3 + " w";
+// src/distribution-league-reflow.ts
+var DEFAULT_FONT_MINIMUMS = { body: 8, number: 7 };
+function validFontMinimums(v2) {
+  if (!v2 || typeof v2 !== "object" || Array.isArray(v2)) return false;
+  const m = v2;
+  return Number.isFinite(m.body) && Number.isFinite(m.number) && m.body >= 5 && m.body <= 8 && m.number >= 5 && m.number <= 7 && Number.isInteger(m.body * 2) && Number.isInteger(m.number * 2);
+}
+function fontMinimums(v2) {
+  if (v2 === void 0) return { ...DEFAULT_FONT_MINIMUMS };
+  if (!validFontMinimums(v2)) throw Error("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF08\u672C\u65875\u301C8pt\u30FB\u8A66\u5408\u756A\u53F75\u301C7pt\uFF09");
+  return v2;
+}
+var eps = 1e-6;
+function allocateLeagueWidth(original, minimum, target) {
+  if (original.length < 2 || original.length !== minimum.length || !Number.isFinite(target) || original.some((v2, i) => !Number.isFinite(v2) || !Number.isFinite(minimum[i]) || minimum[i] <= 0 || v2 < minimum[i] - eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u5E45\u304C\u4E0D\u6B63\u3067\u3059");
+  const min2 = minimum.reduce((a, b) => a + b, 0), total = original.reduce((a, b) => a + b, 0);
+  if (target < min2 - eps) throw Error("\u5F97\u70B9\u6B04\u30FB\u6587\u5B57\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const result2 = [...original];
+  if (target >= total) {
+    result2[0] += target - total;
+    return result2;
+  }
+  let remaining = total - target;
+  const first = Math.min(remaining, Math.max(0, result2[0] - minimum[0]));
+  result2[0] -= first;
+  remaining -= first;
+  if (remaining > eps) {
+    const capacity = original.slice(1).reduce((n2, w, i) => n2 + Math.max(0, w - minimum[i + 1]), 0);
+    if (capacity + eps < remaining) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+    for (let i = 1; i < result2.length; i++) result2[i] -= remaining * Math.max(0, original[i] - minimum[i]) / capacity;
+  }
+  return result2;
+}
+function wrapLeagueIdentity(names, club, innerWidth, measure, size, mode = "auto", minSize = 8) {
+  if (!names.length || !Number.isFinite(innerWidth) || innerWidth <= 0 || !Number.isFinite(size) || !Number.isFinite(minSize) || minSize < 5 || size < minSize) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6587\u5B57\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
+  const affiliation = club ? "(" + club + ")" : "";
+  const wrap2 = (text3) => readableLabel(text3, innerWidth, measure, size, size).rows;
+  let groups = [...names];
+  if (affiliation) {
+    const combined = names.length === 1 ? names[0] + affiliation : "";
+    if (mode === "auto" && combined && measure(combined, size) <= innerWidth) groups = [combined];
+    else groups.push(affiliation);
+  }
+  const rows = groups.flatMap(wrap2);
+  if (rows.some((row2) => measure(row2, size) > innerWidth + eps)) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+  return { rows, size, height: rows.length * (size + 2) };
+}
+function columnGeometry(source, bodyFactor = 1, numberFactor = 1) {
+  const data2 = source.leagueReflow, glyph2 = Math.max(1, ...Object.values(data2.glyphWidths));
+  const nameMin = Math.min(data2.nameWidth, Math.max(32, 48 * bodyFactor, glyph2 * 9 * bodyFactor * 1.04 + 6));
+  const original = data2.columnWidths ?? [data2.nameWidth, source.width - data2.nameWidth];
+  const minimum = [nameMin, ...(data2.minimumWidths ?? original).slice(1)];
+  if (data2.columnMetrics && bodyFactor < 1 || data2.columnMetrics && numberFactor < 1) {
+    for (let i = 1; i < original.length; i++) {
+      const m = data2.columnMetrics[i];
+      if (!m) throw Error("\u5217\u5E45\u8A08\u6E2C\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+      minimum[i] = Math.min(original[i], Math.max(m.floor, m.pdfBody * bodyFactor + 6, m.pdfNumber * numberFactor + 6, (m.excelBody * bodyFactor + 3) / 0.86, (m.excelNumber * numberFactor + 3) / 0.86));
+    }
+    const n2 = data2.opponentCount ?? 0;
+    if (n2) {
+      const w = Math.max(...minimum.slice(1, n2 + 1));
+      for (let i = 1; i <= n2; i++) minimum[i] = Math.min(original[i], w);
+    }
+  }
+  if (original.length !== minimum.length || Math.abs(original[0] - data2.nameWidth) > eps || Math.abs(original.reduce((a, b) => a + b, 0) - source.width) > eps) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  return { original, minimum };
+}
+function leagueMinimumWidth(source, settings2) {
+  const floor = fontMinimums(settings2);
+  return columnGeometry({ ...source, height: 0 }, floor.body / 8, floor.number / 7).minimum.reduce((a, b) => a + b, 0);
+}
+function chooseFontFactors(source, target, settings2) {
+  const floor = fontMinimums(settings2), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
+  if (target >= sum2(1) - eps) return { body: 1, number: 1 };
+  let low = 0, high = 1;
+  for (let i = 0; i < 32; i++) {
+    const mid2 = (low + high) / 2;
+    if (sum2(mid2) <= target + eps) low = mid2;
+    else high = mid2;
+  }
+  return { body: floor.body / 8 + (1 - floor.body / 8) * low, number: floor.number / 7 + (1 - floor.number / 7) * low };
+}
+function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings2) {
+  const { leagueReflow: data2 } = source;
+  if (mode !== "auto" && mode !== "separate") throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings2) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  if (!data2.rows.length || data2.rows[0].top !== 0 || Math.abs(data2.rows.at(-1).bottom - source.height) > eps || data2.rows.some((r, i) => r.bottom <= r.top || i > 0 && Math.abs(r.top - data2.rows[i - 1].bottom) > eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u884C\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  const factors = chooseFontFactors(source, targetWidth, settings2);
+  const { original, minimum } = columnGeometry(source, factors.body, factors.number), widths3 = allocateLeagueWidth(original, minimum, targetWidth), nameWidth = widths3[0];
+  const edges = (ws) => ws.reduce((a, v2) => [...a, a.at(-1) + v2], [0]);
+  const oldEdges = edges(original), newEdges = edges(widths3);
+  const measure = (text3, size) => [...text3].reduce((n2, c) => n2 + (c === "\n" ? 0 : Math.max((data2.glyphWidths[c] ?? 1.2) * 1.04, /^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * size), 0);
+  const rows = data2.rows.map((row2) => {
+    const wrapped = wrapLeagueIdentity(row2.names, row2.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings2).body);
+    return { old: row2, wrapped, minHeight: Math.max(row2.bottom - row2.top, Math.max(wrapped.height + 8, wrapped.rows.length * wrapped.size * 1.32 + 4)), top: 0, bottom: 0 };
   });
-  if (!count2 || count2 !== (tail.match(/\s+w(?=\s)/g) ?? []).length) throw Error("\u5BE9\u5224\u7528\u7D19\u306B\u672A\u77E5\u306E\u7DDA\u5E45\u304C\u3042\u308A\u307E\u3059");
-  return prefix3 + adjusted;
+  const naturalHeight = rows.reduce((n2, r) => n2 + r.minHeight, 0);
+  const height = targetHeight ?? naturalHeight;
+  if (!Number.isFinite(height) || height < naturalHeight - eps || height > 4e3) throw Error("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044");
+  let cursor = 0;
+  for (const row2 of rows) {
+    row2.top = cursor;
+    cursor += row2.minHeight + (height - naturalHeight) / rows.length;
+    row2.bottom = cursor;
+  }
+  return { rows, height, naturalHeight, nameWidth, original, widths: widths3, oldEdges, newEdges, measure, factors };
 }
-function fingerprint(bytes) {
-  let h = 2166136261;
-  for (const b of bytes) h = Math.imul(h ^ b, 16777619) >>> 0;
-  return h;
+function leagueNaturalHeight(source, targetWidth, mode = "auto", settings2) {
+  return leagueGeometry(source, targetWidth, mode, void 0, settings2).naturalHeight;
 }
-function strengthenRefereeTemplate(bytes, scale2, inflate2) {
-  if (originals.get(bytes.length) !== fingerprint(bytes)) throw Error("\u672A\u78BA\u8A8D\u306E\u5BE9\u5224\u7528\u7D19\u539F\u672C\u3067\u3059\u3002\u539F\u672CPDF\u3092\u5229\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
-  const raw = String.fromCharCode(...bytes);
-  const stream2 = /16 0 obj\n<<\/Length (\d+)\/Filter\/FlateDecode>>\nstream\n/.exec(raw);
-  if (!stream2 || stream2.index !== 5031) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u69CB\u9020\u304C\u4E0D\u6B63\u3067\u3059");
-  const start = stream2.index + stream2[0].length, end = start + Number(stream2[1]);
-  const after = raw.slice(end), xref = after.indexOf("\nxref\n"), offset2 = /startxref\n(\d+)\n%%EOF\n$/.exec(after);
-  if (!after.startsWith("\nendstream\nendobj\n") || xref < 0 || !offset2 || Number(offset2[1]) !== end + xref + 1) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u53C2\u7167\u4F4D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
-  const content = String.fromCharCode(...inflate2(bytes.subarray(start, end)));
-  const adjusted = strengthenRefereeContent(content, scale2);
-  if (/[^\x09\x0a\x0d\x20-\x7e]/.test(adjusted)) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u63CF\u753B\u547D\u4EE4\u304C\u4E0D\u6B63\u3067\u3059");
-  const header = raw.slice(0, stream2.index) + "16 0 obj\n<</Length " + adjusted.length + ">>\nstream\n";
-  const newXref = header.length + adjusted.length + xref + 1;
-  const suffix = after.replace(/startxref\n\d+\n%%EOF\n$/, "startxref\n" + newXref + "\n%%EOF\n");
-  return Uint8Array.from(header + adjusted + suffix, (c) => c.charCodeAt(0));
+function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings2) {
+  const { rows, height, naturalHeight, nameWidth, original, widths: widths3, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings2);
+  const data2 = source.leagueReflow;
+  const findRow = (y) => rows.find((r) => y >= r.old.top - eps && y < r.old.bottom - eps) ?? rows.at(-1);
+  const mapY = (y) => {
+    const row2 = findRow(y);
+    return row2.top + (y - row2.old.top) * (row2.bottom - row2.top) / (row2.old.bottom - row2.old.top);
+  };
+  const col = (x) => Math.max(0, oldEdges.findIndex((left, i) => i < original.length && x >= left - eps && x < oldEdges[i + 1] - eps));
+  const moveX = (x) => {
+    if (Math.abs(x - source.width) < eps) return targetWidth;
+    const i = col(x);
+    return newEdges[i] + (x - oldEdges[i]) * widths3[i] / original[i];
+  };
+  const textX = (mark) => {
+    const i = col(mark.x), offset2 = mark.x - oldEdges[i];
+    if (Math.abs(widths3[i] - original[i]) < eps) return newEdges[i] + offset2;
+    const textWidth2 = [...mark.text].reduce((n2, c) => n2 + (data2.glyphWidths[c] ?? 1.2) * mark.size, 0);
+    const centered = rows[0].old.bottom > mark.y - mark.size / 2 || i >= original.length - 2 || mark.text === "\u2014";
+    const preferred = centered ? (widths3[i] - textWidth2) / 2 : offset2;
+    return newEdges[i] + Math.max(3, Math.min(preferred, widths3[i] - textWidth2 - 3));
+  };
+  const marks = [];
+  for (const mark of source.marks) {
+    if (mark.kind === "text") {
+      if (mark.x < data2.nameWidth - eps) continue;
+      const row2 = findRow(mark.y - mark.size / 2), area2 = mark.excelTextArea;
+      const size = mark.size * (mark.size < 8 ? factors.number : factors.body);
+      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings2).number : fontMinimums(settings2).body, x: textX({ ...mark, size }), y: mark.y + row2.top - row2.old.top, ...area2 ? { excelTextArea: { ...area2, x: moveX(area2.x), width: moveX(area2.x + area2.width) - moveX(area2.x), y: mapY(area2.y), height: mapY(area2.y + area2.height) - mapY(area2.y) } } : {} });
+    } else marks.push({ ...mark, x: moveX(mark.x), x2: moveX(mark.x2), y: mapY(mark.y), y2: mapY(mark.y2) });
+  }
+  for (const row2 of rows) {
+    const { rows: wrapped, size, height: labelHeight } = row2.wrapped;
+    const top = row2.top + (row2.bottom - row2.top - labelHeight) / 2;
+    wrapped.forEach((text3, i) => marks.push({ kind: "text", text: text3, size, minimumFontPt: fontMinimums(settings2).body, x: row2.old.header ? (nameWidth - measure(text3, size)) / 2 : 3, y: top + i * (size + 2) + size }));
+  }
+  const areas = (list2) => list2?.map((area2) => {
+    const row2 = findRow(area2.y), y = area2.y + row2.top - row2.old.top;
+    return { ...area2, x: moveX(area2.x), width: moveX(area2.x + area2.width) - moveX(area2.x), y, height: row2.bottom - y };
+  });
+  return { width: targetWidth, height, naturalHeight, nameWidth, columnWidths: widths3, marks, resultAreas: areas(source.resultAreas), excelScoreAreas: areas(source.excelScoreAreas), rowBounds: rows.map(({ top, bottom }) => ({ top, bottom })) };
 }
 
-// ../../4ede8631e4aa/rc80/node_modules/tslib/tslib.es6.js
+// src/distribution-bracket-fit.ts
+var eps2 = 1e-6;
+function buildBracketFit(width, height, edge, top, marks, areas, measure) {
+  const texts = marks.flatMap((m, index) => m.kind === "text" ? [{ index, x: m.x, y: m.y, size: m.size, width: measure(m.text, m.size), excelWidth: [...m.text].reduce((n2, c) => n2 + (/^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * m.size, 0), number: m.matchNumber ?? (m.y >= top && m.size === 8), area: m.excelTextArea, align: m.excelTextArea?.align }] : []);
+  return { width, height, edge, top, texts, areas: structuredClone(areas), segments: marks.filter((m) => m.kind === "line") };
+}
+function axis(total, spans, breaks) {
+  const e = [...new Set([0, total, ...breaks, ...spans.flatMap((s2) => [s2.a, s2.b])].filter((v2) => v2 >= -eps2 && v2 <= total + eps2).map((v2) => Math.abs(v2 - total) < eps2 ? total : Math.abs(v2) < eps2 ? 0 : Math.max(0, Math.min(total, Math.round(v2 * 1e6) / 1e6))))].sort((a, b) => a - b);
+  const lengths2 = e.slice(1).map((v2, i) => v2 - e[i]), min2 = lengths2.map((v2) => Math.min(v2, 0.35));
+  for (const s2 of spans) {
+    const size = s2.b - s2.a;
+    if (size <= eps2) continue;
+    const required = Math.min(size, s2.need);
+    for (let i = 0; i < lengths2.length; i++) if (e[i] >= s2.a - eps2 && e[i + 1] <= s2.b + eps2) min2[i] = Math.max(min2[i], required * lengths2[i] / size);
+  }
+  return { total, e, lengths: lengths2, min: min2, minimum: min2.reduce((a, b) => a + b, 0) };
+}
+function metrics(data2, settings2, fraction = 1) {
+  const floor = fontMinimums(settings2), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
+  const factor = (t2) => t2.number ? number : Math.max(floor.body / t2.size, body);
+  const xs = [], ys = [];
+  for (const t2 of data2.texts) {
+    const sf = factor(t2), a = t2.area;
+    if (a) {
+      xs.push({ a: a.x, b: a.x + a.width, need: Math.max(t2.width * sf + 4, (t2.excelWidth * sf + 3) / 0.86) });
+      ys.push({ a: a.y, b: a.y + a.height, need: Math.max(1, t2.size * sf + 2) });
+    } else {
+      xs.push({ a: t2.x, b: Math.min(data2.width, t2.x + t2.width + 4), need: t2.width * sf + 4 });
+      ys.push({ a: Math.max(0, t2.y - t2.size), b: Math.min(data2.height, t2.y + 2), need: t2.size * sf + 2 });
+    }
+  }
+  const groups = /* @__PURE__ */ new Map();
+  for (const t2 of data2.texts) if (t2.area) {
+    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
+    const list2 = groups.get(k) ?? [];
+    list2.push(t2);
+    groups.set(k, list2);
+  }
+  for (const list2 of groups.values()) {
+    const a = list2[0].area;
+    ys.push({ a: a.y, b: a.y + a.height, need: list2.reduce((n2, t2) => n2 + t2.size * factor(t2) + 2, 0) });
+  }
+  for (const a of data2.areas) {
+    xs.push({ a: a.x, b: a.x + a.width, need: Math.min(a.width, 28.35) });
+    ys.push({ a: a.y, b: a.y + a.height, need: Math.min(a.height, 11.34) });
+  }
+  for (const l of data2.segments) {
+    if (Math.abs(l.y - l.y2) < eps2 && Math.abs(l.x - l.x2) > eps2) xs.push({ a: Math.min(l.x, l.x2), b: Math.max(l.x, l.x2), need: Math.min(8, Math.abs(l.x - l.x2)) });
+    if (Math.abs(l.x - l.x2) < eps2 && Math.abs(l.y - l.y2) > eps2) ys.push({ a: Math.min(l.y, l.y2), b: Math.max(l.y, l.y2), need: Math.min(8, Math.abs(l.y - l.y2)) });
+  }
+  for (const side of [0, 1]) {
+    const players = [...groups.values()].filter((g) => side === 0 ? g[0].area.x < data2.edge : g[0].area.x >= data2.width - data2.edge).map((g) => g[0].area).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < players.length; i++) {
+      const a = players[i - 1], b = players[i], end = a.y + a.height;
+      if (b.y > end + eps2) ys.push({ a: end, b: b.y, need: Math.min(3, b.y - end) });
+    }
+  }
+  return { x: axis(data2.width, xs, [data2.edge, data2.width - data2.edge]), y: axis(data2.height, ys, [data2.top]), factor, floor };
+}
+function allocate(a, target) {
+  if (!Number.isFinite(target) || target < a.minimum - eps2) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const spare = a.total - a.minimum;
+  const next = [0];
+  a.lengths.forEach((v2, i) => next.push(next.at(-1) + (target >= a.total ? v2 * target / a.total : spare > eps2 ? a.min[i] + (v2 - a.min[i]) * (target - a.minimum) / spare : v2)));
+  return (v2) => {
+    if (v2 <= 0) return v2;
+    if (v2 >= a.total - eps2) return target + (v2 - a.total);
+    const i = a.e.findIndex((x, j) => j < a.lengths.length && v2 >= x - eps2 && v2 < a.e[j + 1] - eps2);
+    if (i < 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+    return next[i] + (v2 - a.e[i]) * (next[i + 1] - next[i]) / a.lengths[i];
+  };
+}
+function bracketFitLimits(data2, settings2) {
+  const m = metrics(data2, settings2, 0);
+  return { width: m.x.minimum, height: m.y.minimum };
+}
+function bracketFitGeometry(data2, width, height, settings2) {
+  const valid = (m2) => width >= m2.x.minimum - eps2 && height >= m2.y.minimum - eps2;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings2, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let m = metrics(data2, settings2, 1);
+  if (!valid(m)) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) {
+      const mid2 = (lo + hi) / 2;
+      if (valid(metrics(data2, settings2, mid2))) lo = mid2;
+      else hi = mid2;
+    }
+    m = metrics(data2, settings2, lo);
+  }
+  return { x: allocate(m.x, width), y: allocate(m.y, height), factor: m.factor, floor: m.floor };
+}
+function resizeBracket(data2, marks, width, height, settings2) {
+  const g = bracketFitGeometry(data2, width, height, settings2), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
+  const area2 = (a) => ({ ...a, x: g.x(a.x), y: g.y(a.y), width: g.x(a.x + a.width) - g.x(a.x), height: g.y(a.y + a.height) - g.y(a.y) });
+  const groups = /* @__PURE__ */ new Map();
+  for (const t2 of data2.texts) if (t2.area) {
+    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
+    const list2 = groups.get(k) ?? [];
+    list2.push(t2);
+    groups.set(k, list2);
+  }
+  const baselines = /* @__PURE__ */ new Map();
+  for (const list2 of groups.values()) {
+    list2.sort((a2, b) => a2.y - b.y);
+    const a = area2(list2[0].area), heights = list2.map((t2) => t2.size * g.factor(t2)), block = heights.reduce((n2, h) => n2 + h + 2, 0);
+    let y = a.y + (a.height - block) / 2;
+    for (const [i, t2] of list2.entries()) {
+      baselines.set(t2.index, y + heights[i]);
+      y += heights[i] + 2;
+    }
+  }
+  const out = marks.map((m, i) => {
+    if (m.kind === "line") return { ...m, x: g.x(m.x), y: g.y(m.y), x2: g.x(m.x2), y2: g.y(m.y2) };
+    const t2 = byIndex.get(i);
+    const sf = g.factor(t2), size = m.size * sf, a = m.excelTextArea;
+    const mapped = a ? area2(a) : void 0;
+    const spare = mapped ? mapped.width - t2.width * sf : 0;
+    const x = mapped ? a.align === "right" ? mapped.x + Math.max(0, spare - Math.min(2, spare / 2)) : a.align === "center" ? mapped.x + spare / 2 : mapped.x + Math.min(2, Math.max(0, spare / 2)) : g.x(m.x);
+    return { ...m, x, y: baselines.get(i) ?? g.y(m.y), size, minimumFontPt: t2.number ? g.floor.number : g.floor.body, ...mapped ? { excelTextArea: mapped } : {} };
+  });
+  return { marks: out, resultAreas: data2.areas.map(area2) };
+}
+
+// src/distribution-timetable-fit.ts
+var eps3 = 1e-6;
+function buildTimetableFit(width, height, marks) {
+  const cells = marks.filter((m) => m.kind === "rect").map((m) => ({ x: m.x, y: m.y, width: m.width, height: m.height, labels: [] }));
+  const top = Math.min(...cells.map((c) => c.y));
+  if (!cells.length || !Number.isFinite(top)) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u30BB\u30EB\u304C\u3042\u308A\u307E\u305B\u3093");
+  const caption = { x: 0, y: 0, width, height: top, labels: [], caption: true };
+  cells.unshift(caption);
+  for (const [index, m] of marks.entries()) if (m.kind === "text") {
+    const y = m.y - m.size / 2;
+    const c = cells.find((c2) => m.x >= c2.x - eps3 && m.x < c2.x + c2.width - eps3 && y >= c2.y - eps3 && y < c2.y + c2.height - eps3);
+    if (!c || !Number.isFinite(m.textWidth) || m.textWidth < 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u8A08\u6E2C\u304C\u4E0D\u6B63\u3067\u3059");
+    const excelWidth = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
+    c.labels.push({ index, size: m.size, width: m.textWidth, excelWidth, number: !!m.matchNumber });
+  }
+  return { width, height, cells };
+}
+function constraints(data2, factors, axis2) {
+  const total = axis2 === "x" ? data2.width : data2.height;
+  const start = (c) => axis2 === "x" ? c.x : c.y, span = (c) => axis2 === "x" ? c.width : c.height;
+  const edges = [.../* @__PURE__ */ new Set([0, total, ...data2.cells.flatMap((c) => [start(c), start(c) + span(c)]).map((v2) => Math.abs(v2 - total) < eps3 ? total : Math.abs(v2) < eps3 ? 0 : Math.round(v2 * 1e6) / 1e6)])].sort((a, b) => a - b);
+  const original = edges.slice(1).map((v2, i) => v2 - edges[i]), minimum = original.map((v2) => Math.min(v2, axis2 === "x" ? 8 : 6));
+  const factor = (l) => l.number ? factors.number : Math.max(factors.body, 8 * factors.body / l.size);
+  for (const c of data2.cells) {
+    const from = start(c), to = from + span(c), labels = c.labels;
+    const need = axis2 === "x" ? Math.max(c.caption ? 0 : 12, ...labels.map((l) => Math.max(l.width * factor(l) + 6, (l.excelWidth * factor(l) + 3) / 0.86))) : Math.max(c.caption ? 0 : 12, labels.reduce((n2, l) => n2 + l.size * factor(l) * 1.32, 0) + 6);
+    const required = Math.min(span(c), need);
+    for (let i = 0; i < original.length; i++) if (edges[i] >= from - eps3 && edges[i + 1] <= to + eps3) {
+      minimum[i] = Math.max(minimum[i], required * original[i] / span(c));
+    }
+  }
+  return { edges, original, minimum, min: minimum.reduce((a, b) => a + b, 0), total };
+}
+function timetableFitLimits(data2, settings2) {
+  const floor = fontMinimums(settings2), factors = { body: floor.body / 8, number: floor.number / 8 };
+  return { width: constraints(data2, factors, "x").min, height: constraints(data2, factors, "y").min };
+}
+function allocate2(c, target) {
+  if (!Number.isFinite(target) || target < c.min - eps3) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  const capacity = c.total - c.min;
+  const widths3 = c.original.map((v2, i) => target >= c.total ? v2 * target / c.total : capacity > eps3 ? c.minimum[i] + (v2 - c.minimum[i]) * (target - c.min) / capacity : v2);
+  const next = [0];
+  for (const w of widths3) next.push(next.at(-1) + w);
+  return (v2) => {
+    if (Math.abs(v2 - c.total) < eps3) return target;
+    const i = c.edges.findIndex((e, j) => j < c.original.length && v2 >= e - eps3 && v2 < c.edges[j + 1] - eps3);
+    if (i < 0) throw Error("\u30BB\u30EB\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+    return next[i] + (v2 - c.edges[i]) * widths3[i] / c.original[i];
+  };
+}
+function timetableFitGeometry(data2, width, height, settings2) {
+  const floor = fontMinimums(settings2), fits = (n2) => {
+    const factors = { body: floor.body / 8 + (1 - floor.body / 8) * n2, number: floor.number / 8 + (1 - floor.number / 8) * n2 };
+    return { factors, x: constraints(data2, factors, "x"), y: constraints(data2, factors, "y") };
+  };
+  const valid = (g2) => width >= g2.x.min - eps3 && height >= g2.y.min - eps3;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(fits(0))) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
+  let g = fits(1);
+  if (!valid(g)) {
+    let low = 0, high = 1;
+    for (let i = 0; i < 32; i++) {
+      const mid2 = (low + high) / 2;
+      if (valid(fits(mid2))) low = mid2;
+      else high = mid2;
+    }
+    g = fits(low);
+  }
+  return { x: allocate2(g.x, width), y: allocate2(g.y, height), factors: g.factors, floor };
+}
+function resizeTimetable(data2, marks, width, height, settings2) {
+  const g = timetableFitGeometry(data2, width, height, settings2);
+  const labels = /* @__PURE__ */ new Map();
+  for (const c of data2.cells) {
+    const left = g.x(c.x), right = g.x(c.x + c.width), top = g.y(c.y), bottom = g.y(c.y + c.height);
+    const ordered2 = [...c.labels].sort((a, b) => marks[a.index].y - marks[b.index].y);
+    const sizes = ordered2.map((l) => l.size * (l.number ? g.factors.number : g.factors.body));
+    const block = sizes.reduce((n2, s2) => n2 + s2 + 2, 0);
+    let cursor = top + (bottom - top - block) / 2;
+    for (const [i, l] of ordered2.entries()) {
+      const size = sizes[i], factor = l.number ? g.factors.number : g.factors.body;
+      labels.set(l.index, { x: c.caption ? left + Math.min(3, (right - left - l.width * factor) / 2) : left + (right - left - l.width * factor) / 2, y: cursor + size, size, minimumFontPt: l.number ? g.floor.number : g.floor.body });
+      cursor += size + 2;
+    }
+  }
+  return marks.map((m, i) => m.kind === "rect" ? { ...m, x: g.x(m.x), y: g.y(m.y), width: g.x(m.x + m.width) - g.x(m.x), height: g.y(m.y + m.height) - g.y(m.y) } : { ...m, ...labels.get(i) });
+}
+
+// src/distribution-xlsx.ts
+var import_exceljs = __toESM(require_exceljs_min(), 1);
+
+// src/distribution-editor.ts
+var mmToPt = (mm) => mm * 72 / 25.4;
+var ptToMm = (pt) => pt * 25.4 / 72;
+var eps4 = 1e-6;
+var finite = (...ns) => ns.every(Number.isFinite);
+var copy = structuredClone;
+var assert = (ok, msg) => {
+  if (!ok) throw Error(msg);
+};
+var verticalScale = (a) => a.scaleY ?? a.scale;
+var fontScale = (a) => Math.min(a.scale, verticalScale(a));
+function validateLayout(layout, items) {
+  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
+  if (byId.size !== items.length) errors.push("duplicate source item");
+  if (!layout.pages.length) errors.push("no pages");
+  for (const [index, p] of layout.pages.entries()) {
+    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
+      errors.push("invalid page " + index);
+      continue;
+    }
+    const bottom = p.height - 24 - mmToPt(p.blankMm);
+    if (bottom <= p.top) errors.push("no printable space " + index);
+    for (const a of p.items) {
+      const source = byId.get(a.id);
+      if (!source) {
+        errors.push("unknown item " + a.id);
+        continue;
+      }
+      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
+      seen.add(a.id);
+      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
+        errors.push("invalid geometry " + a.id);
+        continue;
+      }
+      if (a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) {
+        errors.push("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+        continue;
+      }
+      const floor = fontMinimums(a.fontMinimums), w = source.width * a.scale, h = source.height * verticalScale(a);
+      if (a.x < 24 - eps4 || a.y < p.top - eps4 || a.x + w > p.width - 24 + eps4 || a.y + h > bottom + eps4) errors.push("outside printable bounds " + a.id);
+      if (a.bracketFit !== void 0) {
+        if (a.bracketFit !== true || !source.bracketFit || a.timetableFit !== void 0 || a.leagueWrap !== void 0) {
+          errors.push("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          bracketFitGeometry(source.bracketFit, w, h, a.fontMinimums);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else if (a.timetableFit !== void 0) {
+        if (a.timetableFit !== true || !source.timetableFit || a.leagueWrap !== void 0) {
+          errors.push("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          timetableFitGeometry(source.timetableFit, w, h, a.fontMinimums);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else if (a.leagueWrap !== void 0) {
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
+        if (!source.leagueReflow || !["auto", "separate"].includes(a.leagueWrap)) {
+          errors.push("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
+          continue;
+        }
+        try {
+          const minHeight = leagueNaturalHeight({ width: source.width, height: source.height, leagueReflow: source.leagueReflow }, w, a.leagueWrap, a.fontMinimums);
+          if (h < minHeight - eps4) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
+        } catch (e) {
+          errors.push(String(e) + " " + a.id);
+        }
+      } else {
+        if (source.bodyPt * fontScale(a) < floor.body - eps4 || source.numberPt * fontScale(a) < floor.number - eps4) errors.push("font too small " + a.id);
+        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
+      }
+    }
+    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
+      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
+      if (!sa || !sb) continue;
+      if (a.x < b.x + sb.width * b.scale - eps4 && b.x < a.x + sa.width * a.scale - eps4 && a.y < b.y + sb.height * verticalScale(b) - eps4 && b.y < a.y + sa.height * verticalScale(a) - eps4) errors.push("overlap " + a.id + " " + b.id);
+    }
+  }
+  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
+  return errors;
+}
+function clampPlacement(p, x, y, w, h) {
+  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
+  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps4 || bottom < p.top - eps4) return void 0;
+  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
+}
+function createEditor(initial, items) {
+  const source = copy(items), original = copy(initial), past = [], future = [];
+  let current = copy(original);
+  const check2 = (next) => validateLayout(next, source);
+  const commit = (next) => {
+    const errors = check2(next);
+    if (errors.length) return { ok: false, errors };
+    past.push(copy(current));
+    if (past.length > 100) past.shift();
+    current = copy(next);
+    future.length = 0;
+    return { ok: true, errors: [] };
+  };
+  const apply3 = (fn) => {
+    const next = copy(current);
+    fn(next);
+    return commit(next);
+  };
+  const locate = (state, id) => {
+    for (const [index, p] of state.pages.entries()) {
+      const item = p.items.find((a) => a.id === id);
+      if (item) return { item, index, p };
+    }
+    throw Error("unknown item " + id);
+  };
+  return {
+    state: () => copy(current),
+    errors: () => check2(current),
+    // Apply position and size together so intermediate collisions do not block a valid final layout.
+    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings2, timetableFit, bracketFit) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
+        p.items = p.items.filter((a) => a.id !== id);
+        const scale2 = mmToPt(widthMm) / s2.width;
+        let sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
+        if (leagueWrap) {
+          assert(s2.leagueReflow, "\u30EA\u30FC\u30B0\u8868\u4EE5\u5916\u306F\u81EA\u52D5\u6539\u884C\u3067\u304D\u307E\u305B\u3093");
+          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings2 ?? item.fontMinimums);
+          if (heightMm === void 0) sy2 = natural / s2.height;
+        }
+        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
+        const selected3 = fontMinimums(settings2 ?? item.fontMinimums);
+        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, timetableFit: _oldFit, bracketFit: _oldBracket, ...rest } = item;
+        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps4 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...timetableFit ? { timetableFit } : {}, ...bracketFit ? { bracketFit } : {}, ...selected3.body !== 8 || selected3.number !== 7 ? { fontMinimums: { ...selected3 } } : {} });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
+      });
+    },
+    move(id, page2, xMm, yMm) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p } = locate(next, id);
+        p.items = p.items.filter((a) => a.id !== id);
+        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
+      });
+    },
+    moveClamped(id, page2, x, y, removeEmpty = false) {
+      return apply3((next) => {
+        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
+        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
+        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
+        assert(pos, "outside printable bounds " + id);
+        p.items = p.items.filter((a) => a.id !== id);
+        target.items.push({ ...item, ...pos });
+        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
+      });
+    },
+    arrange(ids3, action, dx = 0, dy = 0, destination) {
+      return apply3((next) => {
+        const unique = [...new Set(ids3)];
+        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const boxes = unique.map((id) => {
+          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
+          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
+        });
+        const page2 = boxes[0].index;
+        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
+        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
+        const horizontal2 = ["left", "right", "center", "space-x"].includes(action);
+        const pos = horizontal2 ? "x" : "y", dimension = horizontal2 ? "w" : "h";
+        if (action === "move") {
+          const target = next.pages[destination ?? page2];
+          assert(target, "unknown page");
+          for (const b of boxes) {
+            b.item.x += dx;
+            b.item.y += dy;
+          }
+          const start = next.pages[page2];
+          if (target !== start) {
+            start.items = start.items.filter((i) => !unique.includes(i.id));
+            target.items.push(...boxes.map((b) => b.item));
+          }
+        } else if (action === "space-x" || action === "space-y") {
+          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
+          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
+          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
+          let cursor = start;
+          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
+            b.item[pos] = cursor;
+            cursor += b[dimension] + gap;
+          }
+        } else {
+          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
+          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
+          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
+        }
+      });
+    },
+    movePage(from, to) {
+      return apply3((next) => {
+        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
+        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
+      });
+    },
+    insertPage(template, at) {
+      return apply3((next) => {
+        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
+        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
+      });
+    },
+    resize(id, widthMm) {
+      return apply3((next) => {
+        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
+        item.scale = mmToPt(widthMm) / s2.width;
+        delete item.scaleY;
+        delete item.leagueWrap;
+        delete item.timetableFit;
+        delete item.bracketFit;
+      });
+    },
+    blank(page2, mm) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        next.pages[page2].blankMm = mm;
+      });
+    },
+    addPage(templateIndex = 0) {
+      return apply3((next) => {
+        assert(next.pages[templateIndex], "unknown page");
+        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
+      });
+    },
+    removePage(page2) {
+      return apply3((next) => {
+        assert(next.pages[page2], "unknown page");
+        assert(!next.pages[page2].items.length, "page is not empty");
+        next.pages.splice(page2, 1);
+      });
+    },
+    undo() {
+      if (!past.length) return false;
+      future.push(copy(current));
+      current = past.pop();
+      return true;
+    },
+    redo() {
+      if (!future.length) return false;
+      past.push(copy(current));
+      current = future.pop();
+      return true;
+    },
+    reset() {
+      return commit(original);
+    },
+    restore(layout) {
+      return commit(layout);
+    }
+  };
+}
+function placeItems(page2, remaining, byId, existing = []) {
+  const placed = [...existing];
+  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
+  for (const item of remaining) {
+    const source = byId.get(item.id);
+    const w = source.width * item.scale, h = source.height * verticalScale(item);
+    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
+    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
+    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
+    const last2 = placed.at(-1);
+    let position;
+    for (const y of ys) {
+      if (y + h > bottom + eps4) break;
+      if (existing.length && last2 && y < last2.y - eps4) continue;
+      for (const x of xs) {
+        if (x + w > page2.width - 24 + eps4) break;
+        if (existing.length && last2 && Math.abs(y - last2.y) < eps4 && x < last2.x - eps4) continue;
+        if (boxes.every((b) => x + w + gap <= b.x + eps4 || b.right + gap <= x + eps4 || y + h + gap <= b.y + eps4 || b.bottom + gap <= y + eps4)) {
+          position = { x, y };
+          break;
+        }
+      }
+      if (position) break;
+    }
+    if (!position) return void 0;
+    placed.push({ ...item, ...position });
+  }
+  return placed;
+}
+function compactEditorLayout(layout, sources) {
+  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
+  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
+  return validateLayout(result2, sources).length ? layout : result2;
+}
+function aggregateEditorLayout(layout, sources) {
+  if (validateLayout(layout, sources).length) return layout;
+  const result2 = copy(layout);
+  const byId = new Map(sources.map((s2) => [s2.id, s2]));
+  const series = (page2) => {
+    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
+    return first && page2.items.every(({ id }) => {
+      const source = byId.get(id);
+      return !source.dedicated && source.series === first;
+    }) ? first : void 0;
+  };
+  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
+  const pages = [];
+  for (const page2 of result2.pages) {
+    const target = pages.at(-1), key6 = series(page2);
+    const merged = target && key6 && key6 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
+    if (target && merged) target.items = merged;
+    else pages.push(page2);
+  }
+  return validateLayout({ pages }, sources).length ? layout : { pages };
+}
+
+// src/distribution-editor-adapter.ts
+var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
+function drawEditorInput(reports, sheets2, top) {
+  const items = reports.map((r) => {
+    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
+    return {
+      id: r.id,
+      series: JSON.stringify([r.eventId, r.stageId]),
+      dedicated: r.dedicated,
+      width: r.width,
+      height: r.height,
+      numberPt: min(sizes, r.fontSize),
+      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
+      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
+      marks: structuredClone(r.marks),
+      resultAreas: structuredClone(r.resultAreas),
+      excelScoreAreas: structuredClone(r.excelScoreAreas),
+      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {},
+      ...r.bracketFit ? { bracketFit: structuredClone(r.bracketFit) } : {}
+    };
+  });
+  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
+}
+function timetableEditorInput(plan2, previews) {
+  const items = [], pages = [];
+  for (const [i, p] of plan2.pages.entries()) {
+    const top = p.top - 18, id = "timetable-page-" + p.number;
+    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
+    const last2 = p.rows.at(-1);
+    if (!last2) throw Error("empty timetable page");
+    const local = marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top }));
+    const width = p.width - 48, height = last2.y + last2.height - top;
+    items.push({ id, width, height, bodyPt: 8, numberPt: 8, marks: local, timetableFit: buildTimetableFit(width, height, local), day: p.day, section: p.section });
+    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
+  }
+  return { items, layout: { pages } };
+}
+function reflowed(item, placement) {
+  if (!placement.leagueWrap) return void 0;
+  if (!item.leagueReflow || item.width === void 0 || item.height === void 0 || item.marks.some((m) => m.kind === "rect")) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u81EA\u52D5\u6539\u884C\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093");
+  return reflowLeagueTable({ width: item.width, height: item.height, leagueReflow: item.leagueReflow, marks: item.marks, resultAreas: item.resultAreas, excelScoreAreas: item.excelScoreAreas }, item.width * placement.scale, placement.leagueWrap, item.height * verticalScale(placement), placement.fontMinimums);
+}
+function transformAreas(item, placement, kind2) {
+  if (placement.bracketFit && item.bracketFit && item.width !== void 0 && item.height !== void 0) {
+    const b = resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums);
+    return (kind2 === "resultAreas" ? b.resultAreas : []).map((a) => ({ ...a, x: a.x + placement.x, y: a.y + placement.y }));
+  }
+  const r = reflowed(item, placement), s2 = r ? 1 : placement.scale, sy2 = r ? 1 : verticalScale(placement);
+  return ((r ? r[kind2] : item[kind2]) ?? []).map((a) => ({ x: placement.x + a.x * s2, y: placement.y + a.y * sy2, width: a.width * s2, height: a.height * sy2 }));
+}
+function transformMarks(item, placement) {
+  if (placement.bracketFit) {
+    if (!item.bracketFit || item.width === void 0 || item.height === void 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+    return transformMarks({ marks: resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums).marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  }
+  if (placement.timetableFit) {
+    if (!item.timetableFit || item.width === void 0 || item.height === void 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
+    return transformMarks({ marks: resizeTimetable(item.timetableFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums) }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  }
+  const r = reflowed(item, placement);
+  if (r) return transformMarks({ marks: r.marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
+  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
+  return item.marks.map((m) => {
+    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
+    if (m.kind === "text") {
+      const area2 = "excelTextArea" in m ? m.excelTextArea : void 0;
+      return { ...m, ...base, size: m.size * sf, ...placement.fontMinimums ? { minimumFontPt: m.size < 8 ? fontMinimums(placement.fontMinimums).number : fontMinimums(placement.fontMinimums).body } : {}, ...area2 ? { excelTextArea: { ...area2, x: placement.x + area2.x * s2, y: placement.y + area2.y * sy2, width: area2.width * s2, height: area2.height * sy2 } } : {} };
+    }
+    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
+    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
+  });
+}
+function compactTimetableLayout(input6) {
+  const layout = structuredClone(input6.layout), byId = new Map(input6.items.map((i) => [i.id, i]));
+  for (let i = 1; i < layout.pages.length; ) {
+    const target = layout.pages[i - 1], source = layout.pages[i];
+    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
+    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
+    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
+      i++;
+      continue;
+    }
+    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
+    const candidate = structuredClone(layout);
+    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
+    candidate.pages.splice(i, 1);
+    if (validateLayout(candidate, input6.items).length) {
+      i++;
+      continue;
+    }
+    layout.pages = candidate.pages;
+  }
+  return layout;
+}
+
+// src/distribution-xlsx.ts
+var coordinate = (value4) => Math.round(value4 * 10) / 10;
+var box = (left, top, right, bottom) => ({ left: coordinate(left), top: coordinate(top), right: coordinate(right), bottom: coordinate(bottom) });
+var within = (value4, a, b) => value4 >= Math.min(a, b) - 0.11 && value4 <= Math.max(a, b) + 0.11;
+var horizontal = (rule2) => coordinate(rule2.y) === coordinate(rule2.y2);
+var vertical = (rule2) => coordinate(rule2.x) === coordinate(rule2.x2);
+var overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+function fitWrappedFont(value4, width, height, preferred, minimum = 5) {
+  const usableWidth = Math.max(1, width * 0.86 - 3);
+  const usableHeight = Math.max(1, height - 3);
+  const linesAt = (size2) => value4.split("\n").reduce((sum2, line) => {
+    let count2 = 1, used = 0;
+    for (const ch of line) {
+      const unit = /^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08;
+      const advance = unit * size2;
+      if (used > 0 && used + advance > usableWidth) {
+        count2++;
+        used = 0;
+      }
+      used += advance;
+    }
+    return sum2 + count2;
+  }, 0);
+  let size = Math.max(minimum, preferred);
+  while (size > minimum && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(minimum, Math.round((size - 0.25) * 100) / 100);
+  return size;
+}
+function tableCell(mark, rows, columns) {
+  const x = mark.x + 0.2;
+  const y = mark.y - mark.size / 2;
+  const rowEdges = rows.filter((line) => within(x, line.x, line.x2)).map((line) => line.y);
+  const columnEdges = columns.filter((line) => within(y, line.y, line.y2)).map((line) => line.x);
+  const left = Math.max(...columnEdges.filter((edge) => edge <= x));
+  const right = Math.min(...columnEdges.filter((edge) => edge > x));
+  const top = Math.max(...rowEdges.filter((edge) => edge <= y));
+  const bottom = Math.min(...rowEdges.filter((edge) => edge > y));
+  if ([left, right, top, bottom].every(Number.isFinite) && [top, bottom].every((edge) => rows.some((line) => line.y === edge && within(left, line.x, line.x2) && within(right, line.x, line.x2)))) {
+    return box(left, top, right, bottom);
+  }
+}
+function worksheetContent(marks, scoreAreas, bracketEntries, pageRight, headingBottom, title3) {
+  const rules = [];
+  const rectangles = [];
+  for (const mark of marks) {
+    if (mark.kind === "line") rules.push(mark);
+    if (mark.kind === "rect") {
+      const { x, y, width, height } = mark;
+      const right = x + width, bottom = y + height;
+      rectangles.push({ box: box(x, y, right, bottom), head: !!mark.head });
+      rules.push(
+        { kind: "line", x, y, x2: right, y2: y },
+        { kind: "line", x, y: bottom, x2: right, y2: bottom },
+        { kind: "line", x, y, x2: x, y2: bottom },
+        { kind: "line", x: right, y, x2: right, y2: bottom }
+      );
+    }
+  }
+  const rows = rules.filter(horizontal), columns = rules.filter(vertical);
+  const texts = marks.filter((mark) => mark.kind === "text" && !!mark.text);
+  const scoreColumns = /* @__PURE__ */ new Map();
+  for (const area2 of scoreAreas) {
+    const list2 = scoreColumns.get(area2.left) ?? [];
+    list2.push(area2);
+    scoreColumns.set(area2.left, list2);
+  }
+  const grouped = /* @__PURE__ */ new Map();
+  for (const area2 of scoreAreas) grouped.set(JSON.stringify(area2), { box: area2, marks: [], align: "left" });
+  const floating = [];
+  for (const mark of texts) {
+    const caption = "excelTextArea" in mark ? mark.excelTextArea : void 0;
+    let cell = caption ? box(caption.x, caption.y, caption.x + caption.width, caption.y + caption.height) : rectangles.find(({ box: b }) => mark.x >= b.left - 0.11 && mark.x < b.right && mark.y > b.top && mark.y <= b.bottom)?.box ?? tableCell(mark, rows, columns);
+    if (cell) {
+      const score2 = scoreColumns.get(cell.left)?.find((area2) => area2.right === cell.right && area2.top > cell.top && area2.bottom === cell.bottom);
+      if (score2) cell = mark.y - mark.size / 2 >= score2.top ? score2 : { ...cell, bottom: score2.top };
+    }
+    if (!cell) {
+      floating.push(mark);
+      continue;
+    }
+    const key6 = JSON.stringify(cell);
+    const existing = grouped.get(key6);
+    if (existing) existing.marks.push(mark);
+    else grouped.set(key6, { box: cell, marks: [mark], align: caption?.align ?? (rectangles.length ? "center" : "left"), caption: !!caption });
+  }
+  const diagonalCells = rules.filter((line) => !horizontal(line) && !vertical(line)).map((line) => ({
+    box: box(Math.min(line.x, line.x2), Math.min(line.y, line.y2), Math.max(line.x, line.x2), Math.max(line.y, line.y2)),
+    marks: [],
+    align: "left"
+  }));
+  const blocks = [...diagonalCells, ...grouped.values()];
+  for (const mark of floating) {
+    const top = mark.y - mark.size;
+    const bottom = mark.y;
+    const right = Math.min(pageRight, ...texts.filter((other) => other.x > mark.x + 0.11 && other.y - other.size < bottom - 0.1 && other.y > top + 0.1).map((other) => other.x));
+    blocks.push({ box: box(mark.x, top, right, bottom), marks: [mark], align: "left" });
+  }
+  blocks.push({ box: box(24, 3, pageRight, headingBottom), marks: [{ kind: "text", x: 24, y: 17, size: 12, text: title3 }], align: "left" });
+  for (const area2 of bracketEntries) {
+    const crossesRule = rules.some((line) => horizontal(line) ? line.y > area2.top && line.y < area2.bottom && Math.min(line.x, line.x2) < area2.right && Math.max(line.x, line.x2) > area2.left : vertical(line) && line.x > area2.left && line.x < area2.right && Math.min(line.y, line.y2) < area2.bottom && Math.max(line.y, line.y2) > area2.top);
+    if (area2.left >= 24 && area2.right <= pageRight && area2.bottom > area2.top && !crossesRule && !blocks.some((block) => overlaps(block.box, area2))) {
+      blocks.push({ box: area2, marks: [], entry: true, align: "left" });
+    }
+  }
+  return { rules, rectangles, blocks };
+}
+async function distributionWorkbook(title3, input6, layout = input6.layout, onPage) {
+  const errors = validateLayout(layout, input6.items);
+  if (errors.length) throw Error(errors.join(" / "));
+  const workbook = new import_exceljs.default.Workbook();
+  const items = new Map(input6.items.map((item) => [item.id, item]));
+  for (const [index, page2] of layout.pages.entries()) {
+    const right = coordinate(page2.width - 24), bottom = coordinate(page2.height - 25);
+    const marks = page2.items.flatMap((placement) => transformMarks(items.get(placement.id), placement));
+    const areas = (kind2) => page2.items.flatMap((placement) => {
+      const item = items.get(placement.id);
+      if (kind2 === "resultAreas" && item.excelScoreAreas?.length) return [];
+      return transformAreas(item, placement, kind2).map((area2) => box(area2.x, area2.y, area2.x + area2.width, area2.y + area2.height));
+    });
+    const { rules, rectangles, blocks } = worksheetContent(marks, areas("excelScoreAreas"), areas("resultAreas"), right, Math.min(page2.top, 31), title3);
+    const xs = /* @__PURE__ */ new Set([24, right]), ys = /* @__PURE__ */ new Set([0, bottom]);
+    for (const { box: b } of blocks) {
+      xs.add(b.left);
+      xs.add(b.right);
+      ys.add(b.top);
+      ys.add(b.bottom);
+    }
+    for (const line of rules) {
+      xs.add(coordinate(line.x));
+      xs.add(coordinate(line.x2));
+      ys.add(coordinate(line.y));
+      ys.add(coordinate(line.y2));
+    }
+    const xEdges = [...xs].sort((a, b) => a - b);
+    const stops = [...ys].sort((a, b) => a - b);
+    const yEdges = [stops[0]];
+    for (const edge of stops.slice(1)) {
+      for (let next = yEdges.at(-1) + 300; next < edge; next += 300) yEdges.push(coordinate(next));
+      yEdges.push(edge);
+    }
+    const xIndex = new Map(xEdges.map((value4, i) => [value4, i]));
+    const yIndex = new Map(yEdges.map((value4, i) => [value4, i]));
+    const col = (x) => xIndex.get(coordinate(x));
+    const row2 = (y) => yIndex.get(coordinate(y));
+    const sheet = workbook.addWorksheet("\u30DA\u30FC\u30B8 " + (index + 1), {
+      views: [{ showGridLines: false }],
+      pageSetup: {
+        paperSize: 9,
+        orientation: page2.width > page2.height ? "landscape" : "portrait",
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 1,
+        margins: { left: 24 / 72, right: 24 / 72, top: 0.03, bottom: 22 / 72, header: 0, footer: 6 / 72 }
+      },
+      headerFooter: { oddFooter: "&R" + (index + 1) + " / " + layout.pages.length }
+    });
+    xEdges.slice(1).forEach((edge, i) => {
+      sheet.getColumn(i + 1).width = Math.max(0.1, (edge - xEdges[i]) / 5.25);
+    });
+    yEdges.slice(1).forEach((edge, i) => {
+      sheet.getRow(i + 1).height = edge - yEdges[i];
+    });
+    sheet.pageSetup.printArea = "A1:" + sheet.getCell(yEdges.length - 1, xEdges.length - 1).address;
+    for (const { box: b, head: head2 } of rectangles) {
+      if (!head2) continue;
+      for (let r = row2(b.top); r < row2(b.bottom); r++) {
+        for (let c = col(b.left); c < col(b.right); c++) {
+          sheet.getCell(r + 1, c + 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
+        }
+      }
+    }
+    const occupied = /* @__PURE__ */ new Set();
+    for (const { box: b, marks: labels, align, caption, entry } of blocks) {
+      const r = row2(b.top) + 1, c = col(b.left) + 1, endR = row2(b.bottom), endC = col(b.right);
+      const start = sheet.getCell(r, c);
+      const range3 = [];
+      for (let rr = r; rr <= endR; rr++) for (let cc = c; cc <= endC; cc++) range3.push(rr + ":" + cc);
+      if (range3.length && range3.every((address) => !occupied.has(address))) {
+        if (endR > r || endC > c) sheet.mergeCells(r, c, endR, endC);
+        range3.forEach((address) => occupied.add(address));
+      }
+      const cell = start.master;
+      if (!labels.length) {
+        cell.font = { name: "Yu Gothic", size: 8 };
+        cell.alignment = { vertical: "top", wrapText: true };
+        if (entry) cell.border = { ...cell.border, bottom: { style: "dotted", color: { argb: "FF777777" } } };
+        continue;
+      }
+      const value4 = labels.sort((a, b2) => a.y - b2.y || a.x - b2.x).map((mark) => mark.text).join("\n");
+      cell.value = cell.value == null ? value4 : String(cell.value) + "\n" + value4;
+      const preferred = Math.max(...labels.map((mark) => mark.size));
+      const minimum = Math.max(5, ...labels.map((mark) => mark.minimumFontPt ?? 5));
+      const protectedFont = labels.some((mark) => mark.minimumFontPt !== void 0);
+      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? Math.max(preferred, minimum) : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred, minimum) };
+      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 && !protectedFont ? { shrinkToFit: true } : { wrapText: true } };
+    }
+    for (const line of rules) {
+      const r = row2(line.y), c = col(line.x), endR = row2(line.y2), endC = col(line.x2);
+      const style = { style: line.red ? "medium" : "thin", color: { argb: line.red ? "FFC31329" : "FF000000" } };
+      if (horizontal(line)) {
+        for (let i = Math.min(c, endC); i < Math.max(c, endC); i++) {
+          const cell = sheet.getCell(Math.max(1, r), i + 1);
+          const edge = r ? "bottom" : "top";
+          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
+        }
+      } else if (vertical(line)) {
+        for (let i = Math.min(r, endR); i < Math.max(r, endR); i++) {
+          const cell = sheet.getCell(i + 1, Math.max(1, c));
+          const edge = c ? "right" : "left";
+          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
+        }
+      } else {
+        const cell = sheet.getCell(Math.min(r, endR) + 1, Math.min(c, endC) + 1).master;
+        cell.border = { ...cell.border, diagonal: { ...style, down: (c - endC) * (r - endR) > 0, up: (c - endC) * (r - endR) < 0 } };
+      }
+    }
+    await onPage?.(index + 1, layout.pages.length);
+  }
+  return workbook;
+}
+
+// src/distribution-xlsx-ui.ts
+var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+var paint = () => new Promise((resolve) => setTimeout(resolve, 16));
+function offerWorkbook(bytes, title3) {
+  const filename = (title3.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/, "").slice(0, 100) || "\u914D\u5E03\u7528\u5E33\u7968") + ".xlsx";
+  const file = new File([new Uint8Array(bytes)], filename, { type: mime });
+  const url = URL.createObjectURL(file);
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "player-picker";
+  dialog2.innerHTML = '<h2>Excel\u306E\u4FDD\u5B58\u30FB\u5171\u6709</h2><p role="status"></p><div class="actions"><button type="button" data-share>\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58</button><a class="file">\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a><button type="button" data-close>\u9589\u3058\u308B</button></div>';
+  const download2 = dialog2.querySelector("a");
+  download2.href = url;
+  download2.download = filename;
+  const share = dialog2.querySelector("[data-share]");
+  const status2 = dialog2.querySelector("p");
+  share.hidden = !navigator.share || !navigator.canShare?.({ files: [file] });
+  status2.textContent = filename;
+  share.onclick = async () => {
+    share.disabled = true;
+    try {
+      await navigator.share({ files: [file], title: filename });
+      status2.textContent = "\u5171\u6709\u5148\u3067\u4FDD\u5B58\u7D50\u679C\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+    } catch (error2) {
+      status2.textContent = error2.name === "AbortError" ? "\u5171\u6709\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F\u3002" : "\u5171\u6709\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002";
+    } finally {
+      share.disabled = false;
+    }
+  };
+  dialog2.querySelector("[data-close]").onclick = () => dialog2.close();
+  dialog2.addEventListener("close", () => {
+    dialog2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }, { once: true });
+  document.body.append(dialog2);
+  dialog2.showModal();
+}
+async function saveDistributionExcel(title3, input6, layout, status2, active) {
+  status2.textContent = "Excel\u5E33\u7968\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u2026";
+  await paint();
+  try {
+    const workbook = await distributionWorkbook(title3, input6, layout, async (done3, total) => {
+      if (!active()) throw Error("\u51FA\u529B\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F");
+      status2.textContent = "Excel\u5E33\u7968\u3092\u4F5C\u6210\u4E2D\uFF08" + done3 + " / " + total + "\u30DA\u30FC\u30B8\uFF09";
+      await paint();
+    });
+    status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3057\u3066\u3044\u307E\u3059\u2026";
+    await paint();
+    const bytes = await workbook.xlsx.writeBuffer();
+    if (active()) {
+      offerWorkbook(new Uint8Array(bytes), title3);
+      status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002";
+    }
+  } catch (error2) {
+    if (active()) status2.textContent = "Excel\u51FA\u529B\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u518D\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002 " + error2.message;
+  }
+}
+function bindDistributionExcel(panel, title3, input6, layout) {
+  const button7 = panel.querySelector("[data-distribution-xlsx]");
+  const status2 = panel.querySelector("[data-distribution-xlsx-status]");
+  button7.onclick = async () => {
+    if (button7.disabled) return;
+    button7.disabled = true;
+    try {
+      const report2 = input6();
+      await saveDistributionExcel(title3, report2, layout ?? report2.layout, status2, () => panel.open);
+    } finally {
+      button7.disabled = false;
+    }
+  };
+}
+
+// node_modules/tslib/tslib.es6.js
 /*! *****************************************************************************
 Copyright (c) Microsoft Corporation.
 
@@ -62849,22 +63756,22 @@ function __rest(s2, e) {
   return t2;
 }
 function __awaiter(thisArg, _arguments, P, generator) {
-  function adopt(value3) {
-    return value3 instanceof P ? value3 : new P(function(resolve) {
-      resolve(value3);
+  function adopt(value4) {
+    return value4 instanceof P ? value4 : new P(function(resolve) {
+      resolve(value4);
     });
   }
   return new (P || (P = Promise))(function(resolve, reject) {
-    function fulfilled(value3) {
+    function fulfilled(value4) {
       try {
-        step(generator.next(value3));
+        step(generator.next(value4));
       } catch (e) {
         reject(e);
       }
     }
-    function rejected(value3) {
+    function rejected(value4) {
       try {
-        step(generator["throw"](value3));
+        step(generator["throw"](value4));
       } catch (e) {
         reject(e);
       }
@@ -62952,7 +63859,7 @@ function __spreadArrays() {
   return r;
 }
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/base64.js
+// node_modules/pdf-lib/es/utils/base64.js
 var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 var lookup = new Uint8Array(256);
 for (i = 0; i < chars.length; i++) {
@@ -63014,7 +63921,7 @@ var decodeFromBase64DataUri = function(dataUri) {
   return decodeFromBase64(data2);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/strings.js
+// node_modules/pdf-lib/es/utils/strings.js
 var toCharCode = function(character) {
   return character.charCodeAt(0);
 };
@@ -63033,12 +63940,12 @@ var charFromCode = function(code4) {
 var charFromHexCode = function(hex) {
   return charFromCode(parseInt(hex, 16));
 };
-var padStart = function(value3, length, padChar) {
+var padStart = function(value4, length, padChar) {
   var padding = "";
-  for (var idx = 0, len2 = length - value3.length; idx < len2; idx++) {
+  for (var idx = 0, len2 = length - value4.length; idx < len2; idx++) {
     padding += padChar;
   }
-  return padding + value3;
+  return padding + value4;
 };
 var copyStringIntoBuffer = function(str, buffer2, offset2) {
   var length = str.length;
@@ -63138,12 +64045,12 @@ var parseDate = function(dateStr) {
   var date = /* @__PURE__ */ new Date(year + "-" + month + "-" + day + "T" + hours + ":" + mins + ":" + secs + tzOffset);
   return date;
 };
-var findLastMatch = function(value3, regex2) {
+var findLastMatch = function(value4, regex2) {
   var _a2;
   var position = 0;
   var lastMatch;
-  while (position < value3.length) {
-    var match = value3.substring(position).match(regex2);
+  while (position < value4.length) {
+    var match = value4.substring(position).match(regex2);
     if (!match)
       return { match: lastMatch, pos: position };
     lastMatch = match;
@@ -63152,17 +64059,17 @@ var findLastMatch = function(value3, regex2) {
   return { match: lastMatch, pos: position };
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/arrays.js
+// node_modules/pdf-lib/es/utils/arrays.js
 var last = function(array) {
   return array[array.length - 1];
 };
-var typedArrayFor = function(value3) {
-  if (value3 instanceof Uint8Array)
-    return value3;
-  var length = value3.length;
+var typedArrayFor = function(value4) {
+  if (value4 instanceof Uint8Array)
+    return value4;
+  var length = value4.length;
   var typedArray = new Uint8Array(length);
   for (var idx = 0; idx < length; idx++) {
-    typedArray[idx] = value3.charCodeAt(idx);
+    typedArray[idx] = value4.charCodeAt(idx);
   }
   return typedArray;
 };
@@ -63273,7 +64180,7 @@ var toUint8Array = function(input6) {
   }
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/async.js
+// node_modules/pdf-lib/es/utils/async.js
 var waitForTick = function() {
   return new Promise(function(resolve) {
     setTimeout(function() {
@@ -63282,7 +64189,7 @@ var waitForTick = function() {
   });
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/unicode.js
+// node_modules/pdf-lib/es/utils/unicode.js
 var utf16Encode = function(input6, byteOrderMark) {
   if (byteOrderMark === void 0) {
     byteOrderMark = true;
@@ -63380,7 +64287,7 @@ var hasUtf16BOM = function(bytes) {
   return hasUtf16BigEndianBOM(bytes) || hasUtf16LittleEndianBOM(bytes);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/numbers.js
+// node_modules/pdf-lib/es/utils/numbers.js
 var numberToString = function(num2) {
   var numStr = String(num2);
   if (Math.abs(num2) < 1) {
@@ -63415,12 +64322,12 @@ var bytesFor = function(n2) {
   return bytes;
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/errors.js
+// node_modules/pdf-lib/es/utils/errors.js
 var error = function(msg) {
   throw new Error(msg);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/utils.js
+// node_modules/@pdf-lib/standard-fonts/es/utils.js
 var import_pako = __toESM(require_pako());
 var chars2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 var lookup2 = new Uint8Array(256);
@@ -63465,57 +64372,57 @@ var arrayToString = function(array) {
 var decompressJson = function(compressedJson) {
   return arrayToString(import_pako.default.inflate(decodeFromBase642(compressedJson)));
 };
-var padStart2 = function(value3, length, padChar) {
+var padStart2 = function(value4, length, padChar) {
   var padding = "";
-  for (var idx = 0, len2 = length - value3.length; idx < len2; idx++) {
+  for (var idx = 0, len2 = length - value4.length; idx < len2; idx++) {
     padding += padChar;
   }
-  return padding + value3;
+  return padding + value4;
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Courier-Bold.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Courier-Bold.compressed.json
 var Courier_Bold_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Courier-BoldOblique.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Courier-BoldOblique.compressed.json
 var Courier_BoldOblique_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Courier-Oblique.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Courier-Oblique.compressed.json
 var Courier_Oblique_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Courier.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Courier.compressed.json
 var Courier_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Helvetica-Bold.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Helvetica-Bold.compressed.json
 var Helvetica_Bold_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Helvetica-BoldOblique.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Helvetica-BoldOblique.compressed.json
 var Helvetica_BoldOblique_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Helvetica-Oblique.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Helvetica-Oblique.compressed.json
 var Helvetica_Oblique_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Helvetica.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Helvetica.compressed.json
 var Helvetica_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Times-Bold.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Times-Bold.compressed.json
 var Times_Bold_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Times-BoldItalic.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Times-BoldItalic.compressed.json
 var Times_BoldItalic_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Times-Italic.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Times-Italic.compressed.json
 var Times_Italic_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Times-Roman.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Times-Roman.compressed.json
 var Times_Roman_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Symbol.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/Symbol.compressed.json
 var Symbol_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/ZapfDingbats.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/ZapfDingbats.compressed.json
 var ZapfDingbats_compressed_default = "eJxtmNtu20YQhl+F4FULyMGeD7pz3AY1ChtG7NpFA18w1NomIlECSRcxgrx7SVk7+wOdG8H5OJydf2Z2d5gf9cV+t0v9VK/r+6vXsXlOlbHe28paq229qj/t++m62aXZ4J/m8PRb1z9/baZxefK63Z6eXN5dVMvTCh83u277xr/6kLrnl2XNq7TpXnczuZyabdee98/b2VzM/x4/dd/T5qab2pd6PQ2vaVVfvDRD005puE3Lu7eH1HbN9hTjx4/77/X6y5lcnUmjVzHIVVDicVX/1W/SsO36dLMfu6nb9/X6TAoBD+5euvZbn8axXtuZ36dhPJrVQqgPQoh5hev91LWLkIv94W1Ygq9+aX+tZAx2tfz64284/sblN/rqfLP/mqrbt3FKu7G67Nv9cNgPzZQ2H6rz7bb6vLgZq89pTMO/M/xfEqturJpqSM/d7GJIm2oamk3aNcO3av80O5xh3yyKmm1193ZIT02bqovTKjP+MAf++7zsZvZ3276kYyWWXB0z99S18/PbafPHQ71W4fjn/fxnFO+ZvkrT0LVzTr78qB/+nk38bHM9exgP8zr1z9U7jt6840YW5uSJKcZOCaBBnKgm5mU8MVNYyMwWFvO7Ukagkmgg6sDWQ5yFFqjzUrLEaQ3BEmiwNsMSaZS0vgWfOkPHWQowNeTUc0kumnxZvsgPxlGai6VTGUqAVCTQ6QkWnc77DKEiLktSUBJKqHIQZ86d8gCpHYoiEzMsb1ubYy8vW50DChB5ZhGqrijD0EqUIeiaEHIfCg5Kpuu0ApiToaGPSY0uaQsyr65L2oKi1yFt1PLaQ3lzfXTgXodGoJYzglndSLDMPg1sTPJpQJHJigw0QrGERqD9YhyTOgONQDUyuF1zaxuokc/BW2ztXCMrGZ9WMW1oQZHIXWNBkSCfRZEL5BMUiZw6CzVSFCfUSGZFNjIldoKDkonTKQiJIGzWmFd3BizJJ9SINoLDriOfUCOZS+zg+KGD1qGiLNMLxtJD1/ns00ON6EzyUCM6vbxhoBKaqbG3DFQCNiL1iHccBPV0DHhQH/JW8EW90dkyFKGywCJU0WkVSvSGeiSUODWFFD0HYdPQVoiRgfPMA+/nnRgiAyNYSjpWNQcNSMrtFCUH4ZIRpSCWocFCSuhCEY6hoUClc0WC52BJlCYYLQdhN+hygRRRlo5BKRRLS6oihSqh+ZzzRGG1Mo4Iz1LoP0qsxDGFzk0JE42ji0jCPejomJKCuwil4m5CiRMEUMVSzVLDUstSx1Juc0oVWMpqY295qVltmtWmWW2a1aZZbZrVplltmtWmWW2G1WZYbYbVZlhthtVmWG2G1WZYbYbVZlhtltVmWW2W1WZZbZbVZlltltVmWW2W1QYjQCh7E2aAQHeGhCFgPoNoy8KNb2wxBhmGKBxoUZXlLGsLI6AsftEDHV0wIURVbANLcTKlGGBIKPOAxCmhePCKUwFzAmpDFRQvjA9R06Hq8TONvshgKDCuRAZTXigUxjxNFfKRo3CLhnIJBMFRvMZpqpNBMlQJzGT5WFQMVQI/AikPMIhEU1aDjqJvQwmjSHB05cC9jbYwc5UtAHNLhDw41ha+lEqF4JaH3gmB61SYcqInxTDmQK8v08vjqv4zDf1N0w3Lf4A8/vwPpfK11w==";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Font.js
+// node_modules/@pdf-lib/standard-fonts/es/Font.js
 var compressedJsonForFontName = {
   "Courier": Courier_compressed_default,
   "Courier-Bold": Courier_Bold_compressed_default,
@@ -63586,10 +64493,10 @@ var Font = (
   })()
 );
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/all-encodings.compressed.json
+// node_modules/@pdf-lib/standard-fonts/es/all-encodings.compressed.json
 var all_encodings_compressed_default = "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";
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/standard-fonts/es/Encoding.js
+// node_modules/@pdf-lib/standard-fonts/es/Encoding.js
 var decompressedEncodings = decompressJson(all_encodings_compressed_default);
 var allUnicodeMappings = JSON.parse(decompressedEncodings);
 var Encoding = (
@@ -63625,7 +64532,7 @@ var Encodings = {
   WinAnsi: new Encoding("WinAnsi", allUnicodeMappings.win1252)
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/objects.js
+// node_modules/pdf-lib/es/utils/objects.js
 var values = function(obj) {
   return Object.keys(obj).map(function(k) {
     return obj[k];
@@ -63639,46 +64546,46 @@ var rectanglesAreEqual = function(a, b) {
   return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/validators.js
+// node_modules/pdf-lib/es/utils/validators.js
 var backtick = function(val4) {
   return "`" + val4 + "`";
 };
 var singleQuote = function(val4) {
   return "'" + val4 + "'";
 };
-var formatValue = function(value3) {
-  var type = typeof value3;
+var formatValue = function(value4) {
+  var type = typeof value4;
   if (type === "string")
-    return singleQuote(value3);
+    return singleQuote(value4);
   else if (type === "undefined")
-    return backtick(value3);
+    return backtick(value4);
   else
-    return value3;
+    return value4;
 };
-var createValueErrorMsg = function(value3, valueName, values2) {
+var createValueErrorMsg = function(value4, valueName, values2) {
   var allowedValues = new Array(values2.length);
   for (var idx = 0, len2 = values2.length; idx < len2; idx++) {
     var v2 = values2[idx];
     allowedValues[idx] = formatValue(v2);
   }
   var joinedValues = allowedValues.join(" or ");
-  return backtick(valueName) + " must be one of " + joinedValues + ", but was actually " + formatValue(value3);
+  return backtick(valueName) + " must be one of " + joinedValues + ", but was actually " + formatValue(value4);
 };
-var assertIsOneOf = function(value3, valueName, allowedValues) {
+var assertIsOneOf = function(value4, valueName, allowedValues) {
   if (!Array.isArray(allowedValues)) {
     allowedValues = values(allowedValues);
   }
   for (var idx = 0, len2 = allowedValues.length; idx < len2; idx++) {
-    if (value3 === allowedValues[idx])
+    if (value4 === allowedValues[idx])
       return;
   }
-  throw new TypeError(createValueErrorMsg(value3, valueName, allowedValues));
+  throw new TypeError(createValueErrorMsg(value4, valueName, allowedValues));
 };
-var assertIsOneOfOrUndefined = function(value3, valueName, allowedValues) {
+var assertIsOneOfOrUndefined = function(value4, valueName, allowedValues) {
   if (!Array.isArray(allowedValues)) {
     allowedValues = values(allowedValues);
   }
-  assertIsOneOf(value3, valueName, allowedValues.concat(void 0));
+  assertIsOneOf(value4, valueName, allowedValues.concat(void 0));
 };
 var assertIsSubset = function(values2, valueName, allowedValues) {
   if (!Array.isArray(allowedValues)) {
@@ -63713,34 +64620,34 @@ var getType = function(val4) {
     return String(val4.constructor);
   return String(val4);
 };
-var isType = function(value3, type) {
+var isType = function(value4, type) {
   if (type === "null")
-    return value3 === null;
+    return value4 === null;
   if (type === "undefined")
-    return value3 === void 0;
+    return value4 === void 0;
   if (type === "string")
-    return typeof value3 === "string";
+    return typeof value4 === "string";
   if (type === "number")
-    return typeof value3 === "number" && !isNaN(value3);
+    return typeof value4 === "number" && !isNaN(value4);
   if (type === "boolean")
-    return typeof value3 === "boolean";
+    return typeof value4 === "boolean";
   if (type === "symbol")
-    return typeof value3 === "symbol";
+    return typeof value4 === "symbol";
   if (type === "bigint")
-    return typeof value3 === "bigint";
+    return typeof value4 === "bigint";
   if (type === Date)
-    return value3 instanceof Date;
+    return value4 instanceof Date;
   if (type === Array)
-    return value3 instanceof Array;
+    return value4 instanceof Array;
   if (type === Uint8Array)
-    return value3 instanceof Uint8Array;
+    return value4 instanceof Uint8Array;
   if (type === ArrayBuffer)
-    return value3 instanceof ArrayBuffer;
+    return value4 instanceof ArrayBuffer;
   if (type === Function)
-    return value3 instanceof Function;
-  return value3 instanceof type[0];
+    return value4 instanceof Function;
+  return value4 instanceof type[0];
 };
-var createTypeErrorMsg = function(value3, valueName, types2) {
+var createTypeErrorMsg = function(value4, valueName, types2) {
   var allowedTypes = new Array(types2.length);
   for (var idx = 0, len2 = types2.length; idx < len2; idx++) {
     var type = types2[idx];
@@ -63768,55 +64675,55 @@ var createTypeErrorMsg = function(value3, valueName, types2) {
       allowedTypes[idx] = backtick(type[1]);
   }
   var joinedTypes = allowedTypes.join(" or ");
-  return backtick(valueName) + " must be of type " + joinedTypes + ", but was actually of type " + backtick(getType(value3));
+  return backtick(valueName) + " must be of type " + joinedTypes + ", but was actually of type " + backtick(getType(value4));
 };
-var assertIs = function(value3, valueName, types2) {
+var assertIs = function(value4, valueName, types2) {
   for (var idx = 0, len2 = types2.length; idx < len2; idx++) {
-    if (isType(value3, types2[idx]))
+    if (isType(value4, types2[idx]))
       return;
   }
-  throw new TypeError(createTypeErrorMsg(value3, valueName, types2));
+  throw new TypeError(createTypeErrorMsg(value4, valueName, types2));
 };
-var assertOrUndefined = function(value3, valueName, types2) {
-  assertIs(value3, valueName, types2.concat("undefined"));
+var assertOrUndefined = function(value4, valueName, types2) {
+  assertIs(value4, valueName, types2.concat("undefined"));
 };
 var assertEachIs = function(values2, valueName, types2) {
   for (var idx = 0, len2 = values2.length; idx < len2; idx++) {
     assertIs(values2[idx], valueName, types2);
   }
 };
-var assertRange = function(value3, valueName, min2, max3) {
-  assertIs(value3, valueName, ["number"]);
+var assertRange = function(value4, valueName, min2, max3) {
+  assertIs(value4, valueName, ["number"]);
   assertIs(min2, "min", ["number"]);
   assertIs(max3, "max", ["number"]);
   max3 = Math.max(min2, max3);
-  if (value3 < min2 || value3 > max3) {
-    throw new Error(backtick(valueName) + " must be at least " + min2 + " and at most " + max3 + ", but was actually " + value3);
+  if (value4 < min2 || value4 > max3) {
+    throw new Error(backtick(valueName) + " must be at least " + min2 + " and at most " + max3 + ", but was actually " + value4);
   }
 };
-var assertRangeOrUndefined = function(value3, valueName, min2, max3) {
-  assertIs(value3, valueName, ["number", "undefined"]);
-  if (typeof value3 === "number")
-    assertRange(value3, valueName, min2, max3);
+var assertRangeOrUndefined = function(value4, valueName, min2, max3) {
+  assertIs(value4, valueName, ["number", "undefined"]);
+  if (typeof value4 === "number")
+    assertRange(value4, valueName, min2, max3);
 };
-var assertMultiple = function(value3, valueName, multiplier) {
-  assertIs(value3, valueName, ["number"]);
-  if (value3 % multiplier !== 0) {
-    throw new Error(backtick(valueName) + " must be a multiple of " + multiplier + ", but was actually " + value3);
+var assertMultiple = function(value4, valueName, multiplier) {
+  assertIs(value4, valueName, ["number"]);
+  if (value4 % multiplier !== 0) {
+    throw new Error(backtick(valueName) + " must be a multiple of " + multiplier + ", but was actually " + value4);
   }
 };
-var assertInteger = function(value3, valueName) {
-  if (!Number.isInteger(value3)) {
-    throw new Error(backtick(valueName) + " must be an integer, but was actually " + value3);
+var assertInteger = function(value4, valueName) {
+  if (!Number.isInteger(value4)) {
+    throw new Error(backtick(valueName) + " must be an integer, but was actually " + value4);
   }
 };
-var assertPositive = function(value3, valueName) {
-  if (![1, 0].includes(Math.sign(value3))) {
-    throw new Error(backtick(valueName) + " must be a positive number or 0, but was actually " + value3);
+var assertPositive = function(value4, valueName) {
+  if (![1, 0].includes(Math.sign(value4))) {
+    throw new Error(backtick(valueName) + " must be a positive number or 0, but was actually " + value4);
   }
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/pdfDocEncoding.js
+// node_modules/pdf-lib/es/utils/pdfDocEncoding.js
 var pdfDocEncodingToUnicode = new Uint16Array(256);
 for (idx = 0; idx < 256; idx++) {
   pdfDocEncodingToUnicode[idx] = idx;
@@ -63874,7 +64781,7 @@ var pdfDocEncodingDecode = function(bytes) {
   return String.fromCodePoint.apply(String, codePoints);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/Cache.js
+// node_modules/pdf-lib/es/utils/Cache.js
 var Cache = (
   /** @class */
   (function() {
@@ -63901,7 +64808,7 @@ var Cache = (
 );
 var Cache_default = Cache;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/errors.js
+// node_modules/pdf-lib/es/core/errors.js
 var MethodNotImplementedError = (
   /** @class */
   (function(_super) {
@@ -64043,9 +64950,9 @@ var InvalidPDFDateStringError = (
   /** @class */
   (function(_super) {
     __extends(InvalidPDFDateStringError2, _super);
-    function InvalidPDFDateStringError2(value3) {
+    function InvalidPDFDateStringError2(value4) {
       var _this = this;
-      var msg = 'Attempted to convert "' + value3 + '" to a date, but it does not match the PDF date string format.';
+      var msg = 'Attempted to convert "' + value4 + '" to a date, but it does not match the PDF date string format.';
       _this = _super.call(this, msg) || this;
       return _this;
     }
@@ -64147,9 +65054,9 @@ var NumberParsingError = (
   /** @class */
   (function(_super) {
     __extends(NumberParsingError2, _super);
-    function NumberParsingError2(pos, value3) {
+    function NumberParsingError2(pos, value4) {
       var _this = this;
-      var msg = "Failed to parse number " + ("(line:" + pos.line + " col:" + pos.column + " offset=" + pos.offset + '): "' + value3 + '"');
+      var msg = "Failed to parse number " + ("(line:" + pos.line + " col:" + pos.column + " offset=" + pos.offset + '): "' + value4 + '"');
       _this = _super.call(this, msg) || this;
       return _this;
     }
@@ -64274,7 +65181,7 @@ var MissingKeywordError = (
   })(PDFParsingError)
 );
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/syntax/CharCodes.js
+// node_modules/pdf-lib/es/core/syntax/CharCodes.js
 var CharCodes;
 (function(CharCodes2) {
   CharCodes2[CharCodes2["Null"] = 0] = "Null";
@@ -64338,10 +65245,10 @@ var CharCodes;
 })(CharCodes || (CharCodes = {}));
 var CharCodes_default = CharCodes;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/PDFContext.js
+// node_modules/pdf-lib/es/core/PDFContext.js
 var import_pako3 = __toESM(require_pako());
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/document/PDFHeader.js
+// node_modules/pdf-lib/es/core/document/PDFHeader.js
 var PDFHeader = (
   /** @class */
   (function() {
@@ -64382,7 +65289,7 @@ var PDFHeader = (
 );
 var PDFHeader_default = PDFHeader;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFObject.js
+// node_modules/pdf-lib/es/core/objects/PDFObject.js
 var PDFObject = (
   /** @class */
   (function() {
@@ -64405,15 +65312,15 @@ var PDFObject = (
 );
 var PDFObject_default = PDFObject;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFNumber.js
+// node_modules/pdf-lib/es/core/objects/PDFNumber.js
 var PDFNumber = (
   /** @class */
   (function(_super) {
     __extends(PDFNumber2, _super);
-    function PDFNumber2(value3) {
+    function PDFNumber2(value4) {
       var _this = _super.call(this) || this;
-      _this.numberValue = value3;
-      _this.stringValue = numberToString(value3);
+      _this.numberValue = value4;
+      _this.stringValue = numberToString(value4);
       return _this;
     }
     PDFNumber2.prototype.asNumber = function() {
@@ -64435,15 +65342,15 @@ var PDFNumber = (
       offset2 += copyStringIntoBuffer(this.stringValue, buffer2, offset2);
       return this.stringValue.length;
     };
-    PDFNumber2.of = function(value3) {
-      return new PDFNumber2(value3);
+    PDFNumber2.of = function(value4) {
+      return new PDFNumber2(value4);
     };
     return PDFNumber2;
   })(PDFObject_default)
 );
 var PDFNumber_default = PDFNumber;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFArray.js
+// node_modules/pdf-lib/es/core/objects/PDFArray.js
 var PDFArray = (
   /** @class */
   (function(_super) {
@@ -64559,18 +65466,18 @@ var PDFArray = (
 );
 var PDFArray_default = PDFArray;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFBool.js
+// node_modules/pdf-lib/es/core/objects/PDFBool.js
 var ENFORCER = {};
 var PDFBool = (
   /** @class */
   (function(_super) {
     __extends(PDFBool2, _super);
-    function PDFBool2(enforcer, value3) {
+    function PDFBool2(enforcer, value4) {
       var _this = this;
       if (enforcer !== ENFORCER)
         throw new PrivateConstructorError("PDFBool");
       _this = _super.call(this) || this;
-      _this.value = value3;
+      _this.value = value4;
       return _this;
     }
     PDFBool2.prototype.asBoolean = function() {
@@ -64608,7 +65515,7 @@ var PDFBool = (
 );
 var PDFBool_default = PDFBool;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/syntax/Delimiters.js
+// node_modules/pdf-lib/es/core/syntax/Delimiters.js
 var IsDelimiter = new Uint8Array(256);
 IsDelimiter[CharCodes_default.LeftParen] = 1;
 IsDelimiter[CharCodes_default.RightParen] = 1;
@@ -64621,7 +65528,7 @@ IsDelimiter[CharCodes_default.RightCurly] = 1;
 IsDelimiter[CharCodes_default.ForwardSlash] = 1;
 IsDelimiter[CharCodes_default.Percent] = 1;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/syntax/Whitespace.js
+// node_modules/pdf-lib/es/core/syntax/Whitespace.js
 var IsWhitespace = new Uint8Array(256);
 IsWhitespace[CharCodes_default.Null] = 1;
 IsWhitespace[CharCodes_default.Tab] = 1;
@@ -64630,7 +65537,7 @@ IsWhitespace[CharCodes_default.FormFeed] = 1;
 IsWhitespace[CharCodes_default.CarriageReturn] = 1;
 IsWhitespace[CharCodes_default.Space] = 1;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/syntax/Irregular.js
+// node_modules/pdf-lib/es/core/syntax/Irregular.js
 var IsIrregular = new Uint8Array(256);
 for (idx = 0, len2 = 256; idx < len2; idx++) {
   IsIrregular[idx] = IsWhitespace[idx] || IsDelimiter[idx] ? 1 : 0;
@@ -64639,7 +65546,7 @@ var idx;
 var len2;
 IsIrregular[CharCodes_default.Hash] = 1;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFName.js
+// node_modules/pdf-lib/es/core/objects/PDFName.js
 var decodeName = function(name6) {
   return name6.replace(/#([\dABCDEF]{2})/g, function(_2, hex) {
     return charFromHexCode(hex);
@@ -64762,7 +65669,7 @@ var PDFName = (
 );
 var PDFName_default = PDFName;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFNull.js
+// node_modules/pdf-lib/es/core/objects/PDFNull.js
 var PDFNull = (
   /** @class */
   (function(_super) {
@@ -64794,7 +65701,7 @@ var PDFNull = (
 );
 var PDFNull_default = new PDFNull();
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFDict.js
+// node_modules/pdf-lib/es/core/objects/PDFDict.js
 var PDFDict = (
   /** @class */
   (function(_super) {
@@ -64814,21 +65721,21 @@ var PDFDict = (
     PDFDict2.prototype.entries = function() {
       return Array.from(this.dict.entries());
     };
-    PDFDict2.prototype.set = function(key6, value3) {
-      this.dict.set(key6, value3);
+    PDFDict2.prototype.set = function(key6, value4) {
+      this.dict.set(key6, value4);
     };
     PDFDict2.prototype.get = function(key6, preservePDFNull) {
       if (preservePDFNull === void 0) {
         preservePDFNull = false;
       }
-      var value3 = this.dict.get(key6);
-      if (value3 === PDFNull_default && !preservePDFNull)
+      var value4 = this.dict.get(key6);
+      if (value4 === PDFNull_default && !preservePDFNull)
         return void 0;
-      return value3;
+      return value4;
     };
     PDFDict2.prototype.has = function(key6) {
-      var value3 = this.dict.get(key6);
-      return value3 !== void 0 && value3 !== PDFNull_default;
+      var value4 = this.dict.get(key6);
+      return value4 !== void 0 && value4 !== PDFNull_default;
     };
     PDFDict2.prototype.lookupMaybe = function(key6) {
       var _a2;
@@ -64837,10 +65744,10 @@ var PDFDict = (
         types2[_i - 1] = arguments[_i];
       }
       var preservePDFNull = types2.includes(PDFNull_default);
-      var value3 = (_a2 = this.context).lookupMaybe.apply(_a2, __spreadArrays([this.get(key6, preservePDFNull)], types2));
-      if (value3 === PDFNull_default && !preservePDFNull)
+      var value4 = (_a2 = this.context).lookupMaybe.apply(_a2, __spreadArrays([this.get(key6, preservePDFNull)], types2));
+      if (value4 === PDFNull_default && !preservePDFNull)
         return void 0;
-      return value3;
+      return value4;
     };
     PDFDict2.prototype.lookup = function(key6) {
       var _a2;
@@ -64849,10 +65756,10 @@ var PDFDict = (
         types2[_i - 1] = arguments[_i];
       }
       var preservePDFNull = types2.includes(PDFNull_default);
-      var value3 = (_a2 = this.context).lookup.apply(_a2, __spreadArrays([this.get(key6, preservePDFNull)], types2));
-      if (value3 === PDFNull_default && !preservePDFNull)
+      var value4 = (_a2 = this.context).lookup.apply(_a2, __spreadArrays([this.get(key6, preservePDFNull)], types2));
+      if (value4 === PDFNull_default && !preservePDFNull)
         return void 0;
-      return value3;
+      return value4;
     };
     PDFDict2.prototype.delete = function(key6) {
       return this.dict.delete(key6);
@@ -64875,8 +65782,8 @@ var PDFDict = (
       var clone = PDFDict2.withContext(context3 || this.context);
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
-        clone.set(key6, value3);
+        var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
+        clone.set(key6, value4);
       }
       return clone;
     };
@@ -64884,8 +65791,8 @@ var PDFDict = (
       var dictString = "<<\n";
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
-        dictString += key6.toString() + " " + value3.toString() + "\n";
+        var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
+        dictString += key6.toString() + " " + value4.toString() + "\n";
       }
       dictString += ">>";
       return dictString;
@@ -64894,8 +65801,8 @@ var PDFDict = (
       var size = 5;
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
-        size += key6.sizeInBytes() + value3.sizeInBytes() + 2;
+        var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
+        size += key6.sizeInBytes() + value4.sizeInBytes() + 2;
       }
       return size;
     };
@@ -64906,10 +65813,10 @@ var PDFDict = (
       buffer2[offset2++] = CharCodes_default.Newline;
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
+        var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
         offset2 += key6.copyBytesInto(buffer2, offset2);
         buffer2[offset2++] = CharCodes_default.Space;
-        offset2 += value3.copyBytesInto(buffer2, offset2);
+        offset2 += value4.copyBytesInto(buffer2, offset2);
         buffer2[offset2++] = CharCodes_default.Newline;
       }
       buffer2[offset2++] = CharCodes_default.GreaterThan;
@@ -64927,7 +65834,7 @@ var PDFDict = (
 );
 var PDFDict_default = PDFDict;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFStream.js
+// node_modules/pdf-lib/es/core/objects/PDFStream.js
 var PDFStream = (
   /** @class */
   (function(_super) {
@@ -64998,7 +65905,7 @@ var PDFStream = (
 );
 var PDFStream_default = PDFStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFRawStream.js
+// node_modules/pdf-lib/es/core/objects/PDFRawStream.js
 var PDFRawStream = (
   /** @class */
   (function(_super) {
@@ -65031,7 +65938,7 @@ var PDFRawStream = (
 );
 var PDFRawStream_default = PDFRawStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFRef.js
+// node_modules/pdf-lib/es/core/objects/PDFRef.js
 var ENFORCER3 = {};
 var pool2 = /* @__PURE__ */ new Map();
 var PDFRef = (
@@ -65078,7 +65985,7 @@ var PDFRef = (
 );
 var PDFRef_default = PDFRef;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/operators/PDFOperator.js
+// node_modules/pdf-lib/es/core/operators/PDFOperator.js
 var PDFOperator = (
   /** @class */
   (function() {
@@ -65095,12 +66002,12 @@ var PDFOperator = (
       return PDFOperator2.of(this.name, args);
     };
     PDFOperator2.prototype.toString = function() {
-      var value3 = "";
+      var value4 = "";
       for (var idx = 0, len2 = this.args.length; idx < len2; idx++) {
-        value3 += String(this.args[idx]) + " ";
+        value4 += String(this.args[idx]) + " ";
       }
-      value3 += this.name;
-      return value3;
+      value4 += this.name;
+      return value4;
     };
     PDFOperator2.prototype.sizeInBytes = function() {
       var size = 0;
@@ -65133,7 +66040,7 @@ var PDFOperator = (
 );
 var PDFOperator_default = PDFOperator;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/operators/PDFOperatorNames.js
+// node_modules/pdf-lib/es/core/operators/PDFOperatorNames.js
 var PDFOperatorNames;
 (function(PDFOperatorNames2) {
   PDFOperatorNames2["NonStrokingColor"] = "sc";
@@ -65212,7 +66119,7 @@ var PDFOperatorNames;
 })(PDFOperatorNames || (PDFOperatorNames = {}));
 var PDFOperatorNames_default = PDFOperatorNames;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFFlateStream.js
+// node_modules/pdf-lib/es/core/structures/PDFFlateStream.js
 var import_pako2 = __toESM(require_pako());
 var PDFFlateStream = (
   /** @class */
@@ -65244,7 +66151,7 @@ var PDFFlateStream = (
 );
 var PDFFlateStream_default = PDFFlateStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFContentStream.js
+// node_modules/pdf-lib/es/core/structures/PDFContentStream.js
 var PDFContentStream = (
   /** @class */
   (function(_super) {
@@ -65274,11 +66181,11 @@ var PDFContentStream = (
       return PDFContentStream2.of(dict.clone(context3), operators, encode);
     };
     PDFContentStream2.prototype.getContentsString = function() {
-      var value3 = "";
+      var value4 = "";
       for (var idx = 0, len2 = this.operators.length; idx < len2; idx++) {
-        value3 += this.operators[idx] + "\n";
+        value4 += this.operators[idx] + "\n";
       }
-      return value3;
+      return value4;
     };
     PDFContentStream2.prototype.getUnencodedContents = function() {
       var buffer2 = new Uint8Array(this.getUnencodedContentsSize());
@@ -65307,7 +66214,7 @@ var PDFContentStream = (
 );
 var PDFContentStream_default = PDFContentStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/rng.js
+// node_modules/pdf-lib/es/utils/rng.js
 var SimpleRNG = (
   /** @class */
   (function() {
@@ -65325,7 +66232,7 @@ var SimpleRNG = (
   })()
 );
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/PDFContext.js
+// node_modules/pdf-lib/es/core/PDFContext.js
 var byAscendingObjectNumber = function(_a2, _b2) {
   var a = _a2[0];
   var b = _b2[0];
@@ -65435,9 +66342,9 @@ var PDFContext = (
         var keys5 = Object.keys(literal);
         for (var idx = 0, len2 = keys5.length; idx < len2; idx++) {
           var key6 = keys5[idx];
-          var value3 = literal[key6];
-          if (value3 !== void 0)
-            dict.set(PDFName_default.of(key6), this.obj(value3));
+          var value4 = literal[key6];
+          if (value4 !== void 0)
+            dict.set(PDFName_default.of(key6), this.obj(value4));
         }
         return dict;
       }
@@ -65500,7 +66407,7 @@ var PDFContext = (
 );
 var PDFContext_default = PDFContext;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFPageLeaf.js
+// node_modules/pdf-lib/es/core/structures/PDFPageLeaf.js
 var PDFPageLeaf = (
   /** @class */
   (function(_super) {
@@ -65518,8 +66425,8 @@ var PDFPageLeaf = (
       var clone = PDFPageLeaf2.fromMapWithContext(/* @__PURE__ */ new Map(), context3 || this.context, this.autoNormalizeCTM);
       var entries = this.entries();
       for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-        var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
-        clone.set(key6, value3);
+        var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
+        clone.set(key6, value4);
       }
       return clone;
     };
@@ -65702,7 +66609,7 @@ var PDFPageLeaf = (
 );
 var PDFPageLeaf_default = PDFPageLeaf;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/PDFObjectCopier.js
+// node_modules/pdf-lib/es/core/PDFObjectCopier.js
 var PDFObjectCopier = (
   /** @class */
   (function() {
@@ -65717,9 +66624,9 @@ var PDFObjectCopier = (
         var InheritableEntries = PDFPageLeaf_default.InheritableEntries;
         for (var idx = 0, len2 = InheritableEntries.length; idx < len2; idx++) {
           var key6 = PDFName_default.of(InheritableEntries[idx]);
-          var value3 = clonedPage.getInheritableAttribute(key6);
-          if (!clonedPage.get(key6) && value3)
-            clonedPage.set(key6, value3);
+          var value4 = clonedPage.getInheritableAttribute(key6);
+          if (!clonedPage.get(key6) && value4)
+            clonedPage.set(key6, value4);
         }
         clonedPage.delete(PDFName_default.of("Parent"));
         return _this.copyPDFDict(clonedPage);
@@ -65732,8 +66639,8 @@ var PDFObjectCopier = (
         _this.traversedObjects.set(originalDict, clonedDict);
         var entries = originalDict.entries();
         for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-          var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
-          clonedDict.set(key6, _this.copy(value3));
+          var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
+          clonedDict.set(key6, _this.copy(value4));
         }
         return clonedDict;
       };
@@ -65744,8 +66651,8 @@ var PDFObjectCopier = (
         var clonedArray = originalArray.clone(_this.dest);
         _this.traversedObjects.set(originalArray, clonedArray);
         for (var idx = 0, len2 = originalArray.size(); idx < len2; idx++) {
-          var value3 = originalArray.get(idx);
-          clonedArray.set(idx, _this.copy(value3));
+          var value4 = originalArray.get(idx);
+          clonedArray.set(idx, _this.copy(value4));
         }
         return clonedArray;
       };
@@ -65757,8 +66664,8 @@ var PDFObjectCopier = (
         _this.traversedObjects.set(originalStream, clonedStream);
         var entries = originalStream.dict.entries();
         for (var idx = 0, len2 = entries.length; idx < len2; idx++) {
-          var _a2 = entries[idx], key6 = _a2[0], value3 = _a2[1];
-          clonedStream.dict.set(key6, _this.copy(value3));
+          var _a2 = entries[idx], key6 = _a2[0], value4 = _a2[1];
+          clonedStream.dict.set(key6, _this.copy(value4));
         }
         return clonedStream;
       };
@@ -65786,7 +66693,7 @@ var PDFObjectCopier = (
 );
 var PDFObjectCopier_default = PDFObjectCopier;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/document/PDFCrossRefSection.js
+// node_modules/pdf-lib/es/core/document/PDFCrossRefSection.js
 var PDFCrossRefSection = (
   /** @class */
   (function() {
@@ -65905,7 +66812,7 @@ var PDFCrossRefSection = (
 );
 var PDFCrossRefSection_default = PDFCrossRefSection;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/document/PDFTrailer.js
+// node_modules/pdf-lib/es/core/document/PDFTrailer.js
 var PDFTrailer = (
   /** @class */
   (function() {
@@ -65947,7 +66854,7 @@ var PDFTrailer = (
 );
 var PDFTrailer_default = PDFTrailer;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/document/PDFTrailerDict.js
+// node_modules/pdf-lib/es/core/document/PDFTrailerDict.js
 var PDFTrailerDict = (
   /** @class */
   (function() {
@@ -65981,7 +66888,7 @@ var PDFTrailerDict = (
 );
 var PDFTrailerDict_default = PDFTrailerDict;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFObjectStream.js
+// node_modules/pdf-lib/es/core/structures/PDFObjectStream.js
 var PDFObjectStream = (
   /** @class */
   (function(_super) {
@@ -66006,12 +66913,12 @@ var PDFObjectStream = (
       return PDFObjectStream2.withContextAndObjects(context3 || this.dict.context, this.objects.slice(), this.encode);
     };
     PDFObjectStream2.prototype.getContentsString = function() {
-      var value3 = this.offsetsString;
+      var value4 = this.offsetsString;
       for (var idx = 0, len2 = this.objects.length; idx < len2; idx++) {
         var _a2 = this.objects[idx], object = _a2[1];
-        value3 += object + "\n";
+        value4 += object + "\n";
       }
-      return value3;
+      return value4;
     };
     PDFObjectStream2.prototype.getUnencodedContents = function() {
       var buffer2 = new Uint8Array(this.getUnencodedContentsSize());
@@ -66055,7 +66962,7 @@ var PDFObjectStream = (
 );
 var PDFObjectStream_default = PDFObjectStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/writers/PDFWriter.js
+// node_modules/pdf-lib/es/core/writers/PDFWriter.js
 var PDFWriter = (
   /** @class */
   (function() {
@@ -66194,7 +67101,7 @@ var PDFWriter = (
 );
 var PDFWriter_default = PDFWriter;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFInvalidObject.js
+// node_modules/pdf-lib/es/core/objects/PDFInvalidObject.js
 var PDFInvalidObject = (
   /** @class */
   (function(_super) {
@@ -66228,7 +67135,7 @@ var PDFInvalidObject = (
 );
 var PDFInvalidObject_default = PDFInvalidObject;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFCrossRefStream.js
+// node_modules/pdf-lib/es/core/structures/PDFCrossRefStream.js
 var EntryType;
 (function(EntryType2) {
   EntryType2[EntryType2["Deleted"] = 0] = "Deleted";
@@ -66336,23 +67243,23 @@ var PDFCrossRefStream = (
     PDFCrossRefStream2.prototype.getContentsString = function() {
       var entryTuples = this.entryTuplesCache.access();
       var byteWidths = this.maxByteWidthsCache.access();
-      var value3 = "";
+      var value4 = "";
       for (var entryIdx = 0, entriesLen = entryTuples.length; entryIdx < entriesLen; entryIdx++) {
         var _a2 = entryTuples[entryIdx], first = _a2[0], second = _a2[1], third = _a2[2];
         var firstBytes = reverseArray(bytesFor(first));
         var secondBytes = reverseArray(bytesFor(second));
         var thirdBytes = reverseArray(bytesFor(third));
         for (var idx = byteWidths[0] - 1; idx >= 0; idx--) {
-          value3 += (firstBytes[idx] || 0).toString(2);
+          value4 += (firstBytes[idx] || 0).toString(2);
         }
         for (var idx = byteWidths[1] - 1; idx >= 0; idx--) {
-          value3 += (secondBytes[idx] || 0).toString(2);
+          value4 += (secondBytes[idx] || 0).toString(2);
         }
         for (var idx = byteWidths[2] - 1; idx >= 0; idx--) {
-          value3 += (thirdBytes[idx] || 0).toString(2);
+          value4 += (thirdBytes[idx] || 0).toString(2);
         }
       }
-      return value3;
+      return value4;
     };
     PDFCrossRefStream2.prototype.getUnencodedContents = function() {
       var entryTuples = this.entryTuplesCache.access();
@@ -66408,7 +67315,7 @@ var PDFCrossRefStream = (
 );
 var PDFCrossRefStream_default = PDFCrossRefStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/writers/PDFStreamWriter.js
+// node_modules/pdf-lib/es/core/writers/PDFStreamWriter.js
 var PDFStreamWriter = (
   /** @class */
   (function(_super) {
@@ -66513,14 +67420,14 @@ var PDFStreamWriter = (
 );
 var PDFStreamWriter_default = PDFStreamWriter;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFHexString.js
+// node_modules/pdf-lib/es/core/objects/PDFHexString.js
 var PDFHexString = (
   /** @class */
   (function(_super) {
     __extends(PDFHexString2, _super);
-    function PDFHexString2(value3) {
+    function PDFHexString2(value4) {
       var _this = _super.call(this) || this;
-      _this.value = value3;
+      _this.value = value4;
       return _this;
     }
     PDFHexString2.prototype.asBytes = function() {
@@ -66568,11 +67475,11 @@ var PDFHexString = (
       buffer2[offset2++] = CharCodes_default.GreaterThan;
       return this.value.length + 2;
     };
-    PDFHexString2.of = function(value3) {
-      return new PDFHexString2(value3);
+    PDFHexString2.of = function(value4) {
+      return new PDFHexString2(value4);
     };
-    PDFHexString2.fromText = function(value3) {
-      var encoded = utf16Encode(value3);
+    PDFHexString2.fromText = function(value4) {
+      var encoded = utf16Encode(value4);
       var hex = "";
       for (var idx = 0, len2 = encoded.length; idx < len2; idx++) {
         hex += toHexStringOfMinLength(encoded[idx], 4);
@@ -66584,7 +67491,7 @@ var PDFHexString = (
 );
 var PDFHexString_default = PDFHexString;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/StandardFontEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/StandardFontEmbedder.js
 var StandardFontEmbedder = (
   /** @class */
   (function() {
@@ -66667,7 +67574,7 @@ var StandardFontEmbedder = (
 );
 var StandardFontEmbedder_default = StandardFontEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/CMap.js
+// node_modules/pdf-lib/es/core/embedders/CMap.js
 var createCmap = function(glyphs, glyphId) {
   var bfChars = new Array(glyphs.length);
   for (var idx = 0, len2 = glyphs.length; idx < len2; idx++) {
@@ -66691,8 +67598,8 @@ var cmapHexFormat = function() {
   }
   return "<" + values2.join("") + ">";
 };
-var cmapHexString = function(value3) {
-  return toHexStringOfMinLength(value3, 4);
+var cmapHexString = function(value4) {
+  return toHexStringOfMinLength(value4, 4);
 };
 var cmapCodePointFormat = function(codePoint) {
   if (isWithinBMP(codePoint))
@@ -66707,7 +67614,7 @@ var cmapCodePointFormat = function(codePoint) {
   throw new Error(msg);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/FontFlags.js
+// node_modules/pdf-lib/es/core/embedders/FontFlags.js
 var makeFontFlags = function(options3) {
   var flags2 = 0;
   var flipBit = function(bit) {
@@ -66745,14 +67652,14 @@ var deriveFontFlags = function(font) {
   return flags2;
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/objects/PDFString.js
+// node_modules/pdf-lib/es/core/objects/PDFString.js
 var PDFString = (
   /** @class */
   (function(_super) {
     __extends(PDFString2, _super);
-    function PDFString2(value3) {
+    function PDFString2(value4) {
       var _this = _super.call(this) || this;
-      _this.value = value3;
+      _this.value = value4;
       return _this;
     }
     PDFString2.prototype.asBytes = function() {
@@ -66838,8 +67745,8 @@ var PDFString = (
       buffer2[offset2++] = CharCodes_default.RightParen;
       return this.value.length + 2;
     };
-    PDFString2.of = function(value3) {
-      return new PDFString2(value3);
+    PDFString2.of = function(value4) {
+      return new PDFString2(value4);
     };
     PDFString2.fromDate = function(date) {
       var year = padStart(String(date.getUTCFullYear()), 4, "0");
@@ -66855,7 +67762,7 @@ var PDFString = (
 );
 var PDFString_default = PDFString;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/CustomFontEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/CustomFontEmbedder.js
 var CustomFontEmbedder = (
   /** @class */
   (function() {
@@ -67086,7 +67993,7 @@ var CustomFontEmbedder = (
 );
 var CustomFontEmbedder_default = CustomFontEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/CustomFontSubsetEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/CustomFontSubsetEmbedder.js
 var CustomFontSubsetEmbedder = (
   /** @class */
   (function(_super) {
@@ -67152,7 +68059,7 @@ var CustomFontSubsetEmbedder = (
 );
 var CustomFontSubsetEmbedder_default = CustomFontSubsetEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/FileEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/FileEmbedder.js
 var AFRelationship;
 (function(AFRelationship2) {
   AFRelationship2["Source"] = "Source";
@@ -67222,7 +68129,7 @@ var FileEmbedder = (
 );
 var FileEmbedder_default = FileEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/JpegEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/JpegEmbedder.js
 var MARKERS = [
   65472,
   65473,
@@ -67334,7 +68241,7 @@ var JpegEmbedder = (
 );
 var JpegEmbedder_default = JpegEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/upng/UPNG.js
+// node_modules/@pdf-lib/upng/UPNG.js
 var import_pako4 = __toESM(require_pako());
 var UPNG = {};
 UPNG.toRGBA8 = function(out) {
@@ -68690,7 +69597,7 @@ UPNG.encode.concatRGBA = function(bufs) {
 };
 var UPNG_default = UPNG;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/utils/png.js
+// node_modules/pdf-lib/es/utils/png.js
 var getImageType = function(ctype) {
   if (ctype === 0)
     return PngType.Greyscale;
@@ -68755,7 +69662,7 @@ var PNG = (
   })()
 );
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/PngEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/PngEmbedder.js
 var PngEmbedder = (
   /** @class */
   (function() {
@@ -68821,7 +69728,7 @@ var PngEmbedder = (
 );
 var PngEmbedder_default = PngEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/Stream.js
+// node_modules/pdf-lib/es/core/streams/Stream.js
 var Stream = (
   /** @class */
   (function() {
@@ -68922,7 +69829,7 @@ var Stream = (
 );
 var Stream_default = Stream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/DecodeStream.js
+// node_modules/pdf-lib/es/core/streams/DecodeStream.js
 var emptyBuffer = new Uint8Array(0);
 var DecodeStream = (
   /** @class */
@@ -69060,7 +69967,7 @@ var DecodeStream = (
 );
 var DecodeStream_default = DecodeStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/Ascii85Stream.js
+// node_modules/pdf-lib/es/core/streams/Ascii85Stream.js
 var isSpace = function(ch) {
   return ch === 32 || ch === 9 || ch === 13 || ch === 10;
 };
@@ -69135,7 +70042,7 @@ var Ascii85Stream = (
 );
 var Ascii85Stream_default = Ascii85Stream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/AsciiHexStream.js
+// node_modules/pdf-lib/es/core/streams/AsciiHexStream.js
 var AsciiHexStream = (
   /** @class */
   (function(_super) {
@@ -69192,7 +70099,7 @@ var AsciiHexStream = (
 );
 var AsciiHexStream_default = AsciiHexStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/FlateStream.js
+// node_modules/pdf-lib/es/core/streams/FlateStream.js
 var codeLenCodeMap = new Int32Array([
   16,
   17,
@@ -70071,7 +70978,7 @@ var FlateStream = (
 );
 var FlateStream_default = FlateStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/LZWStream.js
+// node_modules/pdf-lib/es/core/streams/LZWStream.js
 var LZWStream = (
   /** @class */
   (function(_super) {
@@ -70194,7 +71101,7 @@ var LZWStream = (
 );
 var LZWStream_default = LZWStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/RunLengthStream.js
+// node_modules/pdf-lib/es/core/streams/RunLengthStream.js
 var RunLengthStream = (
   /** @class */
   (function(_super) {
@@ -70236,7 +71143,7 @@ var RunLengthStream = (
 );
 var RunLengthStream_default = RunLengthStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/streams/decode.js
+// node_modules/pdf-lib/es/core/streams/decode.js
 var decodeStream = function(stream2, encoding, params) {
   if (encoding === PDFName_default.of("FlateDecode")) {
     return new FlateStream_default(stream2);
@@ -70279,7 +71186,7 @@ var decodePDFRawStream = function(_a2) {
   return stream2;
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/PDFPageEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/PDFPageEmbedder.js
 var fullPageBoundingBox = function(page2) {
   var mediaBox = page2.MediaBox();
   var width = mediaBox.lookup(2, PDFNumber_default).asNumber() - mediaBox.lookup(0, PDFNumber_default).asNumber();
@@ -70359,7 +71266,7 @@ var PDFPageEmbedder = (
 );
 var PDFPageEmbedder_default = PDFPageEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/interactive/ViewerPreferences.js
+// node_modules/pdf-lib/es/core/interactive/ViewerPreferences.js
 var asEnum = function(rawValue, enumType) {
   if (rawValue === void 0)
     return void 0;
@@ -70593,7 +71500,7 @@ var ViewerPreferences = (
 );
 var ViewerPreferences_default = ViewerPreferences;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroField.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroField.js
 var tfRegex = /\/([^\0\t\n\f\r\ ]+)[\0\t\n\f\r\ ]*(\d*\.\d+|\d+)?[\0\t\n\f\r\ ]+Tf/;
 var PDFAcroField = (
   /** @class */
@@ -70724,7 +71631,7 @@ var PDFAcroField = (
 );
 var PDFAcroField_default = PDFAcroField;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/annotation/BorderStyle.js
+// node_modules/pdf-lib/es/core/annotation/BorderStyle.js
 var BorderStyle = (
   /** @class */
   (function() {
@@ -70753,7 +71660,7 @@ var BorderStyle = (
 );
 var BorderStyle_default = BorderStyle;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/annotation/PDFAnnotation.js
+// node_modules/pdf-lib/es/core/annotation/PDFAnnotation.js
 var PDFAnnotation = (
   /** @class */
   (function() {
@@ -70869,7 +71776,7 @@ var PDFAnnotation = (
 );
 var PDFAnnotation_default = PDFAnnotation;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/annotation/AppearanceCharacteristics.js
+// node_modules/pdf-lib/es/core/annotation/AppearanceCharacteristics.js
 var AppearanceCharacteristics = (
   /** @class */
   (function() {
@@ -70986,7 +71893,7 @@ var AppearanceCharacteristics = (
 );
 var AppearanceCharacteristics_default = AppearanceCharacteristics;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/annotation/PDFWidgetAnnotation.js
+// node_modules/pdf-lib/es/core/annotation/PDFWidgetAnnotation.js
 var PDFWidgetAnnotation = (
   /** @class */
   (function(_super) {
@@ -71089,7 +71996,7 @@ var PDFWidgetAnnotation = (
 );
 var PDFWidgetAnnotation_default = PDFWidgetAnnotation;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroTerminal.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroTerminal.js
 var PDFAcroTerminal = (
   /** @class */
   (function(_super) {
@@ -71145,7 +72052,7 @@ var PDFAcroTerminal = (
 );
 var PDFAcroTerminal_default = PDFAcroTerminal;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroButton.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroButton.js
 var PDFAcroButton = (
   /** @class */
   (function(_super) {
@@ -71168,9 +72075,9 @@ var PDFAcroButton = (
       }
       var values2 = [];
       for (var idx = 0, len2 = opt.size(); idx < len2; idx++) {
-        var value3 = opt.lookup(idx);
-        if (value3 instanceof PDFString_default || value3 instanceof PDFHexString_default) {
-          values2.push(value3);
+        var value4 = opt.lookup(idx);
+        if (value4 instanceof PDFString_default || value4 instanceof PDFHexString_default) {
+          values2.push(value4);
         }
       }
       return values2;
@@ -71230,7 +72137,7 @@ var PDFAcroButton = (
 );
 var PDFAcroButton_default = PDFAcroButton;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroCheckBox.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroCheckBox.js
 var PDFAcroCheckBox = (
   /** @class */
   (function(_super) {
@@ -71238,17 +72145,17 @@ var PDFAcroCheckBox = (
     function PDFAcroCheckBox2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
-    PDFAcroCheckBox2.prototype.setValue = function(value3) {
+    PDFAcroCheckBox2.prototype.setValue = function(value4) {
       var _a2;
       var onValue = (_a2 = this.getOnValue()) !== null && _a2 !== void 0 ? _a2 : PDFName_default.of("Yes");
-      if (value3 !== onValue && value3 !== PDFName_default.of("Off")) {
+      if (value4 !== onValue && value4 !== PDFName_default.of("Off")) {
         throw new InvalidAcroFieldValueError();
       }
-      this.dict.set(PDFName_default.of("V"), value3);
+      this.dict.set(PDFName_default.of("V"), value4);
       var widgets = this.getWidgets();
       for (var idx = 0, len2 = widgets.length; idx < len2; idx++) {
         var widget = widgets[idx];
-        var state = widget.getOnValue() === value3 ? value3 : PDFName_default.of("Off");
+        var state = widget.getOnValue() === value4 ? value4 : PDFName_default.of("Off");
         widget.setAppearanceState(state);
       }
     };
@@ -71278,7 +72185,7 @@ var PDFAcroCheckBox = (
 );
 var PDFAcroCheckBox_default = PDFAcroCheckBox;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/flags.js
+// node_modules/pdf-lib/es/core/acroform/flags.js
 var flag = function(bitIndex) {
   return 1 << bitIndex;
 };
@@ -71315,7 +72222,7 @@ var AcroChoiceFlags;
   AcroChoiceFlags2[AcroChoiceFlags2["CommitOnSelChange"] = flag(27 - 1)] = "CommitOnSelChange";
 })(AcroChoiceFlags || (AcroChoiceFlags = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroChoice.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroChoice.js
 var PDFAcroChoice = (
   /** @class */
   (function(_super) {
@@ -71383,9 +72290,9 @@ var PDFAcroChoice = (
       if (v2 instanceof PDFArray_default) {
         var values2 = [];
         for (var idx = 0, len2 = v2.size(); idx < len2; idx++) {
-          var value3 = v2.lookup(idx);
-          if (value3 instanceof PDFString_default || value3 instanceof PDFHexString_default) {
-            values2.push(value3);
+          var value4 = v2.lookup(idx);
+          if (value4 instanceof PDFString_default || value4 instanceof PDFHexString_default) {
+            values2.push(value4);
           }
         }
         return values2;
@@ -71398,8 +72305,8 @@ var PDFAcroChoice = (
     PDFAcroChoice2.prototype.setOptions = function(options3) {
       var newOpt = new Array(options3.length);
       for (var idx = 0, len2 = options3.length; idx < len2; idx++) {
-        var _a2 = options3[idx], value3 = _a2.value, display = _a2.display;
-        newOpt[idx] = this.dict.context.obj([value3, display || value3]);
+        var _a2 = options3[idx], value4 = _a2.value, display = _a2.display;
+        newOpt[idx] = this.dict.context.obj([value4, display || value4]);
       }
       this.dict.set(PDFName_default.of("Opt"), this.dict.context.obj(newOpt));
     };
@@ -71432,7 +72339,7 @@ var PDFAcroChoice = (
 );
 var PDFAcroChoice_default = PDFAcroChoice;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroComboBox.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroComboBox.js
 var PDFAcroComboBox = (
   /** @class */
   (function(_super) {
@@ -71457,7 +72364,7 @@ var PDFAcroComboBox = (
 );
 var PDFAcroComboBox_default = PDFAcroComboBox;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroNonTerminal.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroNonTerminal.js
 var PDFAcroNonTerminal = (
   /** @class */
   (function(_super) {
@@ -71465,9 +72372,9 @@ var PDFAcroNonTerminal = (
     function PDFAcroNonTerminal2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
-    PDFAcroNonTerminal2.prototype.addField = function(field4) {
+    PDFAcroNonTerminal2.prototype.addField = function(field5) {
       var Kids = this.normalizedEntries().Kids;
-      Kids === null || Kids === void 0 ? void 0 : Kids.push(field4);
+      Kids === null || Kids === void 0 ? void 0 : Kids.push(field5);
     };
     PDFAcroNonTerminal2.prototype.normalizedEntries = function() {
       var Kids = this.Kids();
@@ -71490,7 +72397,7 @@ var PDFAcroNonTerminal = (
 );
 var PDFAcroNonTerminal_default = PDFAcroNonTerminal;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroSignature.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroSignature.js
 var PDFAcroSignature = (
   /** @class */
   (function(_super) {
@@ -71506,7 +72413,7 @@ var PDFAcroSignature = (
 );
 var PDFAcroSignature_default = PDFAcroSignature;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroText.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroText.js
 var PDFAcroText = (
   /** @class */
   (function(_super) {
@@ -71543,8 +72450,8 @@ var PDFAcroText = (
       var _a2;
       return (_a2 = this.Q()) === null || _a2 === void 0 ? void 0 : _a2.asNumber();
     };
-    PDFAcroText2.prototype.setValue = function(value3) {
-      this.dict.set(PDFName_default.of("V"), value3);
+    PDFAcroText2.prototype.setValue = function(value4) {
+      this.dict.set(PDFName_default.of("V"), value4);
     };
     PDFAcroText2.prototype.removeValue = function() {
       this.dict.delete(PDFName_default.of("V"));
@@ -71571,7 +72478,7 @@ var PDFAcroText = (
 );
 var PDFAcroText_default = PDFAcroText;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroPushButton.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroPushButton.js
 var PDFAcroPushButton = (
   /** @class */
   (function(_super) {
@@ -71596,7 +72503,7 @@ var PDFAcroPushButton = (
 );
 var PDFAcroPushButton_default = PDFAcroPushButton;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroRadioButton.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroRadioButton.js
 var PDFAcroRadioButton = (
   /** @class */
   (function(_super) {
@@ -71604,16 +72511,16 @@ var PDFAcroRadioButton = (
     function PDFAcroRadioButton2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
-    PDFAcroRadioButton2.prototype.setValue = function(value3) {
+    PDFAcroRadioButton2.prototype.setValue = function(value4) {
       var onValues = this.getOnValues();
-      if (!onValues.includes(value3) && value3 !== PDFName_default.of("Off")) {
+      if (!onValues.includes(value4) && value4 !== PDFName_default.of("Off")) {
         throw new InvalidAcroFieldValueError();
       }
-      this.dict.set(PDFName_default.of("V"), value3);
+      this.dict.set(PDFName_default.of("V"), value4);
       var widgets = this.getWidgets();
       for (var idx = 0, len2 = widgets.length; idx < len2; idx++) {
         var widget = widgets[idx];
-        var state = widget.getOnValue() === value3 ? value3 : PDFName_default.of("Off");
+        var state = widget.getOnValue() === value4 ? value4 : PDFName_default.of("Off");
         widget.setAppearanceState(state);
       }
     };
@@ -71650,7 +72557,7 @@ var PDFAcroRadioButton = (
 );
 var PDFAcroRadioButton_default = PDFAcroRadioButton;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroListBox.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroListBox.js
 var PDFAcroListBox = (
   /** @class */
   (function(_super) {
@@ -71674,7 +72581,7 @@ var PDFAcroListBox = (
 );
 var PDFAcroListBox_default = PDFAcroListBox;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/utils.js
+// node_modules/pdf-lib/es/core/acroform/utils.js
 var createPDFAcroFields = function(kidDicts) {
   if (!kidDicts)
     return [];
@@ -71761,7 +72668,7 @@ var ascend = function(startNode, visitor) {
     ascend(Parent, visitor);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/acroform/PDFAcroForm.js
+// node_modules/pdf-lib/es/core/acroform/PDFAcroForm.js
 var PDFAcroForm = (
   /** @class */
   (function() {
@@ -71790,9 +72697,9 @@ var PDFAcroForm = (
         if (!fields)
           return;
         for (var idx = 0, len2 = fields.length; idx < len2; idx++) {
-          var field4 = fields[idx];
-          allFields.push(field4);
-          var fieldModel = field4[0];
+          var field5 = fields[idx];
+          allFields.push(field5);
+          var fieldModel = field5[0];
           if (fieldModel instanceof PDFAcroNonTerminal_default) {
             pushFields(createPDFAcroFields(fieldModel.Kids()));
           }
@@ -71801,16 +72708,16 @@ var PDFAcroForm = (
       pushFields(this.getFields());
       return allFields;
     };
-    PDFAcroForm2.prototype.addField = function(field4) {
+    PDFAcroForm2.prototype.addField = function(field5) {
       var Fields = this.normalizedEntries().Fields;
-      Fields === null || Fields === void 0 ? void 0 : Fields.push(field4);
+      Fields === null || Fields === void 0 ? void 0 : Fields.push(field5);
     };
-    PDFAcroForm2.prototype.removeField = function(field4) {
-      var parent = field4.getParent();
+    PDFAcroForm2.prototype.removeField = function(field5) {
+      var parent = field5.getParent();
       var fields = parent === void 0 ? this.normalizedEntries().Fields : parent.Kids();
-      var index = fields === null || fields === void 0 ? void 0 : fields.indexOf(field4.ref);
+      var index = fields === null || fields === void 0 ? void 0 : fields.indexOf(field5.ref);
       if (fields === void 0 || index === void 0) {
-        throw new Error("Tried to remove inexistent field " + field4.getFullyQualifiedName());
+        throw new Error("Tried to remove inexistent field " + field5.getFullyQualifiedName());
       }
       fields.remove(index);
       if (parent !== void 0 && fields.size() === 0) {
@@ -71837,7 +72744,7 @@ var PDFAcroForm = (
 );
 var PDFAcroForm_default = PDFAcroForm;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFCatalog.js
+// node_modules/pdf-lib/es/core/structures/PDFCatalog.js
 var PDFCatalog = (
   /** @class */
   (function(_super) {
@@ -71906,7 +72813,7 @@ var PDFCatalog = (
 );
 var PDFCatalog_default = PDFCatalog;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/structures/PDFPageTree.js
+// node_modules/pdf-lib/es/core/structures/PDFPageTree.js
 var PDFPageTree = (
   /** @class */
   (function(_super) {
@@ -72048,7 +72955,7 @@ var PDFPageTree = (
 );
 var PDFPageTree_default = PDFPageTree;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/syntax/Numeric.js
+// node_modules/pdf-lib/es/core/syntax/Numeric.js
 var IsDigit = new Uint8Array(256);
 IsDigit[CharCodes_default.Zero] = 1;
 IsDigit[CharCodes_default.One] = 1;
@@ -72071,7 +72978,7 @@ for (idx = 0, len2 = 256; idx < len2; idx++) {
 var idx;
 var len2;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/parser/BaseParser.js
+// node_modules/pdf-lib/es/core/parser/BaseParser.js
 var Newline = CharCodes_default.Newline;
 var CarriageReturn = CharCodes_default.CarriageReturn;
 var BaseParser = (
@@ -72085,26 +72992,26 @@ var BaseParser = (
       this.capNumbers = capNumbers;
     }
     BaseParser2.prototype.parseRawInt = function() {
-      var value3 = "";
+      var value4 = "";
       while (!this.bytes.done()) {
         var byte = this.bytes.peek();
         if (!IsDigit[byte])
           break;
-        value3 += charFromCode(this.bytes.next());
+        value4 += charFromCode(this.bytes.next());
       }
-      var numberValue = Number(value3);
-      if (!value3 || !isFinite(numberValue)) {
-        throw new NumberParsingError(this.bytes.position(), value3);
+      var numberValue = Number(value4);
+      if (!value4 || !isFinite(numberValue)) {
+        throw new NumberParsingError(this.bytes.position(), value4);
       }
       return numberValue;
     };
     BaseParser2.prototype.parseRawNumber = function() {
-      var value3 = "";
+      var value4 = "";
       while (!this.bytes.done()) {
         var byte = this.bytes.peek();
         if (!IsNumeric[byte])
           break;
-        value3 += charFromCode(this.bytes.next());
+        value4 += charFromCode(this.bytes.next());
         if (byte === CharCodes_default.Period)
           break;
       }
@@ -72112,19 +73019,19 @@ var BaseParser = (
         var byte = this.bytes.peek();
         if (!IsDigit[byte])
           break;
-        value3 += charFromCode(this.bytes.next());
+        value4 += charFromCode(this.bytes.next());
       }
-      var numberValue = Number(value3);
-      if (!value3 || !isFinite(numberValue)) {
-        throw new NumberParsingError(this.bytes.position(), value3);
+      var numberValue = Number(value4);
+      if (!value4 || !isFinite(numberValue)) {
+        throw new NumberParsingError(this.bytes.position(), value4);
       }
       if (numberValue > Number.MAX_SAFE_INTEGER) {
         if (this.capNumbers) {
-          var msg = "Parsed number that is too large for some PDF readers: " + value3 + ", using Number.MAX_SAFE_INTEGER instead.";
+          var msg = "Parsed number that is too large for some PDF readers: " + value4 + ", using Number.MAX_SAFE_INTEGER instead.";
           console.warn(msg);
           return Number.MAX_SAFE_INTEGER;
         } else {
-          var msg = "Parsed number that is too large for some PDF readers: " + value3 + ", not capping.";
+          var msg = "Parsed number that is too large for some PDF readers: " + value4 + ", not capping.";
           console.warn(msg);
         }
       }
@@ -72174,7 +73081,7 @@ var BaseParser = (
 );
 var BaseParser_default = BaseParser;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/parser/ByteStream.js
+// node_modules/pdf-lib/es/core/parser/ByteStream.js
 var ByteStream = (
   /** @class */
   (function() {
@@ -72236,7 +73143,7 @@ var ByteStream = (
 );
 var ByteStream_default = ByteStream;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/syntax/Keywords.js
+// node_modules/pdf-lib/es/core/syntax/Keywords.js
 var Space = CharCodes_default.Space;
 var CarriageReturn2 = CharCodes_default.CarriageReturn;
 var Newline2 = CharCodes_default.Newline;
@@ -72318,7 +73225,7 @@ var Keywords = {
   EOF3endstream: __spreadArrays([Newline2], endstream)
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/parser/PDFObjectParser.js
+// node_modules/pdf-lib/es/core/parser/PDFObjectParser.js
 var PDFObjectParser = (
   /** @class */
   (function(_super) {
@@ -72371,21 +73278,21 @@ var PDFObjectParser = (
       return PDFNumber_default.of(firstNum);
     };
     PDFObjectParser2.prototype.parseHexString = function() {
-      var value3 = "";
+      var value4 = "";
       this.bytes.assertNext(CharCodes_default.LessThan);
       while (!this.bytes.done() && this.bytes.peek() !== CharCodes_default.GreaterThan) {
-        value3 += charFromCode(this.bytes.next());
+        value4 += charFromCode(this.bytes.next());
       }
       this.bytes.assertNext(CharCodes_default.GreaterThan);
-      return PDFHexString_default.of(value3);
+      return PDFHexString_default.of(value4);
     };
     PDFObjectParser2.prototype.parseString = function() {
       var nestingLvl = 0;
       var isEscaped = false;
-      var value3 = "";
+      var value4 = "";
       while (!this.bytes.done()) {
         var byte = this.bytes.next();
-        value3 += charFromCode(byte);
+        value4 += charFromCode(byte);
         if (!isEscaped) {
           if (byte === CharCodes_default.LeftParen)
             nestingLvl += 1;
@@ -72398,7 +73305,7 @@ var PDFObjectParser = (
           isEscaped = false;
         }
         if (nestingLvl === 0) {
-          return PDFString_default.of(value3.substring(1, value3.length - 1));
+          return PDFString_default.of(value4.substring(1, value4.length - 1));
         }
       }
       throw new UnbalancedParenthesisError(this.bytes.position());
@@ -72434,8 +73341,8 @@ var PDFObjectParser = (
       var dict = /* @__PURE__ */ new Map();
       while (!this.bytes.done() && this.bytes.peek() !== CharCodes_default.GreaterThan && this.bytes.peekAhead(1) !== CharCodes_default.GreaterThan) {
         var key6 = this.parseName();
-        var value3 = this.parseObject();
-        dict.set(key6, value3);
+        var value4 = this.parseObject();
+        dict.set(key6, value4);
         this.skipWhitespaceAndComments();
       }
       this.skipWhitespaceAndComments();
@@ -72509,7 +73416,7 @@ var PDFObjectParser = (
 );
 var PDFObjectParser_default = PDFObjectParser;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/parser/PDFObjectStreamParser.js
+// node_modules/pdf-lib/es/core/parser/PDFObjectStreamParser.js
 var PDFObjectStreamParser = (
   /** @class */
   (function(_super) {
@@ -72581,7 +73488,7 @@ var PDFObjectStreamParser = (
 );
 var PDFObjectStreamParser_default = PDFObjectStreamParser;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/parser/PDFXRefStreamParser.js
+// node_modules/pdf-lib/es/core/parser/PDFXRefStreamParser.js
 var PDFXRefStreamParser = (
   /** @class */
   (function() {
@@ -72662,7 +73569,7 @@ var PDFXRefStreamParser = (
 );
 var PDFXRefStreamParser_default = PDFXRefStreamParser;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/parser/PDFParser.js
+// node_modules/pdf-lib/es/core/parser/PDFParser.js
 var PDFParser = (
   /** @class */
   (function(_super) {
@@ -72978,7 +73885,7 @@ var PDFParser = (
 );
 var PDFParser_default = PDFParser;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/annotation/flags.js
+// node_modules/pdf-lib/es/core/annotation/flags.js
 var flag2 = function(bitIndex) {
   return 1 << bitIndex;
 };
@@ -72996,7 +73903,7 @@ var AnnotationFlags;
   AnnotationFlags2[AnnotationFlags2["LockedContents"] = flag2(10 - 1)] = "LockedContents";
 })(AnnotationFlags || (AnnotationFlags = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/objects.js
+// node_modules/pdf-lib/es/api/objects.js
 var asPDFName = function(name6) {
   return name6 instanceof PDFName_default ? name6 : PDFName_default.of(name6);
 };
@@ -73007,7 +73914,7 @@ var asNumber = function(num2) {
   return num2 instanceof PDFNumber_default ? num2.asNumber() : num2;
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/rotations.js
+// node_modules/pdf-lib/es/api/rotations.js
 var RotationTypes;
 (function(RotationTypes2) {
   RotationTypes2["Degrees"] = "degrees";
@@ -73075,7 +73982,7 @@ var rotateRectangle = function(rectangle, borderWidth, degreeAngle) {
     return { x: x - b, y: y - b, width: w, height: h };
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/operators.js
+// node_modules/pdf-lib/es/api/operators.js
 var clip = function() {
   return PDFOperator_default.of(PDFOperatorNames_default.ClipNonZero);
 };
@@ -73267,7 +74174,7 @@ var endMarkedContent = function() {
   return PDFOperator_default.of(PDFOperatorNames_default.EndMarkedContent);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/colors.js
+// node_modules/pdf-lib/es/api/colors.js
 var ColorTypes;
 (function(ColorTypes2) {
   ColorTypes2["Grayscale"] = "Grayscale";
@@ -73310,7 +74217,7 @@ var colorToComponents = function(color) {
   return color.type === Grayscale ? [color.gray] : color.type === RGB ? [color.red, color.green, color.blue] : color.type === CMYK ? [color.cyan, color.magenta, color.yellow, color.key] : error("Invalid color: " + JSON.stringify(color));
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/svgPath.js
+// node_modules/pdf-lib/es/api/svgPath.js
 var cx = 0;
 var cy = 0;
 var px = 0;
@@ -73664,7 +74571,7 @@ var svgPathToOperators = function(path) {
   return apply(parse(path));
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/operations.js
+// node_modules/pdf-lib/es/api/operations.js
 var drawLinesOfText = function(lines2, options3) {
   var operators = [
     pushGraphicsState(),
@@ -74090,7 +74997,7 @@ var drawOptionList = function(options3) {
   ]);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/errors.js
+// node_modules/pdf-lib/es/api/errors.js
 var EncryptedPDFError = (
   /** @class */
   (function(_super) {
@@ -74277,7 +75184,7 @@ var InvalidMaxLengthError = (
   })(Error)
 );
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/text/alignment.js
+// node_modules/pdf-lib/es/api/text/alignment.js
 var TextAlignment;
 (function(TextAlignment2) {
   TextAlignment2[TextAlignment2["Left"] = 0] = "Left";
@@ -74285,7 +75192,7 @@ var TextAlignment;
   TextAlignment2[TextAlignment2["Right"] = 2] = "Right";
 })(TextAlignment || (TextAlignment = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/text/layout.js
+// node_modules/pdf-lib/es/api/text/layout.js
 var MIN_FONT_SIZE = 4;
 var MAX_FONT_SIZE = 500;
 var computeFontSize = function(lines2, font, bounds, multiline) {
@@ -74478,24 +75385,24 @@ var layoutSinglelineText = function(text3, _a2) {
   };
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/appearances.js
+// node_modules/pdf-lib/es/api/form/appearances.js
 var normalizeAppearance = function(appearance) {
   if ("normal" in appearance)
     return appearance;
   return { normal: appearance };
 };
 var tfRegex2 = /\/([^\0\t\n\f\r\ ]+)[\0\t\n\f\r\ ]+(\d*\.\d+|\d+)[\0\t\n\f\r\ ]+Tf/;
-var getDefaultFontSize = function(field4) {
+var getDefaultFontSize = function(field5) {
   var _a2, _b2;
-  var da = (_a2 = field4.getDefaultAppearance()) !== null && _a2 !== void 0 ? _a2 : "";
+  var da = (_a2 = field5.getDefaultAppearance()) !== null && _a2 !== void 0 ? _a2 : "";
   var daMatch = (_b2 = findLastMatch(da, tfRegex2).match) !== null && _b2 !== void 0 ? _b2 : [];
   var defaultFontSize = Number(daMatch[2]);
   return isFinite(defaultFontSize) ? defaultFontSize : void 0;
 };
 var colorRegex = /(\d*\.\d+|\d+)[\0\t\n\f\r\ ]*(\d*\.\d+|\d+)?[\0\t\n\f\r\ ]*(\d*\.\d+|\d+)?[\0\t\n\f\r\ ]*(\d*\.\d+|\d+)?[\0\t\n\f\r\ ]+(g|rg|k)/;
-var getDefaultColor = function(field4) {
+var getDefaultColor = function(field5) {
   var _a2;
-  var da = (_a2 = field4.getDefaultAppearance()) !== null && _a2 !== void 0 ? _a2 : "";
+  var da = (_a2 = field5.getDefaultAppearance()) !== null && _a2 !== void 0 ? _a2 : "";
   var daMatch = findLastMatch(da, colorRegex).match;
   var _b2 = daMatch !== null && daMatch !== void 0 ? daMatch : [], c1 = _b2[1], c2 = _b2[2], c3 = _b2[3], c4 = _b2[4], colorSpace = _b2[5];
   if (colorSpace === "g" && c1) {
@@ -74509,7 +75416,7 @@ var getDefaultColor = function(field4) {
   }
   return void 0;
 };
-var updateDefaultAppearance = function(field4, color, font, fontSize) {
+var updateDefaultAppearance = function(field5, color, font, fontSize) {
   var _a2;
   if (fontSize === void 0) {
     fontSize = 0;
@@ -74518,7 +75425,7 @@ var updateDefaultAppearance = function(field4, color, font, fontSize) {
     setFillingColor(color).toString(),
     setFontAndSize((_a2 = font === null || font === void 0 ? void 0 : font.name) !== null && _a2 !== void 0 ? _a2 : "dummy__noop", fontSize).toString()
   ].join("\n");
-  field4.setDefaultAppearance(da);
+  field5.setDefaultAppearance(da);
 };
 var defaultCheckBoxAppearanceProvider = function(checkBox, widget) {
   var _a2, _b2, _c;
@@ -74863,7 +75770,7 @@ var defaultOptionListAppearanceProvider = function(optionList, widget, font) {
   }));
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFEmbeddedPage.js
+// node_modules/pdf-lib/es/api/PDFEmbeddedPage.js
 var PDFEmbeddedPage = (
   /** @class */
   (function() {
@@ -74913,7 +75820,7 @@ var PDFEmbeddedPage = (
 );
 var PDFEmbeddedPage_default = PDFEmbeddedPage;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFFont.js
+// node_modules/pdf-lib/es/api/PDFFont.js
 var PDFFont = (
   /** @class */
   (function() {
@@ -74987,7 +75894,7 @@ var PDFFont = (
 );
 var PDFFont_default = PDFFont;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFImage.js
+// node_modules/pdf-lib/es/api/PDFImage.js
 var PDFImage = (
   /** @class */
   (function() {
@@ -75054,7 +75961,7 @@ var PDFImage = (
 );
 var PDFImage_default = PDFImage;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/image/alignment.js
+// node_modules/pdf-lib/es/api/image/alignment.js
 var ImageAlignment;
 (function(ImageAlignment2) {
   ImageAlignment2[ImageAlignment2["Left"] = 0] = "Left";
@@ -75062,7 +75969,7 @@ var ImageAlignment;
   ImageAlignment2[ImageAlignment2["Right"] = 2] = "Right";
 })(ImageAlignment || (ImageAlignment = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFField.js
+// node_modules/pdf-lib/es/api/form/PDFField.js
 var assertFieldAppearanceOptions = function(options3) {
   assertOrUndefined(options3 === null || options3 === void 0 ? void 0 : options3.x, "options.x", ["number"]);
   assertOrUndefined(options3 === null || options3 === void 0 ? void 0 : options3.y, "options.y", ["number"]);
@@ -75275,7 +76182,7 @@ var PDFField = (
 );
 var PDFField_default = PDFField;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFCheckBox.js
+// node_modules/pdf-lib/es/api/form/PDFCheckBox.js
 var PDFCheckBox = (
   /** @class */
   (function(_super) {
@@ -75378,7 +76285,7 @@ var PDFCheckBox = (
 );
 var PDFCheckBox_default = PDFCheckBox;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFDropdown.js
+// node_modules/pdf-lib/es/api/form/PDFDropdown.js
 var PDFDropdown = (
   /** @class */
   (function(_super) {
@@ -75395,8 +76302,8 @@ var PDFDropdown = (
       var rawOptions = this.acroField.getOptions();
       var options3 = new Array(rawOptions.length);
       for (var idx = 0, len2 = options3.length; idx < len2; idx++) {
-        var _a2 = rawOptions[idx], display = _a2.display, value3 = _a2.value;
-        options3[idx] = (display !== null && display !== void 0 ? display : value3).decodeText();
+        var _a2 = rawOptions[idx], display = _a2.display, value4 = _a2.value;
+        options3[idx] = (display !== null && display !== void 0 ? display : value4).decodeText();
       }
       return options3;
     };
@@ -75581,7 +76488,7 @@ var PDFDropdown = (
 );
 var PDFDropdown_default = PDFDropdown;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFOptionList.js
+// node_modules/pdf-lib/es/api/form/PDFOptionList.js
 var PDFOptionList = (
   /** @class */
   (function(_super) {
@@ -75596,8 +76503,8 @@ var PDFOptionList = (
       var rawOptions = this.acroField.getOptions();
       var options3 = new Array(rawOptions.length);
       for (var idx = 0, len2 = options3.length; idx < len2; idx++) {
-        var _a2 = rawOptions[idx], display = _a2.display, value3 = _a2.value;
-        options3[idx] = (display !== null && display !== void 0 ? display : value3).decodeText();
+        var _a2 = rawOptions[idx], display = _a2.display, value4 = _a2.value;
+        options3[idx] = (display !== null && display !== void 0 ? display : value4).decodeText();
       }
       return options3;
     };
@@ -75762,7 +76669,7 @@ var PDFOptionList = (
 );
 var PDFOptionList_default = PDFOptionList;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFRadioGroup.js
+// node_modules/pdf-lib/es/api/form/PDFRadioGroup.js
 var PDFRadioGroup = (
   /** @class */
   (function(_super) {
@@ -75792,18 +76699,18 @@ var PDFRadioGroup = (
       return onOptions;
     };
     PDFRadioGroup2.prototype.getSelected = function() {
-      var value3 = this.acroField.getValue();
-      if (value3 === PDFName_default.of("Off"))
+      var value4 = this.acroField.getValue();
+      if (value4 === PDFName_default.of("Off"))
         return void 0;
       var exportValues = this.acroField.getExportValues();
       if (exportValues) {
         var onValues = this.acroField.getOnValues();
         for (var idx = 0, len2 = onValues.length; idx < len2; idx++) {
-          if (onValues[idx] === value3)
+          if (onValues[idx] === value4)
             return exportValues[idx].decodeText();
         }
       }
-      return value3.decodeText();
+      return value4.decodeText();
     };
     PDFRadioGroup2.prototype.select = function(option3) {
       assertIs(option3, "option", ["string"]);
@@ -75820,9 +76727,9 @@ var PDFRadioGroup = (
         }
       } else {
         for (var idx = 0, len2 = onValues.length; idx < len2; idx++) {
-          var value3 = onValues[idx];
-          if (value3.decodeText() === option3)
-            this.acroField.setValue(value3);
+          var value4 = onValues[idx];
+          if (value4.decodeText() === option3)
+            this.acroField.setValue(value4);
         }
       }
     };
@@ -75913,7 +76820,7 @@ var PDFRadioGroup = (
 );
 var PDFRadioGroup_default = PDFRadioGroup;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFSignature.js
+// node_modules/pdf-lib/es/api/form/PDFSignature.js
 var PDFSignature = (
   /** @class */
   (function(_super) {
@@ -75937,7 +76844,7 @@ var PDFSignature = (
 );
 var PDFSignature_default = PDFSignature;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFTextField.js
+// node_modules/pdf-lib/es/api/form/PDFTextField.js
 var PDFTextField = (
   /** @class */
   (function(_super) {
@@ -75949,11 +76856,11 @@ var PDFTextField = (
       return _this;
     }
     PDFTextField2.prototype.getText = function() {
-      var value3 = this.acroField.getValue();
-      if (!value3 && this.isRichFormatted()) {
+      var value4 = this.acroField.getValue();
+      if (!value4 && this.isRichFormatted()) {
         throw new RichTextFieldReadError(this.getName());
       }
-      return value3 === null || value3 === void 0 ? void 0 : value3.decodeText();
+      return value4 === null || value4 === void 0 ? void 0 : value4.decodeText();
     };
     PDFTextField2.prototype.setText = function(text3) {
       assertOrUndefined(text3, "text", ["string"]);
@@ -76161,7 +77068,7 @@ var PDFTextField = (
 );
 var PDFTextField_default = PDFTextField;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/StandardFonts.js
+// node_modules/pdf-lib/es/api/StandardFonts.js
 var StandardFonts;
 (function(StandardFonts2) {
   StandardFonts2["Courier"] = "Courier";
@@ -76180,7 +77087,7 @@ var StandardFonts;
   StandardFonts2["ZapfDingbats"] = "ZapfDingbats";
 })(StandardFonts || (StandardFonts = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFForm.js
+// node_modules/pdf-lib/es/api/form/PDFForm.js
 var PDFForm = (
   /** @class */
   (function() {
@@ -76207,9 +77114,9 @@ var PDFForm = (
       var fields = [];
       for (var idx = 0, len2 = allFields.length; idx < len2; idx++) {
         var _a2 = allFields[idx], acroField = _a2[0], ref = _a2[1];
-        var field4 = convertToPDFField(acroField, ref, this.doc);
-        if (field4)
-          fields.push(field4);
+        var field5 = convertToPDFField(acroField, ref, this.doc);
+        if (field5)
+          fields.push(field5);
       }
       return fields;
     };
@@ -76217,67 +77124,67 @@ var PDFForm = (
       assertIs(name6, "name", ["string"]);
       var fields = this.getFields();
       for (var idx = 0, len2 = fields.length; idx < len2; idx++) {
-        var field4 = fields[idx];
-        if (field4.getName() === name6)
-          return field4;
+        var field5 = fields[idx];
+        if (field5.getName() === name6)
+          return field5;
       }
       return void 0;
     };
     PDFForm2.prototype.getField = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getFieldMaybe(name6);
-      if (field4)
-        return field4;
+      var field5 = this.getFieldMaybe(name6);
+      if (field5)
+        return field5;
       throw new NoSuchFieldError(name6);
     };
     PDFForm2.prototype.getButton = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFButton_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFButton_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFButton_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFButton_default, field5);
     };
     PDFForm2.prototype.getCheckBox = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFCheckBox_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFCheckBox_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFCheckBox_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFCheckBox_default, field5);
     };
     PDFForm2.prototype.getDropdown = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFDropdown_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFDropdown_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFDropdown_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFDropdown_default, field5);
     };
     PDFForm2.prototype.getOptionList = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFOptionList_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFOptionList_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFOptionList_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFOptionList_default, field5);
     };
     PDFForm2.prototype.getRadioGroup = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFRadioGroup_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFRadioGroup_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFRadioGroup_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFRadioGroup_default, field5);
     };
     PDFForm2.prototype.getSignature = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFSignature_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFSignature_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFSignature_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFSignature_default, field5);
     };
     PDFForm2.prototype.getTextField = function(name6) {
       assertIs(name6, "name", ["string"]);
-      var field4 = this.getField(name6);
-      if (field4 instanceof PDFTextField_default)
-        return field4;
-      throw new UnexpectedFieldTypeError(name6, PDFTextField_default, field4);
+      var field5 = this.getField(name6);
+      if (field5 instanceof PDFTextField_default)
+        return field5;
+      throw new UnexpectedFieldTypeError(name6, PDFTextField_default, field5);
     };
     PDFForm2.prototype.createButton = function(name6) {
       assertIs(name6, "name", ["string"]);
@@ -76342,12 +77249,12 @@ var PDFForm = (
       }
       var fields = this.getFields();
       for (var i = 0, lenFields = fields.length; i < lenFields; i++) {
-        var field4 = fields[i];
-        var widgets = field4.acroField.getWidgets();
+        var field5 = fields[i];
+        var widgets = field5.acroField.getWidgets();
         for (var j = 0, lenWidgets = widgets.length; j < lenWidgets; j++) {
           var widget = widgets[j];
           var page2 = this.findWidgetPage(widget);
-          var widgetRef = this.findWidgetAppearanceRef(field4, widget);
+          var widgetRef = this.findWidgetAppearanceRef(field5, widget);
           var xObjectKey = page2.node.newXObject("FlatWidget", widgetRef);
           var rectangle = widget.getRectangle();
           var operators = __spreadArrays([
@@ -76359,24 +77266,24 @@ var PDFForm = (
           ]).filter(Boolean);
           page2.pushOperators.apply(page2, operators);
         }
-        this.removeField(field4);
+        this.removeField(field5);
       }
     };
-    PDFForm2.prototype.removeField = function(field4) {
-      var widgets = field4.acroField.getWidgets();
+    PDFForm2.prototype.removeField = function(field5) {
+      var widgets = field5.acroField.getWidgets();
       var pages = /* @__PURE__ */ new Set();
       for (var i = 0, len2 = widgets.length; i < len2; i++) {
         var widget = widgets[i];
-        var widgetRef = this.findWidgetAppearanceRef(field4, widget);
+        var widgetRef = this.findWidgetAppearanceRef(field5, widget);
         var page2 = this.findWidgetPage(widget);
         pages.add(page2);
         page2.node.removeAnnot(widgetRef);
       }
       pages.forEach(function(page3) {
-        return page3.node.removeAnnot(field4.ref);
+        return page3.node.removeAnnot(field5.ref);
       });
-      this.acroForm.removeField(field4.acroField);
-      var fieldKids = field4.acroField.normalizedEntries().Kids;
+      this.acroForm.removeField(field5.acroField);
+      var fieldKids = field5.acroField.normalizedEntries().Kids;
       var kidsCount = fieldKids.size();
       for (var childIndex = 0; childIndex < kidsCount; childIndex++) {
         var child = fieldKids.get(childIndex);
@@ -76384,16 +77291,16 @@ var PDFForm = (
           this.doc.context.delete(child);
         }
       }
-      this.doc.context.delete(field4.ref);
+      this.doc.context.delete(field5.ref);
     };
     PDFForm2.prototype.updateFieldAppearances = function(font) {
       assertOrUndefined(font, "font", [[PDFFont_default, "PDFFont"]]);
       font = font !== null && font !== void 0 ? font : this.getDefaultFont();
       var fields = this.getFields();
       for (var idx = 0, len2 = fields.length; idx < len2; idx++) {
-        var field4 = fields[idx];
-        if (field4.needsAppearancesUpdate()) {
-          field4.defaultUpdateAppearances(font);
+        var field5 = fields[idx];
+        if (field5.needsAppearancesUpdate()) {
+          field5.defaultUpdateAppearances(font);
         }
       }
     };
@@ -76429,18 +77336,18 @@ var PDFForm = (
       }
       return page2;
     };
-    PDFForm2.prototype.findWidgetAppearanceRef = function(field4, widget) {
+    PDFForm2.prototype.findWidgetAppearanceRef = function(field5, widget) {
       var _a2;
       var refOrDict = widget.getNormalAppearance();
-      if (refOrDict instanceof PDFDict_default && (field4 instanceof PDFCheckBox_default || field4 instanceof PDFRadioGroup_default)) {
-        var value3 = field4.acroField.getValue();
-        var ref = (_a2 = refOrDict.get(value3)) !== null && _a2 !== void 0 ? _a2 : refOrDict.get(PDFName_default.of("Off"));
+      if (refOrDict instanceof PDFDict_default && (field5 instanceof PDFCheckBox_default || field5 instanceof PDFRadioGroup_default)) {
+        var value4 = field5.acroField.getValue();
+        var ref = (_a2 = refOrDict.get(value4)) !== null && _a2 !== void 0 ? _a2 : refOrDict.get(PDFName_default.of("Off"));
         if (ref instanceof PDFRef_default) {
           refOrDict = ref;
         }
       }
       if (!(refOrDict instanceof PDFRef_default)) {
-        var name_1 = field4.getName();
+        var name_1 = field5.getName();
         throw new Error("Failed to extract appearance ref for: " + name_1);
       }
       return refOrDict;
@@ -76471,10 +77378,10 @@ var PDFForm = (
     PDFForm2.prototype.findNonTerminal = function(partialName, parent) {
       var fields = parent instanceof PDFAcroForm_default ? this.acroForm.getFields() : createPDFAcroFields(parent.Kids());
       for (var idx = 0, len2 = fields.length; idx < len2; idx++) {
-        var _a2 = fields[idx], field4 = _a2[0], ref = _a2[1];
-        if (field4.getPartialName() === partialName) {
-          if (field4 instanceof PDFAcroNonTerminal_default)
-            return [field4, ref];
+        var _a2 = fields[idx], field5 = _a2[0], ref = _a2[1];
+        if (field5.getPartialName() === partialName) {
+          if (field5 instanceof PDFAcroNonTerminal_default)
+            return [field5, ref];
           throw new FieldAlreadyExistsError(partialName);
         }
       }
@@ -76487,22 +77394,22 @@ var PDFForm = (
   })()
 );
 var PDFForm_default = PDFForm;
-var convertToPDFField = function(field4, ref, doc) {
-  if (field4 instanceof PDFAcroPushButton_default)
-    return PDFButton_default.of(field4, ref, doc);
-  if (field4 instanceof PDFAcroCheckBox_default)
-    return PDFCheckBox_default.of(field4, ref, doc);
-  if (field4 instanceof PDFAcroComboBox_default)
-    return PDFDropdown_default.of(field4, ref, doc);
-  if (field4 instanceof PDFAcroListBox_default)
-    return PDFOptionList_default.of(field4, ref, doc);
-  if (field4 instanceof PDFAcroText_default)
-    return PDFTextField_default.of(field4, ref, doc);
-  if (field4 instanceof PDFAcroRadioButton_default) {
-    return PDFRadioGroup_default.of(field4, ref, doc);
+var convertToPDFField = function(field5, ref, doc) {
+  if (field5 instanceof PDFAcroPushButton_default)
+    return PDFButton_default.of(field5, ref, doc);
+  if (field5 instanceof PDFAcroCheckBox_default)
+    return PDFCheckBox_default.of(field5, ref, doc);
+  if (field5 instanceof PDFAcroComboBox_default)
+    return PDFDropdown_default.of(field5, ref, doc);
+  if (field5 instanceof PDFAcroListBox_default)
+    return PDFOptionList_default.of(field5, ref, doc);
+  if (field5 instanceof PDFAcroText_default)
+    return PDFTextField_default.of(field5, ref, doc);
+  if (field5 instanceof PDFAcroRadioButton_default) {
+    return PDFRadioGroup_default.of(field5, ref, doc);
   }
-  if (field4 instanceof PDFAcroSignature_default) {
-    return PDFSignature_default.of(field4, ref, doc);
+  if (field5 instanceof PDFAcroSignature_default) {
+    return PDFSignature_default.of(field5, ref, doc);
   }
   return void 0;
 };
@@ -76525,7 +77432,7 @@ var splitFieldName = function(fullyQualifiedName) {
 };
 var addFieldToParent = function(_a2, _b2, partialName) {
   var parent = _a2[0], parentRef = _a2[1];
-  var field4 = _b2[0], fieldRef = _b2[1];
+  var field5 = _b2[0], fieldRef = _b2[1];
   var entries = parent.normalizedEntries();
   var fields = createPDFAcroFields("Kids" in entries ? entries.Kids : entries.Fields);
   for (var idx = 0, len2 = fields.length; idx < len2; idx++) {
@@ -76534,10 +77441,10 @@ var addFieldToParent = function(_a2, _b2, partialName) {
     }
   }
   parent.addField(fieldRef);
-  field4.setParent(parentRef);
+  field5.setParent(parentRef);
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/sizes.js
+// node_modules/pdf-lib/es/api/sizes.js
 var PageSizes = {
   "4A0": [4767.87, 6740.79],
   "2A0": [3370.39, 4767.87],
@@ -76591,7 +77498,7 @@ var PageSizes = {
   Tabloid: [792, 1224]
 };
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFDocumentOptions.js
+// node_modules/pdf-lib/es/api/PDFDocumentOptions.js
 var ParseSpeeds;
 (function(ParseSpeeds2) {
   ParseSpeeds2[ParseSpeeds2["Fastest"] = Infinity] = "Fastest";
@@ -76600,7 +77507,7 @@ var ParseSpeeds;
   ParseSpeeds2[ParseSpeeds2["Slow"] = 100] = "Slow";
 })(ParseSpeeds || (ParseSpeeds = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFEmbeddedFile.js
+// node_modules/pdf-lib/es/api/PDFEmbeddedFile.js
 var PDFEmbeddedFile = (
   /** @class */
   (function() {
@@ -76658,7 +77565,7 @@ var PDFEmbeddedFile = (
 );
 var PDFEmbeddedFile_default = PDFEmbeddedFile;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFJavaScript.js
+// node_modules/pdf-lib/es/api/PDFJavaScript.js
 var PDFJavaScript = (
   /** @class */
   (function() {
@@ -76712,7 +77619,7 @@ var PDFJavaScript = (
 );
 var PDFJavaScript_default = PDFJavaScript;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/core/embedders/JavaScriptEmbedder.js
+// node_modules/pdf-lib/es/core/embedders/JavaScriptEmbedder.js
 var JavaScriptEmbedder = (
   /** @class */
   (function() {
@@ -76750,7 +77657,7 @@ var JavaScriptEmbedder = (
 );
 var JavaScriptEmbedder_default = JavaScriptEmbedder;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFDocument.js
+// node_modules/pdf-lib/es/api/PDFDocument.js
 var PDFDocument = (
   /** @class */
   (function() {
@@ -77436,7 +78343,7 @@ function assertIsLiteralOrHexString(pdfObject) {
   }
 }
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFPageOptions.js
+// node_modules/pdf-lib/es/api/PDFPageOptions.js
 var BlendMode;
 (function(BlendMode2) {
   BlendMode2["Normal"] = "Normal";
@@ -77453,7 +78360,7 @@ var BlendMode;
   BlendMode2["Exclusion"] = "Exclusion";
 })(BlendMode || (BlendMode = {}));
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/PDFPage.js
+// node_modules/pdf-lib/es/api/PDFPage.js
 var PDFPage = (
   /** @class */
   (function() {
@@ -78105,7 +79012,7 @@ var PDFPage = (
 );
 var PDFPage_default = PDFPage;
 
-// ../../4ede8631e4aa/rc80/node_modules/pdf-lib/es/api/form/PDFButton.js
+// node_modules/pdf-lib/es/api/form/PDFButton.js
 var PDFButton = (
   /** @class */
   (function(_super) {
@@ -78199,6 +79106,48 @@ var PDFButton = (
 );
 var PDFButton_default = PDFButton;
 
+// src/report-line-settings.ts
+var linePreferenceKey = "bdmt-rc80-report-lines-v1";
+var baseLineWidths = { frame: 1.2, major: 1, cell: 0.7, branch: 0.9, advance: 1.5, guide: 0.5 };
+var scales = { thin: 0.85, standard: 1, bold: 1.35 };
+function normalizeLinePreference(value4) {
+  if (!value4 || typeof value4 !== "object") throw Error("\u7F6B\u7DDA\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
+  const { preset, scale: scale2 } = value4;
+  if (preset === "thin" || preset === "standard" || preset === "bold") return { preset, scale: scales[preset] };
+  if (preset === "custom" && typeof scale2 === "number" && Number.isFinite(scale2) && scale2 >= 0.8 && scale2 <= 2) return { preset, scale: scale2 };
+  throw Error("\u7F6B\u7DDA\u306E\u500D\u7387\u306F0.8\u301C2.0\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+}
+function lineWidths(value4) {
+  const { scale: scale2 } = normalizeLinePreference(value4);
+  const widths3 = {};
+  for (const role of Object.keys(baseLineWidths)) widths3[role] = Math.round(baseLineWidths[role] * scale2 * 1e3) / 1e3;
+  return widths3;
+}
+function readLinePreference(storage) {
+  try {
+    const value4 = (storage ?? globalThis.localStorage).getItem(linePreferenceKey);
+    if (value4 !== null) return normalizeLinePreference(JSON.parse(value4));
+  } catch {
+  }
+  return { preset: "standard", scale: 1 };
+}
+var preference;
+var widths;
+function currentLinePreference() {
+  return { ...preference ??= readLinePreference() };
+}
+function currentLineWidth(role) {
+  widths ??= lineWidths(currentLinePreference());
+  return widths[role];
+}
+function saveLinePreference(value4, storage) {
+  const normalized = normalizeLinePreference(value4);
+  (storage ?? globalThis.localStorage).setItem(linePreferenceKey, JSON.stringify(normalized));
+  preference = normalized;
+  widths = lineWidths(normalized);
+  return { ...normalized };
+}
+
 // src/report-lines.ts
 var reportLines = {
   get frame() {
@@ -78223,350 +79172,7 @@ var reportLines = {
   red: rgb(0.76, 0.07, 0.16)
 };
 
-// src/pdf-export.ts
-init_display();
-init_display();
-init_calendar();
-init_print_bracket();
-
-// src/schedule-pdf.ts
-init_reports();
-init_calendar();
-init_model();
-var ink = rgb(0.13, 0.16, 0.21);
-var border = reportLines.black;
-var shade = rgb(0.93, 0.95, 0.97);
-var time = (value3) => String(Math.floor(value3 / 60)).padStart(2, "0") + ":" + String(value3 % 60).padStart(2, "0");
-var status = { waiting: "\u5F85\u6A5F", called: "\u547C\u51FA\u6E08", playing: "\u9032\u884C\u4E2D", completed: "\u7D42\u4E86", bye: "\u514D\u9664" };
-function schedulePdfMatches(t2, opts2) {
-  return scheduleOrder(t2).filter((m) => (!opts2.date || plannedDate(t2, m) === opts2.date) && (!opts2.eventId || m.eventId === opts2.eventId));
-}
-function scheduleMatchNumber(t2, m, event = t2.events.find((e) => e.id === m.eventId)) {
-  const code4 = event?.code ?? (event ? "E" + event.id.slice(0, 8) : "");
-  const number = String(matchNumber(m, t2));
-  return !code4 || number === code4 || number.startsWith(code4 + "-") ? number : code4 + " / " + number;
-}
-function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
-  const [w, h] = opts2.landscape ? [PageSizes.A4[1], PageSizes.A4[0]] : PageSizes.A4;
-  const left = 22, available = w - left * 2;
-  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p]));
-  const eventById = new Map(t2.events.map((e) => [e.id, e]));
-  const all = schedulePdfMatches(t2, opts2);
-  let page2, y = 0, headers = [], widths3 = [], title3 = "", pageNumber = 0;
-  const widthsAtUnit = /* @__PURE__ */ new Map();
-  const width = (s2, size) => {
-    let x = widthsAtUnit.get(s2);
-    if (x === void 0) {
-      x = font.widthOfTextAtSize(s2, 1);
-      if (widthsAtUnit.size < 24e3) widthsAtUnit.set(s2, x);
-    }
-    return x * size;
-  };
-  const glyphs = new Set(font.getCharacterSet());
-  const cleaned = /* @__PURE__ */ new Map();
-  const clean2 = (s2) => {
-    const cached = cleaned.get(s2);
-    if (cached !== void 0) return cached;
-    const result2 = [...s2.replace(/[\r\n\t]/g, " ")].map((c) => glyphs.has(c.codePointAt(0)) ? c : "\u25A1").join("");
-    if (cleaned.size < 12e3) cleaned.set(s2, result2);
-    return result2;
-  };
-  function lines2(value3, span, base, atomic) {
-    const s2 = clean2(value3);
-    const scaled = width(s2, base) ? Math.min(base, base * span / width(s2, base)) : base;
-    if (atomic) {
-      ensure(scaled >= 5.1, opts2.landscape ? "\u8A66\u5408\u756A\u53F7\u3084\u30B3\u30FC\u30C8\u540D\u304C\u9577\u3059\u304E\u307E\u3059\u3002\u8868\u793A\u756A\u53F7\u3092\u77ED\u304F\u3057\u3066\u304F\u3060\u3055\u3044" : "A4\u7E26\u3067\u306F\u5168\u30B3\u30FC\u30C8\u3092\u5224\u8AAD\u3067\u304D\u307E\u305B\u3093\u3002A4\u6A2A\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-      return [{ s: s2, size: scaled }];
-    }
-    if (scaled >= Math.max(6, base * 0.74)) return [{ s: s2, size: scaled }];
-    const result2 = [];
-    let line = "";
-    for (const ch of s2) {
-      if (line && width(line + ch, base) > span) {
-        result2.push({ s: line, size: base });
-        line = "";
-      }
-      line += ch;
-    }
-    result2.push({ s: line, size: base });
-    return result2;
-  }
-  function row2(cells, head2 = false) {
-    const items = cells.map((col, i) => col.flatMap((v2) => lines2(v2.text, widths3[i] - 6, head2 ? 8.5 : Math.min(10, Math.max(7, widths3[i] / 5)), !!v2.atomic || head2)));
-    const rh = Math.max(19, Math.max(...items.map((col) => col.length)) * 12 + 6);
-    if (!head2 && y - rh < 28) {
-      ensure(rh <= h - 113, "1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093\u3002A4\u6A2A\u307E\u305F\u306F\u8868\u793A\u9805\u76EE\u306E\u7D5E\u308A\u8FBC\u307F\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044");
-      fresh();
-    }
-    let x = left;
-    for (const [i, col] of items.entries()) {
-      page2.drawRectangle({ x, y: y - rh, width: widths3[i], height: rh, borderColor: border, borderWidth: head2 ? reportLines.major : reportLines.cell, ...head2 ? { color: shade } : {} });
-      for (const [j, item] of col.entries()) page2.drawText(item.s, { x: x + 3, y: y - 13 - j * 12, size: item.size, font, color: ink });
-      x += widths3[i];
-    }
-    y -= rh;
-  }
-  function fresh() {
-    ensure(pdf.getPageCount() < 1e3, "PDF\u306E\u30DA\u30FC\u30B8\u6570\u304C\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3059");
-    page2 = pdf.addPage([w, h]);
-    pageNumber++;
-    const topic = lines2(t2.name + "\u3000" + title3 + (pageNumber > 1 ? "\uFF08\u7D9A\uFF09" : ""), available, 13, false);
-    y = h - 28;
-    for (const l of topic) {
-      page2.drawText(l.s, { x: left, y, size: l.size, font, color: ink });
-      y -= 16;
-    }
-    page2.drawText(String(pdf.getPageCount()), { x: w - 35, y: 16, font, size: 8, color: ink });
-    y -= 5;
-    row2(headers.map((text3) => [{ text: text3, atomic: true }]), true);
-  }
-  const detail = (m) => {
-    const a = entries.get(m.left), b = entries.get(m.right);
-    return [
-      { text: scheduleMatchNumber(t2, m, eventById.get(m.eventId)) },
-      ...opts2.names ? [{ text: a?.name || "\u672A\u78BA\u5B9A" }, { text: b?.name || "\u672A\u78BA\u5B9A" }] : [],
-      ...opts2.clubs ? [{ text: a?.club || "\u672A\u767B\u9332" }, { text: b?.club || "\u672A\u767B\u9332" }] : [],
-      ...opts2.status ? [{ text: status[m.status] }] : [],
-      ...opts2.score && matchScore(m) ? [{ text: matchScore(m) }] : [],
-      ...opts2.referee && m.referee ? [{ text: "\u5BE9\u5224 " + m.referee }] : []
-    ];
-  };
-  if (court !== void 0 && (opts2.time !== void 0 || court === 0 || opts2.referee)) {
-    title3 = court === 0 ? "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408" : court + "\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868";
-    const showTime = opts2.time === true && court !== 0;
-    headers = [...showTime ? ["\u958B\u59CB", "\u7D42\u4E86"] : [], "\u8A66\u5408\u756A\u53F7", "\u5BFE\u6226\u60C5\u5831"];
-    widths3 = [...showTime ? [53, 53] : [], 95, available - 95 - (showTime ? 106 : 0)];
-    if (!opts2.names && !opts2.clubs && !opts2.status && !opts2.score && !opts2.referee) {
-      headers.pop();
-      widths3[widths3.length - 2] += widths3.pop();
-    }
-    const ms = all.filter((m) => m.court === court);
-    fresh();
-    let day = "";
-    for (const m of ms) {
-      const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
-      if (t2.competitionDays && date !== day) {
-        day = date;
-        row2(headers.map((_2, i) => i === 0 ? [{ text: date, atomic: false }] : []));
-      }
-      const [number, ...info] = detail(m);
-      row2([...showTime ? [[{ text: time(m.time), atomic: true }], [{ text: time(m.time + m.duration), atomic: true }]] : [], [number], ...headers.at(-1) === "\u5BFE\u6226\u60C5\u5831" ? [info] : []]);
-    }
-    opts2.preview?.([{ title: title3, pageCount: pageNumber, count: ms.length, dates: [...new Set(ms.map((m) => plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"))], events: [...new Set(ms.map((m) => t2.events.find((e) => e.id === m.eventId)?.code ?? ""))], range: ms.length ? matchNumber(ms[0], t2) + " \u301C " + matchNumber(ms.at(-1), t2) : "\u306A\u3057", unassigned: court === 0 ? ms.length : 0, minNumber: 0, minDetail: 0, warning: "" }]);
-    return;
-  }
-  if (court !== void 0) {
-    title3 = court + "\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868";
-    headers = ["\u958B\u59CB", "\u7D42\u4E86", "\u8A66\u5408\u756A\u53F7", "\u5DE6", "\u53F3", "\u72B6\u614B"];
-    widths3 = [53, 53, 105, (available - 272) / 2, (available - 272) / 2, 61];
-    fresh();
-    const ms = all.filter((m) => m.court === court);
-    let day = "";
-    for (const m of ms) {
-      const date = plannedDate(t2, m);
-      if (t2.competitionDays && date && date !== day) {
-        day = date;
-        row2([[{ text: date }], [], [], [], [], []], true);
-      }
-      row2([[{ text: time(m.time), atomic: true }], [{ text: time(m.time + m.duration), atomic: true }], [detail(m)[0]], [{ text: entries.get(m.left)?.name || "\u672A\u78BA\u5B9A" }], [{ text: entries.get(m.right)?.name || "\u672A\u78BA\u5B9A" }], [{ text: status[m.status] }]]);
-    }
-    return;
-  }
-  const courtLayout = opts2.layout === "court";
-  const timeAxis = opts2.time !== false && !courtLayout;
-  const previews = [];
-  const parts2 = splitTimetable(t2, opts2.split, all);
-  const standardCourtLimit = opts2.landscape ? 24 : 16;
-  const axisForFit = timeAxis ? 57 : 48;
-  let widestNumber = 0;
-  if (opts2.autoPages) for (const m of all) {
-    widestNumber = Math.max(widestNumber, width(clean2(scheduleMatchNumber(t2, m, eventById.get(m.eventId))), 6));
-  }
-  const maxPrintCourts = opts2.autoPages ? Math.max(1, Math.min(standardCourtLimit, Math.floor((w - 32 - axisForFit) / Math.max(1, widestNumber + 3.2)))) : standardCourtLimit;
-  const pageColumns = (part) => part.fixtures.length ? part.fixtures.reduce((max3, m) => Math.max(max3, calendarCourts(t2, plannedDate(t2, m))), 1) : timetableCourts(t2);
-  const verticalPages = opts2.autoPages && (!opts2.split || opts2.split.kind === "one" || opts2.split.kind === "days") ? parts2.flatMap((part) => {
-    const columns = pageColumns(part);
-    const rows = timetableRows(t2, part.fixtures, columns, opts2.layout);
-    const details = Number(courtLayout && opts2.time !== false) + Number(!!opts2.names) * 2 + Number(!!opts2.clubs) * 2 + Number(!!opts2.status) + Number(!!opts2.score) + Number(!!opts2.referee);
-    const capacity = Math.max(1, Math.floor((h - 105) / (13 + Math.ceil(Math.min(columns, maxPrintCourts) / 6) * 8 * details)));
-    return rows.length <= capacity ? [part] : Array.from({ length: Math.ceil(rows.length / capacity) }, (_2, i) => ({
-      title: part.title + "\u3000" + (i + 1) + " / " + Math.ceil(rows.length / capacity),
-      fixtures: rows.slice(i * capacity, (i + 1) * capacity).flatMap((row3) => row3.cells.filter((m) => !!m)),
-      displayRows: rows.slice(i * capacity, (i + 1) * capacity),
-      columns
-    }));
-  }) : parts2;
-  const pages = verticalPages.flatMap((part) => {
-    const columns = part.columns ?? pageColumns(part);
-    if (columns <= maxPrintCourts) return [part];
-    const rows = part.displayRows ?? timetableRows(t2, part.fixtures, columns, opts2.layout);
-    return Array.from({ length: Math.ceil(columns / maxPrintCourts) }, (_2, index) => {
-      const start = index * maxPrintCourts, stop = Math.min(columns, start + maxPrintCourts);
-      const displayRows = rows.map((row3) => ({ ...row3, cells: row3.cells.slice(start, stop) }));
-      const fixtures = displayRows.flatMap((row3) => row3.cells.filter((m) => !!m));
-      return { title: part.title + "\u3000\u30B3\u30FC\u30C8 " + (start + 1) + "\u301C" + stop, fixtures, displayRows, columns: stop - start, courtOffset: start };
-    }).filter((panel) => panel.fixtures.length);
-  });
-  ensure(pages.length <= 500, "\u5E33\u7968\u304C500\u30DA\u30FC\u30B8\u3092\u8D85\u3048\u307E\u3059\u3002\u65E5\u7A0B\u30FB\u7A2E\u76EE\u307E\u305F\u306F\u8868\u793A\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044");
-  for (const part of pages) {
-    let write4 = function(value3, x, baseline, size, span2) {
-      const cleanValue = clean2(value3);
-      const actual = fitToWidth(cleanValue, size, span2);
-      if (cleanValue) page2.drawText(cleanValue, { x, y: baseline, size: actual, font, color: ink });
-      return actual;
-    };
-    var write3 = write4;
-    const dates = [...new Set(part.fixtures.map((m) => plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"))];
-    const events2 = [...new Set(part.fixtures.map((m) => eventById.get(m.eventId)?.code ?? eventById.get(m.eventId)?.name ?? ""))];
-    const unassigned = part.fixtures.filter((m) => !m.court).length;
-    const columns = part.columns ?? (dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2));
-    const multi = dates.length > 1;
-    const margin = 16, span = w - 2 * margin, axis2 = timeAxis ? multi ? 57 : 36 : multi ? 48 : 25, cell = (span - axis2) / columns;
-    const pad2 = Math.min(1.6, cell * 0.09), inner = cell - 2 * pad2;
-    const sourceRows = part.displayRows ?? timetableRows(t2, part.fixtures, columns, opts2.layout);
-    const assignedRows = sourceRows.filter((r) => r.order !== void 0 || r.time !== void 0);
-    const rows = [...assignedRows, ...sourceRows.filter((r) => r.order === void 0 && r.time === void 0)];
-    const unassignedHeader = unassigned ? 16 : 0;
-    const top = h - 45, bottom = 28;
-    const hasDetails = !!(courtLayout && opts2.time !== false || opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
-    const wrapped = /* @__PURE__ */ new Map();
-    const wrapTo = (text3, size, limit = inner) => {
-      const cacheKey = size + " " + limit + " " + text3;
-      const cached = wrapped.get(cacheKey);
-      if (cached) return cached;
-      const result2 = [];
-      let line = "";
-      for (const ch of text3) {
-        if (line && width(line + ch, size) > limit) {
-          result2.push(line);
-          line = "";
-        }
-        line += ch;
-      }
-      if (line) result2.push(line);
-      if (wrapped.size < 8192) wrapped.set(cacheKey, result2);
-      return result2;
-    };
-    const fields = rows.map((r) => r.cells.map((m) => {
-      if (!m) return void 0;
-      const values2 = detail(m).map((item) => clean2(item.text));
-      if (courtLayout && opts2.time !== false && m.court) values2.push(clockText(m.time));
-      return values2;
-    }));
-    const clubIndex = 1 + (opts2.names ? 2 : 0), clubCounts = /* @__PURE__ */ new Map(), key6 = /* @__PURE__ */ new Map();
-    if (opts2.clubs) {
-      for (const row3 of fields) for (const item of row3) if (item)
-        for (const value3 of item.slice(clubIndex, clubIndex + 2)) clubCounts.set(value3, (clubCounts.get(value3) ?? 0) + 1);
-    }
-    const legendColumns = w > 700 ? 3 : 2, keyWidth = span / legendColumns, legendSize = 6.5;
-    const legend = [];
-    for (const [value3, count2] of [...clubCounts].sort((a, b) => b[1] - a[1])) {
-      if (count2 < 2 || width(value3, 6) < inner * 2) continue;
-      const ref = "\u6240\u5C5E" + (key6.size + 1), group2 = wrapTo(ref + " " + value3, legendSize, keyWidth - 5);
-      if (legend.flat().length + group2.length > legendColumns * 7) continue;
-      key6.set(value3, ref);
-      legend.push(group2);
-    }
-    if (key6.size) {
-      for (const row3 of fields) for (const item of row3) if (item)
-        for (let i = clubIndex; i < clubIndex + 2; i++) item[i] = key6.get(item[i]) ?? item[i];
-    }
-    const keyRows = Array.from({ length: Math.ceil(legend.length / legendColumns) }, (_2, i) => legend.slice(i * legendColumns, (i + 1) * legendColumns));
-    const legendHeight = keyRows.reduce((total, r) => total + Math.max(...r.map((lines3) => lines3.length)) * 8 + 2, 0);
-    const budget = top - bottom - 15 - legendHeight - unassignedHeader;
-    const rowCount2 = Math.max(1, rows.length);
-    const idealNumbers = hasDetails ? 7 : 9;
-    const numbers = Math.min(idealNumbers, budget / rowCount2 / (hasDetails ? 1.95 : 1.4));
-    const numHeight = numbers * (hasDetails ? 1.12 : 1.32);
-    const detailLeading = 1.16;
-    const gap = Math.min(1, budget / rowCount2 * 0.06);
-    const extra = Math.max(0.01, budget - (numHeight + gap) * rows.length);
-    const fitToWidth = (value3, sz, limit) => Math.min(sz, limit / Math.max(1e-3, width(value3, 1)));
-    const ideal = fields.map((r) => Math.max(0, ...r.map((item) => item?.slice(1).flatMap((text3) => wrapTo(text3, 7)).length ?? 0)) * 8.7);
-    const totalIdeal = ideal.reduce((a, b) => a + b, 0);
-    const rowDetail = ideal.map((h2) => Math.min(h2, totalIdeal ? extra * h2 / totalIdeal : 0));
-    const fittedCells = fields.map((r, i) => r.map((item) => {
-      if (!item) return void 0;
-      const [id, ...texts] = item, budget2 = rowDetail[i];
-      if (!texts.length) return { id, lines: [], size: 0 };
-      let lo = 0, hi = 7;
-      for (let j = 0; j < 12; j++) {
-        const mid2 = (lo + hi) / 2, count2 = texts.reduce((n2, s2) => n2 + wrapTo(s2, mid2).length, 0);
-        if (count2 * mid2 * detailLeading <= budget2) lo = mid2;
-        else hi = mid2;
-      }
-      const size = Math.max(Number.EPSILON, lo);
-      return { id, lines: texts.flatMap((s2) => wrapTo(s2, size)), size };
-    }));
-    let minNumber = numbers, minDetail = Infinity;
-    page2 = pdf.addPage([w, h]);
-    write4(t2.name + "\u3000\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", margin, h - 19, 13, span);
-    write4(part.title + (dates.length === 1 ? "\u3000" + dates[0] : ""), margin, h - 34, 9, span);
-    const linesX = Array.from({ length: columns + 1 }, (_2, i) => margin + axis2 + i * cell);
-    const rule2 = (y3) => page2.drawLine({ start: { x: margin, y: y3 }, end: { x: w - margin, y: y3 }, color: border, thickness: reportLines.cell });
-    page2.drawRectangle({ x: margin, y: top - 15, width: span, height: 15, color: shade });
-    write4(timeAxis ? "\u6642\u523B" : multi ? "\u958B\u50AC\u65E5" : "\u9806", margin + 2, top - 11, 8, axis2 - 4);
-    for (const [j, x] of linesX.slice(0, -1).entries()) write4((part.courtOffset ?? 0) + j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
-    let y2 = top - 15;
-    rule2(top);
-    rule2(y2);
-    let assignedBottom = y2;
-    for (const [i, r] of rows.entries()) {
-      if (i === assignedRows.length && unassigned) {
-        page2.drawRectangle({ x: margin, y: y2 - unassignedHeader, width: span, height: unassignedHeader, color: shade });
-        write4("\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\uFF08\u30B3\u30FC\u30C8\u5217\u3068\u306F\u7121\u95A2\u4FC2\uFF09", margin + 3, y2 - 11, 8, span - 6);
-        y2 -= unassignedHeader;
-        rule2(y2);
-      }
-      const startLabel = r.order !== void 0 ? (multi ? r.date + " " : "") + r.order : !timeAxis ? multi ? r.date : r.time === void 0 ? "\u672A\u5272\u5F53" : String(i + 1) : (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
-      write4(startLabel, margin + 1, y2 - numbers, Math.min(8, numbers), axis2 - 2);
-      for (const [j, item] of fittedCells[i].entries()) {
-        if (!item) continue;
-        const x = linesX[j] + pad2;
-        minNumber = Math.min(minNumber, write4(item.id, x, y2 - numbers, numbers, inner));
-        item.lines.forEach((s2, k) => {
-          const baseline = y2 - numHeight - (k + 1) * item.size * detailLeading;
-          minDetail = Math.min(minDetail, write4(s2, x, baseline, item.size, inner));
-        });
-      }
-      y2 -= numHeight + gap + rowDetail[i];
-      rule2(y2);
-      if (i < assignedRows.length) assignedBottom = y2;
-    }
-    for (const x of [margin, ...linesX]) page2.drawLine({ start: { x, y: top }, end: { x, y: assignedBottom }, color: border, thickness: x === margin || x === w - margin ? reportLines.frame : reportLines.cell });
-    if (unassigned) for (const x of [margin, w - margin]) page2.drawLine({ start: { x, y: assignedBottom }, end: { x, y: y2 }, color: border, thickness: reportLines.cell });
-    let keyY = y2 - 2;
-    for (const r of keyRows) {
-      r.forEach((lines3, i) => lines3.forEach((s2, j) => write4(s2, margin + i * keyWidth, keyY - (j + 1) * 8, legendSize, keyWidth - 4)));
-      keyY -= Math.max(...r.map((lines3) => lines3.length)) * 8 + 2;
-    }
-    const warning = Math.min(minNumber, minDetail) < 6 ? "\u4E00\u90E8\u304C6pt\u672A\u6E80\u3067\u3059\u3002\u7C21\u6613\u7248\u30FB\u30B3\u30FC\u30C8\u5225\u306E\u51FA\u529B\u3001\u7528\u7D19\u306E\u5411\u304D\u3001\u5206\u5272\u30FB\u81EA\u52D5\u6539\u30DA\u30FC\u30B8\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002" : "";
-    if (warning) {
-      write4(warning, margin, 16, 7, span - 32);
-      opts2.warn?.(warning);
-    }
-    write4(String(pdf.getPageCount()), w - 32, 16, 8, 16);
-    previews.push({
-      title: part.title,
-      count: part.fixtures.length,
-      dates,
-      events: events2,
-      range: part.fixtures.length ? String(matchNumber(part.fixtures[0], t2)) + " \u301C " + String(matchNumber(part.fixtures.at(-1), t2)) : "\u306A\u3057",
-      unassigned,
-      minNumber,
-      minDetail: Number.isFinite(minDetail) ? minDetail : 0,
-      warning
-    });
-  }
-  opts2.preview?.(previews);
-  return previews.map((p) => p.warning).find(Boolean);
-}
-
-// src/pdf-export.ts
-init_model();
-init_reports();
-
-// ../../4ede8631e4aa/rc80/node_modules/@pdf-lib/fontkit/dist/fontkit.es.js
+// node_modules/@pdf-lib/fontkit/dist/fontkit.es.js
 var import_pako5 = __toESM(require_pako());
 var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function createCommonjsModule(fn, module) {
@@ -78700,7 +79306,7 @@ var read = function read2(buffer2, offset2, isLE, mLen, nBytes) {
   }
   return (s2 ? -1 : 1) * m * Math.pow(2, e - mLen);
 };
-var write = function write2(buffer2, value3, offset2, isLE, mLen, nBytes) {
+var write = function write2(buffer2, value4, offset2, isLE, mLen, nBytes) {
   var e, m, c;
   var eLen = nBytes * 8 - mLen - 1;
   var eMax = (1 << eLen) - 1;
@@ -78708,23 +79314,23 @@ var write = function write2(buffer2, value3, offset2, isLE, mLen, nBytes) {
   var rt = mLen === 23 ? Math.pow(2, -24) - Math.pow(2, -77) : 0;
   var i = isLE ? 0 : nBytes - 1;
   var d = isLE ? 1 : -1;
-  var s2 = value3 < 0 || value3 === 0 && 1 / value3 < 0 ? 1 : 0;
-  value3 = Math.abs(value3);
-  if (isNaN(value3) || value3 === Infinity) {
-    m = isNaN(value3) ? 1 : 0;
+  var s2 = value4 < 0 || value4 === 0 && 1 / value4 < 0 ? 1 : 0;
+  value4 = Math.abs(value4);
+  if (isNaN(value4) || value4 === Infinity) {
+    m = isNaN(value4) ? 1 : 0;
     e = eMax;
   } else {
-    e = Math.floor(Math.log(value3) / Math.LN2);
-    if (value3 * (c = Math.pow(2, -e)) < 1) {
+    e = Math.floor(Math.log(value4) / Math.LN2);
+    if (value4 * (c = Math.pow(2, -e)) < 1) {
       e--;
       c *= 2;
     }
     if (e + eBias >= 1) {
-      value3 += rt / c;
+      value4 += rt / c;
     } else {
-      value3 += rt * Math.pow(2, 1 - eBias);
+      value4 += rt * Math.pow(2, 1 - eBias);
     }
-    if (value3 * c >= 2) {
+    if (value4 * c >= 2) {
       e++;
       c /= 2;
     }
@@ -78732,10 +79338,10 @@ var write = function write2(buffer2, value3, offset2, isLE, mLen, nBytes) {
       m = 0;
       e = eMax;
     } else if (e + eBias >= 1) {
-      m = (value3 * c - 1) * Math.pow(2, mLen);
+      m = (value4 * c - 1) * Math.pow(2, mLen);
       e = e + eBias;
     } else {
-      m = value3 * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
+      m = value4 * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
       e = 0;
     }
   }
@@ -78809,38 +79415,38 @@ var buffer = createCommonjsModule(function(module, exports) {
     return from(arg, encodingOrOffset, length);
   }
   Buffer3.poolSize = 8192;
-  function from(value3, encodingOrOffset, length) {
-    if (typeof value3 === "string") {
-      return fromString(value3, encodingOrOffset);
+  function from(value4, encodingOrOffset, length) {
+    if (typeof value4 === "string") {
+      return fromString(value4, encodingOrOffset);
     }
-    if (ArrayBuffer.isView(value3)) {
-      return fromArrayLike(value3);
+    if (ArrayBuffer.isView(value4)) {
+      return fromArrayLike(value4);
     }
-    if (value3 == null) {
-      throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value3);
+    if (value4 == null) {
+      throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value4);
     }
-    if (isInstance(value3, ArrayBuffer) || value3 && isInstance(value3.buffer, ArrayBuffer)) {
-      return fromArrayBuffer(value3, encodingOrOffset, length);
+    if (isInstance(value4, ArrayBuffer) || value4 && isInstance(value4.buffer, ArrayBuffer)) {
+      return fromArrayBuffer(value4, encodingOrOffset, length);
     }
-    if (typeof SharedArrayBuffer !== "undefined" && (isInstance(value3, SharedArrayBuffer) || value3 && isInstance(value3.buffer, SharedArrayBuffer))) {
-      return fromArrayBuffer(value3, encodingOrOffset, length);
+    if (typeof SharedArrayBuffer !== "undefined" && (isInstance(value4, SharedArrayBuffer) || value4 && isInstance(value4.buffer, SharedArrayBuffer))) {
+      return fromArrayBuffer(value4, encodingOrOffset, length);
     }
-    if (typeof value3 === "number") {
+    if (typeof value4 === "number") {
       throw new TypeError('The "value" argument must not be of type number. Received type number');
     }
-    var valueOf = value3.valueOf && value3.valueOf();
-    if (valueOf != null && valueOf !== value3) {
+    var valueOf = value4.valueOf && value4.valueOf();
+    if (valueOf != null && valueOf !== value4) {
       return Buffer3.from(valueOf, encodingOrOffset, length);
     }
-    var b = fromObject(value3);
+    var b = fromObject(value4);
     if (b) return b;
-    if (typeof Symbol !== "undefined" && Symbol.toPrimitive != null && typeof value3[Symbol.toPrimitive] === "function") {
-      return Buffer3.from(value3[Symbol.toPrimitive]("string"), encodingOrOffset, length);
+    if (typeof Symbol !== "undefined" && Symbol.toPrimitive != null && typeof value4[Symbol.toPrimitive] === "function") {
+      return Buffer3.from(value4[Symbol.toPrimitive]("string"), encodingOrOffset, length);
     }
-    throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value3);
+    throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value4);
   }
-  Buffer3.from = function(value3, encodingOrOffset, length) {
-    return from(value3, encodingOrOffset, length);
+  Buffer3.from = function(value4, encodingOrOffset, length) {
+    return from(value4, encodingOrOffset, length);
   };
   Object.setPrototypeOf(Buffer3.prototype, Uint8Array.prototype);
   Object.setPrototypeOf(Buffer3, Uint8Array);
@@ -79683,202 +80289,202 @@ var buffer = createCommonjsModule(function(module, exports) {
     if (!noAssert) checkOffset(offset2, 8, this.length);
     return ieee754.read(this, offset2, false, 52, 8);
   };
-  function checkInt(buf, value3, offset2, ext, max3, min2) {
+  function checkInt(buf, value4, offset2, ext, max3, min2) {
     if (!Buffer3.isBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance');
-    if (value3 > max3 || value3 < min2) throw new RangeError('"value" argument is out of bounds');
+    if (value4 > max3 || value4 < min2) throw new RangeError('"value" argument is out of bounds');
     if (offset2 + ext > buf.length) throw new RangeError("Index out of range");
   }
-  Buffer3.prototype.writeUIntLE = function writeUIntLE(value3, offset2, byteLength3, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUIntLE = function writeUIntLE(value4, offset2, byteLength3, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
     byteLength3 = byteLength3 >>> 0;
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength3) - 1;
-      checkInt(this, value3, offset2, byteLength3, maxBytes, 0);
+      checkInt(this, value4, offset2, byteLength3, maxBytes, 0);
     }
     var mul = 1;
     var i = 0;
-    this[offset2] = value3 & 255;
+    this[offset2] = value4 & 255;
     while (++i < byteLength3 && (mul *= 256)) {
-      this[offset2 + i] = value3 / mul & 255;
+      this[offset2 + i] = value4 / mul & 255;
     }
     return offset2 + byteLength3;
   };
-  Buffer3.prototype.writeUIntBE = function writeUIntBE(value3, offset2, byteLength3, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUIntBE = function writeUIntBE(value4, offset2, byteLength3, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
     byteLength3 = byteLength3 >>> 0;
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength3) - 1;
-      checkInt(this, value3, offset2, byteLength3, maxBytes, 0);
+      checkInt(this, value4, offset2, byteLength3, maxBytes, 0);
     }
     var i = byteLength3 - 1;
     var mul = 1;
-    this[offset2 + i] = value3 & 255;
+    this[offset2 + i] = value4 & 255;
     while (--i >= 0 && (mul *= 256)) {
-      this[offset2 + i] = value3 / mul & 255;
+      this[offset2 + i] = value4 / mul & 255;
     }
     return offset2 + byteLength3;
   };
-  Buffer3.prototype.writeUInt8 = function writeUInt8(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUInt8 = function writeUInt8(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 1, 255, 0);
-    this[offset2] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 1, 255, 0);
+    this[offset2] = value4 & 255;
     return offset2 + 1;
   };
-  Buffer3.prototype.writeUInt16LE = function writeUInt16LE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUInt16LE = function writeUInt16LE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 2, 65535, 0);
-    this[offset2] = value3 & 255;
-    this[offset2 + 1] = value3 >>> 8;
+    if (!noAssert) checkInt(this, value4, offset2, 2, 65535, 0);
+    this[offset2] = value4 & 255;
+    this[offset2 + 1] = value4 >>> 8;
     return offset2 + 2;
   };
-  Buffer3.prototype.writeUInt16BE = function writeUInt16BE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUInt16BE = function writeUInt16BE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 2, 65535, 0);
-    this[offset2] = value3 >>> 8;
-    this[offset2 + 1] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 2, 65535, 0);
+    this[offset2] = value4 >>> 8;
+    this[offset2 + 1] = value4 & 255;
     return offset2 + 2;
   };
-  Buffer3.prototype.writeUInt32LE = function writeUInt32LE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUInt32LE = function writeUInt32LE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 4, 4294967295, 0);
-    this[offset2 + 3] = value3 >>> 24;
-    this[offset2 + 2] = value3 >>> 16;
-    this[offset2 + 1] = value3 >>> 8;
-    this[offset2] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 4, 4294967295, 0);
+    this[offset2 + 3] = value4 >>> 24;
+    this[offset2 + 2] = value4 >>> 16;
+    this[offset2 + 1] = value4 >>> 8;
+    this[offset2] = value4 & 255;
     return offset2 + 4;
   };
-  Buffer3.prototype.writeUInt32BE = function writeUInt32BE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeUInt32BE = function writeUInt32BE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 4, 4294967295, 0);
-    this[offset2] = value3 >>> 24;
-    this[offset2 + 1] = value3 >>> 16;
-    this[offset2 + 2] = value3 >>> 8;
-    this[offset2 + 3] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 4, 4294967295, 0);
+    this[offset2] = value4 >>> 24;
+    this[offset2 + 1] = value4 >>> 16;
+    this[offset2 + 2] = value4 >>> 8;
+    this[offset2 + 3] = value4 & 255;
     return offset2 + 4;
   };
-  Buffer3.prototype.writeIntLE = function writeIntLE(value3, offset2, byteLength3, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeIntLE = function writeIntLE(value4, offset2, byteLength3, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength3 - 1);
-      checkInt(this, value3, offset2, byteLength3, limit - 1, -limit);
+      checkInt(this, value4, offset2, byteLength3, limit - 1, -limit);
     }
     var i = 0;
     var mul = 1;
     var sub = 0;
-    this[offset2] = value3 & 255;
+    this[offset2] = value4 & 255;
     while (++i < byteLength3 && (mul *= 256)) {
-      if (value3 < 0 && sub === 0 && this[offset2 + i - 1] !== 0) {
+      if (value4 < 0 && sub === 0 && this[offset2 + i - 1] !== 0) {
         sub = 1;
       }
-      this[offset2 + i] = (value3 / mul >> 0) - sub & 255;
+      this[offset2 + i] = (value4 / mul >> 0) - sub & 255;
     }
     return offset2 + byteLength3;
   };
-  Buffer3.prototype.writeIntBE = function writeIntBE(value3, offset2, byteLength3, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeIntBE = function writeIntBE(value4, offset2, byteLength3, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength3 - 1);
-      checkInt(this, value3, offset2, byteLength3, limit - 1, -limit);
+      checkInt(this, value4, offset2, byteLength3, limit - 1, -limit);
     }
     var i = byteLength3 - 1;
     var mul = 1;
     var sub = 0;
-    this[offset2 + i] = value3 & 255;
+    this[offset2 + i] = value4 & 255;
     while (--i >= 0 && (mul *= 256)) {
-      if (value3 < 0 && sub === 0 && this[offset2 + i + 1] !== 0) {
+      if (value4 < 0 && sub === 0 && this[offset2 + i + 1] !== 0) {
         sub = 1;
       }
-      this[offset2 + i] = (value3 / mul >> 0) - sub & 255;
+      this[offset2 + i] = (value4 / mul >> 0) - sub & 255;
     }
     return offset2 + byteLength3;
   };
-  Buffer3.prototype.writeInt8 = function writeInt8(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeInt8 = function writeInt8(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 1, 127, -128);
-    if (value3 < 0) value3 = 255 + value3 + 1;
-    this[offset2] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 1, 127, -128);
+    if (value4 < 0) value4 = 255 + value4 + 1;
+    this[offset2] = value4 & 255;
     return offset2 + 1;
   };
-  Buffer3.prototype.writeInt16LE = function writeInt16LE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeInt16LE = function writeInt16LE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 2, 32767, -32768);
-    this[offset2] = value3 & 255;
-    this[offset2 + 1] = value3 >>> 8;
+    if (!noAssert) checkInt(this, value4, offset2, 2, 32767, -32768);
+    this[offset2] = value4 & 255;
+    this[offset2 + 1] = value4 >>> 8;
     return offset2 + 2;
   };
-  Buffer3.prototype.writeInt16BE = function writeInt16BE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeInt16BE = function writeInt16BE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 2, 32767, -32768);
-    this[offset2] = value3 >>> 8;
-    this[offset2 + 1] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 2, 32767, -32768);
+    this[offset2] = value4 >>> 8;
+    this[offset2 + 1] = value4 & 255;
     return offset2 + 2;
   };
-  Buffer3.prototype.writeInt32LE = function writeInt32LE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeInt32LE = function writeInt32LE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 4, 2147483647, -2147483648);
-    this[offset2] = value3 & 255;
-    this[offset2 + 1] = value3 >>> 8;
-    this[offset2 + 2] = value3 >>> 16;
-    this[offset2 + 3] = value3 >>> 24;
+    if (!noAssert) checkInt(this, value4, offset2, 4, 2147483647, -2147483648);
+    this[offset2] = value4 & 255;
+    this[offset2 + 1] = value4 >>> 8;
+    this[offset2 + 2] = value4 >>> 16;
+    this[offset2 + 3] = value4 >>> 24;
     return offset2 + 4;
   };
-  Buffer3.prototype.writeInt32BE = function writeInt32BE(value3, offset2, noAssert) {
-    value3 = +value3;
+  Buffer3.prototype.writeInt32BE = function writeInt32BE(value4, offset2, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
-    if (!noAssert) checkInt(this, value3, offset2, 4, 2147483647, -2147483648);
-    if (value3 < 0) value3 = 4294967295 + value3 + 1;
-    this[offset2] = value3 >>> 24;
-    this[offset2 + 1] = value3 >>> 16;
-    this[offset2 + 2] = value3 >>> 8;
-    this[offset2 + 3] = value3 & 255;
+    if (!noAssert) checkInt(this, value4, offset2, 4, 2147483647, -2147483648);
+    if (value4 < 0) value4 = 4294967295 + value4 + 1;
+    this[offset2] = value4 >>> 24;
+    this[offset2 + 1] = value4 >>> 16;
+    this[offset2 + 2] = value4 >>> 8;
+    this[offset2 + 3] = value4 & 255;
     return offset2 + 4;
   };
-  function checkIEEE754(buf, value3, offset2, ext, max3, min2) {
+  function checkIEEE754(buf, value4, offset2, ext, max3, min2) {
     if (offset2 + ext > buf.length) throw new RangeError("Index out of range");
     if (offset2 < 0) throw new RangeError("Index out of range");
   }
-  function writeFloat(buf, value3, offset2, littleEndian, noAssert) {
-    value3 = +value3;
+  function writeFloat(buf, value4, offset2, littleEndian, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
     if (!noAssert) {
-      checkIEEE754(buf, value3, offset2, 4);
+      checkIEEE754(buf, value4, offset2, 4);
     }
-    ieee754.write(buf, value3, offset2, littleEndian, 23, 4);
+    ieee754.write(buf, value4, offset2, littleEndian, 23, 4);
     return offset2 + 4;
   }
-  Buffer3.prototype.writeFloatLE = function writeFloatLE(value3, offset2, noAssert) {
-    return writeFloat(this, value3, offset2, true, noAssert);
+  Buffer3.prototype.writeFloatLE = function writeFloatLE(value4, offset2, noAssert) {
+    return writeFloat(this, value4, offset2, true, noAssert);
   };
-  Buffer3.prototype.writeFloatBE = function writeFloatBE(value3, offset2, noAssert) {
-    return writeFloat(this, value3, offset2, false, noAssert);
+  Buffer3.prototype.writeFloatBE = function writeFloatBE(value4, offset2, noAssert) {
+    return writeFloat(this, value4, offset2, false, noAssert);
   };
-  function writeDouble(buf, value3, offset2, littleEndian, noAssert) {
-    value3 = +value3;
+  function writeDouble(buf, value4, offset2, littleEndian, noAssert) {
+    value4 = +value4;
     offset2 = offset2 >>> 0;
     if (!noAssert) {
-      checkIEEE754(buf, value3, offset2, 8);
+      checkIEEE754(buf, value4, offset2, 8);
     }
-    ieee754.write(buf, value3, offset2, littleEndian, 52, 8);
+    ieee754.write(buf, value4, offset2, littleEndian, 52, 8);
     return offset2 + 8;
   }
-  Buffer3.prototype.writeDoubleLE = function writeDoubleLE(value3, offset2, noAssert) {
-    return writeDouble(this, value3, offset2, true, noAssert);
+  Buffer3.prototype.writeDoubleLE = function writeDoubleLE(value4, offset2, noAssert) {
+    return writeDouble(this, value4, offset2, true, noAssert);
   };
-  Buffer3.prototype.writeDoubleBE = function writeDoubleBE(value3, offset2, noAssert) {
-    return writeDouble(this, value3, offset2, false, noAssert);
+  Buffer3.prototype.writeDoubleBE = function writeDoubleBE(value4, offset2, noAssert) {
+    return writeDouble(this, value4, offset2, false, noAssert);
   };
   Buffer3.prototype.copy = function copy2(target, targetStart, start, end) {
     if (!Buffer3.isBuffer(target)) throw new TypeError("argument should be a Buffer");
@@ -80776,116 +81382,116 @@ function arrayToHash(array) {
   });
   return hash3;
 }
-function formatValue2(ctx, value3, recurseTimes) {
-  if (ctx.customInspect && value3 && isFunction(value3.inspect) && // Filter out the util module, it's inspect function is special
-  value3.inspect !== inspect && // Also filter out any prototype objects using the circular check.
-  !(value3.constructor && value3.constructor.prototype === value3)) {
-    var ret = value3.inspect(recurseTimes, ctx);
+function formatValue2(ctx, value4, recurseTimes) {
+  if (ctx.customInspect && value4 && isFunction(value4.inspect) && // Filter out the util module, it's inspect function is special
+  value4.inspect !== inspect && // Also filter out any prototype objects using the circular check.
+  !(value4.constructor && value4.constructor.prototype === value4)) {
+    var ret = value4.inspect(recurseTimes, ctx);
     if (!isString(ret)) {
       ret = formatValue2(ctx, ret, recurseTimes);
     }
     return ret;
   }
-  var primitive = formatPrimitive(ctx, value3);
+  var primitive = formatPrimitive(ctx, value4);
   if (primitive) {
     return primitive;
   }
-  var keys5 = Object.keys(value3);
+  var keys5 = Object.keys(value4);
   var visibleKeys = arrayToHash(keys5);
   if (ctx.showHidden) {
-    keys5 = Object.getOwnPropertyNames(value3);
+    keys5 = Object.getOwnPropertyNames(value4);
   }
-  if (isError(value3) && (keys5.indexOf("message") >= 0 || keys5.indexOf("description") >= 0)) {
-    return formatError(value3);
+  if (isError(value4) && (keys5.indexOf("message") >= 0 || keys5.indexOf("description") >= 0)) {
+    return formatError(value4);
   }
   if (keys5.length === 0) {
-    if (isFunction(value3)) {
-      var name6 = value3.name ? ": " + value3.name : "";
+    if (isFunction(value4)) {
+      var name6 = value4.name ? ": " + value4.name : "";
       return ctx.stylize("[Function" + name6 + "]", "special");
     }
-    if (isRegExp(value3)) {
-      return ctx.stylize(RegExp.prototype.toString.call(value3), "regexp");
+    if (isRegExp(value4)) {
+      return ctx.stylize(RegExp.prototype.toString.call(value4), "regexp");
     }
-    if (isDate(value3)) {
-      return ctx.stylize(Date.prototype.toString.call(value3), "date");
+    if (isDate(value4)) {
+      return ctx.stylize(Date.prototype.toString.call(value4), "date");
     }
-    if (isError(value3)) {
-      return formatError(value3);
+    if (isError(value4)) {
+      return formatError(value4);
     }
   }
   var base = "", array = false, braces = ["{", "}"];
-  if (isArray(value3)) {
+  if (isArray(value4)) {
     array = true;
     braces = ["[", "]"];
   }
-  if (isFunction(value3)) {
-    var n2 = value3.name ? ": " + value3.name : "";
+  if (isFunction(value4)) {
+    var n2 = value4.name ? ": " + value4.name : "";
     base = " [Function" + n2 + "]";
   }
-  if (isRegExp(value3)) {
-    base = " " + RegExp.prototype.toString.call(value3);
+  if (isRegExp(value4)) {
+    base = " " + RegExp.prototype.toString.call(value4);
   }
-  if (isDate(value3)) {
-    base = " " + Date.prototype.toUTCString.call(value3);
+  if (isDate(value4)) {
+    base = " " + Date.prototype.toUTCString.call(value4);
   }
-  if (isError(value3)) {
-    base = " " + formatError(value3);
+  if (isError(value4)) {
+    base = " " + formatError(value4);
   }
-  if (keys5.length === 0 && (!array || value3.length == 0)) {
+  if (keys5.length === 0 && (!array || value4.length == 0)) {
     return braces[0] + base + braces[1];
   }
   if (recurseTimes < 0) {
-    if (isRegExp(value3)) {
-      return ctx.stylize(RegExp.prototype.toString.call(value3), "regexp");
+    if (isRegExp(value4)) {
+      return ctx.stylize(RegExp.prototype.toString.call(value4), "regexp");
     } else {
       return ctx.stylize("[Object]", "special");
     }
   }
-  ctx.seen.push(value3);
+  ctx.seen.push(value4);
   var output;
   if (array) {
-    output = formatArray(ctx, value3, recurseTimes, visibleKeys, keys5);
+    output = formatArray(ctx, value4, recurseTimes, visibleKeys, keys5);
   } else {
     output = keys5.map(function(key6) {
-      return formatProperty(ctx, value3, recurseTimes, visibleKeys, key6, array);
+      return formatProperty(ctx, value4, recurseTimes, visibleKeys, key6, array);
     });
   }
   ctx.seen.pop();
   return reduceToSingleString(output, base, braces);
 }
-function formatPrimitive(ctx, value3) {
-  if (isUndefined(value3)) return ctx.stylize("undefined", "undefined");
-  if (isString(value3)) {
-    var simple = "'" + JSON.stringify(value3).replace(/^"|"$/g, "").replace(/'/g, "\\'").replace(/\\"/g, '"') + "'";
+function formatPrimitive(ctx, value4) {
+  if (isUndefined(value4)) return ctx.stylize("undefined", "undefined");
+  if (isString(value4)) {
+    var simple = "'" + JSON.stringify(value4).replace(/^"|"$/g, "").replace(/'/g, "\\'").replace(/\\"/g, '"') + "'";
     return ctx.stylize(simple, "string");
   }
-  if (isNumber(value3)) return ctx.stylize("" + value3, "number");
-  if (isBoolean(value3)) return ctx.stylize("" + value3, "boolean");
-  if (isNull(value3)) return ctx.stylize("null", "null");
+  if (isNumber(value4)) return ctx.stylize("" + value4, "number");
+  if (isBoolean(value4)) return ctx.stylize("" + value4, "boolean");
+  if (isNull(value4)) return ctx.stylize("null", "null");
 }
-function formatError(value3) {
-  return "[" + Error.prototype.toString.call(value3) + "]";
+function formatError(value4) {
+  return "[" + Error.prototype.toString.call(value4) + "]";
 }
-function formatArray(ctx, value3, recurseTimes, visibleKeys, keys5) {
+function formatArray(ctx, value4, recurseTimes, visibleKeys, keys5) {
   var output = [];
-  for (var i = 0, l = value3.length; i < l; ++i) {
-    if (hasOwnProperty(value3, String(i))) {
-      output.push(formatProperty(ctx, value3, recurseTimes, visibleKeys, String(i), true));
+  for (var i = 0, l = value4.length; i < l; ++i) {
+    if (hasOwnProperty(value4, String(i))) {
+      output.push(formatProperty(ctx, value4, recurseTimes, visibleKeys, String(i), true));
     } else {
       output.push("");
     }
   }
   keys5.forEach(function(key6) {
     if (!key6.match(/^\d+$/)) {
-      output.push(formatProperty(ctx, value3, recurseTimes, visibleKeys, key6, true));
+      output.push(formatProperty(ctx, value4, recurseTimes, visibleKeys, key6, true));
     }
   });
   return output;
 }
-function formatProperty(ctx, value3, recurseTimes, visibleKeys, key6, array) {
+function formatProperty(ctx, value4, recurseTimes, visibleKeys, key6, array) {
   var name6, str, desc;
-  desc = Object.getOwnPropertyDescriptor(value3, key6) || {
-    value: value3[key6]
+  desc = Object.getOwnPropertyDescriptor(value4, key6) || {
+    value: value4[key6]
   };
   if (desc.get) {
     if (desc.set) {
@@ -82350,14 +82956,14 @@ for (key3 in Buffer2) {
 }
 safer.Buffer.prototype = Buffer2.prototype;
 if (!Safer.from || Safer.from === Uint8Array.from) {
-  Safer.from = function(value3, encodingOrOffset, length) {
-    if (typeof value3 === "number") {
-      throw new TypeError('The "value" argument must not be of type number. Received type ' + typeof value3);
+  Safer.from = function(value4, encodingOrOffset, length) {
+    if (typeof value4 === "number") {
+      throw new TypeError('The "value" argument must not be of type number. Received type ' + typeof value4);
     }
-    if (value3 && typeof value3.length === "undefined") {
-      throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value3);
+    if (value4 && typeof value4.length === "undefined") {
+      throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value4);
     }
-    return Buffer2(value3, encodingOrOffset, length);
+    return Buffer2(value4, encodingOrOffset, length);
   };
 }
 if (!Safer.alloc) {
@@ -92846,9 +93452,9 @@ var EncodeStream = createCommonjsModule(function(module) {
           (function(key7) {
             var bytes;
             bytes = +DecodeStream$1.TYPES[key7.replace(/write|[BL]E/g, "")];
-            return EncodeStream3.prototype[key7] = function(value3) {
+            return EncodeStream3.prototype[key7] = function(value4) {
               this.ensure(bytes);
-              this.buffer[key7](value3, this.bufferOffset);
+              this.buffer[key7](value4, this.bufferOffset);
               this.bufferOffset += bytes;
               return this.pos += bytes;
             };
@@ -93977,9 +94583,9 @@ var Pointer = createCommonjsModule(function(module, exports) {
       return Pointer3;
     })();
     VoidPointer = /* @__PURE__ */ (function() {
-      function VoidPointer2(type, value3) {
+      function VoidPointer2(type, value4) {
         this.type = type;
-        this.value = value3;
+        this.value = value4;
       }
       return VoidPointer2;
     })();
@@ -94055,11 +94661,11 @@ function cache(target, key6, descriptor) {
   if (descriptor.get) {
     var get5 = descriptor.get;
     descriptor.get = function() {
-      var value3 = get5.call(this);
+      var value4 = get5.call(this);
       Object.defineProperty(this, key6, {
-        value: value3
+        value: value4
       });
-      return value3;
+      return value4;
     };
   } else if (typeof descriptor.value === "function") {
     var fn = descriptor.value;
@@ -95190,11 +95796,11 @@ var CFFIndex = /* @__PURE__ */ (function() {
   return CFFIndex2;
 })();
 var toStr = Object.prototype.toString;
-var isArguments = function isArguments2(value3) {
-  var str = toStr.call(value3);
+var isArguments = function isArguments2(value4) {
+  var str = toStr.call(value4);
   var isArgs = str === "[object Arguments]";
   if (!isArgs) {
-    isArgs = str !== "[object Array]" && value3 !== null && typeof value3 === "object" && typeof value3.length === "number" && value3.length >= 0 && toStr.call(value3.callee) === "[object Function]";
+    isArgs = str !== "[object Array]" && value4 !== null && typeof value4 === "object" && typeof value4.length === "number" && value4.length >= 0 && toStr.call(value4.callee) === "[object Function]";
   }
   return isArgs;
 };
@@ -95345,17 +95951,17 @@ keysShim$1.shim = function shimObjectKeys() {
 var objectKeys = keysShim$1;
 var hasToStringTag = typeof Symbol === "function" && typeof Symbol.toStringTag === "symbol";
 var toStr$2 = Object.prototype.toString;
-var isStandardArguments = function isArguments3(value3) {
-  if (hasToStringTag && value3 && typeof value3 === "object" && Symbol.toStringTag in value3) {
+var isStandardArguments = function isArguments3(value4) {
+  if (hasToStringTag && value4 && typeof value4 === "object" && Symbol.toStringTag in value4) {
     return false;
   }
-  return toStr$2.call(value3) === "[object Arguments]";
+  return toStr$2.call(value4) === "[object Arguments]";
 };
-var isLegacyArguments = function isArguments4(value3) {
-  if (isStandardArguments(value3)) {
+var isLegacyArguments = function isArguments4(value4) {
+  if (isStandardArguments(value4)) {
     return true;
   }
-  return value3 !== null && typeof value3 === "object" && typeof value3.length === "number" && value3.length >= 0 && toStr$2.call(value3) !== "[object Array]" && toStr$2.call(value3.callee) === "[object Function]";
+  return value4 !== null && typeof value4 === "object" && typeof value4.length === "number" && value4.length >= 0 && toStr$2.call(value4) !== "[object Array]" && toStr$2.call(value4.callee) === "[object Function]";
 };
 var supportsStandardArguments = (function() {
   return isStandardArguments(arguments);
@@ -95385,7 +95991,7 @@ var arePropertyDescriptorsSupported = function arePropertyDescriptorsSupported2(
   }
 };
 var supportsDescriptors = origDefineProperty && arePropertyDescriptorsSupported();
-var defineProperty = function defineProperty2(object, name6, value3, predicate) {
+var defineProperty = function defineProperty2(object, name6, value4, predicate) {
   if (name6 in object && (!isFunction$1(predicate) || !predicate())) {
     return;
   }
@@ -95393,11 +95999,11 @@ var defineProperty = function defineProperty2(object, name6, value3, predicate) 
     origDefineProperty(object, name6, {
       configurable: true,
       enumerable: false,
-      value: value3,
+      value: value4,
       writable: true
     });
   } else {
-    object[name6] = value3;
+    object[name6] = value4;
   }
 };
 var defineProperties = function defineProperties2(object, map) {
@@ -95683,21 +96289,21 @@ var GetIntrinsic = function GetIntrinsic2(name6, allowMissing) {
     throw new TypeError('"allowMissing" argument must be a boolean');
   }
   var parts2 = stringToPath(name6);
-  var value3 = getBaseIntrinsic("%" + (parts2.length > 0 ? parts2[0] : "") + "%", allowMissing);
+  var value4 = getBaseIntrinsic("%" + (parts2.length > 0 ? parts2[0] : "") + "%", allowMissing);
   for (var i = 1; i < parts2.length; i += 1) {
-    if (value3 != null) {
+    if (value4 != null) {
       if ($gOPD && i + 1 >= parts2.length) {
-        var desc = $gOPD(value3, parts2[i]);
-        if (!allowMissing && !(parts2[i] in value3)) {
+        var desc = $gOPD(value4, parts2[i]);
+        if (!allowMissing && !(parts2[i] in value4)) {
           throw new $TypeError("base intrinsic for " + name6 + " exists, but the property is not available.");
         }
-        value3 = desc ? desc.get || desc.value : value3[parts2[i]];
+        value4 = desc ? desc.get || desc.value : value4[parts2[i]];
       } else {
-        value3 = value3[parts2[i]];
+        value4 = value4[parts2[i]];
       }
     }
   }
-  return value3;
+  return value4;
 };
 var $Function = GetIntrinsic("%Function%");
 var $apply = $Function.apply;
@@ -95709,8 +96315,8 @@ var apply2 = function applyBind() {
   return functionBind.apply($apply, arguments);
 };
 callBind.apply = apply2;
-var numberIsNaN = function numberIsNaN2(value3) {
-  return value3 !== value3;
+var numberIsNaN = function numberIsNaN2(value4) {
+  return value4 !== value4;
 };
 var implementation$2 = function is(a, b) {
   if (a === 0 && b === 0) {
@@ -95748,34 +96354,34 @@ var objectIs = polyfill$1;
 var src = functionBind.call(Function.call, Object.prototype.hasOwnProperty);
 var regexExec = RegExp.prototype.exec;
 var gOPD = Object.getOwnPropertyDescriptor;
-var tryRegexExecCall = function tryRegexExec(value3) {
+var tryRegexExecCall = function tryRegexExec(value4) {
   try {
-    var lastIndex = value3.lastIndex;
-    value3.lastIndex = 0;
-    regexExec.call(value3);
+    var lastIndex = value4.lastIndex;
+    value4.lastIndex = 0;
+    regexExec.call(value4);
     return true;
   } catch (e) {
     return false;
   } finally {
-    value3.lastIndex = lastIndex;
+    value4.lastIndex = lastIndex;
   }
 };
 var toStr$5 = Object.prototype.toString;
 var regexClass = "[object RegExp]";
 var hasToStringTag$1 = typeof Symbol === "function" && typeof Symbol.toStringTag === "symbol";
-var isRegex = function isRegex2(value3) {
-  if (!value3 || typeof value3 !== "object") {
+var isRegex = function isRegex2(value4) {
+  if (!value4 || typeof value4 !== "object") {
     return false;
   }
   if (!hasToStringTag$1) {
-    return toStr$5.call(value3) === regexClass;
+    return toStr$5.call(value4) === regexClass;
   }
-  var descriptor = gOPD(value3, "lastIndex");
+  var descriptor = gOPD(value4, "lastIndex");
   var hasLastIndexDataProperty = descriptor && src(descriptor, "value");
   if (!hasLastIndexDataProperty) {
     return false;
   }
-  return tryRegexExecCall(value3);
+  return tryRegexExecCall(value4);
 };
 var $Object = Object;
 var $TypeError$1 = TypeError;
@@ -95849,9 +96455,9 @@ defineProperties_1(flagsBound, {
 });
 var regexp_prototype_flags = flagsBound;
 var getDay = Date.prototype.getDay;
-var tryDateObject = function tryDateGetDayCall(value3) {
+var tryDateObject = function tryDateGetDayCall(value4) {
   try {
-    getDay.call(value3);
+    getDay.call(value4);
     return true;
   } catch (e) {
     return false;
@@ -95860,11 +96466,11 @@ var tryDateObject = function tryDateGetDayCall(value3) {
 var toStr$6 = Object.prototype.toString;
 var dateClass = "[object Date]";
 var hasToStringTag$2 = typeof Symbol === "function" && typeof Symbol.toStringTag === "symbol";
-var isDateObject = function isDateObject2(value3) {
-  if (typeof value3 !== "object" || value3 === null) {
+var isDateObject = function isDateObject2(value4) {
+  if (typeof value4 !== "object" || value4 === null) {
     return false;
   }
-  return hasToStringTag$2 ? tryDateObject(value3) : toStr$6.call(value3) === dateClass;
+  return hasToStringTag$2 ? tryDateObject(value4) : toStr$6.call(value4) === dateClass;
 };
 var getTime = Date.prototype.getTime;
 function deepEqual(actual, expected, options3) {
@@ -95877,8 +96483,8 @@ function deepEqual(actual, expected, options3) {
   }
   return objEquiv(actual, expected, opts2);
 }
-function isUndefinedOrNull(value3) {
-  return value3 === null || value3 === void 0;
+function isUndefinedOrNull(value4) {
+  return value4 === null || value4 === void 0;
 }
 function isBuffer$1(x) {
   if (!x || typeof x !== "object" || typeof x.length !== "number") {
@@ -95972,23 +96578,23 @@ var FLOAT_ENCODE_LOOKUP = {
 var CFFOperand = /* @__PURE__ */ (function() {
   function CFFOperand2() {
   }
-  CFFOperand2.decode = function decode3(stream2, value3) {
-    if (32 <= value3 && value3 <= 246) {
-      return value3 - 139;
+  CFFOperand2.decode = function decode3(stream2, value4) {
+    if (32 <= value4 && value4 <= 246) {
+      return value4 - 139;
     }
-    if (247 <= value3 && value3 <= 250) {
-      return (value3 - 247) * 256 + stream2.readUInt8() + 108;
+    if (247 <= value4 && value4 <= 250) {
+      return (value4 - 247) * 256 + stream2.readUInt8() + 108;
     }
-    if (251 <= value3 && value3 <= 254) {
-      return -(value3 - 251) * 256 - stream2.readUInt8() - 108;
+    if (251 <= value4 && value4 <= 254) {
+      return -(value4 - 251) * 256 - stream2.readUInt8() - 108;
     }
-    if (value3 === 28) {
+    if (value4 === 28) {
       return stream2.readInt16BE();
     }
-    if (value3 === 29) {
+    if (value4 === 29) {
       return stream2.readInt32BE();
     }
-    if (value3 === 30) {
+    if (value4 === 30) {
       var str = "";
       while (true) {
         var b = stream2.readUInt8();
@@ -96007,26 +96613,26 @@ var CFFOperand = /* @__PURE__ */ (function() {
     }
     return null;
   };
-  CFFOperand2.size = function size(value3) {
-    if (value3.forceLarge) {
-      value3 = 32768;
+  CFFOperand2.size = function size(value4) {
+    if (value4.forceLarge) {
+      value4 = 32768;
     }
-    if ((value3 | 0) !== value3) {
-      var str = "" + value3;
+    if ((value4 | 0) !== value4) {
+      var str = "" + value4;
       return 1 + Math.ceil((str.length + 1) / 2);
-    } else if (-107 <= value3 && value3 <= 107) {
+    } else if (-107 <= value4 && value4 <= 107) {
       return 1;
-    } else if (108 <= value3 && value3 <= 1131 || -1131 <= value3 && value3 <= -108) {
+    } else if (108 <= value4 && value4 <= 1131 || -1131 <= value4 && value4 <= -108) {
       return 2;
-    } else if (-32768 <= value3 && value3 <= 32767) {
+    } else if (-32768 <= value4 && value4 <= 32767) {
       return 3;
     } else {
       return 5;
     }
   };
-  CFFOperand2.encode = function encode(stream2, value3) {
-    var val4 = Number(value3);
-    if (value3.forceLarge) {
+  CFFOperand2.encode = function encode(stream2, value4) {
+    var val4 = Number(value4);
+    if (value4.forceLarge) {
       stream2.writeUInt8(29);
       return stream2.writeInt32BE(val4);
     } else if ((val4 | 0) !== val4) {
@@ -96101,9 +96707,9 @@ var CFFDict = /* @__PURE__ */ (function() {
     this.ops = ops;
     this.fields = {};
     for (var _iterator = _createForOfIteratorHelperLoose$2(ops), _step; !(_step = _iterator()).done; ) {
-      var field4 = _step.value;
-      var key6 = Array.isArray(field4[0]) ? field4[0][0] << 8 | field4[0][1] : field4[0];
-      this.fields[key6] = field4;
+      var field5 = _step.value;
+      var key6 = Array.isArray(field5[0]) ? field5[0][0] << 8 | field5[0][1] : field5[0];
+      this.fields[key6] = field5;
     }
   }
   var _proto = CFFDict2.prototype;
@@ -96159,8 +96765,8 @@ var CFFDict = /* @__PURE__ */ (function() {
       }
     });
     for (var key6 in this.fields) {
-      var field4 = this.fields[key6];
-      ret[field4[1]] = field4[3];
+      var field5 = this.fields[key6];
+      ret[field5[1]] = field5[3];
     }
     while (stream2.pos < end) {
       var b = stream2.readUInt8();
@@ -96199,17 +96805,17 @@ var CFFDict = /* @__PURE__ */ (function() {
     };
     var len2 = 0;
     for (var k in this.fields) {
-      var field4 = this.fields[k];
-      var val4 = dict[field4[1]];
-      if (val4 == null || deepEqual_1(val4, field4[3])) {
+      var field5 = this.fields[k];
+      var val4 = dict[field5[1]];
+      if (val4 == null || deepEqual_1(val4, field5[3])) {
         continue;
       }
-      var operands = this.encodeOperands(field4[2], null, ctx, val4);
+      var operands = this.encodeOperands(field5[2], null, ctx, val4);
       for (var _iterator2 = _createForOfIteratorHelperLoose$2(operands), _step2; !(_step2 = _iterator2()).done; ) {
         var op = _step2.value;
         len2 += CFFOperand.size(op);
       }
-      var key6 = Array.isArray(field4[0]) ? field4[0] : [field4[0]];
+      var key6 = Array.isArray(field5[0]) ? field5[0] : [field5[0]];
       len2 += key6.length;
     }
     if (includePointers) {
@@ -96227,17 +96833,17 @@ var CFFDict = /* @__PURE__ */ (function() {
     };
     ctx.pointerOffset = stream2.pos + this.size(dict, ctx, false);
     for (var _iterator3 = _createForOfIteratorHelperLoose$2(this.ops), _step3; !(_step3 = _iterator3()).done; ) {
-      var field4 = _step3.value;
-      var val4 = dict[field4[1]];
-      if (val4 == null || deepEqual_1(val4, field4[3])) {
+      var field5 = _step3.value;
+      var val4 = dict[field5[1]];
+      if (val4 == null || deepEqual_1(val4, field5[3])) {
         continue;
       }
-      var operands = this.encodeOperands(field4[2], stream2, ctx, val4);
+      var operands = this.encodeOperands(field5[2], stream2, ctx, val4);
       for (var _iterator4 = _createForOfIteratorHelperLoose$2(operands), _step4; !(_step4 = _iterator4()).done; ) {
         var op = _step4.value;
         CFFOperand.encode(stream2, op);
       }
-      var key6 = Array.isArray(field4[0]) ? field4[0] : [field4[0]];
+      var key6 = Array.isArray(field5[0]) ? field5[0] : [field5[0]];
       for (var _iterator5 = _createForOfIteratorHelperLoose$2(key6), _step5; !(_step5 = _iterator5()).done; ) {
         var _op = _step5.value;
         stream2.writeUInt8(_op);
@@ -96277,14 +96883,14 @@ var CFFPointer = /* @__PURE__ */ (function(_r$Pointer) {
     };
     return _r$Pointer.prototype.decode.call(this, stream2, parent, operands);
   };
-  _proto.encode = function encode(stream2, value3, ctx) {
+  _proto.encode = function encode(stream2, value4, ctx) {
     if (!stream2) {
       this.offsetType = {
         size: function size() {
           return 0;
         }
       };
-      this.size(value3, ctx);
+      this.size(value4, ctx);
       return [new Ptr(0)];
     }
     var ptr2 = null;
@@ -96293,7 +96899,7 @@ var CFFPointer = /* @__PURE__ */ (function(_r$Pointer) {
         return ptr2 = val4;
       }
     };
-    _r$Pointer.prototype.encode.call(this, stream2, value3, ctx);
+    _r$Pointer.prototype.encode.call(this, stream2, value4, ctx);
     return [new Ptr(ptr2)];
   };
   return CFFPointer2;
@@ -96615,15 +97221,15 @@ var PredefinedOp = /* @__PURE__ */ (function() {
     }
     return this.type.decode(stream2, parent, operands);
   };
-  _proto.size = function size(value3, ctx) {
-    return this.type.size(value3, ctx);
+  _proto.size = function size(value4, ctx) {
+    return this.type.size(value4, ctx);
   };
-  _proto.encode = function encode(stream2, value3, ctx) {
-    var index = this.predefinedOps.indexOf(value3);
+  _proto.encode = function encode(stream2, value4, ctx) {
+    var index = this.predefinedOps.indexOf(value4);
     if (index !== -1) {
       return index;
     }
-    return this.type.encode(stream2, value3, ctx);
+    return this.type.encode(stream2, value4, ctx);
   };
   return PredefinedOp2;
 })();
@@ -101463,11 +102069,11 @@ var ShapingPlan = /* @__PURE__ */ (function() {
   };
   return ShapingPlan2;
 })();
-function _defineProperty(obj, key6, value3) {
+function _defineProperty(obj, key6, value4) {
   if (key6 in obj) {
-    Object.defineProperty(obj, key6, { value: value3, enumerable: true, configurable: true, writable: true });
+    Object.defineProperty(obj, key6, { value: value4, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key6] = value3;
+    obj[key6] = value4;
   }
   return obj;
 }
@@ -102177,11 +102783,11 @@ function _inheritsLoose$4(subClass, superClass) {
   subClass.prototype.constructor = subClass;
   subClass.__proto__ = superClass;
 }
-function _defineProperty$1(obj, key6, value3) {
+function _defineProperty$1(obj, key6, value4) {
   if (key6 in obj) {
-    Object.defineProperty(obj, key6, { value: value3, enumerable: true, configurable: true, writable: true });
+    Object.defineProperty(obj, key6, { value: value4, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key6] = value3;
+    obj[key6] = value4;
   }
   return obj;
 }
@@ -102722,11 +103328,11 @@ function _inheritsLoose$5(subClass, superClass) {
   subClass.prototype.constructor = subClass;
   subClass.__proto__ = superClass;
 }
-function _defineProperty$2(obj, key6, value3) {
+function _defineProperty$2(obj, key6, value4) {
   if (key6 in obj) {
-    Object.defineProperty(obj, key6, { value: value3, enumerable: true, configurable: true, writable: true });
+    Object.defineProperty(obj, key6, { value: value4, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key6] = value3;
+    obj[key6] = value4;
   }
   return obj;
 }
@@ -103295,11 +103901,11 @@ function _inheritsLoose$6(subClass, superClass) {
   subClass.prototype.constructor = subClass;
   subClass.__proto__ = superClass;
 }
-function _defineProperty$3(obj, key6, value3) {
+function _defineProperty$3(obj, key6, value4) {
   if (key6 in obj) {
-    Object.defineProperty(obj, key6, { value: value3, enumerable: true, configurable: true, writable: true });
+    Object.defineProperty(obj, key6, { value: value4, enumerable: true, configurable: true, writable: true });
   } else {
-    obj[key6] = value3;
+    obj[key6] = value4;
   }
   return obj;
 }
@@ -103831,34 +104437,34 @@ var GPOSProcessor = /* @__PURE__ */ (function(_OTProcessor) {
     return _OTProcessor.apply(this, arguments) || this;
   }
   var _proto = GPOSProcessor2.prototype;
-  _proto.applyPositionValue = function applyPositionValue(sequenceIndex, value3) {
+  _proto.applyPositionValue = function applyPositionValue(sequenceIndex, value4) {
     var position = this.positions[this.glyphIterator.peekIndex(sequenceIndex)];
-    if (value3.xAdvance != null) {
-      position.xAdvance += value3.xAdvance;
+    if (value4.xAdvance != null) {
+      position.xAdvance += value4.xAdvance;
     }
-    if (value3.yAdvance != null) {
-      position.yAdvance += value3.yAdvance;
+    if (value4.yAdvance != null) {
+      position.yAdvance += value4.yAdvance;
     }
-    if (value3.xPlacement != null) {
-      position.xOffset += value3.xPlacement;
+    if (value4.xPlacement != null) {
+      position.xOffset += value4.xPlacement;
     }
-    if (value3.yPlacement != null) {
-      position.yOffset += value3.yPlacement;
+    if (value4.yPlacement != null) {
+      position.yOffset += value4.yPlacement;
     }
     var variationProcessor = this.font._variationProcessor;
     var variationStore = this.font.GDEF && this.font.GDEF.itemVariationStore;
     if (variationProcessor && variationStore) {
-      if (value3.xPlaDevice) {
-        position.xOffset += variationProcessor.getDelta(variationStore, value3.xPlaDevice.a, value3.xPlaDevice.b);
+      if (value4.xPlaDevice) {
+        position.xOffset += variationProcessor.getDelta(variationStore, value4.xPlaDevice.a, value4.xPlaDevice.b);
       }
-      if (value3.yPlaDevice) {
-        position.yOffset += variationProcessor.getDelta(variationStore, value3.yPlaDevice.a, value3.yPlaDevice.b);
+      if (value4.yPlaDevice) {
+        position.yOffset += variationProcessor.getDelta(variationStore, value4.yPlaDevice.a, value4.yPlaDevice.b);
       }
-      if (value3.xAdvDevice) {
-        position.xAdvance += variationProcessor.getDelta(variationStore, value3.xAdvDevice.a, value3.xAdvDevice.b);
+      if (value4.xAdvDevice) {
+        position.xAdvance += variationProcessor.getDelta(variationStore, value4.xAdvDevice.a, value4.xAdvDevice.b);
       }
-      if (value3.yAdvDevice) {
-        position.yAdvance += variationProcessor.getDelta(variationStore, value3.yAdvDevice.a, value3.yAdvDevice.b);
+      if (value4.yAdvDevice) {
+        position.yAdvance += variationProcessor.getDelta(variationStore, value4.yAdvDevice.a, value4.yAdvDevice.b);
       }
     }
   };
@@ -106312,11 +106918,11 @@ var Point$1 = /* @__PURE__ */ (function() {
   Point2.size = function size(val4) {
     return val4 >= 0 && val4 <= 255 ? 1 : 2;
   };
-  Point2.encode = function encode(stream2, value3) {
-    if (value3 >= 0 && value3 <= 255) {
-      stream2.writeUInt8(value3);
+  Point2.encode = function encode(stream2, value4) {
+    if (value4 >= 0 && value4 <= 255) {
+      stream2.writeUInt8(value4);
     } else {
-      stream2.writeInt16BE(value3);
+      stream2.writeInt16BE(value4);
     }
   };
   return Point2;
@@ -106414,9 +107020,9 @@ var TTFGlyphEncoder = /* @__PURE__ */ (function() {
     }
     return stream2.buffer;
   };
-  _proto._encodePoint = function _encodePoint(value3, last2, points, flag3, shortFlag, sameFlag) {
-    var diff = value3 - last2;
-    if (value3 === last2) {
+  _proto._encodePoint = function _encodePoint(value4, last2, points, flag3, shortFlag, sameFlag) {
+    var diff = value4 - last2;
+    if (value4 === last2) {
       flag3 |= sameFlag;
     } else {
       if (-255 <= diff && diff <= 255) {
@@ -107760,9 +108366,9 @@ var dictionary_3 = dictionary.offsetsByLength;
 var dictionary_4 = dictionary.sizeBitsByLength;
 var dictionary_5 = dictionary.minDictionaryWordLength;
 var dictionary_6 = dictionary.maxDictionaryWordLength;
-function HuffmanCode(bits4, value3) {
+function HuffmanCode(bits4, value4) {
   this.bits = bits4;
-  this.value = value3;
+  this.value = value4;
 }
 var HuffmanCode_1 = HuffmanCode;
 var MAX_LENGTH = 15;
@@ -110048,12 +110654,12 @@ function TranslateShortCodes(code4, ringbuffer, index) {
   return val4;
 }
 function MoveToFront(v2, index) {
-  var value3 = v2[index];
+  var value4 = v2[index];
   var i = index;
   for (; i; --i) {
     v2[i] = v2[i - 1];
   }
-  v2[0] = value3;
+  v2[0] = value4;
 }
 function InverseMoveToFrontTransform(v2, v_len) {
   var mtf = new Uint8Array(256);
@@ -111027,7 +111633,1280 @@ fontkit.registerFormat(TrueTypeCollection);
 fontkit.registerFormat(DFont);
 var fontkit_es_default = fontkit;
 
+// src/distribution-layout.ts
+function paper(o) {
+  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
+}
+function lines(s2, size, width, measure) {
+  const result2 = [];
+  let line = "";
+  for (const c of s2) {
+    if (c === "\n" || line && measure(line + c, size) > width) {
+      result2.push(line);
+      line = "";
+    }
+    if (c !== "\n") line += c;
+  }
+  result2.push(line);
+  return result2;
+}
+function label2(r, x, y, values2, size) {
+  for (const value4 of values2) {
+    r.marks.push({ kind: "text", x, y: y + size, text: value4, size });
+    y += size + 2;
+  }
+}
+function rule(r, x, y, x2, y2, red = false) {
+  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
+}
+function report(id, eventId, stageId) {
+  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
+}
+
+// src/distribution-editor-output.ts
+async function renderEditedDistribution(title3, layout, items, fontBytes) {
+  const errors = validateLayout(layout, items);
+  if (errors.length) throw Error(errors.join(" / "));
+  const pdf = await PDFDocument_default.create();
+  pdf.registerFontkit(fontkit_es_default);
+  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
+  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
+  const byId = new Map(items.map((i) => [i.id, i])), previews = [];
+  const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  for (const [index, p] of layout.pages.entries()) {
+    let draw3 = function(m) {
+      const { x, y } = m;
+      marks.push(m);
+      if (m.kind === "text") {
+        page2.drawText(m.text, { x, y: p.height - y, size: m.size, font, color: rgb(0.12, 0.12, 0.12) });
+        svg.push('<text x="' + x + '" y="' + y + '" font-size="' + m.size + '" fill="#222">' + esc2(m.text) + "</text>");
+      } else if (m.kind === "line") {
+        page2.drawLine({ start: { x, y: p.height - y }, end: { x: m.x2, y: p.height - m.y2 }, thickness: m.red ? reportLines.advance : reportLines.branch, color: m.red ? reportLines.red : reportLines.black });
+        svg.push('<line x1="' + x + '" y1="' + y + '" x2="' + m.x2 + '" y2="' + m.y2 + '" stroke="' + (m.red ? "#c31329" : "#000") + '" stroke-width="' + (m.red ? reportLines.advance : reportLines.branch) + '"/>');
+      } else {
+        page2.drawRectangle({ x, y: p.height - y - m.height, width: m.width, height: m.height, borderWidth: m.head ? reportLines.major : reportLines.cell, borderColor: reportLines.black, ...m.head ? { color: rgb(0.94, 0.94, 0.94) } : {} });
+        svg.push('<rect x="' + x + '" y="' + y + '" width="' + m.width + '" height="' + m.height + '" fill="' + (m.head ? "#eee" : "none") + '" stroke="#000" stroke-width="' + (m.head ? reportLines.major : reportLines.cell) + '"/>');
+      }
+    };
+    var draw2 = draw3;
+    const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
+    const headings2 = lines(title3, 12, p.width - 48, measure);
+    if (17 + 14 * (headings2.length - 1) > p.top - 5) throw Error("\u5927\u4F1A\u540D\u304C\u7DE8\u96C6\u7528\u30BF\u30A4\u30C8\u30EB\u6B04\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
+    headings2.forEach((text3, i) => draw3({ kind: "text", text: text3, x: 24, y: 17 + i * 14, size: 12 }));
+    for (const a of p.items) for (const m of transformMarks(byId.get(a.id), a)) draw3(m);
+    draw3({ kind: "text", text: index + 1 + " / " + layout.pages.length, x: 24, y: p.height - 9, size: 8 });
+    previews.push({ svg: '<svg role="img" aria-label="' + (index + 1) + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
+  }
+  return { bytes: await pdf.save(), previews };
+}
+
+// src/distribution-layout-storage.ts
+var prefix2 = "bdmt-distribution-layout-v1:";
+var finite2 = (v2) => typeof v2 === "number" && Number.isFinite(v2);
+function record(v2) {
+  return !!v2 && typeof v2 === "object" && !Array.isArray(v2);
+}
+async function digest(s2) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s2))), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function layoutIdentity(context3, input6) {
+  if (!context3.tournamentId || !["draw", "time", "result"].includes(context3.kind)) throw Error("\u4FDD\u5B58\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
+  const key6 = prefix2 + await digest(JSON.stringify([context3.tournamentId, context3.kind, context3.scope]));
+  const fingerprint2 = await digest(JSON.stringify([context3.structure, input6.layout, input6.items.map(({ id, width, height, bodyPt, numberPt, resultHeight }) => ({ id, width, height, bodyPt, numberPt, resultHeight }))]));
+  return { key: key6, fingerprint: fingerprint2 };
+}
+function shape(value4, input6) {
+  if (!record(value4) || !Array.isArray(value4.pages) || value4.pages.length < 1 || value4.pages.length > Math.max(input6.layout.pages.length + 100, 100)) return false;
+  let count2 = 0;
+  for (const p of value4.pages) {
+    if (!record(p) || !finite2(p.width) || !finite2(p.height) || !finite2(p.top) || !finite2(p.blankMm) || !Array.isArray(p.items)) return false;
+    if (!input6.layout.pages.some((a) => a.width === p.width && a.height === p.height && a.top === p.top)) return false;
+    count2 += p.items.length;
+    if (count2 > input6.items.length) return false;
+    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY) || a.leagueWrap !== void 0 && a.leagueWrap !== "auto" && a.leagueWrap !== "separate" || a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums) || a.timetableFit !== void 0 && a.timetableFit !== true || a.bracketFit !== void 0 && a.bracketFit !== true) return false;
+  }
+  return count2 === input6.items.length;
+}
+function createLayoutStorage(storage, identity, input6) {
+  const check2 = (layout) => shape(layout, input6) && validateLayout(layout, input6.items).length === 0;
+  return {
+    exportFile(layout) {
+      if (!check2(layout)) throw Error("\u51FA\u529B\u3067\u304D\u306A\u3044\u914D\u7F6E\u3067\u3059");
+      return JSON.stringify({ schema: 1, fingerprint: identity.fingerprint, at: (/* @__PURE__ */ new Date()).toISOString(), layout });
+    },
+    importFile(raw) {
+      if (raw.length > 2e6) throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      let value4;
+      try {
+        value4 = JSON.parse(raw);
+      } catch {
+        throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306EJSON\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
+      }
+      if (!record(value4) || value4.schema !== 1 || value4.fingerprint !== identity.fingerprint || !check2(value4.layout)) throw Error("\u73FE\u5728\u306E\u5E33\u7968\u3068\u4E92\u63DB\u6027\u306E\u306A\u3044\u914D\u7F6E\u3067\u3059");
+      return structuredClone(value4.layout);
+    },
+    read() {
+      const raw = storage.getItem(identity.key);
+      if (raw === null) return { status: "missing" };
+      if (raw.length > 2e6) return { status: "invalid" };
+      let value4;
+      try {
+        value4 = JSON.parse(raw);
+      } catch {
+        return { status: "invalid" };
+      }
+      if (!record(value4) || value4.schema !== 1 || typeof value4.fingerprint !== "string" || typeof value4.at !== "string") return { status: "invalid" };
+      if (value4.fingerprint !== identity.fingerprint) return { status: "stale" };
+      if (!check2(value4.layout) || !Number.isFinite(Date.parse(value4.at))) return { status: "invalid" };
+      return { status: "ok", layout: structuredClone(value4.layout), at: value4.at };
+    },
+    save(layout, overwrite = false) {
+      if (!check2(layout)) throw Error("\u4FDD\u5B58\u3067\u304D\u306A\u3044\u914D\u7F6E\u3067\u3059");
+      if (!overwrite && storage.getItem(identity.key) !== null) throw Error("\u65E2\u5B58\u306E\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059\u3002\u4E0A\u66F8\u304D\u78BA\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
+      const value4 = { schema: 1, fingerprint: identity.fingerprint, at: (/* @__PURE__ */ new Date()).toISOString(), layout: structuredClone(layout) };
+      const raw = JSON.stringify(value4);
+      if (raw.length > 2e6) throw Error("\u4FDD\u5B58\u914D\u7F6E\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      storage.setItem(identity.key, raw);
+    },
+    remove() {
+      storage.removeItem(identity.key);
+    }
+  };
+}
+function distributionLayoutContext(t2, kind2, scope, eventId) {
+  const stages = t2.stages.filter((s2) => !eventId || s2.eventId === eventId);
+  const ids3 = new Set(stages.map((s2) => s2.id));
+  const structure = JSON.stringify([
+    t2.name,
+    stages.map((s2) => [s2.id, s2.kind, s2.source, s2.name, s2.groups.map((g) => [g.id, g.name, g.entries, g.slots])]),
+    t2.events.filter((e) => !eventId || e.id === eventId).map((e) => [e.id, e.name, e.type, e.entries.map((a) => [a.id, a.name, a.club, a.players, a.grade])]),
+    t2.matches.filter((m) => ids3.has(m.stageId)).map((m) => [m.id, m.stageId, m.groupId, m.left, m.right, m.deps, m.feeds, m.displayNumber, m.number, ...kind2 === "time" ? [m.court, m.time, m.scheduledDate, m.scheduleOrdinal, m.queueOrder] : []])
+  ]);
+  return { tournamentId: t2.id, kind: kind2, scope: JSON.stringify(scope), structure };
+}
+function validLayoutName(name6) {
+  return name6.length > 0 && name6.length <= 40 && !/[\u0000-\u001f\u007f]/u.test(name6);
+}
+
+// src/distribution-editor-ui.ts
+function openDistributionEditor(title3, input6, font, save, context3, initialLayout, excelTitle = title3) {
+  const editor = createEditor(initialLayout ?? input6.layout, input6.items), byId = new Map(input6.items.map((i) => [i.id, i]));
+  const panel = document.createElement("dialog");
+  panel.className = "player-picker distribution-editor";
+  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><div id="de-league-options" hidden><label for="de-league-wrap">\u30EA\u30FC\u30B0\u8868\u306E\u5E45\u8ABF\u6574\u65B9\u5F0F</label><select id="de-league-wrap"><option value="auto">\u81EA\u52D5\u6539\u884C\uFF08\u6C0F\u540D\u30FB\u6240\u5C5E\uFF09</option><option value="separate">\u6C0F\u540D\u30FB\u6240\u5C5E\u3092\u5E38\u306B\u5225\u884C</option><option value="legacy">\u5F93\u6765\u306E\u7E2E\u5C0F</option></select><p id="de-league-limit"></p><p>\u81EA\u52D5\u6539\u884C\u3067\u306F\u6587\u5B57\u30B5\u30A4\u30BA\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\u3057\u3001\u5217\u5E45\u3068\u9AD8\u3055\u3092\u81EA\u52D5\u8ABF\u6574\u3057\u307E\u3059\u3002\u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\u3059\u308B\u5834\u5408\u306F\u5F93\u6765\u65B9\u5F0F\u306B\u306A\u308A\u307E\u3059\u3002</p></div><div id="de-timetable-options" hidden><label><input type="checkbox" id="de-timetable-fit" checked> \u6587\u5B57\u3092\u7DAD\u6301\u3057\u3066\u30BB\u30EB\u4F59\u767D\u304B\u3089\u7E2E\u5C0F\uFF08\u63A8\u5968\uFF09</label><p id="de-timetable-limit"></p></div><div id="de-bracket-options" hidden><label><input type="checkbox" id="de-bracket-fit" checked> \u6587\u5B57\u3092\u7DAD\u6301\u3057\u3066\u5BFE\u6226\u56F3\u306E\u4F59\u767D\u304B\u3089\u7E2E\u5C0F\uFF08\u63A8\u5968\uFF09</label><p id="de-bracket-limit"></p></div><details id="de-font-options"><summary>\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\uFF08\u8A73\u7D30\u8A2D\u5B9A\uFF09</summary><label for="de-min-body">\u672C\u6587\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-body" type="number" min="5" max="8" step="0.5" value="8"><label for="de-min-number">\u8A66\u5408\u756A\u53F7\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-number" type="number" min="5" max="7" step="0.5" value="7"><p>\u521D\u671F\u5024\u306F8pt\u30FB7pt\u3002\u5C0F\u3055\u306A\u5024\u306F\u5370\u5237\u6642\u306B\u8AAD\u307F\u3065\u3089\u304F\u306A\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u6539\u884C\u3067\u306F\u5FC5\u8981\u6642\u306E\u307F\u7E2E\u5C0F\u3057\u307E\u3059\u3002</p></details><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input6.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
+  const field5 = (id) => panel.querySelector("#" + id);
+  const select5 = (id) => field5(id), number = (id) => {
+    const raw = field5(id).value;
+    if (!raw.trim() || !Number.isFinite(Number(raw))) throw Error("\u6570\u5024\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    return Number(raw);
+  };
+  const exactFields = /* @__PURE__ */ new Map();
+  const setNumber = (id, value4) => {
+    const shown = String(Number(value4.toFixed(8)));
+    field5(id).value = shown;
+    exactFields.set(id, { shown, value: value4 });
+  };
+  const exactNumber = (id) => {
+    const saved = exactFields.get(id), shown = field5(id).value;
+    return saved && saved.shown === shown ? saved.value : number(id);
+  };
+  const addOption = (s2, value4, label7) => {
+    const option3 = document.createElement("option");
+    option3.value = value4;
+    option3.textContent = label7;
+    s2.append(option3);
+  };
+  let busy2 = false, closed = false, bytes;
+  let namedKey = "";
+  let namedIdentity;
+  let drag;
+  let scrollFrame = 0;
+  let layoutStore;
+  const layoutStatus = field5("de-layout-status");
+  const ratio2 = field5("de-ratio");
+  const bracketMode = (id) => byId.get(id)?.bracketFit && field5("de-bracket-fit").checked ? true : void 0;
+  const timetableMode = (id) => byId.get(id)?.timetableFit && field5("de-timetable-fit").checked ? true : void 0;
+  const wrapMode = (id) => {
+    const mode = select5("de-league-wrap").value;
+    return byId.get(id)?.leagueReflow && !ratio2.checked && (mode === "auto" || mode === "separate") ? mode : void 0;
+  };
+  const selectedFloor = () => fontMinimums({ body: number("de-min-body"), number: number("de-min-number") });
+  function naturalHeight(id, width, mode) {
+    const item = byId.get(id);
+    return leagueNaturalHeight({ width: item.width, height: item.height, leagueReflow: item.leagueReflow }, width, mode, selectedFloor());
+  }
+  let previousSelection = "";
+  let heightExplicit = false, widthExplicit = false, modeExplicit = false;
+  const status2 = field5("de-status"), preview = field5("de-preview"), saveButton = field5("de-save");
+  preview.style.maxHeight = "none";
+  preview.style.overflow = "visible";
+  panel.style.overflowY = "auto";
+  panel.style.overflowAnchor = "none";
+  const explain = (s2) => s2.replace("outside printable bounds", "\u5370\u5237\u7BC4\u56F2\u5916\uFF1A").replace("overlap", "\u5E33\u7968\u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\uFF1A").replace("font too small", "\u6587\u5B57\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("result area too small", "\u5F97\u70B9\u8A18\u5165\u6B04\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("page is not empty", "\u5E33\u7968\u306E\u3042\u308B\u30DA\u30FC\u30B8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093").replace("invalid geometry", "\u4F4D\u7F6E\u30FB\u5BF8\u6CD5\u304C\u4E0D\u6B63\u3067\u3059\uFF1A").replace("invalid page", "\u30DA\u30FC\u30B8\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF1A");
+  function lock(value4) {
+    busy2 = value4;
+    panel.querySelectorAll("input,select,button").forEach((e) => {
+      if (e.id !== "de-close") e.disabled = value4;
+    });
+    saveButton.disabled = value4 || !bytes;
+    for (const id of ["de-store", "de-load", "de-delete", "de-export", "de-import", "de-named", "de-name-new", "de-name-rename"]) field5(id).disabled = value4 || !layoutStore;
+  }
+  function selectItem() {
+    const state = editor.state(), id = select5("de-item").value;
+    for (const [i, p] of state.pages.entries()) {
+      const a = p.items.find((v2) => v2.id === id);
+      if (!a) continue;
+      select5("de-page").value = String(i);
+      const item = byId.get(id), floor = fontMinimums(a.fontMinimums);
+      setNumber("de-min-body", floor.body);
+      setNumber("de-min-number", floor.number);
+      field5("de-league-options").hidden = !item.leagueReflow;
+      field5("de-timetable-options").hidden = !item.timetableFit;
+      field5("de-bracket-options").hidden = !item.bracketFit;
+      if (item.bracketFit) {
+        field5("de-bracket-fit").checked = !!a.bracketFit || Math.abs(a.scale - 1) < 1e-6 && Math.abs(verticalScale(a) - 1) < 1e-6;
+        if (previousSelection !== id) ratio2.checked = false;
+        const l = bracketFitLimits(item.bracketFit, floor);
+        field5("de-bracket-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
+      if (item.timetableFit) {
+        field5("de-timetable-fit").checked = !!a.timetableFit || Math.abs(a.scale - 1) < 1e-6 && Math.abs(verticalScale(a) - 1) < 1e-6;
+        if (previousSelection !== id) ratio2.checked = false;
+        const l = timetableFitLimits(item.timetableFit, floor);
+        field5("de-timetable-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
+      if (item.leagueReflow) {
+        select5("de-league-wrap").value = a.leagueWrap ?? (Math.abs(a.scale - 1) > 1e-6 || Math.abs(verticalScale(a) - 1) > 1e-6 ? "legacy" : "auto");
+        if (previousSelection !== id || a.leagueWrap) ratio2.checked = false;
+        field5("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, selectedFloor())).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
+      }
+      previousSelection = id;
+      heightExplicit = false;
+      widthExplicit = false;
+      modeExplicit = false;
+      setNumber("de-x", ptToMm(a.x));
+      setNumber("de-y", ptToMm(a.y));
+      setNumber("de-width", ptToMm(byId.get(id).width * a.scale));
+      setNumber("de-height", ptToMm(byId.get(id).height * verticalScale(a)));
+      if (Math.abs(a.scale - verticalScale(a)) > 1e-6) ratio2.checked = false;
+      break;
+    }
+  }
+  function refreshFields() {
+    const state = editor.state(), selected3 = select5("de-item").value, blankPage = Number(select5("de-blank-page").value) || 0;
+    select5("de-item").replaceChildren();
+    for (const [i, item] of input6.items.entries()) {
+      const heading = item.marks.filter((m) => m.kind === "text").find((m) => m.text)?.text ?? item.id;
+      addOption(select5("de-item"), item.id, i + 1 + "\uFF1A" + heading);
+    }
+    if (byId.has(selected3)) select5("de-item").value = selected3;
+    for (const id of ["de-page", "de-blank-page"]) {
+      const s2 = select5(id);
+      s2.replaceChildren();
+      state.pages.forEach((p, i) => addOption(s2, String(i), i + 1 + "\u30DA\u30FC\u30B8\uFF08" + p.items.length + "\u5E33\u7968\uFF09"));
+    }
+    select5("de-blank-page").value = String(Math.min(blankPage, state.pages.length - 1));
+    setNumber("de-blank", state.pages[Number(select5("de-blank-page").value)].blankMm);
+    selectItem();
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  function localPoint(svg, e) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const point = svg.createSVGPoint();
+    point.x = e.clientX;
+    point.y = e.clientY;
+    return point.matrixTransform(matrix.inverse());
+  }
+  function targetPoint(d) {
+    const svgs = Array.from(preview.querySelectorAll("svg")), state = editor.state();
+    const clip2 = panel.getBoundingClientRect();
+    const target = svgs.findIndex((s2) => {
+      const b = s2.getBoundingClientRect();
+      return d.clientX >= Math.max(b.left, clip2.left) && d.clientX <= Math.min(b.right, clip2.right) && d.clientY >= Math.max(b.top, clip2.top, 0) && d.clientY <= Math.min(b.bottom, clip2.bottom, window.innerHeight);
+    });
+    preview.querySelectorAll("[data-editor-guide]").forEach((line) => line.remove());
+    d.valid = false;
+    if (target < 0) {
+      d.rect.setAttribute("visibility", "hidden");
+      return;
+    }
+    const svg = svgs[target], matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const point = svg.createSVGPoint();
+    point.x = d.clientX;
+    point.y = d.clientY;
+    const local = point.matrixTransform(matrix.inverse()), p = state.pages[target];
+    let x = local.x - (d.startX - d.x), y = local.y - (d.startY - d.y);
+    const bottom = p.height - 24 - mmToPt(p.blankMm), gx = [24, p.width - 24, p.width / 2], gy = [p.top, bottom, (p.top + bottom) / 2];
+    for (const a of p.items) {
+      if (a.id === d.id) continue;
+      const item = byId.get(a.id);
+      gx.push(a.x, a.x + item.width * a.scale);
+      gy.push(a.y, a.y + item.height * verticalScale(a));
+    }
+    function snap(value4, size, anchors, tolerance) {
+      let near = tolerance, delta = 0, guide2;
+      for (const anchor of anchors) for (const offset2 of [0, size / 2, size]) {
+        const shift = anchor - value4 - offset2;
+        if (Math.abs(shift) < near) {
+          near = Math.abs(shift);
+          delta = shift;
+          guide2 = anchor;
+        }
+      }
+      return { value: value4 + delta, guide: guide2 };
+    }
+    let guideX, guideY;
+    if (field5("de-snap").checked) {
+      const horizontal2 = snap(x, d.width, gx, 6 / Math.hypot(matrix.a, matrix.b)), vertical2 = snap(y, d.height, gy, 6 / Math.hypot(matrix.c, matrix.d));
+      x = horizontal2.value;
+      y = vertical2.value;
+      guideX = horizontal2.guide;
+      guideY = vertical2.guide;
+    }
+    const pos = clampPlacement(p, x, y, d.width, d.height);
+    if (!pos) {
+      d.rect.setAttribute("visibility", "hidden");
+      return;
+    }
+    const overlay = svg.querySelector("[data-editor-overlay]");
+    if (!overlay) return;
+    function guide(x1, y1, x2, y2) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      for (const [key6, value4] of Object.entries({ x1, y1, x2, y2 })) line.setAttribute(key6, String(value4));
+      line.setAttribute("stroke", "#1565c0");
+      line.setAttribute("stroke-dasharray", "4 3");
+      line.setAttribute("pointer-events", "none");
+      line.setAttribute("data-editor-guide", "");
+      overlay.append(line);
+    }
+    if (guideX !== void 0 && Math.abs(pos.x - x) < 1e-6) guide(guideX, p.top, guideX, bottom);
+    if (guideY !== void 0 && Math.abs(pos.y - y) < 1e-6) guide(24, guideY, p.width - 24, guideY);
+    overlay.append(d.rect);
+    d.rect.setAttribute("visibility", "visible");
+    d.rect.setAttribute("x", String(pos.x));
+    d.rect.setAttribute("y", String(pos.y));
+    d.targetPage = target;
+    d.targetX = pos.x;
+    d.targetY = pos.y;
+    d.valid = true;
+    select5("de-page").value = String(target);
+  }
+  function stopScroll() {
+    if (scrollFrame) cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+  }
+  function scrollDuringDrag() {
+    scrollFrame = 0;
+    const d = drag;
+    if (!d || d.resize !== "move" || closed) return;
+    const box2 = panel.getBoundingClientRect(), top = Math.max(0, box2.top), bottom = Math.min(window.innerHeight, box2.bottom), zone = 72;
+    const delta = d.clientY < top + zone ? -Math.min(22, Math.max(0, (top + zone - d.clientY) / 3)) : d.clientY > bottom - zone ? Math.min(22, Math.max(0, (d.clientY - bottom + zone) / 3)) : 0;
+    if (delta) {
+      const before = panel.scrollTop;
+      panel.scrollTop += delta;
+      if (panel.scrollTop !== before) targetPoint(d);
+    }
+    scrollFrame = requestAnimationFrame(scrollDuringDrag);
+  }
+  function dragSize(d, dx, dy) {
+    const w = d.resize === "x" || d.resize === "both" ? Math.max(1, d.width + dx) : d.width;
+    let h = d.resize === "y" || d.resize === "both" && !ratio2.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
+    const mode = wrapMode(d.id);
+    if (mode && d.resize !== "y") try {
+      const natural = naturalHeight(d.id, w, mode);
+      h = d.resize === "x" ? natural : Math.max(h, natural);
+    } catch {
+    }
+    return { w, h, mode };
+  }
+  const groups = () => Array.from(select5("de-group").selectedOptions, (o) => o.value);
+  const zoom = field5("de-zoom");
+  const groupSelect = select5("de-group");
+  for (const [i, item] of input6.items.entries()) groupSelect.add(new Option("\u5E33\u7968 " + (i + 1), item.id));
+  function paintZoom() {
+    for (const svg of preview.querySelectorAll("svg")) svg.style.width = zoom.value + "%";
+    preview.style.overflowX = "auto";
+  }
+  let pinch;
+  function pinchDistance(event) {
+    const [a, b] = Array.from(event.touches);
+    return a && b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0;
+  }
+  preview.addEventListener("touchstart", (event) => {
+    const distance = pinchDistance(event);
+    if (!distance || busy2) return;
+    if (drag) {
+      drag.rect.remove();
+      drag = void 0;
+      stopScroll();
+      decorate();
+    }
+    pinch = { distance, zoom: Number(zoom.value) };
+    event.preventDefault();
+  }, { capture: true, passive: false });
+  preview.addEventListener("touchmove", (event) => {
+    if (!pinch) return;
+    const distance = pinchDistance(event);
+    if (!distance) return;
+    event.preventDefault();
+    zoom.value = String(Math.min(300, Math.max(100, Math.round(pinch.zoom * distance / pinch.distance / 10) * 10)));
+    paintZoom();
+  }, { capture: true, passive: false });
+  for (const type of ["touchend", "touchcancel"]) preview.addEventListener(type, () => {
+    pinch = void 0;
+  }, true);
+  function decorate() {
+    paintZoom();
+    const state = editor.state();
+    preview.querySelectorAll("svg").forEach((svg, page2) => {
+      svg.querySelectorAll("[data-editor-overlay]").forEach((e) => e.remove());
+      const p = state.pages[page2];
+      if (!p) return;
+      const overlay = document.createElementNS(ns, "g");
+      overlay.setAttribute("data-editor-overlay", "");
+      const box2 = (x, y, w, h, fill3, stroke2) => {
+        const r = document.createElementNS(ns, "rect");
+        for (const [k, v2] of Object.entries({ x, y, width: w, height: h, fill: fill3, stroke: stroke2, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" })) r.setAttribute(k, String(v2));
+        return r;
+      };
+      if (p.blankMm > 0) {
+        const b = box2(24, p.height - 24 - mmToPt(p.blankMm), p.width - 48, mmToPt(p.blankMm), "#dbeafe55", "#7294b8");
+        b.setAttribute("stroke-dasharray", "4 3");
+        b.setAttribute("pointer-events", "none");
+        overlay.append(b);
+      }
+      for (const a of p.items) {
+        const source = byId.get(a.id), w = source.width * a.scale, h = source.height * verticalScale(a), selected3 = select5("de-item").value === a.id;
+        const frame = box2(a.x, a.y, w, h, "transparent", groups().includes(a.id) ? "#b45309" : selected3 ? "#1565c0" : "#78909c");
+        frame.setAttribute("data-editor-item", a.id);
+        frame.style.touchAction = "none";
+        frame.style.cursor = "move";
+        overlay.append(frame);
+        const begin = (e, resize, touch = false) => {
+          if (busy2 || closed || drag) return;
+          const point = localPoint(svg, e);
+          if (!point) return;
+          select5("de-item").value = a.id;
+          selectItem();
+          const ghost = box2(a.x, a.y, w, h, "#90caf955", "#1565c0");
+          ghost.setAttribute("pointer-events", "none");
+          overlay.append(ghost);
+          drag = { id: a.id, page: page2, svg, pointer: e.pointerId, touch, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost, clientX: e.clientX, clientY: e.clientY, targetPage: page2, targetX: a.x, targetY: a.y, valid: true };
+          if (!touch) svg.setPointerCapture(e.pointerId);
+          if (resize === "move") scrollFrame = requestAnimationFrame(scrollDuringDrag);
+        };
+        const bindDrag = (element, resize) => {
+          element.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "touch" || !e.isPrimary || e.button !== 0 || busy2 || closed || drag) return;
+            e.preventDefault();
+            e.stopPropagation();
+            begin(e, resize);
+            if (resize === "x" || resize === "y") ratio2.checked = false;
+          });
+          element.addEventListener("touchstart", (e) => {
+            if (busy2 || closed || drag || pinch || e.touches.length !== 1) return;
+            const t2 = e.changedTouches[0];
+            if (!t2) return;
+            e.preventDefault();
+            e.stopPropagation();
+            begin({ clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier }, resize, true);
+            if (resize === "x" || resize === "y") ratio2.checked = false;
+          }, { passive: false });
+        };
+        bindDrag(frame, "move");
+        const handle = box2(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
+        handle.setAttribute("data-editor-resize", a.id);
+        handle.style.touchAction = "none";
+        handle.style.cursor = "nwse-resize";
+        overlay.append(handle);
+        bindDrag(handle, "both");
+        for (const axis2 of ["x", "y"]) {
+          const hw = Math.min(14, w / 3), hh = Math.min(14, h / 3);
+          const grip = box2(axis2 === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis2 === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
+          grip.setAttribute("data-editor-resize-" + axis2, a.id);
+          grip.style.touchAction = "none";
+          grip.style.cursor = axis2 === "x" ? "ew-resize" : "ns-resize";
+          overlay.append(grip);
+          bindDrag(grip, axis2);
+        }
+      }
+      svg.style.flexShrink = "0";
+      svg.append(overlay);
+      const move = (e, touch = false) => {
+        const d = drag;
+        if (!d || d.svg !== svg || d.pointer !== e.pointerId || d.touch !== touch) return;
+        const point = localPoint(svg, e);
+        if (!point) return;
+        const dx = point.x - d.startX, dy = point.y - d.startY;
+        if (d.resize !== "move") {
+          const size = dragSize(d, dx, dy);
+          d.rect.setAttribute("width", String(size.w));
+          d.rect.setAttribute("height", String(size.h));
+        } else {
+          d.clientX = e.clientX;
+          d.clientY = e.clientY;
+          targetPoint(d);
+        }
+      };
+      const end = (e, touch = false) => {
+        const d = drag;
+        if (!d || d.svg !== svg || d.pointer !== e.pointerId || d.touch !== touch) return;
+        const point = localPoint(svg, e);
+        if (d.resize === "move") {
+          d.clientX = e.clientX;
+          d.clientY = e.clientY;
+          targetPoint(d);
+        }
+        drag = void 0;
+        stopScroll();
+        d.rect.remove();
+        if (!touch && svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+        if (!point) {
+          decorate();
+          return;
+        }
+        const dx = point.x - d.startX, dy = point.y - d.startY;
+        if (d.resize === "move") {
+          if (!d.valid) {
+            selectItem();
+            decorate();
+            status2.textContent = "\u79FB\u52D5\u5148\u306E\u7528\u7D19\u5185\u3067\u6307\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044";
+            return;
+          }
+          if (d.targetPage === d.page && Math.abs(d.targetX - d.x) + Math.abs(d.targetY - d.y) < 0.5) {
+            selectItem();
+            decorate();
+            return;
+          }
+          change(() => editor.moveClamped(d.id, d.targetPage, d.targetX, d.targetY, field5("de-auto-remove").checked));
+          if (!busy2) selectItem();
+        } else {
+          if (Math.abs(dx) + Math.abs(dy) < 0.5) {
+            decorate();
+            return;
+          }
+          const size = dragSize(d, dx, dy);
+          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), size.mode && d.resize === "x" ? void 0 : ptToMm(size.h), false, size.mode, selectedFloor(), timetableMode(d.id), bracketMode(d.id)));
+        }
+        if (!busy2) decorate();
+      };
+      const cancel2 = (pointer, touch = false) => {
+        if (drag?.svg === svg && drag.pointer === pointer && drag.touch === touch) {
+          drag.rect.remove();
+          drag = void 0;
+          stopScroll();
+          selectItem();
+          decorate();
+        }
+      };
+      svg.onpointermove = (e) => move(e);
+      svg.onpointerup = (e) => end(e);
+      svg.onpointercancel = (e) => cancel2(e.pointerId);
+      svg.onlostpointercapture = (e) => cancel2(e.pointerId);
+      const touchPoint = (e) => {
+        if (!drag?.touch || drag.svg !== svg) return;
+        const t2 = Array.from(e.changedTouches).find((t3) => t3.identifier === drag?.pointer);
+        if (!t2) return;
+        e.preventDefault();
+        return { clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier };
+      };
+      svg.ontouchmove = (e) => {
+        const t2 = touchPoint(e);
+        if (t2) move(t2, true);
+      };
+      svg.ontouchend = (e) => {
+        const t2 = touchPoint(e);
+        if (t2) end(t2, true);
+      };
+      svg.ontouchcancel = (e) => {
+        const t2 = touchPoint(e);
+        if (t2) cancel2(t2.pointerId, true);
+      };
+    });
+  }
+  async function redraw() {
+    bytes = void 0;
+    lock(true);
+    status2.textContent = "\u30D7\u30EC\u30D3\u30E5\u30FC\u4F5C\u6210\u4E2D\u2026";
+    try {
+      const out = await renderEditedDistribution(title3, editor.state(), input6.items, font);
+      if (closed) return;
+      preview.innerHTML = out.previews.map((p) => p.svg).join("");
+      bytes = out.bytes;
+      decorate();
+      status2.textContent = out.previews.length + "\u30DA\u30FC\u30B8\u30FB\u914D\u7F6E\u691C\u67FB\u5408\u683C";
+    } catch (e) {
+      if (!closed) {
+        preview.replaceChildren();
+        status2.textContent = explain(String(e));
+      }
+    } finally {
+      if (!closed) lock(false);
+    }
+  }
+  function change(fn) {
+    if (busy2 || closed) return;
+    try {
+      const r = fn();
+      if (!r.ok) {
+        status2.textContent = r.errors.map(explain).join(" / ");
+        return;
+      }
+      refreshFields();
+      void redraw();
+    } catch (e) {
+      status2.textContent = explain(String(e));
+    }
+  }
+  const on2 = (id, fn) => {
+    field5(id).onclick = fn;
+  };
+  select5("de-item").onchange = () => {
+    selectItem();
+    decorate();
+  };
+  select5("de-blank-page").onchange = () => setNumber("de-blank", editor.state().pages[Number(select5("de-blank-page").value)].blankMm);
+  on2("de-apply", () => change(() => {
+    const id = select5("de-item").value, mode = wrapMode(id);
+    const current = editor.state().pages.flatMap((p) => p.items).find((a) => a.id === id);
+    if (!widthExplicit && !heightExplicit && !modeExplicit) {
+      return editor.transform(id, Number(select5("de-page").value), exactNumber("de-x"), exactNumber("de-y"), ptToMm(byId.get(id).width * current.scale), ptToMm(byId.get(id).height * verticalScale(current)), field5("de-auto-remove").checked, current.leagueWrap, current.fontMinimums, current.timetableFit, current.bracketFit);
+    }
+    return editor.transform(id, Number(select5("de-page").value), exactNumber("de-x"), exactNumber("de-y"), exactNumber("de-width"), ratio2.checked || mode && !heightExplicit ? void 0 : exactNumber("de-height"), field5("de-auto-remove").checked, mode, selectedFloor(), timetableMode(id), bracketMode(id));
+  }));
+  const syncWidth = () => {
+    const id = select5("de-item").value, mode = wrapMode(id), item = byId.get(id);
+    if (!item) return;
+    try {
+      if (mode) {
+        setNumber("de-height", ptToMm(naturalHeight(id, mmToPt(number("de-width")), mode)));
+        heightExplicit = false;
+      } else if (ratio2.checked) setNumber("de-height", number("de-width") * item.height / item.width);
+    } catch {
+    }
+  };
+  field5("de-width").oninput = () => {
+    widthExplicit = true;
+    syncWidth();
+  };
+  select5("de-league-wrap").onchange = () => {
+    modeExplicit = true;
+    ratio2.checked = false;
+    syncWidth();
+  };
+  ratio2.onchange = () => {
+    modeExplicit = true;
+    syncWidth();
+  };
+  field5("de-timetable-fit").onchange = () => {
+    modeExplicit = true;
+  };
+  field5("de-bracket-fit").onchange = () => {
+    modeExplicit = true;
+  };
+  for (const id of ["de-min-body", "de-min-number"]) field5(id).oninput = () => {
+    modeExplicit = true;
+    try {
+      const item = byId.get(select5("de-item").value);
+      const floor = selectedFloor();
+      if (item?.bracketFit) {
+        const l = bracketFitLimits(item.bracketFit, floor);
+        field5("de-bracket-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
+      if (item?.timetableFit) {
+        const l = timetableFitLimits(item.timetableFit, floor);
+        field5("de-timetable-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
+      }
+      if (item?.leagueReflow) field5("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, floor)).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
+      syncWidth();
+    } catch {
+    }
+  };
+  field5("de-height").oninput = () => {
+    heightExplicit = true;
+    if (ratio2.checked) {
+      const item = byId.get(select5("de-item").value);
+      if (item) try {
+        setNumber("de-width", number("de-height") * item.width / item.height);
+      } catch {
+      }
+    }
+  };
+  on2("de-set-blank", () => change(() => editor.blank(Number(select5("de-blank-page").value), number("de-blank"))));
+  on2("de-add", () => change(() => editor.addPage(Number(select5("de-blank-page").value))));
+  on2("de-remove", () => change(() => editor.removePage(Number(select5("de-blank-page").value))));
+  groupSelect.onchange = () => decorate();
+  zoom.oninput = paintZoom;
+  on2("de-fit", () => {
+    zoom.value = "100";
+    paintZoom();
+  });
+  const pageIndex = () => Number(select5("de-blank-page").value);
+  on2("de-before", () => change(() => editor.insertPage(pageIndex(), pageIndex())));
+  on2("de-up", () => change(() => editor.movePage(pageIndex(), pageIndex() - 1)));
+  on2("de-down", () => change(() => editor.movePage(pageIndex(), pageIndex() + 1)));
+  on2("de-arrange", () => change(() => {
+    const ids3 = groups(), action = select5("de-align").value;
+    if (action !== "move") return editor.arrange(ids3, action);
+    const items = editor.state().pages.flatMap((p) => p.items).filter((a) => ids3.includes(a.id));
+    return editor.arrange(ids3, action, mmToPt(number("de-x")) - Math.min(...items.map((a) => a.x)), mmToPt(number("de-y")) - Math.min(...items.map((a) => a.y)), Number(select5("de-page").value));
+  }));
+  on2("de-auto-apply", () => change(() => {
+    const original = initialLayout ?? input6.layout;
+    const mode = select5("de-auto-mode").value;
+    if (mode === "aggregate") return editor.restore(aggregateEditorLayout(editor.state(), input6.items));
+    return editor.restore(mode === "compact" ? compactEditorLayout(original, input6.items) : original);
+  }));
+  on2("de-reset", () => change(() => editor.reset()));
+  on2("de-undo", () => {
+    if (!busy2 && editor.undo()) {
+      refreshFields();
+      void redraw();
+    }
+  });
+  on2("de-redo", () => {
+    if (!busy2 && editor.redo()) {
+      refreshFields();
+      void redraw();
+    }
+  });
+  const storeAction = (fn) => {
+    if (!busy2 && layoutStore) try {
+      fn();
+    } catch (e) {
+      layoutStatus.textContent = String(e);
+    }
+  };
+  on2("de-store", () => storeAction(() => {
+    const current = layoutStore.read();
+    if (current.status !== "missing" && !confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u4E0A\u66F8\u304D\u3057\u307E\u3059\u304B\uFF1F")) return;
+    layoutStore.save(editor.state(), current.status !== "missing");
+    layoutStatus.textContent = "\u914D\u7F6E\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F\uFF08\u3053\u306E\u7AEF\u672B\u30FB\u30D6\u30E9\u30A6\u30B6\u306E\u307F\uFF09";
+  }));
+  on2("de-load", () => storeAction(() => {
+    const saved = layoutStore.read();
+    if (saved.status !== "ok") {
+      layoutStatus.textContent = saved.status === "missing" ? "\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u305B\u3093" : saved.status === "stale" ? "\u7D44\u5408\u305B\u30FB\u5E33\u7968\u6761\u4EF6\u304C\u5909\u308F\u3063\u305F\u305F\u3081\u8AAD\u8FBC\u3067\u304D\u307E\u305B\u3093" : "\u4FDD\u5B58\u914D\u7F6E\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059";
+      return;
+    }
+    if (!confirm("\u73FE\u5728\u306E\u7DE8\u96C6\u914D\u7F6E\u3092\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u306B\u7F6E\u304D\u63DB\u3048\u307E\u3059\u304B\uFF1F")) return;
+    change(() => editor.restore(saved.layout));
+    layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F";
+  }));
+  on2("de-delete", () => storeAction(() => {
+    if (!confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
+    layoutStore.remove();
+    selectSlot("");
+    layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3057\u305F";
+  }));
+  const named = select5("de-named");
+  const namedPrefix = () => namedIdentity.key + ":named:";
+  function listNames() {
+    named.replaceChildren(new Option("\u5F93\u6765\u306E\u4FDD\u5B58\u67A0", ""));
+    const prefix3 = namedPrefix();
+    const keys5 = Array.from({ length: localStorage.length }, (_2, i) => localStorage.key(i)).filter((k) => !!k && k.startsWith(prefix3)).sort();
+    for (const key6 of keys5) {
+      const saved = createLayoutStorage(localStorage, { ...namedIdentity, key: key6 }, input6).read();
+      const name6 = key6.slice(prefix3.length);
+      named.add(new Option(name6 + (saved.status === "ok" ? " \uFF0F " + new Date(saved.at).toLocaleString("ja-JP") : " \uFF0F " + (saved.status === "stale" ? "\u5BFE\u8C61\u5909\u66F4" : "\u8AAD\u8FBC\u4E0D\u53EF")), name6));
+    }
+    named.value = namedKey;
+  }
+  function selectSlot(name6) {
+    namedKey = name6;
+    const identity = namedIdentity;
+    layoutStore = createLayoutStorage(localStorage, name6 ? { ...identity, key: namedPrefix() + name6 } : identity, input6);
+    listNames();
+  }
+  function requestName(initial = "") {
+    const result2 = prompt("\u914D\u7F6E\u306E\u540D\u524D\uFF0840\u6587\u5B57\u4EE5\u5185\uFF09", initial)?.trim();
+    if (!result2) return;
+    if (!validLayoutName(result2)) throw Error("\u914D\u7F6E\u306E\u540D\u524D\u304C\u4E0D\u6B63\u3067\u3059");
+    if (localStorage.getItem(namedPrefix() + result2) !== null) throw Error("\u540C\u3058\u540D\u524D\u306E\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059");
+    return result2;
+  }
+  named.onchange = () => storeAction(() => selectSlot(named.value));
+  on2("de-name-new", () => storeAction(() => {
+    const name6 = requestName();
+    if (!name6) return;
+    createLayoutStorage(localStorage, { ...namedIdentity, key: namedPrefix() + name6 }, input6).save(editor.state());
+    selectSlot(name6);
+    layoutStatus.textContent = "\u540D\u524D\u4ED8\u304D\u914D\u7F6E\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F";
+  }));
+  on2("de-name-rename", () => storeAction(() => {
+    if (!namedKey) throw Error("\u540D\u524D\u4ED8\u304D\u914D\u7F6E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    const name6 = requestName(namedKey);
+    if (!name6) return;
+    const old = namedPrefix() + namedKey, raw = localStorage.getItem(old);
+    if (raw === null) throw Error("\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u305B\u3093");
+    localStorage.setItem(namedPrefix() + name6, raw);
+    localStorage.removeItem(old);
+    selectSlot(name6);
+  }));
+  on2("de-export", () => storeAction(() => {
+    const url = URL.createObjectURL(new Blob([layoutStore.exportFile(editor.state())], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "badminton-layout.json";
+    panel.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }));
+  const importField = field5("de-import");
+  importField.onchange = async () => {
+    const file = importField.files?.[0];
+    importField.value = "";
+    if (!file || busy2 || closed || !layoutStore) return;
+    try {
+      if (file.size > 2e6) throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+      const next = layoutStore.importFile(await file.text());
+      change(() => editor.restore(next));
+      layoutStatus.textContent = "\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F";
+    } catch (e) {
+      if (!closed) layoutStatus.textContent = String(e);
+    }
+  };
+  on2("de-close", () => panel.close());
+  on2("de-save", () => {
+    if (!busy2 && bytes && !editor.errors().length) {
+      const out = bytes;
+      panel.close();
+      save(out);
+    }
+  });
+  field5("de-save-xlsx").onclick = async () => {
+    if (busy2 || closed || editor.errors().length) return;
+    lock(true);
+    try {
+      await saveDistributionExcel(excelTitle, input6, editor.state(), status2, () => !closed && panel.open);
+    } finally {
+      if (!closed) lock(false);
+    }
+  };
+  panel.addEventListener("close", () => {
+    closed = true;
+    stopScroll();
+    panel.remove();
+  }, { once: true });
+  document.body.append(panel);
+  panel.showModal();
+  refreshFields();
+  void redraw();
+  if (context3) void layoutIdentity(context3, input6).then((identity) => {
+    if (closed) return;
+    namedIdentity = identity;
+    selectSlot("");
+    layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u306F\u3053\u306E\u7AEF\u672B\u306E\u30D6\u30E9\u30A6\u30B6\u5185\u306E\u307F\u3067\u3059\u3002";
+    if (!busy2) lock(false);
+  }).catch((e) => {
+    if (!closed) layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(e);
+  });
+  else field5("de-layout-actions").hidden = true;
+}
+
+// src/referee-lines.ts
+var originals = /* @__PURE__ */ new Map([[8602, 2772099501], [8716, 1153163641]]);
+var marker = "[]0 d 0 0 0 RG 1 J 1 j ";
+var widths2 = { ".48": 0.7, ".95999": 1.05, "1.43999": 1.5 };
+function strengthenRefereeContent(content, scale2) {
+  if (!Number.isFinite(scale2) || scale2 < 0.8 || scale2 > 2) throw Error("\u7F6B\u7DDA\u500D\u7387\u304C\u4E0D\u6B63\u3067\u3059");
+  const start = content.indexOf(marker);
+  if (start < 0 || start !== content.lastIndexOf(marker)) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u7F6B\u7DDA\u69CB\u9020\u304C\u4E0D\u660E\u3067\u3059");
+  const prefix3 = content.slice(0, start + marker.length), tail = content.slice(prefix3.length);
+  let count2 = 0;
+  const adjusted = tail.replace(new RegExp("(?:^|(?<=\\s))(\\.48|\\.95999|1\\.43999) w(?=\\s)", "g"), (_2, w) => {
+    count2++;
+    return Math.round(widths2[w] * scale2 * 1e3) / 1e3 + " w";
+  });
+  if (!count2 || count2 !== (tail.match(/\s+w(?=\s)/g) ?? []).length) throw Error("\u5BE9\u5224\u7528\u7D19\u306B\u672A\u77E5\u306E\u7DDA\u5E45\u304C\u3042\u308A\u307E\u3059");
+  return prefix3 + adjusted;
+}
+function fingerprint(bytes) {
+  let h = 2166136261;
+  for (const b of bytes) h = Math.imul(h ^ b, 16777619) >>> 0;
+  return h;
+}
+function strengthenRefereeTemplate(bytes, scale2, inflate2) {
+  if (originals.get(bytes.length) !== fingerprint(bytes)) throw Error("\u672A\u78BA\u8A8D\u306E\u5BE9\u5224\u7528\u7D19\u539F\u672C\u3067\u3059\u3002\u539F\u672CPDF\u3092\u5229\u7528\u3057\u3066\u304F\u3060\u3055\u3044");
+  const raw = String.fromCharCode(...bytes);
+  const stream2 = /16 0 obj\n<<\/Length (\d+)\/Filter\/FlateDecode>>\nstream\n/.exec(raw);
+  if (!stream2 || stream2.index !== 5031) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u69CB\u9020\u304C\u4E0D\u6B63\u3067\u3059");
+  const start = stream2.index + stream2[0].length, end = start + Number(stream2[1]);
+  const after = raw.slice(end), xref = after.indexOf("\nxref\n"), offset2 = /startxref\n(\d+)\n%%EOF\n$/.exec(after);
+  if (!after.startsWith("\nendstream\nendobj\n") || xref < 0 || !offset2 || Number(offset2[1]) !== end + xref + 1) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u53C2\u7167\u4F4D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
+  const content = String.fromCharCode(...inflate2(bytes.subarray(start, end)));
+  const adjusted = strengthenRefereeContent(content, scale2);
+  if (/[^\x09\x0a\x0d\x20-\x7e]/.test(adjusted)) throw Error("\u5BE9\u5224\u7528\u7D19\u306E\u63CF\u753B\u547D\u4EE4\u304C\u4E0D\u6B63\u3067\u3059");
+  const header = raw.slice(0, stream2.index) + "16 0 obj\n<</Length " + adjusted.length + ">>\nstream\n";
+  const newXref = header.length + adjusted.length + xref + 1;
+  const suffix = after.replace(/startxref\n\d+\n%%EOF\n$/, "startxref\n" + newXref + "\n%%EOF\n");
+  return Uint8Array.from(header + adjusted + suffix, (c) => c.charCodeAt(0));
+}
+
+// src/blank-forms.ts
+var blankKinds = {
+  singles: "\u7DF4\u7FD2\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8\uFF08\u5358\uFF09",
+  doubles: "\u7DF4\u7FD2\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8\uFF08\u8907\uFF09",
+  team: "\u56E3\u4F53\u30AA\u30FC\u30C0\u30FC\u7528\u7D19",
+  relay: "\u7D2F\u7A4D\u30EA\u30EC\u30FC\u8A18\u5165\u7528\u7D19",
+  courts: "\u30B3\u30FC\u30C8\u5225\u5BFE\u6226\u9806"
+};
+function blankFormCount(value4, max3 = 60) {
+  if (!Number.isInteger(value4) || value4 < 1 || value4 > max3) throw Error("\u8A18\u5165\u884C\u6570\u30FB\u90E8\u6570\u306F1\u301C" + max3 + "\u306E\u6574\u6570\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  return value4;
+}
+function blankReport(kind2, count2) {
+  if (!Object.hasOwn(blankKinds, kind2)) throw Error("\u7528\u7D19\u306E\u7A2E\u985E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+  blankFormCount(count2);
+  const headers = kind2 === "singles" ? ["\u8A66\u5408\u756A\u53F7", "\u30B3\u30FC\u30C8", "\u5DE6\u9078\u624B", "\u53F3\u9078\u624B", "\u7B2C1G", "\u7B2C2G", "\u7B2C3G", "\u52DD\u8005\u30FB\u78BA\u8A8D"] : kind2 === "doubles" ? ["\u8A66\u5408\u756A\u53F7", "\u30B3\u30FC\u30C8", "\u5DE6\u9078\u624B1", "\u5DE6\u9078\u624B2", "\u53F3\u9078\u624B1", "\u53F3\u9078\u624B2", "\u7B2C1G", "\u7B2C2G", "\u7B2C3G", "\u52DD\u8005\u30FB\u78BA\u8A8D"] : kind2 === "team" ? ["\u8A66\u5408\u756A\u53F7", "\u672C\u6570", "\u5F62\u5F0F", "\u5DE6\u30C1\u30FC\u30E0", "\u5DE6\u9078\u624B1", "\u5DE6\u9078\u624B2", "\u53F3\u30C1\u30FC\u30E0", "\u53F3\u9078\u624B1", "\u53F3\u9078\u624B2", "\u78BA\u8A8D"] : kind2 === "relay" ? ["\u8A66\u5408\u756A\u53F7", "\u533A\u9593", "\u5F62\u5F0F", "\u5230\u9054\u70B9", "\u5DE6\u9078\u624B", "\u53F3\u9078\u624B", "\u958B\u59CB \u5DE6", "\u958B\u59CB \u53F3", "\u7D42\u4E86 \u5DE6", "\u7D42\u4E86 \u53F3", "\u78BA\u8A8D"] : ["\u5DE1", "\u30B3\u30FC\u30C8", "\u8A66\u5408\u756A\u53F7", "\u5DE6\u9078\u624B\u30FB\u30C1\u30FC\u30E0", "\u53F3\u9078\u624B\u30FB\u30C1\u30FC\u30E0", "\u958B\u59CB\u6642\u523B", "\u7D42\u4E86\u6642\u523B", "\u78BA\u8A8D"];
+  return { title: blankKinds[kind2], tables: [{ name: blankKinds[kind2], headers, rows: Array.from({ length: count2 }, () => headers.map(() => "")) }] };
+}
+
 // src/pdf-export.ts
+init_display();
+init_display();
+init_calendar();
+init_print_bracket();
+
+// src/schedule-pdf.ts
+init_reports();
+init_calendar();
+init_model();
+var ink = rgb(0.13, 0.16, 0.21);
+var border = reportLines.black;
+var shade = rgb(0.93, 0.95, 0.97);
+var time = (value4) => String(Math.floor(value4 / 60)).padStart(2, "0") + ":" + String(value4 % 60).padStart(2, "0");
+var status = { waiting: "\u5F85\u6A5F", called: "\u547C\u51FA\u6E08", playing: "\u9032\u884C\u4E2D", completed: "\u7D42\u4E86", bye: "\u514D\u9664" };
+function schedulePdfMatches(t2, opts2) {
+  return scheduleOrder(t2).filter((m) => (!opts2.date || plannedDate(t2, m) === opts2.date) && (!opts2.eventId || m.eventId === opts2.eventId));
+}
+function scheduleMatchNumber(t2, m, event = t2.events.find((e) => e.id === m.eventId)) {
+  const code4 = event?.code ?? (event ? "E" + event.id.slice(0, 8) : "");
+  const number = String(matchNumber(m, t2));
+  return !code4 || number === code4 || number.startsWith(code4 + "-") ? number : code4 + " / " + number;
+}
+function drawCourtSchedule(pdf, font, t2, opts2 = {}, court) {
+  const [w, h] = opts2.landscape ? [PageSizes.A4[1], PageSizes.A4[0]] : PageSizes.A4;
+  const left = 22, available = w - left * 2;
+  const entries = new Map(t2.events.flatMap((e) => e.entries).map((p) => [p.id, p]));
+  const eventById = new Map(t2.events.map((e) => [e.id, e]));
+  const all = schedulePdfMatches(t2, opts2);
+  let page2, y = 0, headers = [], widths3 = [], title3 = "", pageNumber = 0;
+  const widthsAtUnit = /* @__PURE__ */ new Map();
+  const width = (s2, size) => {
+    let x = widthsAtUnit.get(s2);
+    if (x === void 0) {
+      x = font.widthOfTextAtSize(s2, 1);
+      if (widthsAtUnit.size < 24e3) widthsAtUnit.set(s2, x);
+    }
+    return x * size;
+  };
+  const glyphs = new Set(font.getCharacterSet());
+  const cleaned = /* @__PURE__ */ new Map();
+  const clean2 = (s2) => {
+    const cached = cleaned.get(s2);
+    if (cached !== void 0) return cached;
+    const result2 = [...s2.replace(/[\r\n\t]/g, " ")].map((c) => glyphs.has(c.codePointAt(0)) ? c : "\u25A1").join("");
+    if (cleaned.size < 12e3) cleaned.set(s2, result2);
+    return result2;
+  };
+  function lines2(value4, span, base, atomic) {
+    const s2 = clean2(value4);
+    const scaled = width(s2, base) ? Math.min(base, base * span / width(s2, base)) : base;
+    if (atomic) {
+      ensure(scaled >= 5.1, opts2.landscape ? "\u8A66\u5408\u756A\u53F7\u3084\u30B3\u30FC\u30C8\u540D\u304C\u9577\u3059\u304E\u307E\u3059\u3002\u8868\u793A\u756A\u53F7\u3092\u77ED\u304F\u3057\u3066\u304F\u3060\u3055\u3044" : "A4\u7E26\u3067\u306F\u5168\u30B3\u30FC\u30C8\u3092\u5224\u8AAD\u3067\u304D\u307E\u305B\u3093\u3002A4\u6A2A\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+      return [{ s: s2, size: scaled }];
+    }
+    if (scaled >= Math.max(6, base * 0.74)) return [{ s: s2, size: scaled }];
+    const result2 = [];
+    let line = "";
+    for (const ch of s2) {
+      if (line && width(line + ch, base) > span) {
+        result2.push({ s: line, size: base });
+        line = "";
+      }
+      line += ch;
+    }
+    result2.push({ s: line, size: base });
+    return result2;
+  }
+  function row2(cells, head2 = false) {
+    const items = cells.map((col, i) => col.flatMap((v2) => lines2(v2.text, widths3[i] - 6, head2 ? 8.5 : Math.min(10, Math.max(7, widths3[i] / 5)), !!v2.atomic || head2)));
+    const rh = Math.max(19, Math.max(...items.map((col) => col.length)) * 12 + 6);
+    if (!head2 && y - rh < 28) {
+      ensure(rh <= h - 113, "1\u884C\u304C\u7528\u7D19\u306B\u53CE\u307E\u308A\u307E\u305B\u3093\u3002A4\u6A2A\u307E\u305F\u306F\u8868\u793A\u9805\u76EE\u306E\u7D5E\u308A\u8FBC\u307F\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044");
+      fresh();
+    }
+    let x = left;
+    for (const [i, col] of items.entries()) {
+      page2.drawRectangle({ x, y: y - rh, width: widths3[i], height: rh, borderColor: border, borderWidth: head2 ? reportLines.major : reportLines.cell, ...head2 ? { color: shade } : {} });
+      for (const [j, item] of col.entries()) page2.drawText(item.s, { x: x + 3, y: y - 13 - j * 12, size: item.size, font, color: ink });
+      x += widths3[i];
+    }
+    y -= rh;
+  }
+  function fresh() {
+    ensure(pdf.getPageCount() < 1e3, "PDF\u306E\u30DA\u30FC\u30B8\u6570\u304C\u4E0A\u9650\u3092\u8D85\u3048\u307E\u3059");
+    page2 = pdf.addPage([w, h]);
+    pageNumber++;
+    const topic = lines2(t2.name + "\u3000" + title3 + (pageNumber > 1 ? "\uFF08\u7D9A\uFF09" : ""), available, 13, false);
+    y = h - 28;
+    for (const l of topic) {
+      page2.drawText(l.s, { x: left, y, size: l.size, font, color: ink });
+      y -= 16;
+    }
+    page2.drawText(String(pdf.getPageCount()), { x: w - 35, y: 16, font, size: 8, color: ink });
+    y -= 5;
+    row2(headers.map((text3) => [{ text: text3, atomic: true }]), true);
+  }
+  const detail = (m) => {
+    const a = entries.get(m.left), b = entries.get(m.right);
+    return [
+      { text: scheduleMatchNumber(t2, m, eventById.get(m.eventId)) },
+      ...opts2.names ? [{ text: a?.name || "\u672A\u78BA\u5B9A" }, { text: b?.name || "\u672A\u78BA\u5B9A" }] : [],
+      ...opts2.clubs ? [{ text: a?.club || "\u672A\u767B\u9332" }, { text: b?.club || "\u672A\u767B\u9332" }] : [],
+      ...opts2.status ? [{ text: status[m.status] }] : [],
+      ...opts2.score && matchScore(m) ? [{ text: matchScore(m) }] : [],
+      ...opts2.referee && m.referee ? [{ text: "\u5BE9\u5224 " + m.referee }] : []
+    ];
+  };
+  if (court !== void 0 && (opts2.time !== void 0 || court === 0 || opts2.referee)) {
+    title3 = court === 0 ? "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408" : court + "\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868";
+    const showTime = opts2.time === true && court !== 0;
+    headers = [...showTime ? ["\u958B\u59CB", "\u7D42\u4E86"] : [], "\u8A66\u5408\u756A\u53F7", "\u5BFE\u6226\u60C5\u5831"];
+    widths3 = [...showTime ? [53, 53] : [], 95, available - 95 - (showTime ? 106 : 0)];
+    if (!opts2.names && !opts2.clubs && !opts2.status && !opts2.score && !opts2.referee) {
+      headers.pop();
+      widths3[widths3.length - 2] += widths3.pop();
+    }
+    const ms = all.filter((m) => m.court === court);
+    fresh();
+    let day = "";
+    for (const m of ms) {
+      const date = plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A";
+      if (t2.competitionDays && date !== day) {
+        day = date;
+        row2(headers.map((_2, i) => i === 0 ? [{ text: date, atomic: false }] : []));
+      }
+      const [number, ...info] = detail(m);
+      row2([...showTime ? [[{ text: time(m.time), atomic: true }], [{ text: time(m.time + m.duration), atomic: true }]] : [], [number], ...headers.at(-1) === "\u5BFE\u6226\u60C5\u5831" ? [info] : []]);
+    }
+    opts2.preview?.([{ title: title3, pageCount: pageNumber, count: ms.length, dates: [...new Set(ms.map((m) => plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"))], events: [...new Set(ms.map((m) => t2.events.find((e) => e.id === m.eventId)?.code ?? ""))], range: ms.length ? matchNumber(ms[0], t2) + " \u301C " + matchNumber(ms.at(-1), t2) : "\u306A\u3057", unassigned: court === 0 ? ms.length : 0, minNumber: 0, minDetail: 0, warning: "" }]);
+    return;
+  }
+  if (court !== void 0) {
+    title3 = court + "\u30B3\u30FC\u30C8\u4E88\u5B9A\u8868";
+    headers = ["\u958B\u59CB", "\u7D42\u4E86", "\u8A66\u5408\u756A\u53F7", "\u5DE6", "\u53F3", "\u72B6\u614B"];
+    widths3 = [53, 53, 105, (available - 272) / 2, (available - 272) / 2, 61];
+    fresh();
+    const ms = all.filter((m) => m.court === court);
+    let day = "";
+    for (const m of ms) {
+      const date = plannedDate(t2, m);
+      if (t2.competitionDays && date && date !== day) {
+        day = date;
+        row2([[{ text: date }], [], [], [], [], []], true);
+      }
+      row2([[{ text: time(m.time), atomic: true }], [{ text: time(m.time + m.duration), atomic: true }], [detail(m)[0]], [{ text: entries.get(m.left)?.name || "\u672A\u78BA\u5B9A" }], [{ text: entries.get(m.right)?.name || "\u672A\u78BA\u5B9A" }], [{ text: status[m.status] }]]);
+    }
+    return;
+  }
+  const courtLayout = opts2.layout === "court";
+  const timeAxis = opts2.time !== false && !courtLayout;
+  const previews = [];
+  const parts2 = splitTimetable(t2, opts2.split, all);
+  const standardCourtLimit = opts2.landscape ? 24 : 16;
+  const axisForFit = timeAxis ? 57 : 48;
+  let widestNumber = 0;
+  if (opts2.autoPages) for (const m of all) {
+    widestNumber = Math.max(widestNumber, width(clean2(scheduleMatchNumber(t2, m, eventById.get(m.eventId))), 6));
+  }
+  const maxPrintCourts = opts2.autoPages ? Math.max(1, Math.min(standardCourtLimit, Math.floor((w - 32 - axisForFit) / Math.max(1, widestNumber + 3.2)))) : standardCourtLimit;
+  const pageColumns = (part) => part.fixtures.length ? part.fixtures.reduce((max3, m) => Math.max(max3, calendarCourts(t2, plannedDate(t2, m))), 1) : timetableCourts(t2);
+  const verticalPages = opts2.autoPages && (!opts2.split || opts2.split.kind === "one" || opts2.split.kind === "days") ? parts2.flatMap((part) => {
+    const columns = pageColumns(part);
+    const rows = timetableRows(t2, part.fixtures, columns, opts2.layout);
+    const details = Number(courtLayout && opts2.time !== false) + Number(!!opts2.names) * 2 + Number(!!opts2.clubs) * 2 + Number(!!opts2.status) + Number(!!opts2.score) + Number(!!opts2.referee);
+    const capacity = Math.max(1, Math.floor((h - 105) / (13 + Math.ceil(Math.min(columns, maxPrintCourts) / 6) * 8 * details)));
+    return rows.length <= capacity ? [part] : Array.from({ length: Math.ceil(rows.length / capacity) }, (_2, i) => ({
+      title: part.title + "\u3000" + (i + 1) + " / " + Math.ceil(rows.length / capacity),
+      fixtures: rows.slice(i * capacity, (i + 1) * capacity).flatMap((row3) => row3.cells.filter((m) => !!m)),
+      displayRows: rows.slice(i * capacity, (i + 1) * capacity),
+      columns
+    }));
+  }) : parts2;
+  const pages = verticalPages.flatMap((part) => {
+    const columns = part.columns ?? pageColumns(part);
+    if (columns <= maxPrintCourts) return [part];
+    const rows = part.displayRows ?? timetableRows(t2, part.fixtures, columns, opts2.layout);
+    return Array.from({ length: Math.ceil(columns / maxPrintCourts) }, (_2, index) => {
+      const start = index * maxPrintCourts, stop = Math.min(columns, start + maxPrintCourts);
+      const displayRows = rows.map((row3) => ({ ...row3, cells: row3.cells.slice(start, stop) }));
+      const fixtures = displayRows.flatMap((row3) => row3.cells.filter((m) => !!m));
+      return { title: part.title + "\u3000\u30B3\u30FC\u30C8 " + (start + 1) + "\u301C" + stop, fixtures, displayRows, columns: stop - start, courtOffset: start };
+    }).filter((panel) => panel.fixtures.length);
+  });
+  ensure(pages.length <= 500, "\u5E33\u7968\u304C500\u30DA\u30FC\u30B8\u3092\u8D85\u3048\u307E\u3059\u3002\u65E5\u7A0B\u30FB\u7A2E\u76EE\u307E\u305F\u306F\u8868\u793A\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044");
+  for (const part of pages) {
+    let write4 = function(value4, x, baseline, size, span2) {
+      const cleanValue = clean2(value4);
+      const actual = fitToWidth(cleanValue, size, span2);
+      if (cleanValue) page2.drawText(cleanValue, { x, y: baseline, size: actual, font, color: ink });
+      return actual;
+    };
+    var write3 = write4;
+    const dates = [...new Set(part.fixtures.map((m) => plannedDate(t2, m) ?? "\u65E5\u7A0B\u672A\u6307\u5B9A"))];
+    const events2 = [...new Set(part.fixtures.map((m) => eventById.get(m.eventId)?.code ?? eventById.get(m.eventId)?.name ?? ""))];
+    const unassigned = part.fixtures.filter((m) => !m.court).length;
+    const columns = part.columns ?? (dates.length ? Math.max(...dates.map((date) => calendarCourts(t2, date))) : timetableCourts(t2));
+    const multi = dates.length > 1;
+    const margin = 16, span = w - 2 * margin, axis2 = timeAxis ? multi ? 57 : 36 : multi ? 48 : 25, cell = (span - axis2) / columns;
+    const pad2 = Math.min(1.6, cell * 0.09), inner = cell - 2 * pad2;
+    const sourceRows = part.displayRows ?? timetableRows(t2, part.fixtures, columns, opts2.layout);
+    const assignedRows = sourceRows.filter((r) => r.order !== void 0 || r.time !== void 0);
+    const rows = [...assignedRows, ...sourceRows.filter((r) => r.order === void 0 && r.time === void 0)];
+    const unassignedHeader = unassigned ? 16 : 0;
+    const top = h - 45, bottom = 28;
+    const hasDetails = !!(courtLayout && opts2.time !== false || opts2.names || opts2.clubs || opts2.status || opts2.score || opts2.referee);
+    const wrapped = /* @__PURE__ */ new Map();
+    const wrapTo = (text3, size, limit = inner) => {
+      const cacheKey = size + " " + limit + " " + text3;
+      const cached = wrapped.get(cacheKey);
+      if (cached) return cached;
+      const result2 = [];
+      let line = "";
+      for (const ch of text3) {
+        if (line && width(line + ch, size) > limit) {
+          result2.push(line);
+          line = "";
+        }
+        line += ch;
+      }
+      if (line) result2.push(line);
+      if (wrapped.size < 8192) wrapped.set(cacheKey, result2);
+      return result2;
+    };
+    const fields = rows.map((r) => r.cells.map((m) => {
+      if (!m) return void 0;
+      const values2 = detail(m).map((item) => clean2(item.text));
+      if (courtLayout && opts2.time !== false && m.court) values2.push(clockText(m.time));
+      return values2;
+    }));
+    const clubIndex = 1 + (opts2.names ? 2 : 0), clubCounts = /* @__PURE__ */ new Map(), key6 = /* @__PURE__ */ new Map();
+    if (opts2.clubs) {
+      for (const row3 of fields) for (const item of row3) if (item)
+        for (const value4 of item.slice(clubIndex, clubIndex + 2)) clubCounts.set(value4, (clubCounts.get(value4) ?? 0) + 1);
+    }
+    const legendColumns = w > 700 ? 3 : 2, keyWidth = span / legendColumns, legendSize = 6.5;
+    const legend = [];
+    for (const [value4, count2] of [...clubCounts].sort((a, b) => b[1] - a[1])) {
+      if (count2 < 2 || width(value4, 6) < inner * 2) continue;
+      const ref = "\u6240\u5C5E" + (key6.size + 1), group2 = wrapTo(ref + " " + value4, legendSize, keyWidth - 5);
+      if (legend.flat().length + group2.length > legendColumns * 7) continue;
+      key6.set(value4, ref);
+      legend.push(group2);
+    }
+    if (key6.size) {
+      for (const row3 of fields) for (const item of row3) if (item)
+        for (let i = clubIndex; i < clubIndex + 2; i++) item[i] = key6.get(item[i]) ?? item[i];
+    }
+    const keyRows = Array.from({ length: Math.ceil(legend.length / legendColumns) }, (_2, i) => legend.slice(i * legendColumns, (i + 1) * legendColumns));
+    const legendHeight = keyRows.reduce((total, r) => total + Math.max(...r.map((lines3) => lines3.length)) * 8 + 2, 0);
+    const budget = top - bottom - 15 - legendHeight - unassignedHeader;
+    const rowCount2 = Math.max(1, rows.length);
+    const idealNumbers = hasDetails ? 7 : 9;
+    const numbers = Math.min(idealNumbers, budget / rowCount2 / (hasDetails ? 1.95 : 1.4));
+    const numHeight = numbers * (hasDetails ? 1.12 : 1.32);
+    const detailLeading = 1.16;
+    const gap = Math.min(1, budget / rowCount2 * 0.06);
+    const extra = Math.max(0.01, budget - (numHeight + gap) * rows.length);
+    const fitToWidth = (value4, sz, limit) => Math.min(sz, limit / Math.max(1e-3, width(value4, 1)));
+    const ideal = fields.map((r) => Math.max(0, ...r.map((item) => item?.slice(1).flatMap((text3) => wrapTo(text3, 7)).length ?? 0)) * 8.7);
+    const totalIdeal = ideal.reduce((a, b) => a + b, 0);
+    const rowDetail = ideal.map((h2) => Math.min(h2, totalIdeal ? extra * h2 / totalIdeal : 0));
+    const fittedCells = fields.map((r, i) => r.map((item) => {
+      if (!item) return void 0;
+      const [id, ...texts] = item, budget2 = rowDetail[i];
+      if (!texts.length) return { id, lines: [], size: 0 };
+      let lo = 0, hi = 7;
+      for (let j = 0; j < 12; j++) {
+        const mid2 = (lo + hi) / 2, count2 = texts.reduce((n2, s2) => n2 + wrapTo(s2, mid2).length, 0);
+        if (count2 * mid2 * detailLeading <= budget2) lo = mid2;
+        else hi = mid2;
+      }
+      const size = Math.max(Number.EPSILON, lo);
+      return { id, lines: texts.flatMap((s2) => wrapTo(s2, size)), size };
+    }));
+    let minNumber = numbers, minDetail = Infinity;
+    page2 = pdf.addPage([w, h]);
+    write4(t2.name + "\u3000\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB", margin, h - 19, 13, span);
+    write4(part.title + (dates.length === 1 ? "\u3000" + dates[0] : ""), margin, h - 34, 9, span);
+    const linesX = Array.from({ length: columns + 1 }, (_2, i) => margin + axis2 + i * cell);
+    const rule2 = (y3) => page2.drawLine({ start: { x: margin, y: y3 }, end: { x: w - margin, y: y3 }, color: border, thickness: reportLines.cell });
+    page2.drawRectangle({ x: margin, y: top - 15, width: span, height: 15, color: shade });
+    write4(timeAxis ? "\u6642\u523B" : multi ? "\u958B\u50AC\u65E5" : "\u9806", margin + 2, top - 11, 8, axis2 - 4);
+    for (const [j, x] of linesX.slice(0, -1).entries()) write4((part.courtOffset ?? 0) + j + 1 + "\u30B3\u30FC\u30C8", x + pad2, top - 11, 8, inner);
+    let y2 = top - 15;
+    rule2(top);
+    rule2(y2);
+    let assignedBottom = y2;
+    for (const [i, r] of rows.entries()) {
+      if (i === assignedRows.length && unassigned) {
+        page2.drawRectangle({ x: margin, y: y2 - unassignedHeader, width: span, height: unassignedHeader, color: shade });
+        write4("\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u8A66\u5408\uFF08\u30B3\u30FC\u30C8\u5217\u3068\u306F\u7121\u95A2\u4FC2\uFF09", margin + 3, y2 - 11, 8, span - 6);
+        y2 -= unassignedHeader;
+        rule2(y2);
+      }
+      const startLabel = r.order !== void 0 ? (multi ? r.date + " " : "") + r.order : !timeAxis ? multi ? r.date : r.time === void 0 ? "\u672A\u5272\u5F53" : String(i + 1) : (multi ? r.date + " " : "") + (r.time === void 0 ? "\u672A\u5272\u5F53" : clockText(r.time));
+      write4(startLabel, margin + 1, y2 - numbers, Math.min(8, numbers), axis2 - 2);
+      for (const [j, item] of fittedCells[i].entries()) {
+        if (!item) continue;
+        const x = linesX[j] + pad2;
+        minNumber = Math.min(minNumber, write4(item.id, x, y2 - numbers, numbers, inner));
+        item.lines.forEach((s2, k) => {
+          const baseline = y2 - numHeight - (k + 1) * item.size * detailLeading;
+          minDetail = Math.min(minDetail, write4(s2, x, baseline, item.size, inner));
+        });
+      }
+      y2 -= numHeight + gap + rowDetail[i];
+      rule2(y2);
+      if (i < assignedRows.length) assignedBottom = y2;
+    }
+    for (const x of [margin, ...linesX]) page2.drawLine({ start: { x, y: top }, end: { x, y: assignedBottom }, color: border, thickness: x === margin || x === w - margin ? reportLines.frame : reportLines.cell });
+    if (unassigned) for (const x of [margin, w - margin]) page2.drawLine({ start: { x, y: assignedBottom }, end: { x, y: y2 }, color: border, thickness: reportLines.cell });
+    let keyY = y2 - 2;
+    for (const r of keyRows) {
+      r.forEach((lines3, i) => lines3.forEach((s2, j) => write4(s2, margin + i * keyWidth, keyY - (j + 1) * 8, legendSize, keyWidth - 4)));
+      keyY -= Math.max(...r.map((lines3) => lines3.length)) * 8 + 2;
+    }
+    const warning = Math.min(minNumber, minDetail) < 6 ? "\u4E00\u90E8\u304C6pt\u672A\u6E80\u3067\u3059\u3002\u7C21\u6613\u7248\u30FB\u30B3\u30FC\u30C8\u5225\u306E\u51FA\u529B\u3001\u7528\u7D19\u306E\u5411\u304D\u3001\u5206\u5272\u30FB\u81EA\u52D5\u6539\u30DA\u30FC\u30B8\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002" : "";
+    if (warning) {
+      write4(warning, margin, 16, 7, span - 32);
+      opts2.warn?.(warning);
+    }
+    write4(String(pdf.getPageCount()), w - 32, 16, 8, 16);
+    previews.push({
+      title: part.title,
+      count: part.fixtures.length,
+      dates,
+      events: events2,
+      range: part.fixtures.length ? String(matchNumber(part.fixtures[0], t2)) + " \u301C " + String(matchNumber(part.fixtures.at(-1), t2)) : "\u306A\u3057",
+      unassigned,
+      minNumber,
+      minDetail: Number.isFinite(minDetail) ? minDetail : 0,
+      warning
+    });
+  }
+  opts2.preview?.(previews);
+  return previews.map((p) => p.warning).find(Boolean);
+}
+
+// src/pdf-export.ts
+init_model();
+init_reports();
 init_browser();
 init_model();
 init_engine();
@@ -111050,8 +112929,8 @@ async function document2(fontBytes, fastFont = false) {
   const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
   return { pdf, font };
 }
-function safeText(font, value3) {
-  const text3 = String(value3 ?? "").replace(/[\r\n\t]/g, " ");
+function safeText(font, value4) {
+  const text3 = String(value4 ?? "").replace(/[\r\n\t]/g, " ");
   let chars3 = characterSets.get(font);
   if (!chars3) {
     chars3 = new Set(font.getCharacterSet());
@@ -111192,10 +113071,10 @@ async function generateReportPdf(t2, fontBytes, selection) {
           const limit = p.kind === "player" ? 181 * scale2 : 105 * scale2;
           let i = 0;
           for (const line of p.lines) {
-            const value3 = safeText(font, line);
+            const value4 = safeText(font, line);
             const maxWidth = Math.max(limit, 28);
-            const fit = p.kind === "player" ? Math.min(size, maxWidth / Math.max(1e-3, font.widthOfTextAtSize(value3, 1))) : size;
-            for (const text3 of p.kind === "player" ? [value3] : wrap(font, value3, fit, maxWidth)) {
+            const fit = p.kind === "player" ? Math.min(size, maxWidth / Math.max(1e-3, font.widthOfTextAtSize(value4, 1))) : size;
+            for (const text3 of p.kind === "player" ? [value4] : wrap(font, value4, fit, maxWidth)) {
               const ww = font.widthOfTextAtSize(text3, fit);
               const x = xx(p.x) - (p.align === "end" ? ww : p.align === "middle" ? ww / 2 : 0);
               page2.drawText(text3, { x, y: yy(p.y) + 2 - i++ * (size + 1), size: fit, font, color: INK });
@@ -111355,8 +113234,8 @@ async function generateScoreSheetsPdf(t2, matchIds, fontBytes, templates, scale2
     return [{ m, event, rubber: void 0, index: -1 }];
   });
   for (const { m, event, rubber, index } of jobs) {
-    let field5 = function(value3, x, top, w, h, max3, center = false, maxLines = 1, balance = false) {
-      const text3 = safeText(font, value3).trim();
+    let field6 = function(value4, x, top, w, h, max3, center = false, maxLines = 1, balance = false) {
+      const text3 = safeText(font, value4).trim();
       if (!text3) return;
       let size = max3, lines2 = [text3];
       while (true) {
@@ -111378,17 +113257,17 @@ async function generateScoreSheetsPdf(t2, matchIds, fontBytes, templates, scale2
       const memberSeparator = /[/／\n]/;
       const pair = entry.name.split(memberSeparator.test(entry.name) ? memberSeparator : /・/).map((n2) => n2.trim()).filter(Boolean);
       if (kind2 === "doubles" && pair.length === 2) {
-        field5(pair[0], x, 55, 99, 21, 11, true, 2);
-        field5(pair[1], x, 81, 99, 21, 11, true, 2);
-      } else field5(entry.name, x, kind2 === "singles" ? 54 : 55, 99, kind2 === "singles" ? 48 : 21, 12, true, kind2 === "singles" ? 3 : 2);
+        field6(pair[0], x, 55, 99, 21, 11, true, 2);
+        field6(pair[1], x, 81, 99, 21, 11, true, 2);
+      } else field6(entry.name, x, kind2 === "singles" ? 54 : 55, 99, kind2 === "singles" ? 48 : 21, 12, true, kind2 === "singles" ? 3 : 2);
       const club = safeText(font, entry.club).trim();
-      field5(club, clubX, 110, 103, 17, 9, true, font.widthOfTextAtSize(club, 5) < 103 ? 1 : 2, true);
+      field6(club, clubX, 110, 103, 17, 9, true, font.widthOfTextAtSize(club, 5) < 103 ? 1 : 2, true);
       if (kind2 === "singles") return [entry.name];
       if (pair.length === 2) return pair;
       const directory2 = playerDirectory(t2);
       return entry.players.map((id) => playerText(directory2, id, entry.players));
     };
-    var field4 = field5, balancedClub = balancedClub2, side = side2;
+    var field5 = field6, balancedClub = balancedClub2, side = side2;
     const kind2 = rubber ? rubber.left.length === 2 ? "doubles" : "singles" : event.type;
     ensure(kind2 === "singles" || kind2 === "doubles", "\u51FA\u529B\u5BFE\u8C61\u304C\u3042\u308A\u307E\u305B\u3093");
     let source = sources.get(kind2);
@@ -111407,17 +113286,17 @@ async function generateScoreSheetsPdf(t2, matchIds, fontBytes, templates, scale2
       return rubber ? { ...entry, club: entry.name, players: rubber[side3], name: rubber[side3].map((id) => playerText(directory, id, entry.players)).join("\uFF0F") } : entry;
     };
     const left = entryFor("left"), right = entryFor("right");
-    field5(event.name + (rubber ? " \xB7 " + (index + 1) + "\u672C\u76EE" : ""), 216, 9, 410, 16, 11, true);
-    field5(t2.name, 96, 25, 114, 15, 10, false, 2);
-    field5(String(matchNumber(m, t2)), 96, 43, 114, 14, 10);
-    field5(m.court ? String(m.court) : "", 96, 60, 114, 14, 10);
-    field5(plannedDate(t2, m) ?? t2.date, 96, 77, 114, 14, 10);
-    field5(m.court ? String(Math.floor(m.time / 60)).padStart(2, "0") + ":" + String(m.time % 60).padStart(2, "0") : "", 96, 94, 114, 14, 10);
+    field6(event.name + (rubber ? " \xB7 " + (index + 1) + "\u672C\u76EE" : ""), 216, 9, 410, 16, 11, true);
+    field6(t2.name, 96, 25, 114, 15, 10, false, 2);
+    field6(String(matchNumber(m, t2)), 96, 43, 114, 14, 10);
+    field6(m.court ? String(m.court) : "", 96, 60, 114, 14, 10);
+    field6(plannedDate(t2, m) ?? t2.date, 96, 77, 114, 14, 10);
+    field6(m.court ? String(Math.floor(m.time / 60)).padStart(2, "0") + ":" + String(m.time % 60).padStart(2, "0") : "", 96, 94, 114, 14, 10);
     const names = [...side2(left, 248, 235), ...side2(right, 488, 499)];
     const rowHeight = kind2 === "singles" ? 31.2 : 15.6;
     for (const gameTop of [136.08, 263.52, 391.2]) {
       for (const [row2, name6] of names.entries()) {
-        field5(
+        field6(
           name6,
           34.2,
           gameTop + row2 * rowHeight + 1.8,
@@ -111432,6 +113311,141 @@ async function generateScoreSheetsPdf(t2, matchIds, fontBytes, templates, scale2
   }
   return pdf.save();
 }
+function relaySheetPageLayout(legs, options3 = {}) {
+  const rows = options3.singlePage ? legs : options3.rows ?? 3;
+  ensure(Number.isInteger(rows) && rows >= 1 && rows <= 60, "1\u30DA\u30FC\u30B8\u306E\u6BB5\u6570\u306F1\u301C60\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const slots = Math.min(rows, legs);
+  const bandScale = slots <= 3 ? 1 : (381 / slots - 2) / 126.8;
+  return { rows, bandScale, pages: Math.ceil(legs / rows), minimumWritingMm: 15.6 * bandScale * 25.4 / 72 };
+}
+async function generateRelayScoreSheetsPdf(fixtures, fontBytes, templates, scale2, layout = {}) {
+  ensure(fixtures.length > 0 && fixtures.every((f) => f.legs.length >= 1 && f.legs.length <= 60), "\u30EA\u30EC\u30FC\u306E\u6BB5\u6570\u306F1\u301C60\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const { pdf, font } = await document2(fontBytes);
+  const tops = [136.08, 263.52, 391.2], bottoms = [260.88, 388.32, 516];
+  const art = /* @__PURE__ */ new Map();
+  async function embed(kind2) {
+    const source = templates[kind2];
+    ensure(source, "\u5BE9\u5224\u7528\u7D19\u306E\u539F\u672C\u304C\u3042\u308A\u307E\u305B\u3093");
+    const input6 = await PDFDocument_default.load(scale2 === void 0 ? source : strengthenRefereeTemplate(source, scale2, unzlibSync));
+    ensure(input6.getPageCount() === 1, "\u5BE9\u5224\u7528\u7D19\u306E\u539F\u672C\u306F1\u30DA\u30FC\u30B8\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    const page2 = input6.getPage(0), { width, height } = page2.getSize();
+    ensure(Math.abs(width - 841.89) < 2 && Math.abs(height - 595.28) < 2, "\u5BE9\u5224\u7528\u7D19\u306E\u539F\u672C\u306FA4\u6A2A\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    const crop = (top, bottom) => pdf.embedPage(page2, { left: 0, right: width, bottom: height - bottom, top: height - top });
+    return {
+      width,
+      height,
+      header: await crop(0, 134),
+      footer: await crop(521, height),
+      bands: await Promise.all(tops.map((top, index) => crop(top - 1, bottoms[index] + 1)))
+    };
+  }
+  for (const kind2 of new Set(fixtures.flatMap((fixture2) => fixture2.legs.map((leg) => leg.kind)))) art.set(kind2, await embed(kind2));
+  for (const fixture2 of fixtures) {
+    const { rows, bandScale, pages } = relaySheetPageLayout(fixture2.legs.length, layout);
+    for (let offset2 = 0; offset2 < fixture2.legs.length; offset2 += rows) {
+      const legs = fixture2.legs.slice(offset2, offset2 + rows), base = art.get(legs[0].kind);
+      const page2 = pdf.addPage([base.width, base.height]);
+      page2.drawPage(base.header, { x: 0, y: base.height - 134 });
+      page2.drawPage(base.footer, { x: 0, y: 0 });
+      const field5 = (value4, x, top, width, max3, lines2 = 1) => {
+        const text3 = safeText(font, value4).trim();
+        if (!text3) return;
+        let size = max3, parts2 = wrap(font, text3, size, width);
+        while (parts2.length > lines2) {
+          size *= 0.9;
+          parts2 = wrap(font, text3, size, width);
+        }
+        for (const [index, line] of parts2.entries()) page2.drawText(line, { font, size, x, y: base.height - top - size - index * (size + 1), color: INK });
+      };
+      field5(fixture2.title, 96, 26, 114, 9, 2);
+      field5(fixture2.number, 96, 44, 114, 10);
+      field5(fixture2.court, 96, 61, 114, 10);
+      field5(fixture2.date, 96, 79, 114, 10);
+      field5(fixture2.time, 96, 96, 114, 10);
+      field5(fixture2.left, 249, 57, 97, 11, 2);
+      field5(fixture2.right, 489, 57, 97, 11, 2);
+      field5([fixture2.event || "\u30EA\u30EC\u30FC\u65B9\u5F0F", Math.floor(offset2 / rows) + 1 + "/" + pages + "\u9801"].join(" \xB7 "), 222, 10, 405, 10, 2);
+      for (const [index, leg] of legs.entries()) {
+        const artwork = art.get(leg.kind);
+        const source = index % tops.length;
+        const top = bandScale === 1 ? tops[index] - 1 : 135 + index * 381 / Math.min(rows, fixture2.legs.length);
+        const height = (bottoms[source] - tops[source] + 2) * bandScale;
+        page2.drawPage(artwork.bands[source], { x: 0, y: base.height - top - height, yScale: bandScale });
+        const rowHeight = leg.kind === "singles" ? 31.2 : 15.6;
+        for (const [row2, name6] of (leg.names ?? []).entries()) field5(name6, 35, top + (3 + row2 * rowHeight) * bandScale, 100, (leg.kind === "singles" ? 11 : 8) * bandScale, 2);
+        const text3 = safeText(font, `\u7B2C${offset2 + index + 1}\u533A\u9593 ${leg.format ?? (leg.kind === "singles" ? "S" : "D")}` + (leg.target === void 0 ? "" : `\u3000\u5230\u9054 ${leg.target}\u70B9`) + (leg.start ? `\u3000\u5F15\u7D99 ${leg.start.join("\u2212")}` : ""));
+        const size = Math.min(8, 115 * bandScale / font.widthOfTextAtSize(text3, 1));
+        page2.drawText(text3, { font, size, x: 821, y: base.height - top - height + 4, rotate: degrees(90), color: INK });
+      }
+    }
+  }
+  return new Uint8Array(await pdf.save());
+}
+
+// src/excel-report-layout.ts
+function textWidth(value4) {
+  return Array.from(value4).reduce((n2, c) => n2 + (/[\u0000-\u00ff\uff61-\uff9f]/.test(c) ? 1 : 2), 0);
+}
+function lineWidth(value4) {
+  return Math.max(0, ...String(value4).split(/\r\n|\r|\n/).map(textWidth));
+}
+function excelReportLayout(table11) {
+  const { headers, rows } = table11;
+  if (!headers.length || rows.some((r) => r.length !== headers.length)) throw Error("Excel\u5E33\u7968\u306E\u5217\u6570\u304C\u4E0D\u6B63\u3067\u3059");
+  const widths3 = headers.map((h) => Math.max(10, Math.min(44, lineWidth(h) + 4)));
+  const ids3 = headers.map((h) => h === "\u9078\u624BID" || h === "\u30C1\u30FC\u30E0ID");
+  for (const row2 of rows) row2.forEach((v2, i) => {
+    widths3[i] = Math.max(widths3[i], Math.min(44, lineWidth(v2) + 4));
+  });
+  ids3.forEach((id, i) => {
+    if (id) widths3[i] = 36;
+  });
+  const heights = [headers, ...rows].map((row2) => {
+    const lines2 = Math.max(1, ...row2.map((v2, i) => String(v2).split(/\r\n|\r|\n/).reduce((n2, line) => n2 + Math.max(1, Math.ceil(textWidth(line) / Math.max(1, widths3[i] - 4))), 0)));
+    return Math.min(409, Math.max(22, lines2 * 15 + 6));
+  });
+  return { widths: widths3, heights, lastRow: rows.length + 1, lastColumn: headers.length };
+}
+var excelReportInk = "FF000000";
+
+// src/excel-report-style.ts
+function addReportWorksheet(book, table11, filter = false) {
+  const plan2 = excelReportLayout(table11);
+  const sheet = book.addWorksheet(table11.name, { views: [{ state: "frozen", ySplit: 1 }], pageSetup: {
+    paperSize: 9,
+    orientation: "landscape",
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0,
+    margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.15, footer: 0.15 }
+  } });
+  sheet.addRow(table11.headers);
+  sheet.addRows(table11.rows);
+  sheet.columns.forEach((col, i) => {
+    col.width = plan2.widths[i];
+    col.alignment = { vertical: "middle", wrapText: true };
+  });
+  const thin = { style: "thin", color: { argb: excelReportInk } }, major = { style: "medium", color: { argb: excelReportInk } };
+  for (let r = 1; r <= plan2.lastRow; r++) {
+    const row2 = sheet.getRow(r);
+    row2.height = plan2.heights[r - 1];
+    for (let c = 1; c <= plan2.lastColumn; c++) {
+      const cell = row2.getCell(c);
+      cell.border = { top: r === 1 ? major : thin, bottom: r === 1 || r === plan2.lastRow ? major : thin, left: c === 1 ? major : thin, right: c === plan2.lastColumn ? major : thin };
+      cell.font = { name: "Yu Gothic", size: 10, bold: r === 1, color: { argb: excelReportInk } };
+      cell.alignment = { vertical: "middle", wrapText: true, horizontal: r === 1 || typeof cell.value === "number" ? "center" : "left" };
+      if (r === 1) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
+    }
+  }
+  sheet.pageSetup.printTitlesRow = "1:1";
+  sheet.pageSetup.printArea = "A1:" + sheet.getCell(plan2.lastRow, plan2.lastColumn).address;
+  if (filter) sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: plan2.lastColumn } };
+  return sheet;
+}
+
+// src/supplemental-output.ts
+var import_exceljs3 = __toESM(require_exceljs_min(), 1);
+init_model();
 
 // src/manual-dialog.ts
 function openManual() {
@@ -111502,9 +113516,9 @@ function askWithHelp(message, initial) {
   cancel2.addEventListener("click", () => dialog2.close());
   return new Promise((resolve) => {
     dialog2.addEventListener("close", () => {
-      const value3 = dialog2.returnValue === "approve" ? input6?.value ?? "" : null;
+      const value4 = dialog2.returnValue === "approve" ? input6?.value ?? "" : null;
       dialog2.remove();
-      resolve(value3);
+      resolve(value4);
     }, { once: true });
     document.body.append(dialog2);
     showHelpableDialog(dialog2);
@@ -111518,7 +113532,7 @@ function promptWithHelp(message, initial = "") {
 }
 
 // src/pdf-save.ts
-function offerPdf(bytes, filename) {
+function offerPdf(bytes, filename, preview = false) {
   const prior = document.querySelector("#pdf-save");
   prior?.close();
   const file = new File([new Uint8Array(bytes)], filename, { type: "application/pdf" });
@@ -111527,6 +113541,15 @@ function offerPdf(bytes, filename) {
   dialog2.id = "pdf-save";
   dialog2.className = "player-picker";
   dialog2.innerHTML = '<h2>PDF\u306E\u4FDD\u5B58\u30FB\u5370\u5237</h2><p>iPhone\u3067\u306F\u300C\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58\u300D\u304B\u3089\u4FDD\u5B58\u5148\u3092\u9078\u3079\u307E\u3059\u3002</p><p data-pdf-status role="status"></p><div class="actions"><button type="button" data-share>\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58</button><a class="file" data-download>\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a><a class="file" data-preview>PDF\u3092\u958B\u304F</a><button type="button" data-dismiss>\u9589\u3058\u308B</button></div>';
+  if (preview) {
+    const heading = dialog2.querySelector("h2");
+    heading.textContent = "PDF\u30D7\u30EC\u30D3\u30E5\u30FC";
+    const frame = document.createElement("iframe");
+    frame.title = "PDF\u306E\u30D7\u30EC\u30D3\u30E5\u30FC";
+    frame.src = url;
+    frame.style.cssText = "width:100%;height:53dvh;border:0";
+    heading.after(frame);
+  }
   const status2 = dialog2.querySelector("[data-pdf-status]");
   const share = dialog2.querySelector("[data-share]");
   const download2 = dialog2.querySelector("[data-download]");
@@ -111563,7 +113586,7 @@ function offerPdf(bytes, filename) {
 // src/supplemental-output.ts
 init_io();
 async function supplementalWorkbook(report2) {
-  const book = new import_exceljs2.default.Workbook();
+  const book = new import_exceljs3.default.Workbook();
   for (const table11 of report2.tables) addReportWorksheet(book, table11);
   return new Uint8Array(await book.xlsx.writeBuffer());
 }
@@ -111576,6 +113599,786 @@ async function outputSupplemental(report2, format4) {
   }
 }
 
+// src/practice-distribution.ts
+function distributionPracticeTables(practice) {
+  const report2 = practiceReports(practice);
+  const tables2 = report2.tables.filter((table11) => table11.name === "\u7DF4\u7FD2\u8A66\u5408\u7D50\u679C" || table11.name === "\u500B\u4EBA\u6210\u7E3E");
+  if ("mode" in practice && practice.mode === "teams") {
+    tables2.push(teamAnalysisTables([], [practice], { scope: "practice", event: "", year: "", rank: "official" })[1]);
+  }
+  return tables2;
+}
+function practiceTableGeometry(table11, measure, landscape) {
+  const [a, b] = PageSizes.A4;
+  const [width, height] = landscape ? [b, a] : [a, b], top = 40, margin = 24, contentWidth = width - margin * 2, fontSize = 9, rowPadding = 5;
+  const columns = table11.headers.map((header) => ["\u5DE6", "\u53F3", "\u9078\u624B", "\u30C1\u30FC\u30E0", "\u6240\u5C5E"].includes(header) ? 2.3 : header.includes("\u5F97\u70B9\uFF08\u8868\u793A\uFF09") ? 1.8 : 1);
+  const columnWidths = columns.map((n2) => n2 * contentWidth / columns.reduce((x, y2) => x + y2, 0));
+  const items = [], pages = [];
+  let marks = [], y = 0;
+  const row2 = (values2, heading = false) => {
+    const wrapped = values2.map((v2, i) => lines(String(v2 ?? ""), fontSize, columnWidths[i] - 2 * rowPadding, measure));
+    const rowHeight = Math.max(22, ...wrapped.map((cell) => cell.length * 12 + rowPadding * 2));
+    if (!heading && y + rowHeight > height - top - margin) {
+      finish();
+      row2(table11.headers, true);
+    }
+    ensure(y + rowHeight <= height - top - margin, "\u5217\u6570\u3092\u6E1B\u3089\u3059\u304B\u6A2A\u5411\u304D\u306B\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044");
+    let x = 0;
+    for (const [column, cell] of wrapped.entries()) {
+      marks.push({ kind: "rect", x, y, width: columnWidths[column], height: rowHeight, head: heading });
+      cell.forEach((text3, i) => marks.push({ kind: "text", text: text3, x: x + rowPadding, y: y + 15 + i * 12, size: fontSize }));
+      x += columnWidths[column];
+    }
+    y += rowHeight;
+  };
+  function finish() {
+    const id = "practice-" + (items.length + 1);
+    items.push({ id, width: contentWidth, height: y, bodyPt: fontSize, numberPt: fontSize, marks });
+    pages.push({ width, height, top, blankMm: 0, items: [{ id, x: margin, y: top, scale: 1 }] });
+    marks = [];
+    y = 0;
+  }
+  row2(table11.headers, true);
+  for (const values2 of table11.rows) row2(values2);
+  finish();
+  return { items, layout: { pages } };
+}
+function showPracticeDistribution(practice) {
+  const tables2 = distributionPracticeTables(practice), dialog2 = document.createElement("dialog");
+  dialog2.innerHTML = `<h2>\u7DF4\u7FD2\u306E\u914D\u5E03\u7528\u5E33\u7968</h2><label>\u7528\u9014<select data-report>${tables2.map((t2, i) => `<option value="${i}">${escapeHtml(t2.name)}</option>`).join("")}</select></label>
+ <fieldset data-columns><legend>\u8868\u793A\u3059\u308B\u9805\u76EE</legend></fieldset>
+ <label>\u7528\u7D19<select data-paper><option value="wide">A4\u6A2A</option><option value="tall">A4\u7E26</option></select></label>
+ <p role="alert"></p><div class="actions"><button data-layout>\u30D7\u30EC\u30D3\u30E5\u30FC\u30FB\u8ABF\u6574</button><button data-excel>\u7DE8\u96C6\u53EF\u80FDExcel</button><button data-close>\u623B\u308B</button></div>`;
+  const selector = dialog2.querySelector("[data-report]");
+  const columns = () => {
+    const defaults = ["\u5DE1", "\u5DE6", "\u53F3", "\u5F97\u70B9\uFF08\u8868\u793A\uFF09", "\u52DD\u8005", "\u9806\u4F4D", "\u9078\u624B", "\u30C1\u30FC\u30E0", "\u8A66\u5408", "\u5BFE\u6226", "\u52DD", "\u6557", "\u52DD\u7387\uFF08%\uFF09"];
+    const area2 = dialog2.querySelector("[data-columns]");
+    for (const old of area2.querySelectorAll("label")) old.remove();
+    tables2[Number(selector.value)].headers.forEach((header, i) => area2.insertAdjacentHTML(
+      "beforeend",
+      `<label><input type="checkbox" data-column value="${i}"${defaults.includes(header) ? " checked" : ""}> ${escapeHtml(header)}</label>`
+    ));
+  };
+  const selected3 = () => {
+    const source = tables2[Number(selector.value)];
+    const indexes = [...dialog2.querySelectorAll("[data-column]:checked")].map((node) => Number(node.value));
+    ensure(indexes.length, "\u8868\u793A\u3059\u308B\u9805\u76EE\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+    return { name: source.name, headers: indexes.map((i) => source.headers[i]), rows: source.rows.map((row2) => indexes.map((i) => row2[i])) };
+  };
+  const run = async (operation) => {
+    const actions = [...dialog2.querySelectorAll("button")];
+    for (const action of actions) action.disabled = true;
+    try {
+      await operation();
+    } catch (error2) {
+      dialog2.querySelector('[role="alert"]').textContent = String(error2);
+    } finally {
+      for (const action of actions) action.disabled = false;
+    }
+  };
+  selector.onchange = columns;
+  columns();
+  dialog2.querySelector("[data-close]").onclick = () => dialog2.close();
+  dialog2.querySelector("[data-excel]").onclick = () => void run(async () => outputSupplemental({ title: practice.name + " \u914D\u5E03\u7528", tables: [selected3()] }, "xlsx"));
+  dialog2.querySelector("[data-layout]").onclick = () => void run(async () => {
+    const table11 = selected3(), font = await loadPdfFont(), pdf = await PDFDocument_default.create();
+    pdf.registerFontkit(fontkit_es_default);
+    const fontMetrics = await pdf.embedFont(font);
+    const wide = dialog2.querySelector("[data-paper]").value === "wide";
+    const title3 = practice.name + "\u3000\u914D\u5E03\u7528" + table11.name;
+    const input6 = practiceTableGeometry(table11, (text3, size) => fontMetrics.widthOfTextAtSize(text3, size), wide);
+    dialog2.close();
+    openDistributionEditor(title3, input6, font, (bytes) => offerPdf(bytes, title3 + ".pdf"));
+  });
+  dialog2.addEventListener("close", () => dialog2.remove(), { once: true });
+  document.body.append(dialog2);
+  showHelpableDialog(dialog2);
+}
+
+// src/tournament-template.ts
+init_model();
+function copyTournamentSettings(source, name6) {
+  const t2 = create(name6);
+  const copy2 = structuredClone(source);
+  Object.assign(t2, {
+    courts: copy2.courts,
+    venue: copy2.venue,
+    organizer: copy2.organizer,
+    category: copy2.category,
+    applicationFields: copy2.applicationFields,
+    restMinutes: copy2.restMinutes,
+    scheduleMode: copy2.scheduleMode,
+    ...copy2.schedulePdf ? { schedulePdf: { ...copy2.schedulePdf, eventId: "", date: "" } } : {},
+    certificate: copy2.certificate
+  });
+  if (copy2.competitionDays?.length) {
+    const offset2 = Date.parse(t2.date) - Date.parse(copy2.date);
+    t2.competitionDays = copy2.competitionDays.map((day) => ({ ...day, date: new Date(Date.parse(day.date) + offset2).toISOString().slice(0, 10) }));
+    if (copy2.endDate) t2.endDate = new Date(Date.parse(copy2.endDate) + offset2).toISOString().slice(0, 10);
+  }
+  t2.events = copy2.events.map((event) => {
+    const { name: name7, type, rule: rule2, team, relay, relayPreviousTeam, code: code4, schedulePriority, entryEligibility, handicap } = event;
+    const settings2 = (value4) => value4?.eligibility ? { ...value4, eligibility: { ...value4.eligibility, players: {} } } : value4;
+    return {
+      id: uid(),
+      name: name7,
+      type,
+      rule: rule2,
+      entries: [],
+      team: settings2(team),
+      relay,
+      relayPreviousTeam: relayPreviousTeam === null ? null : settings2(relayPreviousTeam),
+      code: code4,
+      schedulePriority,
+      entryEligibility,
+      handicap: handicap?.mode === "level" ? handicap : void 0
+    };
+  });
+  if (t2.events.some((event) => event.relay || event.handicap)) {
+    t2.schema = 3;
+    t2.featureVersion = 3;
+  }
+  validate(t2);
+  return t2;
+}
+var storageKey = "bdmt-settings-templates";
+function readTournamentTemplates(storage) {
+  const value4 = JSON.parse(storage.getItem(storageKey) ?? "[]");
+  ensure(Array.isArray(value4) && value4.length <= 20, "\u4FDD\u5B58\u3057\u305F\u8A2D\u5B9A\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093");
+  return value4;
+}
+function saveTournamentTemplate(storage, source, name6) {
+  const settings2 = copyTournamentSettings(source, name6), templates = readTournamentTemplates(storage);
+  const older = templates.findIndex((item) => item.name === settings2.name);
+  if (older >= 0) templates.splice(older, 1);
+  ensure(templates.length < 20, "\u4FDD\u5B58\u3067\u304D\u308B\u8A2D\u5B9A\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u306F20\u4EF6\u3067\u3059");
+  storage.setItem(storageKey, JSON.stringify([...templates, { name: settings2.name, settings: settings2 }]));
+}
+
+// src/app.ts
+init_model();
+
+// src/score-entry-ui.ts
+init_model();
+init_reports();
+function scoreSides(left, right) {
+  return `<div class="match"><strong>${left}</strong><span>\u5BFE</span><strong>${right}</strong></div>`;
+}
+function scoreRuleLabel(r) {
+  return `${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6`;
+}
+var escapedScoreSides = (left, right) => scoreSides(escapeHtml(left), escapeHtml(right));
+function gamePickers(r, games2, prefix3, handicap) {
+  const opts2 = (values2, sel) => '<option value="">\u5F97\u70B9\u3092\u9078\u629E</option>' + values2.map((v2) => `<option value="${v2.score}" ${v2.score === sel ? "selected" : ""}>${v2.score.replace(",", " \u2212 ")}</option>`).join("");
+  const scoreLists = /* @__PURE__ */ new Map();
+  return Array.from({ length: 2 * r.wins - 1 }, (_2, i) => {
+    const id = prefix3 + i, selected3 = games2[i]?.join(",") ?? "", start = startingPoints(handicap, i + 1), key6 = start.join(",");
+    let choices3 = scoreLists.get(key6);
+    if (!choices3) {
+      choices3 = [];
+      for (let hi = r.base; hi <= r.cap; hi++) for (let low = Math.min(...start); low < hi; low++) {
+        if (handicapGameValid([hi, low], start, r)) choices3.push({ score: hi + "," + low, side: "left" });
+        if (handicapGameValid([low, hi], start, r)) choices3.push({ score: low + "," + hi, side: "right" });
+      }
+      scoreLists.set(key6, choices3);
+    }
+    return `<fieldset class="game-picker"><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0${handicap ? "\uFF08\u958B\u59CB " + start.join(" / ") + "\uFF09" : ""}</legend><div class="game-columns">${["left", "right"].map((side) => `<label>${side === "left" ? "\u5DE6\u5074" : "\u53F3\u5074"}\u306E\u52DD\u3061<select data-game-pair="${id}" aria-label="\u7B2C${i + 1}\u30B2\u30FC\u30E0 ${side === "left" ? "\u5DE6\u5074" : "\u53F3\u5074"}\u306E\u52DD\u3061\u5F97\u70B9">${opts2(choices3.filter((v2) => v2.side === side), selected3)}</select></label>`).join("")}</div><select hidden tabindex="-1" aria-hidden="true" id="${id}">${opts2(choices3, selected3)}</select></fieldset>`;
+  }).join("");
+}
+function readGamePickers(root, rule2, prefix3) {
+  const games2 = [];
+  for (let i = 0; i < 2 * rule2.wins - 1; i++) {
+    const value4 = root.querySelector("#" + prefix3 + i)?.value;
+    if (!value4) continue;
+    ensure(games2.length === i, "\u9014\u4E2D\u306E\u30B2\u30FC\u30E0\u304C\u672A\u5165\u529B\u3067\u3059");
+    games2.push(value4.split(",").map(Number));
+  }
+  return games2;
+}
+function syncChosenGame(event) {
+  const field5 = event.target;
+  if (!(field5 instanceof HTMLSelectElement) || !field5.dataset.gamePair) return;
+  const scope = field5.closest("fieldset");
+  const canonical = scope?.querySelector("select[hidden]");
+  if (!canonical) return;
+  const peer = [...scope.querySelectorAll("[data-game-pair]")].find((control) => control !== field5);
+  if (field5.value) {
+    canonical.value = field5.value;
+    if (peer) peer.value = "";
+  } else canonical.value = peer?.value ?? "";
+}
+function relayScoreFields(prefix3, points, starts, left, right) {
+  return escapedScoreSides(left, right) + `<div class="game-columns">${["Left", "Right"].map((side, index) => `<label>${index ? "\u53F3" : "\u5DE6"}\u306E\u7D2F\u7A4D\u5F97\u70B9<input id="${prefix3 + side}" type="number" inputmode="numeric" min="${starts[index]}" value="${points[index]}"></label>`).join("")}</div>`;
+}
+function readRelayScoreFields(prefix3) {
+  const points = ["Left", "Right"].map((side) => document.querySelector("#" + prefix3 + side)?.value);
+  ensure(points.every((point) => point && Number.isInteger(Number(point))), "\u5DE6\u53F3\u306E\u7D2F\u7A4D\u5F97\u70B9\u3092\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  return [Number(points[0]), Number(points[1])];
+}
+function scoreEditorActions(actions, finalLabel = "\u5F97\u70B9\u3092\u4FDD\u5B58\uFF08\u7D50\u679C\u78BA\u5B9A\uFF09") {
+  const items = [["final", finalLabel], ["draft", "\u9014\u4E2D\u4FDD\u5B58"], ["next", "\u5F97\u70B9\u3092\u4FDD\u5B58\u3057\u3066\u6B21\u3078"], ["draftBack", "\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u623B\u308B"], ["back", "\u623B\u308B"]];
+  return '<div class="actions score-editor-actions">' + items.map(([key6, label7]) => actions[key6] ? `<button type="button" class="${key6 === "final" ? "score-primary" : "score-secondary"}" ${actions[key6]}>${label7}</button>` : "").join("") + "</div>";
+}
+function scoreEditor(o) {
+  const { rule: rule2, saved, prefix: prefix3, handicap } = o;
+  const last2 = saved.at(-1);
+  const live = last2 && !handicapGameValid(last2, startingPoints(handicap, saved.length), rule2) ? last2 : void 0;
+  const completed = live ? saved.slice(0, -1) : saved;
+  const choice = o.choiceId ? `<label>\u52DD\u8005\u5074\u3092\u6307\u5B9A\uFF08\u4EFB\u610F\uFF09<select id="${o.choiceId}"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left" ${o.choice === "left" ? "selected" : ""}>\u5DE6\u306E\u52DD\u3061</option><option value="right" ${o.choice === "right" ? "selected" : ""}>\u53F3\u306E\u52DD\u3061</option></select></label>` : "";
+  return `<div class="score-editor">${scoreSides(o.left, o.right)}<p>${o.context ? escapeHtml(o.context) + " \xB7 " : ""}${scoreRuleLabel(rule2)}</p>${o.notice ?? ""}
+ ${gamePickers(rule2, completed, prefix3, handicap)}
+ <details data-live-score data-completed="${completed.length}" data-had-live="${Boolean(live)}"${live ? " open" : ""}><summary>\u9032\u884C\u4E2D\u306E\u30B2\u30FC\u30E0\uFF08\u9014\u4E2D\u4FDD\u5B58\uFF09</summary>
+ <div class="game-columns"><label>\u5DE6\u5074\u306E\u73FE\u5728\u70B9<input id="${prefix3}LiveLeft" type="number" inputmode="numeric" data-live-left value="${live?.[0] ?? ""}"></label>
+ <label>\u53F3\u5074\u306E\u73FE\u5728\u70B9<input id="${prefix3}LiveRight" type="number" inputmode="numeric" data-live-right value="${live?.[1] ?? ""}"></label></div></details>
+ ${choice}${o.reasonId ? `<label>\u8A02\u6B63\u7406\u7531\uFF08\u7D50\u679C\u3092\u5909\u66F4\u3059\u308B\u5834\u5408\uFF09<input id="${o.reasonId}" maxlength="1000" value="${escapeHtml(o.reason)}"></label>` : ""}
+ <p id="${o.previewId ?? prefix3 + "Preview"}" aria-live="polite"></p><p role="alert"></p>${scoreEditorActions(o.actions)}</div>`;
+}
+function readScoreEditor(root, rule2, prefix3, draft = false) {
+  const games2 = readGamePickers(root, rule2, prefix3);
+  const left = root.querySelector("#" + prefix3 + "LiveLeft"), right = root.querySelector("#" + prefix3 + "LiveRight");
+  const live = left?.closest("[data-live-score]");
+  if ((left?.value || right?.value) && !(live?.dataset.hadLive === "true" && games2.length > Number(live.dataset.completed))) {
+    ensure(draft && left?.value && right?.value, "\u9014\u4E2D\u5F97\u70B9\u3092\u4FDD\u5B58\u3059\u308B\u304B\u3001\u4E21\u65B9\u3092\u7A7A\u6B04\u306B\u3057\u3066\u304B\u3089\u7D50\u679C\u3092\u78BA\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    games2.push([left.valueAsNumber, right.valueAsNumber]);
+  }
+  return games2;
+}
+
+// src/relay-registration-ui.ts
+init_model();
+init_relay_formats();
+init_relay_procedure();
+
+// src/special-settings-ui.ts
+var relayPresets = {
+  "sds": { sizes: "S,D,S", targets: "11,22,33", limit: 2 },
+  "ddd": { sizes: "D,D,D", targets: "11,22,33", limit: 2 },
+  "xdmdxd": { sizes: "XD,MD,XD", targets: "11,22,33", limit: 2 },
+  "sss": { sizes: "S,S,S", targets: "11,22,33", limit: 1 }
+};
+function syncSpecialFields(root = document) {
+  for (const group2 of root.querySelectorAll("[data-special-control]")) {
+    const control = group2.ownerDocument.getElementById(group2.dataset.specialControl ?? "");
+    if (!control) continue;
+    const value4 = control instanceof HTMLInputElement && control.type === "checkbox" ? String(control.checked) : control.value;
+    const expected = group2.dataset.specialValue;
+    const excluded = group2.dataset.specialExclude;
+    group2.hidden = expected !== void 0 ? value4 !== expected : excluded !== void 0 && value4 === excluded;
+  }
+}
+function applyRelayPreset(control) {
+  const preset = relayPresets[control.value];
+  if (!preset) return false;
+  const scope = control.closest("details");
+  if (!scope) return false;
+  const sizes = scope.querySelector("#eventRelaySizes");
+  const targets = scope.querySelector("#eventRelayTargets");
+  const limit = scope.querySelector("#eventRelayAppearances");
+  const deuce = scope.querySelector("#eventRelayDeuce");
+  const cap = scope.querySelector("#eventRelayCap");
+  if (!sizes || !targets || !limit || !deuce || !cap) return false;
+  sizes.value = preset.sizes;
+  targets.value = preset.targets;
+  limit.value = String(preset.limit);
+  deuce.checked = false;
+  cap.value = String(Number(preset.targets.split(",").at(-1)));
+  control.value = "";
+  syncSpecialFields(scope);
+  return true;
+}
+
+// src/relay-registration-ui.ts
+var choices = { S: "\u30B7\u30F3\u30B0\u30EB\u30B9", D: "\u30C0\u30D6\u30EB\u30B9", MS: "\u7537\u5B50\u30B7\u30F3\u30B0\u30EB\u30B9", WS: "\u5973\u5B50\u30B7\u30F3\u30B0\u30EB\u30B9", MD: "\u7537\u5B50\u30C0\u30D6\u30EB\u30B9", WD: "\u5973\u5B50\u30C0\u30D6\u30EB\u30B9", XD: "\u6DF7\u5408\u30C0\u30D6\u30EB\u30B9" };
+function relayRegistrationFields() {
+  return `<fieldset id="newRelaySettings" hidden><legend>\u30EA\u30EC\u30FC\u306E\u8A2D\u5B9A</legend>
+ <label>\u3072\u306A\u5F62<select id="newRelayPreset"><option value="">\u533A\u9593\u3092\u7DE8\u96C6</option><option value="sds">S-D-S</option><option value="sss">S-S-S</option><option value="ddd">D-D-D</option><option value="xdmdxd">XD-MD-XD</option></select></label>
+ <label>\u533A\u9593\u6570<select id="newRelayCount">${Array.from({ length: 8 }, (_2, i) => `<option value="${i + 2}"${i === 1 ? " selected" : ""}>${i + 2}\u533A\u9593</option>`).join("")}</select></label>
+ <div>${Array.from({ length: 9 }, (_2, i) => `<fieldset class="row" data-new-relay-leg="${i}"${i >= 3 ? " hidden" : ""}><legend>\u7B2C${i + 1}\u533A\u9593</legend>
+ <label>\u5F62\u5F0F<select id="newRelayFormat${i}">${Object.entries(choices).map(([code4, label7]) => `<option value="${code4}"${code4 === (i === 1 ? "D" : "S") ? " selected" : ""}>${label7}</option>`).join("")}</select></label>
+ <label>\u7D2F\u7A4D\u5230\u9054\u70B9<input id="newRelayTarget${i}" type="number" min="1" max="240" value="${(i + 1) * 11}"></label></fieldset>`).join("")}</div>
+ <details><summary>\u30EA\u30EC\u30FC\u306E\u8A73\u7D30\u8A2D\u5B9A</summary>
+ <label>1\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650<input id="newRelayLimit" type="number" min="1" max="9" value="2"></label>
+ <label><input type="checkbox" id="newRelayDeuce" data-special-toggle>\u6700\u7D42\u533A\u9593\u306B\u30C7\u30E5\u30FC\u30B9\u3092\u9069\u7528</label>
+ <div data-special-control="newRelayDeuce" data-special-value="true" hidden><label>\u5F97\u70B9\u4E0A\u9650<input id="newRelayCap" type="number" max="240" value="35"></label></div>
+ ${relayProcedureFields("newRelayProcedure")}</details></fieldset>`;
+}
+var field = (id) => document.getElementById(id);
+var value = (id) => field(id)?.value ?? "";
+function syncRelayRegistration() {
+  const panel = field("newRelaySettings");
+  if (!panel) return;
+  panel.hidden = value("etype") !== "relay" && value("baEventType") !== "R";
+  const count2 = Number(value("newRelayCount"));
+  for (const row2 of panel.querySelectorAll("[data-new-relay-leg]")) row2.hidden = Number(row2.dataset.newRelayLeg) >= count2;
+}
+function applyNewRelayPreset() {
+  const selector = field("newRelayPreset");
+  const preset = relayPresets[selector?.value];
+  if (!selector || !preset) return;
+  const formats2 = parseRelayFormats(preset.sizes);
+  field("newRelayCount").value = String(formats2.length);
+  formats2.forEach((format4, index) => {
+    field("newRelayFormat" + index).value = format4;
+    field("newRelayTarget" + index).value = preset.targets.split(",")[index];
+  });
+  field("newRelayLimit").value = String(preset.limit);
+  field("newRelayDeuce").checked = false;
+  field("newRelayCap").value = String(Number(preset.targets.split(",").at(-1)) + 2);
+  selector.value = "";
+  syncRelayRegistration();
+  syncSpecialFields(selector.closest("fieldset"));
+}
+function readNewRelay() {
+  const count2 = Number(value("newRelayCount"));
+  ensure(Number.isInteger(count2) && count2 >= 2 && count2 <= 9, "\u533A\u9593\u306F2\u301C9\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const formats2 = Array.from({ length: count2 }, (_2, i) => value("newRelayFormat" + i));
+  const sizes = formats2.map(relayFormatSize);
+  const targets = Array.from({ length: count2 }, (_2, i) => Number(value("newRelayTarget" + i)));
+  const deuce = field("newRelayDeuce").checked;
+  const procedure = readRelayProcedure(value("newRelayProcedureService"), value("newRelayProcedureEnds"), value("newRelayProcedureAfter"), count2);
+  return { settings: { formats: formats2, targets, deuce, cap: deuce ? Number(value("newRelayCap")) : targets.at(-1), ...procedure ? { procedure } : {} }, sizes, limit: Number(value("newRelayLimit")) };
+}
+
+// src/numbered-registration-ui.ts
+init_model();
+
+// src/numbered-registration.ts
+init_atomic();
+init_engine();
+init_model();
+init_registration();
+
+// src/competition-registration.ts
+init_atomic();
+
+// src/governance.ts
+init_registration();
+init_atomic();
+init_ranking_basis();
+init_model();
+init_engine();
+function audit(t2, action) {
+  t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action, revision: t2.revision + 1 });
+}
+function stageDependents(t2, sid2) {
+  const ids3 = /* @__PURE__ */ new Set();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const s2 of t2.stages) if (s2.source && (s2.source === sid2 || ids3.has(s2.source)) && !ids3.has(s2.id)) {
+      ids3.add(s2.id);
+      changed = true;
+    }
+  }
+  const matches = t2.matches.filter((m) => ids3.has(m.stageId)), matchIds = new Set(matches.map((m) => m.id));
+  const partials = (t2.scorePartials ?? []).filter((p) => matchIds.has(p.matchId)), partialIds = new Set(partials.map((p) => p.matchId));
+  return { stages: t2.stages.filter((s2) => ids3.has(s2.id)), matches, partials, protected: matches.filter((m) => m.status === "completed" || ["called", "playing"].includes(m.status) || matchHasRelayInput(m) || m.rubbers?.some((r) => r.games.length) || partialIds.has(m.id)) };
+}
+function cancelFinalsInto(t2, sid2, reason2, acknowledgedResults = false) {
+  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const impact = stageDependents(t2, sid2);
+  ensure(impact.stages.length, "\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(!impact.matches.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u6C7A\u52DD\u306F\u5148\u306B\u9032\u884C\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!impact.protected.length || acknowledgedResults, "\u5165\u529B\u6E08\u307F\u6C7A\u52DD\u7D50\u679C\u307E\u305F\u306F\u9014\u4E2D\u4FDD\u5B58\u304C\u3042\u308A\u307E\u3059\u3002\u5F71\u97FF\u4E00\u89A7\u3092\u78BA\u8A8D\u3057\u7D50\u679C\u4FDD\u7BA1\u3092\u660E\u793A\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  archive(t2, impact.stages.map((s2) => s2.id), reason2);
+  audit(t2, "\u6C7A\u52DD\u53D6\u6D88\uFF1A" + reason2);
+}
+function archiveInto(t2, sids, reason2) {
+  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const ids3 = new Set(sids);
+  const stages = t2.stages.filter((s2) => ids3.has(s2.id)), matches = t2.matches.filter((m) => ids3.has(m.stageId)), matchIds = new Set(matches.map((m) => m.id));
+  const partials = (t2.scorePartials ?? []).filter((p) => matchIds.has(p.matchId));
+  (t2.archives ??= []).push({ id: uid(), at: (/* @__PURE__ */ new Date()).toISOString(), reason: reason2, events: structuredClone(t2.events.filter((e) => stages.some((s2) => s2.eventId === e.id))), stages: structuredClone(stages), matches: structuredClone(matches), ...partials.length ? { scorePartials: structuredClone(partials) } : {} });
+  t2.stages = t2.stages.filter((s2) => !ids3.has(s2.id));
+  t2.matches = t2.matches.filter((m) => !ids3.has(m.stageId));
+  if (partials.length) {
+    t2.scorePartials = t2.scorePartials.filter((p) => !matchIds.has(p.matchId));
+    if (!t2.scorePartials.length) delete t2.scorePartials;
+  }
+  for (const r of t2.rulings || []) if (!t2.stages.some((s2) => s2.groups.some((g) => g.id === r.groupId))) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
+}
+function adjudicateInto(t2, gid, order, reason2) {
+  ensure(reason2.trim(), "\u88C1\u5B9A\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
+  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
+  ensure(!stageDependents(t2, s2.id).stages.length, "\u6C7A\u52DD\u3078\u306E\u5F71\u97FF\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u6C7A\u52DD\u53D6\u6D88\u3092\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(t2.matches.filter((m) => m.groupId === gid).every(finished), "\u30EA\u30FC\u30B0\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+  const rows = standings(t2, gid, false);
+  ensure(rows.some((r) => r.tied), "\u540C\u9806\u4F4D\u304C\u3042\u308A\u307E\u305B\u3093");
+  ensure(order.length === rows.length && new Set(order).size === rows.length && order.every((id) => rows.some((r) => r.id === id)), "\u5168\u53C2\u52A0\u8005\u3092\u91CD\u8907\u306A\u304F\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  const positions = order.map((id) => rows.find((r) => r.id === id).rank);
+  ensure(positions.every((r, i) => !i || r >= positions[i - 1]), "\u540C\u9806\u4F4D\u4EE5\u5916\u306E\u9806\u4F4D\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  for (const r of t2.rulings || []) if (r.groupId === gid && !r.cancelled) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
+  (t2.rulings ??= []).push({ id: uid(), groupId: gid, order: [...order], basis: rankingSignature(t2, gid, rows), reason: reason2, at: (/* @__PURE__ */ new Date()).toISOString() });
+  audit(t2, "\u9806\u4F4D\u88C1\u5B9A\uFF1A" + reason2);
+}
+function revokeRulingInto(t2, gid, reason2) {
+  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
+  ensure(s2 && !stageDependents(t2, s2.id).stages.length, "\u5148\u306B\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  const r = t2.rulings?.find((r2) => r2.groupId === gid && !r2.cancelled);
+  ensure(r, "\u6709\u52B9\u306A\u88C1\u5B9A\u306A\u3057");
+  r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
+  audit(t2, "\u88C1\u5B9A\u53D6\u6D88\uFF1A" + reason2);
+}
+function updateEventInto(t2, eid2, patch, reason2) {
+  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+  const event = eventOf(t2, eid2), stages = t2.stages.filter((s2) => s2.eventId === eid2), matches = t2.matches.filter((m) => m.eventId === eid2);
+  const hasPlay = matches.some((m) => m.status !== "waiting" && m.status !== "bye" || matchHasRelayInput(m) || m.rubbers?.some((r) => r.games.length));
+  const changedRule = patch.rule && ["base", "cap", "wins", "deuce"].some((key6) => event.rule[key6] !== patch.rule[key6]);
+  ensure(!patch.type || patch.type === event.type || !stages.length, "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u7AF6\u6280\u5F62\u5F0F\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  if (changedRule) ensure(!matches.some((m) => m.status === "called" || m.status === "playing"), "\u547C\u51FA\u6E08\u307F\u30FB\u8A66\u5408\u4E2D\u306E\u305F\u3081\u5F97\u70B9\u30EB\u30FC\u30EB\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  if (hasPlay && patch.team) {
+    ensure((event.team?.mode ?? "first") === patch.team.mode, "\u547C\u51FA\u30FB\u958B\u59CB\u30FB\u7D50\u679C\u8A18\u9332\u6E08\u307F\u306E\u305F\u3081\u5148\u53D6\u5236\u30FB\u5168\u672C\u6D88\u5316\u3092\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093");
+    ensure((event.team?.allowDraw ?? false) === (patch.team.allowDraw ?? false) && (event.team?.drawValue ?? 0.5) === (patch.team.drawValue ?? 0.5) && (event.team?.tieBreak ?? "") === (patch.team.tieBreak ?? ""), "\u9032\u884C\u5F8C\u306F\u540C\u70B9\u6C7A\u7740\u30FB\u5F15\u5206\u3051\u65B9\u5F0F\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
+  }
+  const groups = hasPlay ? stages.filter((s2) => s2.kind === "league").flatMap((s2) => s2.groups) : [];
+  const ranks = groups.map((g) => JSON.stringify(standings(t2, g.id)));
+  Object.assign(event, patch);
+  if (patch.type && patch.type !== "team") delete event.team;
+  try {
+    validate(t2);
+  } catch (error2) {
+    throw Error("\u65E2\u5B58\u30C7\u30FC\u30BF\u3068\u306E\u6574\u5408\u6027\u3092\u4FDD\u3066\u306A\u3044\u305F\u3081\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(error2));
+  }
+  ensure(groups.every((g, i) => JSON.stringify(standings(t2, g.id)) === ranks[i]), "\u5909\u66F4\u3059\u308B\u3068\u65E2\u5B58\u9806\u4F4D\u307E\u305F\u306F\u540C\u7387\u88C1\u5B9A\u306B\u5F71\u97FF\u3057\u307E\u3059");
+  audit(t2, "\u7A2E\u76EE\u8A2D\u5B9A\u5909\u66F4\uFF1A" + reason2);
+}
+function regenerateInto(t2, sid2, reason2, ack = false) {
+  const s2 = t2.stages.find((s3) => s3.id === sid2);
+  ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
+  ensure(!s2.locked, "\u7D44\u5408\u305B\u78BA\u5B9A\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
+  ensure(!stageDependents(t2, sid2).stages.length, "\u5148\u306B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
+  const ms = t2.matches.filter((m) => m.stageId === sid2);
+  ensure(!ms.some((m) => ["called", "playing"].includes(m.status)), "\u9032\u884C\u4E2D\u306F\u518D\u751F\u6210\u3067\u304D\u307E\u305B\u3093");
+  const matchIds = new Set(ms.map((m) => m.id));
+  ensure(!(ms.some((m) => m.status === "completed" || matchHasRelayInput(m) || m.rubbers?.some((r) => r.games.length)) || (t2.scorePartials ?? []).some((p) => matchIds.has(p.matchId))) || ack, "\u65E2\u5B58\u7D50\u679C\u30FB\u9014\u4E2D\u4FDD\u5B58\u306E\u4FDD\u7BA1\u3068\u7D44\u5408\u305B\u518D\u751F\u6210\u3078\u306E\u627F\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
+  const old = structuredClone(s2);
+  archive(t2, [sid2], reason2);
+  const next = draw(t2, old.eventId, old.kind, old.groups.length, "seed", old.groups.flatMap((g) => g.entries), old.source, old.name);
+  audit(t2, "\u7D44\u5408\u305B\u518D\u751F\u6210\uFF1A" + reason2);
+  return next;
+}
+function regenerate(t2, sid2, reason2, ack = false) {
+  const next = atomicMutation(t2, (d) => regenerateInto(d, sid2, reason2, ack));
+  return t2.stages.find((s2) => s2.id === next.id);
+}
+function recordCorrectionInto(t2, id, reason2, before, after) {
+  ensure(reason2.trim(), "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  (t2.corrections ??= []).push({ at: (/* @__PURE__ */ new Date()).toISOString(), matchId: id, reason: reason2, before: structuredClone(before), after: structuredClone(after) });
+  audit(t2, "\u8A02\u6B63\uFF1A" + reason2);
+}
+function replaceEntryInto(t2, eid2, entry, remove = false) {
+  const e = eventOf(t2, eid2);
+  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3092\u5148\u306B\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
+  if (remove) e.entries = e.entries.filter((p) => p.id !== entry.id);
+  else {
+    assertEntryEligibility(t2, e, entry.players, entry.name);
+    const i = e.entries.findIndex((p) => p.id === entry.id);
+    if (i >= 0) e.entries[i] = entry;
+    else e.entries.push(entry);
+  }
+}
+function cancelFinals(t2, sid2, reason2, acknowledgedResults = false) {
+  return atomicMutation(t2, (d) => cancelFinalsInto(d, sid2, reason2, acknowledgedResults));
+}
+function archive(t2, sids, reason2) {
+  return atomicMutation(t2, (d) => archiveInto(d, sids, reason2));
+}
+function adjudicate(t2, gid, order, reason2) {
+  return atomicMutation(t2, (d) => adjudicateInto(d, gid, order, reason2));
+}
+function revokeRuling(t2, gid, reason2) {
+  return atomicMutation(t2, (d) => revokeRulingInto(d, gid, reason2));
+}
+function updateEvent(t2, eid2, patch, reason2) {
+  return atomicMutation(t2, (d) => updateEventInto(d, eid2, patch, reason2));
+}
+function recordCorrection(t2, id, reason2, before, after) {
+  return atomicMutation(t2, (d) => recordCorrectionInto(d, id, reason2, before, after));
+}
+function replaceEntry(t2, eid2, entry, remove = false) {
+  return atomicMutation(t2, (d) => replaceEntryInto(d, eid2, entry, remove));
+}
+
+// src/competition-registration.ts
+init_model();
+init_registration();
+var key4 = (value4) => value4.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+var text = (value4, label7, max3 = 120) => {
+  const normalized = value4.trim();
+  ensure(normalized.length <= max3 && !/[\x00-\x1f\x7f]/.test(normalized), label7 + "\u306F\u6539\u884C\u306A\u3057\u3067" + max3 + "\u6587\u5B57\u4EE5\u5185\u3067\u3059");
+  return normalized;
+};
+function correctEntryDisplay(t2, eventId, entryId, details) {
+  const event = eventOf(t2, eventId), entry = event.entries.find((p) => p.id === entryId);
+  ensure(entry, "\u53C2\u52A0\u8005\u304C\u3042\u308A\u307E\u305B\u3093");
+  const name6 = text(details.name, "\u8868\u793A\u540D"), club = text(details.club, "\u6240\u5C5E"), kana = text(details.kana ?? "", "\u30D5\u30EA\u30AC\u30CA");
+  ensure(name6, "\u8868\u793A\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const staff = details.manager === void 0 || details.coach === void 0 ? void 0 : {
+    manager: text(details.manager, "\u76E3\u7763\u540D", 80),
+    coach: text(details.coach, "\u30B3\u30FC\u30C1\u540D", 80)
+  };
+  if (club !== entry.club && entry.competitionClub === void 0 && t2.stages.some((s2) => s2.eventId === eventId))
+    entry.competitionClub = entry.club;
+  if (event.type === "singles" && (name6 !== entry.name || kana !== (entry.kana ?? ""))) {
+    initializeRegistration(t2);
+    correctParticipantDisplay(t2, entry.players[0], name6, kana);
+  }
+  Object.assign(entry, { name: name6, club, kana }, staff ? { defaultStaff: staff } : {});
+  audit(t2, "\u8868\u793A\u60C5\u5831\u8A02\u6B63\uFF1A" + name6);
+}
+function correctParticipantDisplay(t2, id, name6, kana) {
+  const person = t2.roster?.find((p) => p.id === id);
+  ensure(person, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
+  const next = text(name6, "\u6C0F\u540D"), reading = text(kana, "\u30D5\u30EA\u30AC\u30CA");
+  ensure(next, "\u6C0F\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  for (const event of t2.events) for (const entry of event.entries.filter((entry2) => entry2.players.includes(id))) {
+    if (event.type === "singles") Object.assign(entry, { name: next, kana: reading });
+    if (event.type === "doubles") {
+      const separator = /[／/\n]/.test(entry.name) ? /[／/\n]/ : /・/;
+      const names = entry.name.split(separator).map((value4) => value4.trim()), index = entry.players.indexOf(id);
+      if (names.length === 2 && names[index] === person.name) {
+        names[index] = next;
+        entry.name = names.join("\uFF0F");
+      }
+    }
+  }
+  Object.assign(person, { name: next, kana: reading });
+  audit(t2, "\u5927\u4F1A\u540D\u7C3F\u306E\u6C0F\u540D\u8A02\u6B63\uFF1A" + next);
+}
+function competitionSummary(event) {
+  const { rule: rule2, team } = event;
+  if (event.relay) return "\u30EA\u30EC\u30FC\u65B9\u5F0F\uFF0F" + event.relay.targets.map((n2, i) => (event.relay?.formats?.[i] ?? (team?.orderSizes[i] === 2 ? "D" : "S")) + " " + n2 + "\u70B9").join(" \u2192 ");
+  const scoring = rule2.base + "\u70B9\u30FB" + rule2.wins + "\u30B2\u30FC\u30E0\u5148\u53D6\uFF08" + (rule2.deuce ? "\u30C7\u30E5\u30FC\u30B9\u3042\u308A\u3001\u4E0A\u9650" + rule2.cap + "\u70B9" : "\u30C7\u30E5\u30FC\u30B9\u306A\u3057") + "\uFF09";
+  if (event.type !== "team") return scoring;
+  if (!team) return scoring + "\uFF0F\u56E3\u4F53\u6226\u306E\u7D42\u4E86\u6761\u4EF6\u30FB\u5185\u8A33\u306F\u672A\u8A2D\u5B9A\u3067\u3059";
+  const rank = { rate: "\u52DD\u7387", rubber: "\u5BFE\u6226\u52DD\u6557\u5DEE", game: "\u5F97\u5931\u30B2\u30FC\u30E0", point: "\u5F97\u5931\u70B9" };
+  return [
+    scoring,
+    team.mode === "first" ? "\u5148\u53D6\u5236" : "\u5168\u672C\u6D88\u5316",
+    team.rubbers + "\u672C " + team.orderSizes.map((size) => size === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9").join(" \u2192 "),
+    "\u540C\u4E00\u9078\u624B " + team.maxAppearances + "\u672C\u307E\u3067",
+    "\u9806\u4F4D " + team.ranking.map((item) => rank[item]).join(" \u2192 "),
+    "\u540C\u70B9\u6642 " + (team.tieBreak === "representative" ? "\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3092\u8A18\u9332" : team.tieBreak === "manual" ? "\u6C7A\u7740\u3092\u8A18\u9332" : "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306E\u6C7A\u7740\u672A\u8A2D\u5B9A") + (team.allowDraw ? "\u30FB\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF" : "")
+  ].join("\uFF0F");
+}
+function registerCompetitionRows(t2, eventId, rows) {
+  return atomicMutation(t2, (copy2) => {
+    const event = eventOf(copy2, eventId);
+    ensure(!copy2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u53C2\u52A0\u8005\u3092\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
+    ensure(rows.length > 0 && rows.length <= 500, "1\u301C500\u884C\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    initializeRegistration(copy2);
+    const seen = /* @__PURE__ */ new Set();
+    for (const [index, raw] of rows.entries()) {
+      const team = text(raw.team, "\u56E3\u4F53\u540D"), club = text(raw.club, "\u6240\u5C5E\u540D"), name6 = text(raw.name, "\u6C0F\u540D"), kana = text(raw.kana, "\u30D5\u30EA\u30AC\u30CA");
+      const manager = text(raw.manager, "\u76E3\u7763\u540D", 80), coach = text(raw.coach, "\u30B3\u30FC\u30C1\u540D", 80);
+      ensure(club && name6, index + 1 + "\u884C\u76EE\u306E\u6240\u5C5E\u540D\u3068\u6C0F\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(event.type === "team" || !team, index + 1 + "\u884C\u76EE\u306E\u56E3\u4F53\u540D\u306F\u56E3\u4F53\u6226\u306E\u307F\u6307\u5B9A\u3067\u304D\u307E\u3059");
+      const identifier = key4(club) + "	" + key4(name6) + "	" + key4(kana);
+      ensure(!seen.has(identifier), index + 1 + "\u884C\u76EE\u306B\u91CD\u8907\u304C\u3042\u308A\u307E\u3059");
+      seen.add(identifier);
+      const affiliation = registerTeam(copy2, club);
+      const matches = copy2.roster.filter((p) => p.teamId === affiliation.id && key4(p.name) === key4(name6) && (!kana || key4(p.kana ?? "") === key4(kana)));
+      ensure(matches.length <= 1, index + 1 + "\u884C\u76EE\u306F\u540C\u59D3\u540C\u540D\u5019\u88DC\u304C\u8907\u6570\u3042\u308A\u307E\u3059\u3002\u30D5\u30EA\u30AC\u30CA\u3067\u533A\u5225\u3057\u3066\u304F\u3060\u3055\u3044");
+      const person = matches[0] ?? putParticipant(copy2, { teamId: affiliation.id, name: name6, kana });
+      const staff = { manager: manager || person.defaultStaff?.manager || "", coach: coach || person.defaultStaff?.coach || "" };
+      ensure(!event.entries.some((entry2) => entry2.players.includes(person.id)) && !event.pairDrafts?.some((entry2) => entry2.players.includes(person.id)), name6 + "\u306F\u3053\u306E\u7A2E\u76EE\u306B\u767B\u9332\u6E08\u307F\u3067\u3059");
+      let entry;
+      if (event.type === "team") {
+        const teamName = team || affiliation.name;
+        entry = event.entries.find((entry2) => key4(entry2.name) === key4(teamName) && key4(entry2.club) === key4(affiliation.name));
+        if (!entry) {
+          entry = { id: uid(), name: teamName, club: affiliation.name, players: [], seed: 0, registrationTeamId: affiliation.id };
+          event.entries.push(entry);
+        }
+        assertEntryEligibility(copy2, event, [person.id]);
+        entry.players = entry.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
+        entry.players.push(person.id);
+      } else {
+        setRegistration(copy2, event.id, person.id, true);
+        entry = event.entries.find((entry2) => entry2.players.includes(person.id));
+      }
+      if (staff.manager || staff.coach) {
+        const { manager: manager2, coach: coach2 } = staff;
+        if (entry) {
+          const existing = entry.defaultStaff;
+          ensure(!existing || (!manager2 || !existing.manager || manager2 === existing.manager) && (!coach2 || !existing.coach || coach2 === existing.coach), "\u540C\u3058\u53C2\u52A0\u67A0\u306E\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+          entry.defaultStaff = { manager: manager2 || existing?.manager || "", coach: coach2 || existing?.coach || "" };
+        } else person.defaultStaff = { manager: manager2, coach: coach2 };
+      }
+      if (event.type === "doubles" && entry) {
+        for (const id of entry.players) {
+          const staff2 = copy2.roster.find((p) => p.id === id)?.defaultStaff;
+          if (!staff2) continue;
+          const existing = entry.defaultStaff;
+          ensure(!existing || (!staff2.manager || !existing.manager || staff2.manager === existing.manager) && (!staff2.coach || !existing.coach || staff2.coach === existing.coach), "\u540C\u3058\u30DA\u30A2\u306E\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+          entry.defaultStaff = { manager: existing?.manager || staff2.manager, coach: existing?.coach || staff2.coach };
+        }
+      }
+    }
+    return rows.length;
+  });
+}
+
+// src/numbered-registration.ts
+function numberedPlayers(t2) {
+  return (t2.roster ?? []).flatMap((p) => p.registrationNumber === void 0 ? [] : [{ ...p, number: p.registrationNumber }]).sort((a, b) => a.number - b.number);
+}
+function addNumberedPlayers(t2, count2) {
+  return atomicMutation(t2, (draft) => {
+    ensure(Number.isInteger(count2) && count2 >= 1 && count2 <= 2e3, "\u7DCF\u53C2\u52A0\u4EBA\u6570\u306F1\u301C2,000\u540D\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+    initializeRegistration(draft);
+    const existing = numberedPlayers(draft);
+    ensure(count2 >= existing.length, "\u767B\u9332\u6E08\u307F\u306E\u756A\u53F7\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093");
+    ensure(draft.roster.length + count2 - existing.length <= 2e3, "\u5927\u4F1A\u540D\u7C3F\u306E\u4E0A\u9650\u306F2,000\u540D\u3067\u3059");
+    const team = registerTeam(draft, "\u756A\u53F7\u53C2\u52A0\u8005");
+    const numbers = new Set(existing.map((player) => player.number));
+    for (let number = 1; number <= count2; number++) {
+      if (!numbers.has(number)) draft.roster.push({ id: uid(), registrationNumber: number, name: String(number), club: team.name, teamId: team.id });
+    }
+  });
+}
+function numberedGroups(numbers, size, random = false) {
+  ensure(Number.isInteger(size) && size > 0 && numbers.length > 0 && numbers.length % size === 0, "\u4EBA\u6570\u30921\u7D44\u306E\u4EBA\u6570\u3067\u5272\u308A\u5207\u308C\u308B\u3088\u3046\u306B\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
+  const order = [...numbers];
+  if (random) for (let i = order.length - 1; i > 0; i--) {
+    const swap2 = Math.floor(Math.random() * (i + 1));
+    [order[i], order[swap2]] = [order[swap2], order[i]];
+  }
+  return Array.from({ length: order.length / size }, (_2, index) => order.slice(index * size, (index + 1) * size));
+}
+function enterNumberedGroups(t2, eventId, groups) {
+  return atomicMutation(t2, (draft) => {
+    const event = eventOf(draft, eventId);
+    ensure(!draft.stages.some((stage) => stage.eventId === event.id), "\u7D44\u5408\u305B\u3092\u4F5C\u6210\u3059\u308B\u524D\u306B\u7DE8\u6210\u3057\u3066\u304F\u3060\u3055\u3044");
+    const roster = new Map(numberedPlayers(draft).map((p) => [p.number, p]));
+    const used = new Set(event.entries.flatMap((entry) => entry.players).concat(event.pairDrafts?.flatMap((pair) => pair.players) ?? []));
+    ensure(groups.length > 0 && groups.length + event.entries.length <= 2e3, "\u767B\u9332\u3067\u304D\u308B\u7D44\u6570\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    let teamNumber = 1;
+    for (const group2 of groups) {
+      ensure(event.type === "team" ? group2.length >= 1 : group2.length === (event.type === "doubles" ? 2 : 1), "\u7A2E\u76EE\u306B\u5408\u3046\u7D44\u306E\u4EBA\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      const ids3 = group2.map((number) => {
+        const p = roster.get(number);
+        ensure(p && !used.has(p.id), "\u540C\u3058\u7A2E\u76EE\u306B\u672A\u767B\u9332\u306E\u756A\u53F7\u3092\u4E00\u5EA6\u305A\u3064\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + number);
+        used.add(p.id);
+        return p.id;
+      });
+      assertEntryEligibility(draft, event, ids3);
+      if (event.type === "singles") setRegistration(draft, event.id, ids3[0], true);
+      else if (event.type === "doubles") addPair(draft, event, allocatePair(event), ids3);
+      else {
+        while (event.entries.some((entry) => entry.name === "\u30C1\u30FC\u30E0 " + teamNumber)) teamNumber++;
+        addEntry(draft, event.id, "\u30C1\u30FC\u30E0 " + teamNumber++, "\u756A\u53F7\u53C2\u52A0\u8005", ids3);
+      }
+    }
+  });
+}
+function renameNumberedPlayer(t2, number, value4) {
+  return atomicMutation(t2, (draft) => {
+    const player = numberedPlayers(draft).find((p) => p.number === number);
+    const name6 = value4.trim();
+    ensure(player && name6.length > 0 && name6.length <= 120, "\u756A\u53F7\u3068\u6C0F\u540D\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    correctParticipantDisplay(draft, player.id, name6, player.kana ?? "");
+  });
+}
+
+// src/numbered-registration-ui.ts
+init_reports();
+function numberedRegistrationPanel(t2, event, open = false) {
+  const players = numberedPlayers(t2), memberships = new Map(players.map((p) => [p.id, /* @__PURE__ */ new Set()]));
+  const counts2 = t2.events.map((e) => {
+    const ids3 = new Set(e.entries.flatMap((entry) => entry.players).concat(e.pairDrafts?.flatMap((pair) => pair.players) ?? []));
+    let count2 = 0;
+    for (const id of ids3) if (memberships.has(id)) {
+      memberships.get(id).add(e.id);
+      count2++;
+    }
+    return escapeHtml(e.name) + " " + count2 + "\u540D";
+  });
+  const unassigned = [...memberships.values()].filter((events2) => events2.size === 0).length;
+  const overlaps2 = [...memberships.values()].filter((events2) => events2.size > 1).length;
+  const used = new Set(event.entries.flatMap((entry) => entry.players).concat(event.pairDrafts?.flatMap((pair) => pair.players) ?? []));
+  const ready = players.filter((p) => !used.has(p.id));
+  const editable2 = !t2.stages.some((stage) => stage.eventId === event.id);
+  return `<details data-reg-panel="numbered"${open ? " open" : ""}><summary>\u4EBA\u6570\u306E\u307F\u767B\u9332</summary>
+ <p>\u5927\u4F1A\u5171\u901A\u306E\u9078\u624B\u756A\u53F7\u3092\u4F5C\u308A\u307E\u3059\u3002\u540C\u3058\u756A\u53F7\u306E\u307E\u307E\u8907\u6570\u7A2E\u76EE\u306B\u51FA\u5834\u3067\u304D\u307E\u3059\u3002</p>
+ <label>\u5927\u4F1A\u5168\u4F53\u306E\u7DCF\u53C2\u52A0\u4EBA\u6570<input id="numberedCount" type="number" min="${Math.max(players.length, 1)}" max="2000" value="${players.length || ""}"></label>
+ <button data-act="numberedCreate">\u9078\u624B\u756A\u53F7\u3092\u4F5C\u6210\u30FB\u8FFD\u52A0</button>
+ ${players.length ? `<p>\u756A\u53F7\u767B\u9332 ${players.length}\u540D \uFF0F \u672A\u5272\u5F53 ${unassigned}\u540D \uFF0F \u8907\u6570\u7A2E\u76EE\u51FA\u5834 ${overlaps2}\u540D</p><details><summary>\u7A2E\u76EE\u5225\u306E\u767B\u9332\u4EBA\u6570</summary><ul>${counts2.map((count2) => "<li>" + count2 + "</li>").join("")}</ul></details>` : ""}
+ ${editable2 && ready.length ? `<fieldset><legend>${escapeHtml(event.name)}\u306E\u53C2\u52A0\u8005\u3092\u7DE8\u6210</legend>
+ <label>\u3053\u306E\u7A2E\u76EE\u306B\u5272\u308A\u5F53\u3066\u308B\u4EBA\u6570<input id="numberedAllocation" type="number" min="1" max="${ready.length}" placeholder="\u672A\u767B\u9332\u306E\u5168\u54E1"></label>
+ <p class="muted">\u767B\u9332\u9806\u30FB\u30E9\u30F3\u30C0\u30E0\u306A\u3089\u4EBA\u6570\u3092\u6307\u5B9A\u3067\u304D\u307E\u3059\u3002\u624B\u52D5\u3067\u306F\u51FA\u5834\u3055\u305B\u308B\u756A\u53F7\u3092\u30BF\u30C3\u30D7\u3057\u307E\u3059\u3002</p>
+ <label>\u632F\u308A\u5206\u3051<select id="numberedMode"><option value="ordered">\u767B\u9332\u9806</option><option value="random">\u30E9\u30F3\u30C0\u30E0</option><option value="manual">\u624B\u52D5</option></select></label>
+ ${event.type === "team" ? '<label>1\u30C1\u30FC\u30E0\u306E\u4EBA\u6570<input id="numberedTeamSize" type="number" min="1" max="2000" value="3"></label>' : ""}
+ <details id="numberedChoices"><summary>\u51FA\u5834\u3055\u305B\u308B\u756A\u53F7\u3092\u9078\u3076</summary>
+ <p id="numberedSelected" aria-live="polite"></p><button data-act="numberedClear">\u9078\u629E\u3092\u89E3\u9664</button>
+ ${Array.from({ length: Math.ceil(ready.length / 50) }, (_2, index) => {
+    const chunk = ready.slice(index * 50, (index + 1) * 50);
+    const buttons = '<div class="numbered-buttons">' + chunk.map((p) => {
+      const other = memberships.get(p.id).size;
+      return `<button data-act="numberedPick" data-number="${p.number}" aria-pressed="false" aria-label="${p.number}\u756A ${escapeHtml(p.name)}${other ? " \u4ED6" + other + "\u7A2E\u76EE\u306B\u767B\u9332\u6E08\u307F" : ""}">${p.number}${other ? " <small>+" + other + "</small>" : ""}</button>`;
+    }).join("") + "</div>";
+    return ready.length <= 50 ? buttons : `<details><summary>${chunk[0].number}\u301C${chunk.at(-1).number}\u756A</summary>${buttons}</details>`;
+  }).join("")}</details>
+ <input type="hidden" id="numberedVisual">
+ <button data-act="numberedPreview">\u7DE8\u6210\u6848\u3092\u4F5C\u6210</button>
+ <div id="numberedCards"></div>
+ <details><summary>\u756A\u53F7\u7BC4\u56F2\u30FB\u7DE8\u6210\u3092\u6587\u5B57\u3067\u5165\u529B\uFF08\u8A73\u7D30\uFF09</summary>
+ <label>\u756A\u53F7\u7BC4\u56F2\uFF08\u4F8B 1\u20138, 12\uFF09<input id="numberedSelection"></label>
+ <label>\u7DE8\u6210\uFF081\u884C1\u7D44\uFF09<textarea id="numberedPlan" rows="5"></textarea></label></details>
+ <button data-act="numberedCommit">\u8868\u793A\u3057\u305F\u7DE8\u6210\u3092\u767B\u9332</button></fieldset>` : ""}
+ ${players.length ? `<fieldset><legend>\u756A\u53F7\u3092\u5B9F\u540D\u306B\u5909\u66F4</legend><label>\u9078\u624B<select id="numberedPerson">${players.map((p) => `<option value="${p.number}">${p.number} \xB7 ${escapeHtml(p.name)}</option>`).join("")}</select></label>
+ <label>\u5B9F\u540D<input id="numberedName" maxlength="120"></label><button data-act="numberedRename">\u6C0F\u540D\u3092\u4FDD\u5B58</button></fieldset>` : ""}</details>`;
+}
+function numberedPlan(text3) {
+  return text3.trim().split(/\r?\n/).filter((line) => line.trim()).map((line) => {
+    const parts2 = line.trim().split(/[\s、,／/]+/);
+    ensure(parts2.every((value4) => /^[1-9]\d{0,3}$/.test(value4)), "\u7DE8\u6210\u306B\u306F\u9078\u624B\u756A\u53F7\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    return parts2.map(Number);
+  });
+}
+function previewNumberedGroups(t2, event, text3, size, random, count2, visual = []) {
+  const used = new Set(event.entries.flatMap((entry) => entry.players).concat(event.pairDrafts?.flatMap((pair) => pair.players) ?? []));
+  const available = numberedPlayers(t2).filter((p) => !used.has(p.id)).map((p) => p.number);
+  const chosen = new Set(visual);
+  for (const token of text3.trim().split(/[\s,、]+/).filter(Boolean)) {
+    const range3 = token.match(/^([1-9]\d{0,3})(?:[-–〜～]([1-9]\d{0,3}))?$/);
+    ensure(range3, "\u9078\u624B\u756A\u53F7\u306F 1\u20138, 12 \u306E\u3088\u3046\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    const first = Number(range3[1]), last2 = Number(range3[2] ?? range3[1]);
+    ensure(first <= last2 && last2 <= 2e3, "\u9078\u624B\u756A\u53F7\u306E\u7BC4\u56F2\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    for (let n2 = first; n2 <= last2; n2++) chosen.add(n2);
+  }
+  const availableSet = new Set(available);
+  ensure([...chosen].every((n2) => availableSet.has(n2)), "\u3053\u306E\u7A2E\u76EE\u306B\u767B\u9332\u3067\u304D\u306A\u3044\u756A\u53F7\u304C\u542B\u307E\u308C\u3066\u3044\u307E\u3059");
+  if (chosen.size) return numberedGroups(visual.length ? [...chosen] : [...chosen].sort((a, b) => a - b), size, random);
+  if (count2 === void 0) return numberedGroups(available, size, random);
+  ensure(Number.isInteger(count2) && count2 >= 1 && count2 <= available.length, "\u5272\u5F53\u4EBA\u6570\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+  const candidates2 = random ? numberedGroups(available, 1, true).flat() : available;
+  return numberedGroups(candidates2.slice(0, count2), size);
+}
+function visualNumbers() {
+  return (document.querySelector("#numberedVisual")?.value ?? "").split(",").filter(Boolean).map(Number);
+}
+function renderNumberedControls() {
+  const plan2 = document.querySelector("#numberedPlan"), cards = document.getElementById("numberedCards");
+  if (!plan2 || !cards) return;
+  const picked = new Set(visualNumbers());
+  for (const button7 of document.querySelectorAll("[data-act=numberedPick]"))
+    button7.setAttribute("aria-pressed", String(picked.has(Number(button7.dataset.number))));
+  document.getElementById("numberedSelected").textContent = picked.size + "\u540D\u9078\u629E\u4E2D";
+  if (document.querySelector("#numberedMode")?.value === "manual")
+    document.querySelector("#numberedChoices").open = true;
+  try {
+    const groups = numberedPlan(plan2.value);
+    cards.innerHTML = groups.length ? `<p role="status">\u7DE8\u6210\u6848 ${groups.flat().length}\u540D\u30FB${groups.length}\u7D44\u3002\u756A\u53F7\u30922\u3064\u30BF\u30C3\u30D7\u3059\u308B\u3068\u5165\u308C\u66FF\u3048\u3089\u308C\u307E\u3059\u3002</p>
+   <div class="numbered-groups">${groups.map((group2, i) => `<div><strong>${i + 1}\u7D44</strong>
+    ${group2.map((n2, j) => `<button data-act="numberedSwap" data-group="${i}" data-index="${j}" aria-label="${i + 1}\u7D44 ${n2}\u756A" aria-pressed="false">${n2}</button>`).join("")}</div>`).join("")}</div>` : "";
+  } catch {
+    cards.textContent = "\u8A73\u7D30\u5165\u529B\u306E\u7DE8\u6210\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+  }
+}
+
 // src/special-competition-ui.ts
 init_model();
 init_reports();
@@ -111584,8 +114387,8 @@ init_relay_scoring();
 init_relay_formats();
 init_relay_procedure();
 var string = (id) => document.getElementById(id) instanceof HTMLElement ? document.getElementById(id).value.trim() : "";
-var row = (label7, id, value3 = "", type = "text") => `<label>${escapeHtml(label7)}<input id="${id}" type="${type}" value="${escapeHtml(value3)}"></label>`;
-var options = (rows, value3) => rows.map(([code4, label7]) => `<option value="${code4}"${value3 === code4 ? " selected" : ""}>${label7}</option>`).join("");
+var row = (label7, id, value4 = "", type = "text") => `<label>${escapeHtml(label7)}<input id="${id}" type="${type}" value="${escapeHtml(value4)}"></label>`;
+var options = (rows, value4) => rows.map(([code4, label7]) => `<option value="${code4}"${value4 === code4 ? " selected" : ""}>${label7}</option>`).join("");
 var button = (label7, act3, extra = "") => `<button data-act="${act3}" ${extra}>${escapeHtml(label7)}</button>`;
 var gameIndexes = (text3) => text3 ? text3.split(/[,、]/).map(Number) : void 0;
 function specialEventSettings(t2, e) {
@@ -111618,9 +114421,9 @@ function readEventHandicap() {
   const mapping = /* @__PURE__ */ new Map();
   for (const line of string("eventHandicapPoints").split(/\r?\n/).filter((line2) => line2.trim())) {
     const split = line.lastIndexOf(",");
-    const id = line.slice(0, split).trim(), value3 = line.slice(split + 1).trim();
-    ensure(split > 0 && id && /^-?\d+$/.test(value3) && !mapping.has(id), "\u5BFE\u8C61\u3068\u958B\u59CB\u70B9\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5BFE\u8C61\u306E\u91CD\u8907\u306F\u3067\u304D\u307E\u305B\u3093");
-    mapping.set(id, Number(value3));
+    const id = line.slice(0, split).trim(), value4 = line.slice(split + 1).trim();
+    ensure(split > 0 && id && /^-?\d+$/.test(value4) && !mapping.has(id), "\u5BFE\u8C61\u3068\u958B\u59CB\u70B9\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5BFE\u8C61\u306E\u91CD\u8907\u306F\u3067\u304D\u307E\u305B\u3093");
+    mapping.set(id, Number(value4));
   }
   return { mode, points: Object.fromEntries(mapping), games: gameIndexes(string("eventHandicapGames")), ranking: string("eventHandicapRanking") === "earned" ? "earned" : "official" };
 }
@@ -111663,24 +114466,22 @@ function tournamentRelayPanel(t2, event, match) {
   ${state.rule.legs.map((leg2, i) => `<tr><td>${i + 1}${event.relay?.formats?.[i] ? " " + escapeHtml(event.relay.formats[i]) : ""}</td><td>${leg2.target}</td><td>${teams(leg2.left)}</td><td>${teams(leg2.right)}</td><td>${state.completed[i]?.join(" \u2212 ") ?? "\u2014"}</td></tr>`).join("")}</tbody></table></div>
   ${leg ? `<p>\u7B2C${state.completed.length + 1}\u533A\u9593\u306E\u7D2F\u7A4D\u5F97\u70B9\u3002\u958B\u59CB\u70B9\u306F ${(state.completed.at(-1) ?? relayInitialPoints(state.rule)).join(" \u2212 ")}\u3002</p>
   ${state.rule.procedure ? `<p>\u30B5\u30FC\u30D3\u30B9\uFF1A${escapeHtml(procedure.service)} \uFF0F \u30A8\u30F3\u30C9\uFF1A${escapeHtml(procedure.ends)}</p>` : ""}
-  ${row("\u5DE6\u306E\u7D2F\u7A4D\u5F97\u70B9", "relayMatchLeft", points[0], "number")}${row("\u53F3\u306E\u7D2F\u7A4D\u5F97\u70B9", "relayMatchRight", points[1], "number")}
-  ${button("\u30EA\u30EC\u30FC\u5F97\u70B9\u3092\u9014\u4E2D\u4FDD\u5B58", "relayMatchDraft")}${button("\u533A\u9593\u3092\u78BA\u5B9A", "relayMatchAdvance")}` : `<p>\u52DD\u8005 ${name6(match[relayResult(state)])}</p>`}
+  ${relayScoreFields("relayMatch", points, state.completed.at(-1) ?? relayInitialPoints(state.rule), leg.left.map((id) => playerText(players, id)).join("\uFF0F"), leg.right.map((id) => playerText(players, id)).join("\uFF0F"))}
+  ${scoreEditorActions({ final: 'data-act="relayMatchAdvance"', draft: 'data-act="relayMatchDraft"' }, "\u533A\u9593\u3092\u78BA\u5B9A")}` : `<p>\u52DD\u8005 ${name6(match[relayResult(state)])}</p>`}
   ${matchHasRelayInput(match) ? `<label>\u3053\u306E\u533A\u9593\u4EE5\u964D\u3092\u8A02\u6B63<select id="relayMatchRewind">
    ${state.completed.map((_2, i) => `<option value="${i}">\u7B2C${i + 1}\u533A\u9593</option>`).reverse().join("")}
    ${state.draft ? `<option selected value="${state.completed.length}">\u9014\u4E2D\u4FDD\u5B58\u3060\u3051</option>` : ""}</select></label>${button("\u5F97\u70B9\u306E\u53D6\u6D88\u30FB\u8A02\u6B63", "relayMatchRewind")}` : ""}</section>`;
 }
 function readRelayMatchPoints() {
-  const left = string("relayMatchLeft"), right = string("relayMatchRight");
-  ensure(left && right, "\u5DE6\u53F3\u306E\u7D2F\u7A4D\u5F97\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  return [Number(left), Number(right)];
+  return readRelayScoreFields("relayMatch");
 }
 
 // src/app.ts
 init_model();
 
 // src/practice-score-ui.ts
-init_model();
 init_reports();
+init_model();
 function practiceRuleFields(prefix3, rule2 = { base: 21, cap: 30, wins: 1, deuce: true }) {
   return `<details><summary>\u5F97\u70B9\u30EB\u30FC\u30EB</summary>
  <label>\u57FA\u672C\u70B9<input type="number" min="1" max="99" id="${prefix3}Base" value="${rule2.base}"></label>
@@ -111703,29 +114504,27 @@ function readPracticeRule(prefix3) {
 }
 function readPracticeHandicap(prefix3, rule2) {
   if (!document.querySelector("#" + prefix3 + "Handicap")?.checked) return void 0;
-  const field4 = (key6) => document.querySelector("#" + prefix3 + key6)?.value ?? "";
-  const selection = field4("Games").trim();
-  const handicap = { starts: [Number(field4("Left")), Number(field4("Right"))], ...selection ? { games: selection.split(",").map(Number) } : {} };
+  const field5 = (key6) => document.querySelector("#" + prefix3 + key6)?.value ?? "";
+  const selection = field5("Games").trim();
+  const handicap = { starts: [Number(field5("Left")), Number(field5("Right"))], ...selection ? { games: selection.split(",").map(Number) } : {} };
   checkHandicap(rule2, handicap);
   return handicap;
 }
-function practiceScoreDialog(rule2, match, left, right, handicap) {
+function practiceScoreDialog(rule2, match, left, right, handicap, hasNext = false, recordReason = false, saveDraft) {
   return new Promise((resolve) => {
-    const panel = document.createElement("dialog");
-    const options3 = (min2) => '<option value="">\u2015</option>' + Array.from({ length: rule2.cap - min2 + 1 }, (_2, i) => `<option>${i + min2}</option>`).join("");
-    const saved = match.draftGames ?? match.games;
-    const games2 = Array.from({ length: 2 * rule2.wins - 1 }, (_2, i) => {
-      const start = startingPoints(handicap, i + 1);
-      return `<fieldset><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0${handicap ? `\uFF08\u958B\u59CB ${start.join(" / ")}\uFF09` : ""}</legend>
-    <label>${escapeHtml(left)}<select data-point>${options3(start[0])}</select></label>
-    <label>${escapeHtml(right)}<select data-point>${options3(start[1])}</select></label></fieldset>`;
-    }).join("");
-    panel.innerHTML = `<h2>\u7DF4\u7FD2\u306E\u5F97\u70B9</h2><p>${rule2.base}\u70B9\u30FB${rule2.wins}\u30B2\u30FC\u30E0\u5148\u53D6\u30FB\u4E0A\u9650${rule2.cap}\u70B9</p>${games2}
-   <p role="alert"></p><div class="actions"><button type="button" data-final>\u7D50\u679C\u3092\u78BA\u5B9A</button>
-   <button type="button" data-draft>\u9014\u4E2D\u4FDD\u5B58</button><button type="button" data-close>\u623B\u308B</button></div>`;
-    const controls = [...panel.querySelectorAll("[data-point]")];
-    controls.forEach((item, i) => {
-      item.value = String(saved[Math.floor(i / 2)]?.[i % 2] ?? "");
+    const panel = document.createElement("dialog"), prefix3 = "practiceGame";
+    const needReason = recordReason && Boolean(match.games.length);
+    panel.className = "player-picker";
+    panel.innerHTML = "<h2>\u8A66\u5408\u306E\u5F97\u70B9</h2>" + scoreEditor({
+      left: escapeHtml(left),
+      right: escapeHtml(right),
+      rule: rule2,
+      saved: match.draftGames ?? match.games,
+      prefix: prefix3,
+      handicap,
+      notice: match.draftGames?.length ? '<p role="status">\u9014\u4E2D\u4FDD\u5B58\u6E08\u307F\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09</p>' : void 0,
+      reasonId: needReason ? "practiceCorrectionReason" : void 0,
+      actions: { final: "data-final", draft: "data-draft", next: hasNext ? "data-next" : void 0, draftBack: "data-draft-back", back: "data-close" }
     });
     let response;
     panel.addEventListener("close", () => {
@@ -111733,25 +114532,41 @@ function practiceScoreDialog(rule2, match, left, right, handicap) {
       resolve(response);
     }, { once: true });
     panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
-    const save = (draft) => {
+    let saving2 = false;
+    panel.addEventListener("cancel", (event) => {
+      if (saving2) event.preventDefault();
+    });
+    const save = async (draft, next = false, back = false) => {
+      if (saving2) return;
       try {
-        const games3 = [];
-        for (let i = 0; i < controls.length; i += 2) {
-          const a = controls[i].value, b = controls[i + 1].value;
-          if (!a && !b) continue;
-          ensure(a && b && games3.length === i / 2, "\u6700\u521D\u306E\u30B2\u30FC\u30E0\u304B\u3089\u9806\u306B\u4E21\u5074\u306E\u5F97\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-          games3.push([Number(a), Number(b)]);
+        const games2 = readScoreEditor(panel, rule2, prefix3, draft);
+        const reason2 = panel.querySelector("#practiceCorrectionReason")?.value.trim();
+        if (draft) practiceDraftCheck(games2, rule2, handicap);
+        else {
+          practiceWinner(games2, rule2, handicap);
+          ensure(!needReason || reason2, "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
         }
-        if (draft) practiceDraftCheck(games3, rule2, handicap);
-        else practiceWinner(games3, rule2, handicap);
-        response = { games: games3, draft };
-        panel.close();
+        if (draft && saveDraft) {
+          saving2 = true;
+          panel.inert = true;
+          await saveDraft(games2);
+          if (back) panel.close();
+          else panel.querySelector("#" + prefix3 + "Preview").textContent = "\u9014\u4E2D\u4FDD\u5B58\u5B8C\u4E86\uFF08\u7D50\u679C\u306F\u672A\u78BA\u5B9A\u3067\u3059\uFF09";
+        } else {
+          response = { games: games2, draft, next, reason: reason2 };
+          panel.close();
+        }
       } catch (error2) {
         panel.querySelector('[role="alert"]').textContent = String(error2);
+      } finally {
+        saving2 = false;
+        panel.inert = false;
       }
     };
     panel.querySelector("[data-draft]").addEventListener("click", () => save(true));
+    panel.querySelector("[data-draft-back]").addEventListener("click", () => save(true, false, true));
     panel.querySelector("[data-final]").addEventListener("click", () => save(false));
+    panel.querySelector("[data-next]")?.addEventListener("click", () => save(false, true));
     document.body.append(panel);
     showHelpableDialog(panel);
   });
@@ -111812,7 +114627,7 @@ async function loadRotation(db2) {
 }
 function rotationPanel(shown) {
   const rotation = shown.current?.rotation;
-  const input6 = (name6, key6, value3) => `<label for="${key6}">${name6}</label><input id="${key6}" type="number" min="1" inputmode="numeric" value="${value3}">`;
+  const input6 = (name6, key6, value4) => `<label for="${key6}">${name6}</label><input id="${key6}" type="number" min="1" inputmode="numeric" value="${value4}">`;
   const op = (name6, command, attributes = "") => `<button data-act="quickRotation" data-command="${command}" ${attributes}>${name6}</button>`;
   const setup = '<label>\u8868\u306E\u540D\u524D\uFF08\u4EFB\u610F\uFF09<input id="rotationName" maxlength="120"></label>' + input6("\u4EBA\u6570", "rotationPlayers", rotation?.players ?? 8) + input6("\u30B3\u30FC\u30C8\u6570", "rotationCourts", rotation?.courts ?? 2) + '<label for="rotationFormat">\u7AF6\u6280\u5F62\u5F0F</label><select id="rotationFormat"><option value="singles">\u30B7\u30F3\u30B0\u30EB\u30B9</option><option value="doubles"' + (rotation?.format === "singles" ? "" : " selected") + ">\u30C0\u30D6\u30EB\u30B9</option></select>" + input6("\u5DE1\u6570", "rotationRounds", rotation?.rounds ?? 10) + op("\u4E71\u6570\u8868\u3092\u4F5C\u308B", "create");
   if (!rotation) return "<section><h2>\u7C21\u6613\u4E71\u6570\u8868</h2>" + setup + "</section>";
@@ -111842,7 +114657,7 @@ function rotationPanel(shown) {
   <div class="actions noprint"><label><input id="rotationExportCompletion" type="checkbox" checked>\u51FA\u529B\u306B\u8A66\u5408\u6E08\u307F\u3092\u8868\u793A</label>
    ${op("\u4E71\u6570\u8868PDF", "pdf")}${op("\u4E71\u6570\u8868Excel", "xlsx")}${op("\u5BFE\u6226\u9806\u3092CSV\u3067\u4FDD\u5B58", "csv")}${op("\u7D44\u5408\u305B\u30FB\u4F11\u61A9\u3092\u5370\u5237", "print")}<button data-act="nav" data-page="homeBackup">\u4FDD\u5B58\u30FB\u5FA9\u65E7</button></div></section>${rounds}`;
 }
-async function changeRotation(db2, selection, button7, field4) {
+async function changeRotation(db2, selection, button7, field5) {
   const shown = selection.current, rotation = shown?.rotation;
   const command = button7.dataset.command;
   if (command === "open") {
@@ -111872,10 +114687,10 @@ async function changeRotation(db2, selection, button7, field4) {
   let next;
   if (command === "create") {
     next = createRotation({
-      players: Number(field4("rotationPlayers")),
-      courts: Number(field4("rotationCourts")),
-      rounds: Number(field4("rotationRounds")),
-      format: field4("rotationFormat")
+      players: Number(field5("rotationPlayers")),
+      courts: Number(field5("rotationCourts")),
+      rounds: Number(field5("rotationRounds")),
+      format: field5("rotationFormat")
     });
     ensure(selection.rows.length < 500, "\u3053\u306E\u7AEF\u672B\u306B\u4FDD\u5B58\u3067\u304D\u308B\u4E71\u6570\u8868\u306F500\u4EF6\u307E\u3067\u3067\u3059");
   } else {
@@ -111888,16 +114703,16 @@ async function changeRotation(db2, selection, button7, field4) {
         next = markRotation(rotation, round, 0, !rotation.matches.filter((m) => m.round === round).every((m) => m.done));
         break;
       case "extend":
-        next = extendRotation(rotation, Number(field4("rotationMore")));
+        next = extendRotation(rotation, Number(field5("rotationMore")));
         break;
       case "redraw":
         next = redrawRotation(rotation);
         break;
       case "names":
-        next = renameRotationPlayers(rotation, field4("rotationNames"));
+        next = renameRotationPlayers(rotation, field5("rotationNames"));
         break;
       case "swap":
-        next = swapRotationPlayers(rotation, Number(field4("rotationSwapRound")), Number(field4("rotationSwapFirst")), Number(field4("rotationSwapSecond")));
+        next = swapRotationPlayers(rotation, Number(field5("rotationSwapRound")), Number(field5("rotationSwapFirst")), Number(field5("rotationSwapSecond")));
         break;
       default:
         throw Error("\u64CD\u4F5C\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093");
@@ -111908,7 +114723,7 @@ async function changeRotation(db2, selection, button7, field4) {
   const record2 = previous ? { ...previous, revision: previous.revision + 1, rotation: next } : {
     id: uid(),
     kind: "quick-rotation",
-    name: field4("rotationName").trim() || "\u7C21\u6613\u4E71\u6570\u8868 " + now.toLocaleString("ja-JP"),
+    name: field5("rotationName").trim() || "\u7C21\u6613\u4E71\u6570\u8868 " + now.toLocaleString("ja-JP"),
     revision: 1,
     created: now.toISOString(),
     rotation: next
@@ -111936,7 +114751,7 @@ function validateRelayRecord(record2) {
   validateRelay(record2.state);
   validateRelayLinks(record2.masterLinks, record2.state.rule.legs);
   checkRelayFormats(record2.formats, record2.state.rule.legs.map((leg) => leg.left.length));
-  if (record2.genders !== void 0) ensure(record2.genders && typeof record2.genders === "object" && !Array.isArray(record2.genders) && Object.keys(record2.genders).length <= 1e4 && Object.entries(record2.genders).every(([key6, value3]) => /^[LR]:.+/.test(key6) && key6.length <= 120 && (value3 === "M" || value3 === "F")), "\u30EA\u30EC\u30FC\u9078\u624B\u5C5E\u6027\u304C\u4E0D\u6B63\u3067\u3059");
+  if (record2.genders !== void 0) ensure(record2.genders && typeof record2.genders === "object" && !Array.isArray(record2.genders) && Object.keys(record2.genders).length <= 1e4 && Object.entries(record2.genders).every(([key6, value4]) => /^[LR]:.+/.test(key6) && key6.length <= 120 && (value4 === "M" || value4 === "F")), "\u30EA\u30EC\u30FC\u9078\u624B\u5C5E\u6027\u304C\u4E0D\u6B63\u3067\u3059");
   record2.state.rule.legs.forEach((leg, i) => {
     for (const ids3 of [leg.left, leg.right]) checkRelayGender(record2.formats?.[i], ids3, (id) => record2.genders && Object.hasOwn(record2.genders, id) ? record2.genders[id] : void 0);
   });
@@ -111952,12 +114767,12 @@ init_roster();
 
 // src/diagnostics.ts
 var sensitive = /(password|passphrase|token|secret|credential|authorization|cookie)/i;
-function scrubDiagnostic(value3, depth = 0) {
+function scrubDiagnostic(value4, depth = 0) {
   if (depth > 12) return "[depth limit]";
-  if (typeof value3 === "string") return value3.slice(0, 4e3).replace(/((?:password|passphrase|token|secret|authorization)\s*[:=]\s*)[^\s,;]+/gi, "$1[redacted]");
-  if (Array.isArray(value3)) return value3.slice(0, 500).map((v2) => scrubDiagnostic(v2, depth + 1));
-  if (value3 && typeof value3 === "object") return Object.fromEntries(Object.entries(value3).map(([k, v2]) => [k, sensitive.test(k) ? "[redacted]" : scrubDiagnostic(v2, depth + 1)]));
-  return value3;
+  if (typeof value4 === "string") return value4.slice(0, 4e3).replace(/((?:password|passphrase|token|secret|authorization)\s*[:=]\s*)[^\s,;]+/gi, "$1[redacted]");
+  if (Array.isArray(value4)) return value4.slice(0, 500).map((v2) => scrubDiagnostic(v2, depth + 1));
+  if (value4 && typeof value4 === "object") return Object.fromEntries(Object.entries(value4).map(([k, v2]) => [k, sensitive.test(k) ? "[redacted]" : scrubDiagnostic(v2, depth + 1)]));
+  return value4;
 }
 function buildDiagnostic(logs, detail) {
   return { version: "1.0.0-rc.4", at: (/* @__PURE__ */ new Date()).toISOString(), detailIncluded: !!detail, logs: scrubDiagnostic(logs), ...detail ? { drafts: scrubDiagnostic(detail.drafts), pending: scrubDiagnostic(detail.pending) } : {} };
@@ -111968,8 +114783,8 @@ init_model();
 function draftBelongsTo(draft, id) {
   return (draft.tournamentId ?? draft.id.split(":").at(-3)) === id;
 }
-async function hash(value3) {
-  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value3))), (b) => b.toString(16).padStart(2, "0")).join("");
+async function hash(value4) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value4))), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 var req = (r) => new Promise((resolve, reject) => {
   r.onsuccess = () => resolve(r.result);
@@ -112149,9 +114964,9 @@ var Store = class _Store {
       throw error2;
     }
   }
-  async put(store, value3) {
+  async put(store, value4) {
     const tx = this.db.transaction(store, "readwrite"), end = done2(tx);
-    tx.objectStore(store).put(value3);
+    tx.objectStore(store).put(value4);
     await end;
   }
   async removeDraft(id) {
@@ -112273,7 +115088,7 @@ var Store = class _Store {
     validate(input6);
     ensure(op && op.length <= 150 && input6.revision === expected, "\u518D\u8A66\u884C\u64CD\u4F5CID\u30FB\u66F4\u65B0\u756A\u53F7\u304C\u4E0D\u6B63");
     const signature2 = JSON.stringify({ input: input6, expected, action });
-    const value3 = { id: op, t: structuredClone(input6), expected, op, action, tab: tab2, at: Date.now() };
+    const value4 = { id: op, t: structuredClone(input6), expected, op, action, tab: tab2, at: Date.now() };
     const tx = this.db.transaction("pending", "readwrite"), end = done2(tx);
     let failure;
     const store = tx.objectStore("pending"), r = store.get(op);
@@ -112284,7 +115099,7 @@ var Store = class _Store {
           failure = Error("\u64CD\u4F5CID\u304C\u7570\u306A\u308B\u5185\u5BB9\u3067\u518D\u5229\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
           tx.abort();
         }
-      } else store.add(value3);
+      } else store.add(value4);
     };
     try {
       await end;
@@ -112330,20 +115145,20 @@ var Store = class _Store {
 
 // src/encryption.ts
 init_model();
-async function key4(password, salt, usage) {
+async function key5(password, salt, usage) {
   ensure(password.length >= 8, "\u30D1\u30B9\u30EF\u30FC\u30C9\u306F8\u6587\u5B57\u4EE5\u4E0A");
   const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 21e4, hash: "SHA-256" }, raw, { name: "AES-GCM", length: 256 }, false, usage);
 }
 async function encrypt(bytes, password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key4(password, salt, ["encrypt"]), bytes);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key5(password, salt, ["encrypt"]), bytes);
   return new Blob([new TextEncoder().encode("BDMTE001"), salt, iv, cipher], { type: "application/octet-stream" });
 }
 async function decrypt(bytes, password) {
   const b = new Uint8Array(bytes);
   ensure(bytes.byteLength >= 52 && bytes.byteLength <= 31 * 1024 * 1024 && new TextDecoder().decode(b.slice(0, 8)) === "BDMTE001", "\u6697\u53F7\u30D5\u30A1\u30A4\u30EB\u5F62\u5F0F\u4E0D\u6B63");
   try {
-    return await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(24, 36) }, await key4(password, b.slice(8, 24), ["decrypt"]), b.slice(36));
+    return await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(24, 36) }, await key5(password, b.slice(8, 24), ["decrypt"]), b.slice(36));
   } catch {
     throw Error("\u30D1\u30B9\u30EF\u30FC\u30C9\u304C\u9055\u3046\u304B\u6697\u53F7\u30D5\u30A1\u30A4\u30EB\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
   }
@@ -112512,8 +115327,8 @@ function validateRows(rows) {
 }
 async function communityExport(rows, password = "") {
   validateRows(rows);
-  const json = JSON.stringify(rows), value3 = new Blob([JSON.stringify({ format: rows.some((row2) => row2.kind === "relay" || row2.kind === "session" && row2.handicap) ? "bdmt-community-v3" : rows.some((row2) => row2.kind === "quick-rotation") ? "bdmt-community-v2" : "bdmt-community-v1", sha256: await hash(json), json })], { type: "application/json" });
-  return password ? encrypt(await value3.arrayBuffer(), password) : value3;
+  const json = JSON.stringify(rows), value4 = new Blob([JSON.stringify({ format: rows.some((row2) => row2.kind === "relay" || row2.kind === "session" && row2.handicap) ? "bdmt-community-v3" : rows.some((row2) => row2.kind === "quick-rotation") ? "bdmt-community-v2" : "bdmt-community-v1", sha256: await hash(json), json })], { type: "application/json" });
+  return password ? encrypt(await value4.arrayBuffer(), password) : value4;
 }
 async function communityDecode(bytes, password = "") {
   ensure(bytes.byteLength <= 30 * 1024 * 1024, "\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u306F30MB\u4EE5\u5185\u3067\u3059");
@@ -112540,8 +115355,8 @@ var tournamentPeople = (t2) => registrationView(t2).players;
 
 // src/registration-batch.ts
 var codeOf = (code4) => code4.normalize("NFKC").trim().toUpperCase();
-var clean = (value3, label7) => {
-  const s2 = value3.trim();
+var clean = (value4, label7) => {
+  const s2 = value4.trim();
   ensure(s2.length <= 120 && !/[\x00-\x1f\x7f]/.test(s2), label7 + "\u306F120\u6587\u5B57\u4EE5\u5185\u30FB\u6539\u884C\u306A\u3057\u3067\u3059");
   return s2;
 };
@@ -112556,9 +115371,10 @@ function applyRegistrationBatch(t2, batch, masters = []) {
       ensure(code4 && name6 && !byCode.has(code4), "\u7A2E\u76EE\u540D\u30FB\u8A18\u53F7\u304C\u7A7A\u6B04\u307E\u305F\u306F\u91CD\u8907\uFF1A" + code4);
       ruleCheck(row2.rule);
       ensure(["singles", "doubles", "team"].includes(row2.type), "\u7AF6\u6280\u5F62\u5F0F\u304C\u4E0D\u6B63");
-      ensure(row2.type === "team" ? !!row2.team : !row2.team, "\u56E3\u4F53\u6226\u306E\u7AF6\u6280\u30EB\u30FC\u30EB\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+      ensure(row2.type === "team" ? !!row2.team || !!row2.relay : !row2.team && !row2.relay, "\u56E3\u4F53\u6226\u306E\u7AF6\u6280\u30EB\u30FC\u30EB\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
       const e = addEvent(draft, name6, row2.type, row2.rule.base, row2.rule.wins, row2.rule.deuce, row2.rule.cap);
       if (row2.team) e.team = structuredClone(row2.team);
+      if (row2.relay) configureRelayEvent(draft, e.id, row2.relay.settings, row2.relay.sizes, row2.relay.limit);
       setEventCode(draft, e.id, code4);
       byCode.set(code4, e);
     }
@@ -112615,6 +115431,8 @@ function applyRegistrationBatch(t2, batch, masters = []) {
 }
 
 // src/registration-batch-ui.ts
+init_relay_formats();
+init_relay_procedure();
 init_model();
 init_registration();
 init_csv_parse();
@@ -112623,18 +115441,18 @@ init_csv_parse();
 init_model();
 init_reports();
 init_registration();
-var input = (label7, id, type = "text", value3 = "") => '<label for="' + id + '">' + label7 + '</label><input id="' + id + '" type="' + type + '" value="' + escapeHtml(value3) + '">';
+var input = (label7, id, type = "text", value4 = "") => '<label for="' + id + '">' + label7 + '</label><input id="' + id + '" type="' + type + '" value="' + escapeHtml(value4) + '">';
 var select = (label7, id, rows) => '<label for="' + id + '">' + label7 + '</label><select id="' + id + '">' + rows.map(([v2, n2]) => option(v2, n2)).join("") + "</select>";
 var option = (v2, n2, extra = "") => '<option value="' + escapeHtml(v2) + '" ' + extra + ">" + escapeHtml(n2) + "</option>";
 var button2 = (label7, action) => '<button type="button" data-batch-assist="' + action + '">' + label7 + "</button>";
-var field = (id) => document.getElementById(id);
-var value = (id) => field(id)?.value.trim() ?? "";
+var field2 = (id) => document.getElementById(id);
+var value2 = (id) => field2(id)?.value.trim() ?? "";
 var code2 = (s2) => s2.normalize("NFKC").toUpperCase();
-var kind = (s2) => ({ S: "S", D: "D", T: "T", "\u30B7\u30F3\u30B0\u30EB\u30B9": "S", "\u30C0\u30D6\u30EB\u30B9": "D", "\u56E3\u4F53\u6226": "T" })[s2.toUpperCase()] ?? "";
+var kind = (s2) => ({ S: "S", D: "D", T: "T", R: "T", "\u30EA\u30EC\u30FC\u65B9\u5F0F": "T", "\u30B7\u30F3\u30B0\u30EB\u30B9": "S", "\u30C0\u30D6\u30EB\u30B9": "D", "\u56E3\u4F53\u6226": "T" })[s2.toUpperCase()] ?? "";
 var csv2 = (rows) => rows.map((row2) => row2.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\n");
 var eventKind = (s2) => s2 === "singles" ? "S" : s2 === "doubles" ? "D" : "T";
 function assistedEventForm() {
-  return '<div class="batch-assist"><h4>\u7A2E\u76EE\u3092\u8FFD\u52A0</h4>' + input("\u7A2E\u76EE\u540D", "baEventName") + input("\u7A2E\u76EE\u8A18\u53F7\uFF08BS\u30FBGS\u306A\u3069\uFF09", "baEventCode") + select("\u7AF6\u6280\u5F62\u5F0F", "baEventType", [["S", "\u30B7\u30F3\u30B0\u30EB\u30B9"], ["D", "\u30C0\u30D6\u30EB\u30B9"], ["T", "\u56E3\u4F53\u6226"]]) + "<details><summary>\u3053\u306E\u7A2E\u76EE\u3060\u3051\u5F97\u70B9\u30EB\u30FC\u30EB\u3092\u5909\u66F4\uFF08\u4EFB\u610F\uFF09</summary>" + input("\u57FA\u672C\u70B9\uFF08\u7A7A\u6B04\u306F\u5171\u901A\uFF09", "baBase", "number") + input("\u5FC5\u8981\u52DD\u6570\uFF08\u7A7A\u6B04\u306F\u5171\u901A\uFF09", "baWins", "number") + select("\u30C7\u30E5\u30FC\u30B9", "baDeuce", [["", "\u5171\u901A"], ["\u3042\u308A", "\u3042\u308A"], ["\u306A\u3057", "\u306A\u3057"]]) + input("\u4E0A\u9650\uFF08\u7A7A\u6B04\u306F\u5171\u901A\uFF09", "baCap", "number") + '</details><div id="baTeamFields" hidden><h4>\u56E3\u4F53\u6226\u8A2D\u5B9A</h4>' + select("\u7D42\u4E86\u6761\u4EF6", "baTeamMode", [["", "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044"], ["\u5148\u53D6", "\u5148\u53D6\u5236"], ["\u5168\u672C", "\u5168\u672C\u6D88\u5316"]]) + input("\u5185\u8A33\uFF08D/S/S\u306A\u3069\uFF09", "baTeamOrder", "text", "D/S/S") + input("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "baTeamMax", "number", "2") + select("\u540C\u70B9\u6642", "baTeamTie", [["", "\u6C7A\u7740\u3092\u4FDD\u7559"], ["manual", "\u6C7A\u7740\u3092\u8A18\u9332"], ["representative", "\u4EE3\u8868\u6226"], ["draw", "\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF"]]) + "</div>" + button2("\u3053\u306E\u7A2E\u76EE\u3092\u8FFD\u52A0", "event") + '<ul id="baEventList"></ul></div>';
+  return '<div class="batch-assist"><h4>\u7A2E\u76EE\u3092\u8FFD\u52A0</h4>' + input("\u7A2E\u76EE\u540D", "baEventName") + input("\u7A2E\u76EE\u8A18\u53F7\uFF08BS\u30FBGS\u306A\u3069\uFF09", "baEventCode") + select("\u7AF6\u6280\u5F62\u5F0F", "baEventType", [["S", "\u30B7\u30F3\u30B0\u30EB\u30B9"], ["D", "\u30C0\u30D6\u30EB\u30B9"], ["T", "\u56E3\u4F53\u6226"], ["R", "\u30EA\u30EC\u30FC\u65B9\u5F0F"]]) + '<details id="baIndividualScoring"><summary>\u3053\u306E\u7A2E\u76EE\u3060\u3051\u5F97\u70B9\u30EB\u30FC\u30EB\u3092\u5909\u66F4\uFF08\u4EFB\u610F\uFF09</summary>' + input("\u57FA\u672C\u70B9\uFF08\u7A7A\u6B04\u306F\u5171\u901A\uFF09", "baBase", "number") + input("\u5FC5\u8981\u52DD\u6570\uFF08\u7A7A\u6B04\u306F\u5171\u901A\uFF09", "baWins", "number") + select("\u30C7\u30E5\u30FC\u30B9", "baDeuce", [["", "\u5171\u901A"], ["\u3042\u308A", "\u3042\u308A"], ["\u306A\u3057", "\u306A\u3057"]]) + input("\u4E0A\u9650\uFF08\u7A7A\u6B04\u306F\u5171\u901A\uFF09", "baCap", "number") + '</details><div id="baTeamFields" hidden><h4>\u56E3\u4F53\u6226\u8A2D\u5B9A</h4>' + select("\u7D42\u4E86\u6761\u4EF6", "baTeamMode", [["", "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044"], ["\u5148\u53D6", "\u5148\u53D6\u5236"], ["\u5168\u672C", "\u5168\u672C\u6D88\u5316"]]) + input("\u5185\u8A33\uFF08D/S/S\u306A\u3069\uFF09", "baTeamOrder", "text", "D/S/S") + input("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "baTeamMax", "number", "2") + select("\u540C\u70B9\u6642", "baTeamTie", [["", "\u6C7A\u7740\u3092\u4FDD\u7559"], ["manual", "\u6C7A\u7740\u3092\u8A18\u9332"], ["representative", "\u4EE3\u8868\u6226"], ["draw", "\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF"]]) + "</div>" + relayRegistrationFields() + button2("\u3053\u306E\u7A2E\u76EE\u3092\u8FFD\u52A0", "event") + '<ul id="baEventList"></ul></div>';
 }
 function assistedPersonForm() {
   return '<div class="batch-assist"><h4>\u9078\u624B\u3092\u8FFD\u52A0</h4>' + input("\u6C0F\u540D", "baName") + input("\u6240\u5C5E", "baClub") + "<details><summary>\u30D5\u30EA\u30AC\u30CA\u30FB\u5B66\u5E74\u30FB\u6027\u5225\uFF08\u4EFB\u610F\uFF09</summary>" + input("\u30D5\u30EA\u30AC\u30CA", "baKana") + input("\u5B66\u5E74", "baGrade") + input("\u6027\u5225", "baGender") + "</details>" + button2("\u3053\u306E\u9078\u624B\u3092\u8FFD\u52A0", "person") + '<ul id="baPersonList"></ul></div>';
@@ -112646,15 +115464,15 @@ function assistedEntryForm(t2, masters) {
   return '<div class="batch-assist"><h4>\u9078\u624B\u540D\u304B\u3089\u30A8\u30F3\u30C8\u30EA\u30FC</h4><input id="baCode" type="hidden"><input id="baSelected" type="hidden"><template id="baSavedEvents">' + t2.events.filter((e) => e.code && !t2.stages.some((s2) => s2.eventId === e.id)).map((e) => option(e.code, e.name + "\uFF08" + e.code + "\uFF09", 'data-kind="' + eventKind(e.type) + '"')).join("") + '</template><template id="baSavedPeople">' + roster.map((p, i) => option("R:" + p.id, display(p, i))).join("") + peopleOf(masters).filter((p) => p.status === "\u6709\u52B9" && clubs.has(p.clubId) && clubs.get(p.clubId)?.status !== "\u4F11\u6B62" && !roster.some((r) => r.masterId === p.id)).map((p, i) => option("M:" + p.id, display({ ...p, club: clubs.get(p.clubId).name }, i) + "\uFF08\u5171\u901A\u540D\u7C3F\uFF09")).join("") + '</template><label for="baChooseEvent">\u7A2E\u76EE\u3092\u9078\u629E</label><select id="baChooseEvent"></select><label for="baSearch">\u6C0F\u540D\u30FB\u6240\u5C5E\u3067\u7D5E\u308A\u8FBC\u307F</label><input id="baSearch" type="search"><label for="baChoosePerson">\u9078\u624B\u3092\u9078\u629E</label><select id="baChoosePerson"></select>' + button2("\u9078\u624B\u3092\u9078\u3076", "pick") + button2("\u8868\u793A\u4E2D\u306E\u9078\u624B\u3092\u5168\u9078\u629E", "pickAll") + '<p id="baSelectionGuide"></p><ul id="baSelectedList"></ul><div id="baEntryTeam" hidden>' + input("\u56E3\u4F53\u540D", "baEntryName") + input("\u56E3\u4F53\u6240\u5C5E", "baEntryClub") + "</div>" + button2("\u9078\u629E\u3057\u305F\u9078\u624B\u3092\u30A8\u30F3\u30C8\u30EA\u30FC\u306B\u8FFD\u52A0", "entry") + '<ul id="baEntryList"></ul><p id="baFeedback" role="alert"></p></div>';
 }
 function mountRegistrationAssist(root, parse2) {
-  const rows = (id) => parse2(field(id).value);
+  const rows = (id) => parse2(field2(id).value);
   const write3 = (id, all) => {
-    const el = field(id);
+    const el = field2(id);
     el.value = csv2(all);
     el.dispatchEvent(new Event("input", { bubbles: true }));
   };
   const append = (id, extra) => write3(id, [...rows(id), ...extra]);
   const set = (id, v2) => {
-    const el = field(id);
+    const el = field2(id);
     el.value = v2;
     el.dispatchEvent(new Event("input", { bubbles: true }));
   };
@@ -112676,25 +115494,27 @@ function mountRegistrationAssist(root, parse2) {
     document.getElementById("baFeedback").textContent = message;
     document.getElementById("baGlobalFeedback").textContent = message;
   };
-  const eventSelect = field("baChooseEvent"), personSelect = field("baChoosePerson");
+  const eventSelect = field2("baChooseEvent"), personSelect = field2("baChoosePerson");
   const saved = (id) => Array.from(document.getElementById(id).content.querySelectorAll("option"));
   const people = () => [...saved("baSavedPeople").map((o) => ({ id: o.value, name: o.textContent ?? "" })), ...rows("batchPeople").filter((r) => r[0] && r[1]).map((r) => ({ id: r[0], name: [r[1], r[2], r[3], r[4], "\u756A\u53F7 " + r[0]].filter(Boolean).join("\uFF0F") }))];
-  const selected3 = () => value("baSelected").split("/").filter(Boolean);
+  const selected3 = () => value2("baSelected").split("/").filter(Boolean);
   const currentType = () => eventSelect.selectedOptions[0]?.dataset.kind ?? "";
   const refresh = () => {
     const evs = rows("batchEvents"), persons = rows("batchPeople"), entries = rows("batchEntries"), all = people(), byId = new Map(all.map((p) => [p.id, p.name]));
     list2("baEventList", "batchEvents", evs.map((r) => r.slice(0, 3).join("\uFF0F")));
     list2("baPersonList", "batchPeople", persons.map((r) => [r[1], r[2], r[3], "\u756A\u53F7 " + r[0]].filter(Boolean).join("\uFF0F")));
     list2("baEntryList", "batchEntries", entries.map((r) => r[0] + "\uFF1A" + (r[1] ?? "").split("/").map((id) => byId.get(id) ?? id).join("\u30FB") + (r[2] ? "\uFF0F" + r[2] : "")));
-    const selectedCode = value("baCode");
+    const selectedCode = value2("baCode");
     eventSelect.innerHTML = option("", "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044") + saved("baSavedEvents").map((o) => o.outerHTML).join("") + evs.filter((r) => r[0] && r[1] && kind(r[2] ?? "")).map((r) => option(code2(r[0]), r[1] + "\uFF08" + code2(r[0]) + "\uFF09", 'data-kind="' + kind(r[2]) + '"')).join("");
     eventSelect.value = selectedCode;
     if (!eventSelect.value) eventSelect.value = "";
-    const query = value("baSearch").normalize("NFKC").toLowerCase(), old = personSelect.value;
+    const query = value2("baSearch").normalize("NFKC").toLowerCase(), old = personSelect.value;
     const available = all.filter((p) => !query || p.name.normalize("NFKC").toLowerCase().includes(query));
     personSelect.innerHTML = option("", "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044") + available.map((p) => option(p.id, p.name)).join("");
     if (available.some((p) => p.id === old)) personSelect.value = old;
-    document.getElementById("baTeamFields").hidden = value("baEventType") !== "T";
+    document.getElementById("baTeamFields").hidden = value2("baEventType") !== "T";
+    document.getElementById("baIndividualScoring").hidden = value2("baEventType") === "R";
+    syncRelayRegistration();
     document.getElementById("baEntryTeam").hidden = currentType() !== "T";
     const chosen = selected3(), ul = document.getElementById("baSelectedList");
     ul.replaceChildren(...chosen.map((id) => {
@@ -112750,25 +115570,41 @@ function mountRegistrationAssist(root, parse2) {
       }
       switch (b.dataset.batchAssist) {
         case "event": {
-          const name6 = value("baEventName"), id = code2(value("baEventCode")), type = value("baEventType");
+          const name6 = value2("baEventName"), id = code2(value2("baEventCode")), type = value2("baEventType");
           ensure(name6 && id, "\u7A2E\u76EE\u540D\u30FB\u8A18\u53F7\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
           ensure(![...saved("baSavedEvents").map((o) => o.value), ...rows("batchEvents").map((r) => code2(r[0]))].includes(id), "\u7A2E\u76EE\u8A18\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-          const row2 = [id, name6, type, value("baBase"), value("baWins"), value("baDeuce"), value("baCap")];
+          let row2 = [id, name6, type, value2("baBase"), value2("baWins"), value2("baDeuce"), value2("baCap")];
+          if (type === "R") {
+            const { settings: settings2, limit } = readNewRelay();
+            row2 = [
+              id,
+              name6,
+              type,
+              settings2.formats.join("/"),
+              settings2.targets.join("/"),
+              settings2.deuce ? "yes" : "no",
+              String(settings2.cap),
+              String(limit),
+              settings2.procedure?.service ?? "",
+              settings2.procedure?.ends ?? "",
+              settings2.procedure?.after?.join(",") ?? ""
+            ];
+          }
           if (type === "T") {
-            ensure(value("baTeamMode"), "\u56E3\u4F53\u6226\u306E\u7D42\u4E86\u6761\u4EF6\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-            row2.push(value("baTeamMode"), value("baTeamOrder"), value("baTeamMax"), value("baTeamTie"));
+            ensure(value2("baTeamMode"), "\u56E3\u4F53\u6226\u306E\u7D42\u4E86\u6761\u4EF6\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+            row2.push(value2("baTeamMode"), value2("baTeamOrder"), value2("baTeamMax"), value2("baTeamTie"));
           }
           append("batchEvents", [row2]);
           for (const id2 of ["baEventName", "baEventCode", "baBase", "baWins", "baDeuce", "baCap"]) set(id2, "");
           break;
         }
         case "person": {
-          const name6 = value("baName"), club = value("baClub");
+          const name6 = value2("baName"), club = value2("baClub");
           ensure(name6 && club, "\u6C0F\u540D\u30FB\u6240\u5C5E\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
           const used = new Set(rows("batchPeople").map((r) => r[0]));
           let n2 = 1;
           while (used.has("P" + n2)) n2++;
-          append("batchPeople", [["P" + n2, name6, club, value("baKana"), value("baGrade"), value("baGender")]]);
+          append("batchPeople", [["P" + n2, name6, club, value2("baKana"), value2("baGrade"), value2("baGender")]]);
           set("baName", "");
           set("baKana", "");
           break;
@@ -112788,10 +115624,10 @@ function mountRegistrationAssist(root, parse2) {
           const type = currentType(), id = eventSelect.value, chosen = selected3();
           ensure(type && id && chosen.length, "\u7A2E\u76EE\u3068\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
           ensure(type !== "D" || chosen.length === 2, "\u30C0\u30D6\u30EB\u30B9\u306F2\u540D\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-          if (type === "T") ensure(value("baEntryName") && value("baEntryClub"), "\u56E3\u4F53\u540D\u30FB\u56E3\u4F53\u6240\u5C5E\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+          if (type === "T") ensure(value2("baEntryName") && value2("baEntryClub"), "\u56E3\u4F53\u540D\u30FB\u56E3\u4F53\u6240\u5C5E\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
           const used = new Set(rows("batchEntries").filter((r) => code2(r[0]) === id).flatMap((r) => (r[1] ?? "").split("/")));
           ensure(!chosen.some((id2) => used.has(id2)), "\u540C\u3058\u7A2E\u76EE\u306B\u8FFD\u52A0\u6E08\u307F\u306E\u9078\u624B\u304C\u3044\u307E\u3059");
-          append("batchEntries", type === "S" ? chosen.map((p) => [id, p]) : [[id, chosen.join("/"), ...type === "T" ? [value("baEntryName"), value("baEntryClub")] : []]]);
+          append("batchEntries", type === "S" ? chosen.map((p) => [id, p]) : [[id, chosen.join("/"), ...type === "T" ? [value2("baEntryName"), value2("baEntryClub")] : []]]);
           set("baSelected", "");
           break;
         }
@@ -112808,15 +115644,15 @@ function mountRegistrationAssist(root, parse2) {
 // src/registration-batch-ui.ts
 init_reports();
 var ids = ["batchEvents", "batchPeople", "batchEntries"];
-var label2 = ["\u7A2E\u76EE\u3068\u7AF6\u6280\u30EB\u30FC\u30EB", "\u5927\u4F1A\u5171\u901A\u9078\u624B\u540D\u7C3F", "\u4E00\u62EC\u30A8\u30F3\u30C8\u30EA\u30FC"];
+var label3 = ["\u7A2E\u76EE\u3068\u7AF6\u6280\u30EB\u30FC\u30EB", "\u5927\u4F1A\u5171\u901A\u9078\u624B\u540D\u7C3F", "\u4E00\u62EC\u30A8\u30F3\u30C8\u30EA\u30FC"];
 var get = (id) => document.getElementById(id);
 var val2 = (id) => get(id)?.value ?? "";
-var input2 = (name6, id, value3, type = "number") => '<label for="' + id + '">' + name6 + '</label><input id="' + id + '" type="' + type + '" value="' + escapeHtml(value3) + '">';
-var choices = (name6, id, rows) => '<label for="' + id + '">' + name6 + '</label><select id="' + id + '">' + rows.map(([v2, n2]) => '<option value="' + escapeHtml(v2) + '">' + escapeHtml(n2) + "</option>").join("") + "</select>";
-var area = (index, example) => '<details><summary>Excel\u8CBC\u4ED8\u30FBCSV/Excel\u53D6\u8FBC\u30FB\u76F4\u63A5\u7DE8\u96C6</summary><label for="' + ids[index] + '">' + label2[index] + '\uFF081\u884C\u305A\u3064\u30FBExcel\u306E\u8CBC\u4ED8\u53EF\uFF09</label><textarea id="' + ids[index] + '" rows="7" placeholder="' + escapeHtml(example) + '"></textarea><label>CSV\u30FBExcel\u30D5\u30A1\u30A4\u30EB<input type="file" id="' + ids[index] + 'File" accept=".csv,.xlsx,.xls"></label><button type="button" data-act="batchImport" data-index="' + index + '">\u30D5\u30A1\u30A4\u30EB\u3092\u5165\u529B\u6B04\u306B\u8AAD\u307F\u8FBC\u3080</button></details>';
+var input2 = (name6, id, value4, type = "number") => '<label for="' + id + '">' + name6 + '</label><input id="' + id + '" type="' + type + '" value="' + escapeHtml(value4) + '">';
+var choices2 = (name6, id, rows) => '<label for="' + id + '">' + name6 + '</label><select id="' + id + '">' + rows.map(([v2, n2]) => '<option value="' + escapeHtml(v2) + '">' + escapeHtml(n2) + "</option>").join("") + "</select>";
+var area = (index, example) => '<details><summary>Excel\u8CBC\u4ED8\u30FBCSV/Excel\u53D6\u8FBC\u30FB\u76F4\u63A5\u7DE8\u96C6</summary><label for="' + ids[index] + '">' + label3[index] + '\uFF081\u884C\u305A\u3064\u30FBExcel\u306E\u8CBC\u4ED8\u53EF\uFF09</label><textarea id="' + ids[index] + '" rows="7" placeholder="' + escapeHtml(example) + '"></textarea><label>CSV\u30FBExcel\u30D5\u30A1\u30A4\u30EB<input type="file" id="' + ids[index] + 'File" accept=".csv,.xlsx,.xls"></label><button type="button" data-act="batchImport" data-index="' + index + '">\u30D5\u30A1\u30A4\u30EB\u3092\u5165\u529B\u6B04\u306B\u8AAD\u307F\u8FBC\u3080</button></details>';
 function batchRows(text3) {
-  const value3 = text3.replace(/^\uFEFF/, "");
-  return (value3.includes("	") ? value3.split(/\r\n|\n|\r/).map((line) => line.split("	")) : parseCsv(value3)).map((row2) => row2.map((v2) => v2.trim())).filter((row2) => row2.some(Boolean));
+  const value4 = text3.replace(/^\uFEFF/, "");
+  return (value4.includes("	") ? value4.split(/\r\n|\n|\r/).map((line) => line.split("	")) : parseCsv(value4)).map((row2) => row2.map((v2) => v2.trim())).filter((row2) => row2.some(Boolean));
 }
 var positive = (s2, label7) => {
   ensure(/^[1-9]\d*$/.test(s2) && Number.isSafeInteger(Number(s2)), label7 + "\u306F\u6B63\u306E\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -112824,9 +115660,9 @@ var positive = (s2, label7) => {
 };
 var format2 = (s2) => {
   const values2 = { S: "singles", D: "doubles", T: "team", "\u30B7\u30F3\u30B0\u30EB\u30B9": "singles", "\u30C0\u30D6\u30EB\u30B9": "doubles", "\u56E3\u4F53\u6226": "team" };
-  const value3 = values2[s2.toUpperCase()];
-  ensure(value3, "\u5F62\u5F0F\u306F S\u30FBD\u30FBT\uFF08\u500B\u4EBAS\u30FB\u500B\u4EBAD\u30FB\u56E3\u4F53\uFF09\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  return value3;
+  const value4 = values2[s2.toUpperCase()];
+  ensure(value4, "\u5F62\u5F0F\u306F S\u30FBD\u30FBT\uFF08\u500B\u4EBAS\u30FB\u500B\u4EBAD\u30FB\u56E3\u4F53\uFF09\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+  return value4;
 };
 function readBatch() {
   ensure(!val2("baEventName").trim() && !val2("baEventCode").trim(), "\u5165\u529B\u4E2D\u306E\u7A2E\u76EE\u3092\u300C\u3053\u306E\u7A2E\u76EE\u3092\u8FFD\u52A0\u300D\u3067\u78BA\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -112834,7 +115670,25 @@ function readBatch() {
   ensure(!val2("baSelected"), "\u9078\u629E\u4E2D\u306E\u9078\u624B\u3092\u30A8\u30F3\u30C8\u30EA\u30FC\u306B\u8FFD\u52A0\u3059\u308B\u304B\u3001\u9078\u629E\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
   const events2 = batchRows(val2(ids[0])).map((row2, index) => {
     const [code4, name6, kind2, base = "", wins = "", deuce = "", cap = "", mode = "", order = "", max3 = "", tie = ""] = row2;
-    ensure(row2.length >= 3 && row2.length <= 11 && code4 && name6, "\u7A2E\u76EE" + (index + 1) + "\u884C\u76EE\u306E\u5217\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    ensure(row2.length >= 3 && row2.length <= 13 && code4 && name6, "\u7A2E\u76EE" + (index + 1) + "\u884C\u76EE\u306E\u5217\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (["R", "\u30EA\u30EC\u30FC\u65B9\u5F0F"].includes(kind2.toUpperCase())) {
+      const formats2 = parseRelayFormats(base.replaceAll("/", ","));
+      const targets = wins.split("/").map(Number);
+      ensure(["yes", "no"].includes(deuce), "\u30EA\u30EC\u30FC\u306E\u30C7\u30E5\u30FC\u30B9\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
+      const procedure = readRelayProcedure(order || "manual", max3 || "manual", tie, formats2.length);
+      return {
+        code: code4,
+        name: name6,
+        type: "team",
+        rule: { base: 21, wins: 2, deuce: true, cap: 30 },
+        relay: {
+          settings: { formats: formats2, targets, deuce: deuce === "yes", cap: positive(cap, "\u5F97\u70B9\u4E0A\u9650"), ...procedure ? { procedure } : {} },
+          sizes: formats2.map(relayFormatSize),
+          limit: positive(mode, "\u51FA\u5834\u4E0A\u9650")
+        }
+      };
+    }
+    ensure(row2.length <= 11, "\u7A2E\u76EE" + (index + 1) + "\u884C\u76EE\u306E\u5217\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
     const type = format2(kind2);
     const d = deuce || val2("batchDeuce");
     ensure(["\u3042\u308A", "\u306A\u3057", "yes", "no"].includes(d), "\u30C7\u30E5\u30FC\u30B9\u306F\u3042\u308A\u30FB\u306A\u3057\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -112876,16 +115730,16 @@ async function importBatchFile(index) {
   });
   ensure(!rows.some((row2) => row2.some((cell) => /[\t\r\n]/.test(cell))), "\u30BB\u30EB\u5185\u306E\u6539\u884C\u30FB\u30BF\u30D6\u306F\u9664\u53BB\u3057\u3066\u304F\u3060\u3055\u3044");
   const text3 = rows.map((row2) => row2.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\n");
-  const field4 = get(ids[index]);
-  ensure(!field4.value.trim() || field4.value === text3, "\u65E2\u5B58\u306E\u5165\u529B\u304C\u3042\u308A\u307E\u3059\u3002\u4E0A\u66F8\u304D\u3059\u308B\u5834\u5408\u306F\u5165\u529B\u6B04\u3092\u7A7A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
-  field4.value = text3;
-  field4.dispatchEvent(new Event("input", { bubbles: true }));
+  const field5 = get(ids[index]);
+  ensure(!field5.value.trim() || field5.value === text3, "\u65E2\u5B58\u306E\u5165\u529B\u304C\u3042\u308A\u307E\u3059\u3002\u4E0A\u66F8\u304D\u3059\u308B\u5834\u5408\u306F\u5165\u529B\u6B04\u3092\u7A7A\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
+  field5.value = text3;
+  field5.dispatchEvent(new Event("input", { bubbles: true }));
 }
 function batchRegistrationPanel(t2, masters) {
   const clubs = new Map(clubsOf(masters).map((c) => [c.id, c]));
   const active = peopleOf(masters).filter((p) => p.status === "\u6709\u52B9" && clubs.has(p.clubId) && clubs.get(p.clubId)?.status !== "\u4F11\u6B62");
   const list2 = (rows) => '<div class="table"><table><thead><tr><th>\u9078\u624B</th><th>\u6240\u5C5E</th><th>\u53C2\u7167\u756A\u53F7</th></tr></thead><tbody>' + rows.map((p) => "<tr><td>" + escapeHtml(p.name) + "</td><td>" + escapeHtml(p.club) + '</td><td><input aria-label="' + escapeHtml(p.name + "\u306E\u53C2\u7167\u756A\u53F7") + '" readonly value="' + escapeHtml(p.ref) + '"></td></tr>').join("") + "</tbody></table></div>";
-  return '<section id="batch-registration"><h2>\u5927\u4F1A\u767B\u9332\u30A6\u30A3\u30B6\u30FC\u30C9\u30FB\u4E00\u62EC\u767B\u9332</h2><p>\u7A2E\u76EE\u30FB\u540D\u7C3F\u30FB\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u8FFD\u52A0\u3057\u3001\u5185\u5BB9\u3092\u78BA\u8A8D\u3057\u3066\u307E\u3068\u3081\u3066\u4FDD\u5B58\u3067\u304D\u307E\u3059\u3002</p><input id="batchStep" type="hidden" value="0"><div class="actions" role="group" aria-label="\u767B\u9332\u65B9\u6CD5"><button type="button" data-batch-step="0">1. \u7A2E\u76EE</button><button type="button" data-batch-step="1">2. \u9078\u624B</button><button type="button" data-batch-step="2">3. \u30A8\u30F3\u30C8\u30EA\u30FC</button><button type="button" data-batch-step="3">\u5168\u9805\u76EE\u3092\u4E00\u62EC\u8868\u793A</button></div><p id="batchProgress" aria-live="polite"></p><p id="baGlobalFeedback" role="alert"></p><div data-batch-panel="0"><h3>1. \u7A2E\u76EE\u3068\u5F97\u70B9\u30EB\u30FC\u30EB</h3><p>\u5171\u901A\u30EB\u30FC\u30EB\u3092\u9069\u7528\u3057\u3001\u5FC5\u8981\u306A\u7A2E\u76EE\u3060\u3051\u500B\u5225\u8A2D\u5B9A\u3092\u5165\u529B\u3057\u307E\u3059\u3002</p>' + input2("\u57FA\u672C\u70B9", "batchBase", "21") + input2("\u5FC5\u8981\u52DD\u6570", "batchWins", "2") + choices("\u30C7\u30E5\u30FC\u30B9", "batchDeuce", [["\u3042\u308A", "\u3042\u308A"], ["\u306A\u3057", "\u306A\u3057"]]) + input2("\u4E0A\u9650", "batchCap", "30") + "<p>\u5217\u9806\uFF1A\u7A2E\u76EE\u8A18\u53F7\u3001\u7A2E\u76EE\u540D\u3001\u5F62\u5F0F\uFF08S/D/T\uFF09\u3001\u57FA\u672C\u70B9\u3001\u5FC5\u8981\u52DD\u6570\u3001\u30C7\u30E5\u30FC\u30B9\uFF08\u3042\u308A/\u306A\u3057\uFF09\u3001\u4E0A\u9650\u3002\u56E3\u4F53\u6226\u306E\u307F\u8FFD\u52A0\uFF1A\u7D42\u4E86\u6761\u4EF6\uFF08\u5148\u53D6/\u5168\u672C\uFF09\u3001\u5185\u8A33\uFF08D/S/S\u7B49\uFF09\u3001\u51FA\u5834\u4E0A\u9650\u3001\u540C\u70B9\u51E6\u7406\uFF08manual/representative/draw\u3001\u7A7A\u6B04\u53EF\uFF09\u3002\u898B\u51FA\u3057\u306F\u542B\u3081\u307E\u305B\u3093\u3002</p>" + assistedEventForm() + area(0, "BS,\u7537\u5B50\u30B7\u30F3\u30B0\u30EB\u30B9,S\nBD,\u7537\u5B50\u30C0\u30D6\u30EB\u30B9,D\nBT,\u7537\u5B50\u56E3\u4F53,T,21,2,\u3042\u308A,30,\u5168\u672C,D/S/S,2") + "<details><summary>\u767B\u9332\u6E08\u307F\u7A2E\u76EE\uFF08\u8A18\u53F7\u3067\u53C2\u7167\u3067\u304D\u307E\u3059\uFF09</summary><ul>" + t2.events.map((e) => "<li>" + escapeHtml((e.code ?? "\u8A18\u53F7\u672A\u8A2D\u5B9A") + "\uFF1A" + e.name) + "</li>").join("") + '</ul></details><button type="button" data-batch-step="1">\u6B21\u3078\uFF1A\u9078\u624B\u540D\u7C3F</button></div><div data-batch-panel="1"><h3>2. \u5927\u4F1A\u5171\u901A\u9078\u624B\u540D\u7C3F</h3><p>\u5217\u9806\uFF1A\u53C2\u7167\u756A\u53F7\u3001\u6C0F\u540D\u3001\u6240\u5C5E\u3001\u30D5\u30EA\u30AC\u30CA\u3001\u5B66\u5E74\u3001\u6027\u5225\u3002\u5F8C\u308D3\u5217\u306F\u4EFB\u610F\u3002\u53C2\u7167\u756A\u53F7\u306F\u4EFB\u610F\u306E\u4E00\u610F\u306A\u756A\u53F7\u3067\u3059\u3002\u540C\u59D3\u540C\u540D\u3082\u5225\u756A\u53F7\u3067\u767B\u9332\u3067\u304D\u307E\u3059\u3002</p>' + assistedPersonForm() + area(1, "1,\u7530\u4E2D\u592A\u90CE,A\u4E2D\u5B66\u6821\n2,\u4F50\u85E4\u6B21\u90CE,A\u4E2D\u5B66\u6821") + "<details><summary>\u65E2\u5B58\u5927\u4F1A\u306E\u9078\u624B\u53C2\u7167\u756A\u53F7\uFF08R:\uFF09</summary>" + list2(registrationView(t2).players.map((p) => ({ ref: "R:" + p.id, name: p.name, club: p.club }))) + "</details><details><summary>\u5171\u901A\u30DE\u30B9\u30BF\u30FC\u304B\u3089\u5F15\u7528\uFF08M:\uFF09</summary><p>\u30A8\u30F3\u30C8\u30EA\u30FC\u306E\u9078\u624B\u756A\u53F7\u306B M: \u306E\u53C2\u7167\u756A\u53F7\u3092\u6307\u5B9A\u3059\u308B\u3068\u3001\u540C\u3058\u9078\u624BID\u3092\u518D\u5229\u7528\u3057\u307E\u3059\u3002</p>" + list2(active.map((p) => ({ ref: "M:" + p.id, name: p.name, club: clubs.get(p.clubId).name }))) + '</details><button type="button" data-batch-step="0">\u524D\u3078</button><button type="button" data-batch-step="2">\u6B21\u3078\uFF1A\u30A8\u30F3\u30C8\u30EA\u30FC</button></div><div data-batch-panel="2"><h3>3. \u4E00\u62EC\u30A8\u30F3\u30C8\u30EA\u30FC</h3><p>\u5217\u9806\uFF1A\u7A2E\u76EE\u8A18\u53F7\u3001\u9078\u624B\u53C2\u7167\u756A\u53F7\uFF08\u8907\u6570\u306F / \u533A\u5207\u308A\uFF09\u3001\u56E3\u4F53\u540D\u3001\u56E3\u4F53\u6240\u5C5E\u3002\u500B\u4EBA\u6226\u306F\u5F8C\u308D2\u5217\u4E0D\u8981\u3002\u30C0\u30D6\u30EB\u30B9\u306F\u30DA\u30A2\u30921\u884C\u3001\u56E3\u4F53\u306F\u5168\u9078\u624B\u30921\u884C\u3067\u6307\u5B9A\u3057\u307E\u3059\u3002</p>' + assistedEntryForm(t2, masters) + area(2, "BS,1\nBS,2\nBD,1/2\nBT,1/2,A\u4EE3\u8868,A\u4E2D\u5B66\u6821") + '<button type="button" data-batch-step="1">\u524D\u3078</button></div><div class="actions"><button data-act="batchPreview">\u767B\u9332\u5185\u5BB9\u3092\u78BA\u8A8D</button><button data-act="batchCommit">\u78BA\u8A8D\u3057\u3066\u4E00\u62EC\u4FDD\u5B58</button><button data-act="nav" data-page="manage">\u5F93\u6765\u306E\u767B\u9332\u753B\u9762\u3078</button></div><pre id="batchPreview" aria-live="polite"></pre></section>';
+  return '<section id="batch-registration"><h2>\u5927\u4F1A\u767B\u9332\u30A6\u30A3\u30B6\u30FC\u30C9\u30FB\u4E00\u62EC\u767B\u9332</h2><p>\u7A2E\u76EE\u30FB\u540D\u7C3F\u30FB\u30A8\u30F3\u30C8\u30EA\u30FC\u3092\u8FFD\u52A0\u3057\u3001\u5185\u5BB9\u3092\u78BA\u8A8D\u3057\u3066\u307E\u3068\u3081\u3066\u4FDD\u5B58\u3067\u304D\u307E\u3059\u3002</p><input id="batchStep" type="hidden" value="0"><div class="actions" role="group" aria-label="\u767B\u9332\u65B9\u6CD5"><button type="button" data-batch-step="0">1. \u7A2E\u76EE</button><button type="button" data-batch-step="1">2. \u9078\u624B</button><button type="button" data-batch-step="2">3. \u30A8\u30F3\u30C8\u30EA\u30FC</button><button type="button" data-batch-step="3">\u5168\u9805\u76EE\u3092\u4E00\u62EC\u8868\u793A</button></div><p id="batchProgress" aria-live="polite"></p><p id="baGlobalFeedback" role="alert"></p><div data-batch-panel="0"><h3>1. \u7A2E\u76EE\u3068\u5F97\u70B9\u30EB\u30FC\u30EB</h3><p>\u5171\u901A\u30EB\u30FC\u30EB\u3092\u9069\u7528\u3057\u3001\u5FC5\u8981\u306A\u7A2E\u76EE\u3060\u3051\u500B\u5225\u8A2D\u5B9A\u3092\u5165\u529B\u3057\u307E\u3059\u3002</p>' + input2("\u57FA\u672C\u70B9", "batchBase", "21") + input2("\u5FC5\u8981\u52DD\u6570", "batchWins", "2") + choices2("\u30C7\u30E5\u30FC\u30B9", "batchDeuce", [["\u3042\u308A", "\u3042\u308A"], ["\u306A\u3057", "\u306A\u3057"]]) + input2("\u4E0A\u9650", "batchCap", "30") + "<p>\u5217\u9806\uFF1A\u7A2E\u76EE\u8A18\u53F7\u3001\u7A2E\u76EE\u540D\u3001\u5F62\u5F0F\uFF08S/D/T\u3002\u30EA\u30EC\u30FC\u306F\u4E0A\u306E\u533A\u9593\u5165\u529B\uFF09\u3001\u57FA\u672C\u70B9\u3001\u5FC5\u8981\u52DD\u6570\u3001\u30C7\u30E5\u30FC\u30B9\uFF08\u3042\u308A/\u306A\u3057\uFF09\u3001\u4E0A\u9650\u3002\u56E3\u4F53\u6226\u306E\u307F\u8FFD\u52A0\uFF1A\u7D42\u4E86\u6761\u4EF6\uFF08\u5148\u53D6/\u5168\u672C\uFF09\u3001\u5185\u8A33\uFF08D/S/S\u7B49\uFF09\u3001\u51FA\u5834\u4E0A\u9650\u3001\u540C\u70B9\u51E6\u7406\uFF08manual/representative/draw\u3001\u7A7A\u6B04\u53EF\uFF09\u3002\u898B\u51FA\u3057\u306F\u542B\u3081\u307E\u305B\u3093\u3002</p>" + assistedEventForm() + area(0, "BS,\u7537\u5B50\u30B7\u30F3\u30B0\u30EB\u30B9,S\nBD,\u7537\u5B50\u30C0\u30D6\u30EB\u30B9,D\nBT,\u7537\u5B50\u56E3\u4F53,T,21,2,\u3042\u308A,30,\u5168\u672C,D/S/S,2") + "<details><summary>\u767B\u9332\u6E08\u307F\u7A2E\u76EE\uFF08\u8A18\u53F7\u3067\u53C2\u7167\u3067\u304D\u307E\u3059\uFF09</summary><ul>" + t2.events.map((e) => "<li>" + escapeHtml((e.code ?? "\u8A18\u53F7\u672A\u8A2D\u5B9A") + "\uFF1A" + e.name) + "</li>").join("") + '</ul></details><button type="button" data-batch-step="1">\u6B21\u3078\uFF1A\u9078\u624B\u540D\u7C3F</button></div><div data-batch-panel="1"><h3>2. \u5927\u4F1A\u5171\u901A\u9078\u624B\u540D\u7C3F</h3><p>\u5217\u9806\uFF1A\u53C2\u7167\u756A\u53F7\u3001\u6C0F\u540D\u3001\u6240\u5C5E\u3001\u30D5\u30EA\u30AC\u30CA\u3001\u5B66\u5E74\u3001\u6027\u5225\u3002\u5F8C\u308D3\u5217\u306F\u4EFB\u610F\u3002\u53C2\u7167\u756A\u53F7\u306F\u4EFB\u610F\u306E\u4E00\u610F\u306A\u756A\u53F7\u3067\u3059\u3002\u540C\u59D3\u540C\u540D\u3082\u5225\u756A\u53F7\u3067\u767B\u9332\u3067\u304D\u307E\u3059\u3002</p>' + assistedPersonForm() + area(1, "1,\u7530\u4E2D\u592A\u90CE,A\u4E2D\u5B66\u6821\n2,\u4F50\u85E4\u6B21\u90CE,A\u4E2D\u5B66\u6821") + "<details><summary>\u65E2\u5B58\u5927\u4F1A\u306E\u9078\u624B\u53C2\u7167\u756A\u53F7\uFF08R:\uFF09</summary>" + list2(registrationView(t2).players.map((p) => ({ ref: "R:" + p.id, name: p.name, club: p.club }))) + "</details><details><summary>\u5171\u901A\u30DE\u30B9\u30BF\u30FC\u304B\u3089\u5F15\u7528\uFF08M:\uFF09</summary><p>\u30A8\u30F3\u30C8\u30EA\u30FC\u306E\u9078\u624B\u756A\u53F7\u306B M: \u306E\u53C2\u7167\u756A\u53F7\u3092\u6307\u5B9A\u3059\u308B\u3068\u3001\u540C\u3058\u9078\u624BID\u3092\u518D\u5229\u7528\u3057\u307E\u3059\u3002</p>" + list2(active.map((p) => ({ ref: "M:" + p.id, name: p.name, club: clubs.get(p.clubId).name }))) + '</details><button type="button" data-batch-step="0">\u524D\u3078</button><button type="button" data-batch-step="2">\u6B21\u3078\uFF1A\u30A8\u30F3\u30C8\u30EA\u30FC</button></div><div data-batch-panel="2"><h3>3. \u4E00\u62EC\u30A8\u30F3\u30C8\u30EA\u30FC</h3><p>\u5217\u9806\uFF1A\u7A2E\u76EE\u8A18\u53F7\u3001\u9078\u624B\u53C2\u7167\u756A\u53F7\uFF08\u8907\u6570\u306F / \u533A\u5207\u308A\uFF09\u3001\u56E3\u4F53\u540D\u3001\u56E3\u4F53\u6240\u5C5E\u3002\u500B\u4EBA\u6226\u306F\u5F8C\u308D2\u5217\u4E0D\u8981\u3002\u30C0\u30D6\u30EB\u30B9\u306F\u30DA\u30A2\u30921\u884C\u3001\u56E3\u4F53\u306F\u5168\u9078\u624B\u30921\u884C\u3067\u6307\u5B9A\u3057\u307E\u3059\u3002</p>' + assistedEntryForm(t2, masters) + area(2, "BS,1\nBS,2\nBD,1/2\nBT,1/2,A\u4EE3\u8868,A\u4E2D\u5B66\u6821") + '<button type="button" data-batch-step="1">\u524D\u3078</button></div><div class="actions"><button data-act="batchPreview">\u767B\u9332\u5185\u5BB9\u3092\u78BA\u8A8D</button><button data-act="batchCommit">\u78BA\u8A8D\u3057\u3066\u4E00\u62EC\u4FDD\u5B58</button><button data-act="nav" data-page="manage">\u5F93\u6765\u306E\u767B\u9332\u753B\u9762\u3078</button></div><pre id="batchPreview" aria-live="polite"></pre></section>';
 }
 function mountBatchRegistration() {
   const root = document.getElementById("batch-registration");
@@ -112896,7 +115750,7 @@ function mountBatchRegistration() {
     state.value = step;
     root.querySelectorAll("[data-batch-panel]").forEach((el) => el.hidden = step !== "3" && el.dataset.batchPanel !== step);
     root.querySelectorAll("button[data-batch-step]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.batchStep === step)));
-    root.querySelector("#batchProgress").textContent = step === "3" ? "\u5168\u9805\u76EE\u3092\u8868\u793A\u4E2D" : "\u30B9\u30C6\u30C3\u30D7 " + (Number(step) + 1) + " / 3\uFF1A" + label2[Number(step)];
+    root.querySelector("#batchProgress").textContent = step === "3" ? "\u5168\u9805\u76EE\u3092\u8868\u793A\u4E2D" : "\u30B9\u30C6\u30C3\u30D7 " + (Number(step) + 1) + " / 3\uFF1A" + label3[Number(step)];
   };
   show(state.value);
   root.addEventListener("click", (event) => {
@@ -112930,7 +115784,7 @@ var presets2 = [
   { name: "1\u89072\u5358", sizes: [2, 1, 1] },
   { name: "\u30B7\u30F3\u30B0\u30EB\u30B95\u672C", sizes: [1, 1, 1, 1, 1] }
 ];
-var option2 = (value3, text3, current) => `<option value="${value3}" ${current === value3 ? "selected" : ""}>${text3}</option>`;
+var option2 = (value4, text3, current) => `<option value="${value4}" ${current === value4 ? "selected" : ""}>${text3}</option>`;
 var list = (n2) => Array.from({ length: n2 }, (_2, i) => i + 1);
 var count = (key6, title3, n2, current) => `<label>${title3}<select id="${key6}">${list(n2).map((i) => option2(i, String(i), current)).join("")}</select></label>`;
 function orderedRows(kind2, n2, render2) {
@@ -112958,18 +115812,18 @@ function readTeamSettings(prefix3) {
   ensure(new Set(ranking).size === ranking.length, "\u540C\u3058\u9806\u4F4D\u6761\u4EF6\u3092\u91CD\u8907\u3057\u3066\u6307\u5B9A\u3067\u304D\u307E\u305B\u3093");
   return { orderSizes: orderSizes2, ranking, rubbers: size };
 }
-function syncTeamSettings(field4) {
+function syncTeamSettings(field5) {
   for (const section2 of document.querySelectorAll("[data-team-rules]")) {
     const prefix3 = section2.dataset.teamRules;
-    if (field4?.id === prefix3 + "Preset" && field4.value !== "") {
-      const preset = presets2[Number(field4.value)];
+    if (field5?.id === prefix3 + "Preset" && field5.value !== "") {
+      const preset = presets2[Number(field5.value)];
       if (preset) {
         get2(prefix3 + "Count").value = String(preset.sizes.length);
         preset.sizes.forEach((s2, i) => {
           get2(prefix3 + "Size" + (i + 1)).value = String(s2);
         });
       }
-    } else if (field4?.id === prefix3 + "Count" || field4?.id.startsWith(prefix3 + "Size")) get2(prefix3 + "Preset").value = "";
+    } else if (field5?.id === prefix3 + "Count" || field5?.id.startsWith(prefix3 + "Size")) get2(prefix3 + "Preset").value = "";
     for (const row2 of section2.querySelectorAll("[data-team-rule-row]")) {
       const i = Number(row2.dataset.position), n2 = Number(get2(prefix3 + (row2.dataset.teamRuleRow === "size" ? "Count" : "RankCount"))?.value);
       row2.hidden = i > n2;
@@ -112981,8 +115835,8 @@ function syncTeamSettings(field4) {
     }
     const summary = section2.querySelector("[data-team-rule-summary]");
     try {
-      const value3 = readTeamSettings(prefix3), first = get2(prefix3 + "Mode")?.value !== "all";
-      summary.textContent = (first ? `\u5148\u53D6\u5236\uFF08${Math.floor(value3.rubbers / 2) + 1}\u52DD\u3067\u7D42\u4E86\uFF09` : "\u5168\u672C\u6D88\u5316\uFF08\u52DD\u6557\u304C\u6C7A\u307E\u3063\u3066\u3082\u5168\u672C\u3092\u5B9F\u65BD\uFF09") + " \uFF0F " + value3.orderSizes.map((n2) => n2 === 1 ? "\u30B7\u30F3\u30B0\u30EB\u30B9" : "\u30C0\u30D6\u30EB\u30B9").join(" \u2192 ") + " \uFF0F \u9806\u4F4D " + value3.ranking.map((k) => rankLabels2[k]).join(" \u2192 ");
+      const value4 = readTeamSettings(prefix3), first = get2(prefix3 + "Mode")?.value !== "all";
+      summary.textContent = (first ? `\u5148\u53D6\u5236\uFF08${Math.floor(value4.rubbers / 2) + 1}\u52DD\u3067\u7D42\u4E86\uFF09` : "\u5168\u672C\u6D88\u5316\uFF08\u52DD\u6557\u304C\u6C7A\u307E\u3063\u3066\u3082\u5168\u672C\u3092\u5B9F\u65BD\uFF09") + " \uFF0F " + value4.orderSizes.map((n2) => n2 === 1 ? "\u30B7\u30F3\u30B0\u30EB\u30B9" : "\u30C0\u30D6\u30EB\u30B9").join(" \u2192 ") + " \uFF0F \u9806\u4F4D " + value4.ranking.map((k) => rankLabels2[k]).join(" \u2192 ");
     } catch (error2) {
       summary.textContent = error2.message;
     }
@@ -112997,43 +115851,13 @@ function moveTeamSetting(button7) {
 }
 
 // src/order-sheets.ts
-var import_exceljs3 = __toESM(require_exceljs_min(), 1);
+var import_exceljs4 = __toESM(require_exceljs_min(), 1);
 init_model();
 init_display();
 
-// src/distribution-layout.ts
-function paper(o) {
-  return o === "portrait" ? { width: 595.28, height: 841.89 } : { width: 841.89, height: 595.28 };
-}
-function lines(s2, size, width, measure) {
-  const result2 = [];
-  let line = "";
-  for (const c of s2) {
-    if (c === "\n" || line && measure(line + c, size) > width) {
-      result2.push(line);
-      line = "";
-    }
-    if (c !== "\n") line += c;
-  }
-  result2.push(line);
-  return result2;
-}
-function label3(r, x, y, values2, size) {
-  for (const value3 of values2) {
-    r.marks.push({ kind: "text", x, y: y + size, text: value3, size });
-    y += size + 2;
-  }
-}
-function rule(r, x, y, x2, y2, red = false) {
-  r.marks.push({ kind: "line", x, y, x2, y2, ...red ? { red: true } : {} });
-}
-function report(id, eventId, stageId) {
-  return { id, eventId, stageId, width: 0, height: 0, fontSize: 9, rowHeight: 0, columnWidths: [], resultAreas: [], marks: [] };
-}
-
 // src/report-text-fit.ts
-function fitReportText(value3, width, preferred, maxLines, height, measure) {
-  const wrap2 = (size2) => lines(value3.replace(/[\r\n\t]+/g, " "), size2, width, measure);
+function fitReportText(value4, width, preferred, maxLines, height, measure) {
+  const wrap2 = (size2) => lines(value4.replace(/[\r\n\t]+/g, " "), size2, width, measure);
   const fits = (parts2, size2) => parts2.length <= maxLines && parts2.length * (size2 + 1) <= height && parts2.every((part) => measure(part, size2) <= width + 1e-3);
   const original = wrap2(preferred);
   if (fits(original, preferred)) return { size: preferred, parts: original };
@@ -113046,10 +115870,10 @@ function fitReportText(value3, width, preferred, maxLines, height, measure) {
   const size = Math.max(0.01, low);
   return { size, parts: wrap2(size) };
 }
-function excelTextLines(value3, units, fontSize = 11) {
+function excelTextLines(value4, units, fontSize = 11) {
   const capacity = Math.max(1, (units - 1) * 11 / fontSize);
   let count2 = 0;
-  for (const line of value3.split(/\r?\n/)) {
+  for (const line of value4.split(/\r?\n/)) {
     let width = 0;
     count2++;
     for (const char of line) {
@@ -113109,18 +115933,18 @@ async function orderSheetPdf(pages, fontBytes) {
   const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
   const { width, height } = paper("landscape"), margin = 19, cardWidth = (width - 2 * margin) / 4, ink2 = rgb(0.1, 0.1, 0.1);
   const widths3 = /* @__PURE__ */ new Map();
-  const measure = (value3, size) => {
-    let unit = widths3.get(value3);
+  const measure = (value4, size) => {
+    let unit = widths3.get(value4);
     if (unit === void 0) {
-      unit = font.widthOfTextAtSize(value3, 1);
-      if (widths3.size < 12e3) widths3.set(value3, unit);
+      unit = font.widthOfTextAtSize(value4, 1);
+      if (widths3.size < 12e3) widths3.set(value4, unit);
     }
     return unit * size;
   };
   for (const item of pages) {
-    let write4 = function(value3, x, y, w, size, rows = 1, center = false, maxHeight = Infinity) {
-      if (!value3) return;
-      const fitted = fitReportText(value3, w, size, rows, maxHeight, measure);
+    let write4 = function(value4, x, y, w, size, rows = 1, center = false, maxHeight = Infinity) {
+      if (!value4) return;
+      const fitted = fitReportText(value4, w, size, rows, maxHeight, measure);
       fitted.parts.forEach((line3, i) => page2.drawText(line3, { x: x + (center ? Math.max(0, (w - measure(line3, fitted.size)) / 2) : 0), y: height - y - fitted.size - i * (fitted.size + 1), size: fitted.size, font, color: ink2 }));
     }, line2 = function(x, y, endX, endY, cut = false) {
       page2.drawLine({ start: { x, y: height - y }, end: { x: endX, y: height - endY }, thickness: cut ? reportLines.guide : reportLines.major, color: reportLines.black, ...cut ? { dashArray: [4, 4] } : {} });
@@ -113153,7 +115977,7 @@ async function orderSheetPdf(pages, fontBytes) {
   return pdf.save();
 }
 async function orderSheetWorkbook(pages) {
-  const book = new import_exceljs3.default.Workbook(), rule2 = { style: "thin", color: { argb: "FF222222" } }, dash = { style: "dashed", color: { argb: "FF222222" } };
+  const book = new import_exceljs4.default.Workbook(), rule2 = { style: "thin", color: { argb: "FF222222" } }, dash = { style: "dashed", color: { argb: "FF222222" } };
   for (const [index, item] of pages.entries()) {
     const sheet = book.addWorksheet("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19 " + (index + 1), { views: [{ showGridLines: false }], pageSetup: {
       paperSize: 9,
@@ -113171,18 +115995,18 @@ async function orderSheetWorkbook(pages) {
       for (let c = start; c <= end; c++) sheet.getColumn(c).width = c === start ? 12 : c <= start + 2 ? 8 : Math.max(3, Math.min(5, 32 / slots));
       const card = item.cards[i];
       if (!card) continue;
-      const merge = (row2, from, to, value3, center = false) => {
+      const merge = (row2, from, to, value4, center = false) => {
         if (to > from) sheet.mergeCells(row2, from, row2, to);
         const cell = sheet.getCell(row2, from);
-        cell.value = value3;
+        cell.value = value4;
         cell.alignment = { vertical: "middle", horizontal: center ? "center" : "left", wrapText: true, shrinkToFit: false };
         return cell;
       };
-      const fit = (row2, from, to, value3, size, bold = false, center = false) => {
-        const cell = merge(row2, from, to, value3, center);
+      const fit = (row2, from, to, value4, size, bold = false, center = false) => {
+        const cell = merge(row2, from, to, value4, center);
         const width = Array.from({ length: to - from + 1 }, (_2, i2) => sheet.getColumn(from + i2).width ?? 10).reduce((a, b) => a + b, 0);
         cell.font = { size, bold };
-        heights[row2 - 1] = Math.max(heights[row2 - 1], Math.ceil(excelTextLines(value3, width, size) * (size + 2) + 4));
+        heights[row2 - 1] = Math.max(heights[row2 - 1], Math.ceil(excelTextLines(value4, width, size) * (size + 2) + 4));
         return cell;
       };
       fit(1, start, end, item.name, item.name.length > 52 ? 8 : item.name.length > 30 ? 9 : 12, true, true);
@@ -113194,8 +116018,8 @@ async function orderSheetWorkbook(pages) {
       merge(8, start, end, [card.part, instructions].filter(Boolean).join("\u3000"), true);
       const firstMark = end - card.columns.length + 1;
       for (let row2 = 9; row2 <= 17; row2++) {
-        const value3 = row2 === 9 ? "\u6C0F\u540D" : card.players[row2 - 10];
-        const name6 = fit(row2, start, firstMark - 1, value3, value3.length > 24 ? 8 : 11, false, row2 === 9);
+        const value4 = row2 === 9 ? "\u6C0F\u540D" : card.players[row2 - 10];
+        const name6 = fit(row2, start, firstMark - 1, value4, value4.length > 24 ? 8 : 11, false, row2 === 9);
         name6.border = { top: rule2, bottom: rule2, left: rule2, right: rule2 };
         for (let col = firstMark; col <= end; col++) {
           const cell = merge(row2, col, col, row2 === 9 ? card.columns[col - firstMark] : "", true);
@@ -113216,281 +116040,9 @@ async function orderSheetWorkbook(pages) {
 // src/app.ts
 init_team_order();
 
-// src/competition-registration.ts
-init_atomic();
-
-// src/governance.ts
-init_registration();
-init_atomic();
-init_ranking_basis();
-init_model();
-init_engine();
-function audit(t2, action) {
-  t2.history.push({ at: (/* @__PURE__ */ new Date()).toISOString(), op: uid(), action, revision: t2.revision + 1 });
-}
-function stageDependents(t2, sid2) {
-  const ids3 = /* @__PURE__ */ new Set();
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const s2 of t2.stages) if (s2.source && (s2.source === sid2 || ids3.has(s2.source)) && !ids3.has(s2.id)) {
-      ids3.add(s2.id);
-      changed = true;
-    }
-  }
-  const matches = t2.matches.filter((m) => ids3.has(m.stageId)), matchIds = new Set(matches.map((m) => m.id));
-  const partials = (t2.scorePartials ?? []).filter((p) => matchIds.has(p.matchId)), partialIds = new Set(partials.map((p) => p.matchId));
-  return { stages: t2.stages.filter((s2) => ids3.has(s2.id)), matches, partials, protected: matches.filter((m) => m.status === "completed" || ["called", "playing"].includes(m.status) || matchHasRelayInput(m) || m.rubbers?.some((r) => r.games.length) || partialIds.has(m.id)) };
-}
-function cancelFinalsInto(t2, sid2, reason2, acknowledgedResults = false) {
-  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const impact = stageDependents(t2, sid2);
-  ensure(impact.stages.length, "\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(!impact.matches.some((m) => ["called", "playing"].includes(m.status)), "\u547C\u51FA\u30FB\u8A66\u5408\u4E2D\u306E\u6C7A\u52DD\u306F\u5148\u306B\u9032\u884C\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!impact.protected.length || acknowledgedResults, "\u5165\u529B\u6E08\u307F\u6C7A\u52DD\u7D50\u679C\u307E\u305F\u306F\u9014\u4E2D\u4FDD\u5B58\u304C\u3042\u308A\u307E\u3059\u3002\u5F71\u97FF\u4E00\u89A7\u3092\u78BA\u8A8D\u3057\u7D50\u679C\u4FDD\u7BA1\u3092\u660E\u793A\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044");
-  archive(t2, impact.stages.map((s2) => s2.id), reason2);
-  audit(t2, "\u6C7A\u52DD\u53D6\u6D88\uFF1A" + reason2);
-}
-function archiveInto(t2, sids, reason2) {
-  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const ids3 = new Set(sids);
-  const stages = t2.stages.filter((s2) => ids3.has(s2.id)), matches = t2.matches.filter((m) => ids3.has(m.stageId)), matchIds = new Set(matches.map((m) => m.id));
-  const partials = (t2.scorePartials ?? []).filter((p) => matchIds.has(p.matchId));
-  (t2.archives ??= []).push({ id: uid(), at: (/* @__PURE__ */ new Date()).toISOString(), reason: reason2, events: structuredClone(t2.events.filter((e) => stages.some((s2) => s2.eventId === e.id))), stages: structuredClone(stages), matches: structuredClone(matches), ...partials.length ? { scorePartials: structuredClone(partials) } : {} });
-  t2.stages = t2.stages.filter((s2) => !ids3.has(s2.id));
-  t2.matches = t2.matches.filter((m) => !ids3.has(m.stageId));
-  if (partials.length) {
-    t2.scorePartials = t2.scorePartials.filter((p) => !matchIds.has(p.matchId));
-    if (!t2.scorePartials.length) delete t2.scorePartials;
-  }
-  for (const r of t2.rulings || []) if (!t2.stages.some((s2) => s2.groups.some((g) => g.id === r.groupId))) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
-}
-function adjudicateInto(t2, gid, order, reason2) {
-  ensure(reason2.trim(), "\u88C1\u5B9A\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
-  ensure(s2 && s2.kind === "league", "\u30EA\u30FC\u30B0\u306A\u3057");
-  ensure(!stageDependents(t2, s2.id).stages.length, "\u6C7A\u52DD\u3078\u306E\u5F71\u97FF\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u6C7A\u52DD\u53D6\u6D88\u3092\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(t2.matches.filter((m) => m.groupId === gid).every(finished), "\u30EA\u30FC\u30B0\u3092\u7D42\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
-  const rows = standings(t2, gid, false);
-  ensure(rows.some((r) => r.tied), "\u540C\u9806\u4F4D\u304C\u3042\u308A\u307E\u305B\u3093");
-  ensure(order.length === rows.length && new Set(order).size === rows.length && order.every((id) => rows.some((r) => r.id === id)), "\u5168\u53C2\u52A0\u8005\u3092\u91CD\u8907\u306A\u304F\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-  const positions = order.map((id) => rows.find((r) => r.id === id).rank);
-  ensure(positions.every((r, i) => !i || r >= positions[i - 1]), "\u540C\u9806\u4F4D\u4EE5\u5916\u306E\u9806\u4F4D\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  for (const r of t2.rulings || []) if (r.groupId === gid && !r.cancelled) r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
-  (t2.rulings ??= []).push({ id: uid(), groupId: gid, order: [...order], basis: rankingSignature(t2, gid, rows), reason: reason2, at: (/* @__PURE__ */ new Date()).toISOString() });
-  audit(t2, "\u9806\u4F4D\u88C1\u5B9A\uFF1A" + reason2);
-}
-function revokeRulingInto(t2, gid, reason2) {
-  ensure(reason2.trim(), "\u53D6\u6D88\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const s2 = t2.stages.find((s3) => s3.groups.some((g) => g.id === gid));
-  ensure(s2 && !stageDependents(t2, s2.id).stages.length, "\u5148\u306B\u4F9D\u5B58\u3059\u308B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const r = t2.rulings?.find((r2) => r2.groupId === gid && !r2.cancelled);
-  ensure(r, "\u6709\u52B9\u306A\u88C1\u5B9A\u306A\u3057");
-  r.cancelled = (/* @__PURE__ */ new Date()).toISOString();
-  audit(t2, "\u88C1\u5B9A\u53D6\u6D88\uFF1A" + reason2);
-}
-function updateEventInto(t2, eid2, patch, reason2) {
-  ensure(reason2.trim(), "\u5909\u66F4\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-  const event = eventOf(t2, eid2), stages = t2.stages.filter((s2) => s2.eventId === eid2), matches = t2.matches.filter((m) => m.eventId === eid2);
-  const hasPlay = matches.some((m) => m.status !== "waiting" && m.status !== "bye" || matchHasRelayInput(m) || m.rubbers?.some((r) => r.games.length));
-  const changedRule = patch.rule && ["base", "cap", "wins", "deuce"].some((key6) => event.rule[key6] !== patch.rule[key6]);
-  ensure(!patch.type || patch.type === event.type || !stages.length, "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u7AF6\u6280\u5F62\u5F0F\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  if (changedRule) ensure(!matches.some((m) => m.status === "called" || m.status === "playing"), "\u547C\u51FA\u6E08\u307F\u30FB\u8A66\u5408\u4E2D\u306E\u305F\u3081\u5F97\u70B9\u30EB\u30FC\u30EB\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  if (hasPlay && patch.team) {
-    ensure((event.team?.mode ?? "first") === patch.team.mode, "\u547C\u51FA\u30FB\u958B\u59CB\u30FB\u7D50\u679C\u8A18\u9332\u6E08\u307F\u306E\u305F\u3081\u5148\u53D6\u5236\u30FB\u5168\u672C\u6D88\u5316\u3092\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093");
-    ensure((event.team?.allowDraw ?? false) === (patch.team.allowDraw ?? false) && (event.team?.drawValue ?? 0.5) === (patch.team.drawValue ?? 0.5) && (event.team?.tieBreak ?? "") === (patch.team.tieBreak ?? ""), "\u9032\u884C\u5F8C\u306F\u540C\u70B9\u6C7A\u7740\u30FB\u5F15\u5206\u3051\u65B9\u5F0F\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093");
-  }
-  const groups = hasPlay ? stages.filter((s2) => s2.kind === "league").flatMap((s2) => s2.groups) : [];
-  const ranks = groups.map((g) => JSON.stringify(standings(t2, g.id)));
-  Object.assign(event, patch);
-  if (patch.type && patch.type !== "team") delete event.team;
-  try {
-    validate(t2);
-  } catch (error2) {
-    throw Error("\u65E2\u5B58\u30C7\u30FC\u30BF\u3068\u306E\u6574\u5408\u6027\u3092\u4FDD\u3066\u306A\u3044\u305F\u3081\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(error2));
-  }
-  ensure(groups.every((g, i) => JSON.stringify(standings(t2, g.id)) === ranks[i]), "\u5909\u66F4\u3059\u308B\u3068\u65E2\u5B58\u9806\u4F4D\u307E\u305F\u306F\u540C\u7387\u88C1\u5B9A\u306B\u5F71\u97FF\u3057\u307E\u3059");
-  audit(t2, "\u7A2E\u76EE\u8A2D\u5B9A\u5909\u66F4\uFF1A" + reason2);
-}
-function regenerateInto(t2, sid2, reason2, ack = false) {
-  const s2 = t2.stages.find((s3) => s3.id === sid2);
-  ensure(s2, "\u30B9\u30C6\u30FC\u30B8\u306A\u3057");
-  ensure(!s2.locked, "\u7D44\u5408\u305B\u78BA\u5B9A\u3092\u89E3\u9664\u3057\u3066\u304F\u3060\u3055\u3044");
-  ensure(!stageDependents(t2, sid2).stages.length, "\u5148\u306B\u6C7A\u52DD\u3092\u53D6\u6D88\u3057\u3066\u304F\u3060\u3055\u3044");
-  const ms = t2.matches.filter((m) => m.stageId === sid2);
-  ensure(!ms.some((m) => ["called", "playing"].includes(m.status)), "\u9032\u884C\u4E2D\u306F\u518D\u751F\u6210\u3067\u304D\u307E\u305B\u3093");
-  const matchIds = new Set(ms.map((m) => m.id));
-  ensure(!(ms.some((m) => m.status === "completed" || matchHasRelayInput(m) || m.rubbers?.some((r) => r.games.length)) || (t2.scorePartials ?? []).some((p) => matchIds.has(p.matchId))) || ack, "\u65E2\u5B58\u7D50\u679C\u30FB\u9014\u4E2D\u4FDD\u5B58\u306E\u4FDD\u7BA1\u3068\u7D44\u5408\u305B\u518D\u751F\u6210\u3078\u306E\u627F\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
-  const old = structuredClone(s2);
-  archive(t2, [sid2], reason2);
-  const next = draw(t2, old.eventId, old.kind, old.groups.length, "seed", old.groups.flatMap((g) => g.entries), old.source, old.name);
-  audit(t2, "\u7D44\u5408\u305B\u518D\u751F\u6210\uFF1A" + reason2);
-  return next;
-}
-function regenerate(t2, sid2, reason2, ack = false) {
-  const next = atomicMutation(t2, (d) => regenerateInto(d, sid2, reason2, ack));
-  return t2.stages.find((s2) => s2.id === next.id);
-}
-function recordCorrectionInto(t2, id, reason2, before, after) {
-  ensure(reason2.trim(), "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  (t2.corrections ??= []).push({ at: (/* @__PURE__ */ new Date()).toISOString(), matchId: id, reason: reason2, before: structuredClone(before), after: structuredClone(after) });
-  audit(t2, "\u8A02\u6B63\uFF1A" + reason2);
-}
-function replaceEntryInto(t2, eid2, entry, remove = false) {
-  const e = eventOf(t2, eid2);
-  ensure(!t2.stages.some((s2) => s2.eventId === eid2), "\u7D44\u5408\u305B\u306E\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3092\u5148\u306B\u5B9F\u65BD\u3057\u3066\u304F\u3060\u3055\u3044");
-  if (remove) e.entries = e.entries.filter((p) => p.id !== entry.id);
-  else {
-    assertEntryEligibility(t2, e, entry.players, entry.name);
-    const i = e.entries.findIndex((p) => p.id === entry.id);
-    if (i >= 0) e.entries[i] = entry;
-    else e.entries.push(entry);
-  }
-}
-function cancelFinals(t2, sid2, reason2, acknowledgedResults = false) {
-  return atomicMutation(t2, (d) => cancelFinalsInto(d, sid2, reason2, acknowledgedResults));
-}
-function archive(t2, sids, reason2) {
-  return atomicMutation(t2, (d) => archiveInto(d, sids, reason2));
-}
-function adjudicate(t2, gid, order, reason2) {
-  return atomicMutation(t2, (d) => adjudicateInto(d, gid, order, reason2));
-}
-function revokeRuling(t2, gid, reason2) {
-  return atomicMutation(t2, (d) => revokeRulingInto(d, gid, reason2));
-}
-function updateEvent(t2, eid2, patch, reason2) {
-  return atomicMutation(t2, (d) => updateEventInto(d, eid2, patch, reason2));
-}
-function recordCorrection(t2, id, reason2, before, after) {
-  return atomicMutation(t2, (d) => recordCorrectionInto(d, id, reason2, before, after));
-}
-function replaceEntry(t2, eid2, entry, remove = false) {
-  return atomicMutation(t2, (d) => replaceEntryInto(d, eid2, entry, remove));
-}
-
-// src/competition-registration.ts
-init_model();
-init_registration();
-var key5 = (value3) => value3.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-var text = (value3, label7, max3 = 120) => {
-  const normalized = value3.trim();
-  ensure(normalized.length <= max3 && !/[\x00-\x1f\x7f]/.test(normalized), label7 + "\u306F\u6539\u884C\u306A\u3057\u3067" + max3 + "\u6587\u5B57\u4EE5\u5185\u3067\u3059");
-  return normalized;
-};
-function correctEntryDisplay(t2, eventId, entryId, details) {
-  const event = eventOf(t2, eventId), entry = event.entries.find((p) => p.id === entryId);
-  ensure(entry, "\u53C2\u52A0\u8005\u304C\u3042\u308A\u307E\u305B\u3093");
-  const name6 = text(details.name, "\u8868\u793A\u540D"), club = text(details.club, "\u6240\u5C5E"), kana = text(details.kana ?? "", "\u30D5\u30EA\u30AC\u30CA");
-  ensure(name6, "\u8868\u793A\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const staff = details.manager === void 0 || details.coach === void 0 ? void 0 : {
-    manager: text(details.manager, "\u76E3\u7763\u540D", 80),
-    coach: text(details.coach, "\u30B3\u30FC\u30C1\u540D", 80)
-  };
-  if (club !== entry.club && entry.competitionClub === void 0 && t2.stages.some((s2) => s2.eventId === eventId))
-    entry.competitionClub = entry.club;
-  if (event.type === "singles" && (name6 !== entry.name || kana !== (entry.kana ?? ""))) {
-    initializeRegistration(t2);
-    correctParticipantDisplay(t2, entry.players[0], name6, kana);
-  }
-  Object.assign(entry, { name: name6, club, kana }, staff ? { defaultStaff: staff } : {});
-  audit(t2, "\u8868\u793A\u60C5\u5831\u8A02\u6B63\uFF1A" + name6);
-}
-function correctParticipantDisplay(t2, id, name6, kana) {
-  const person = t2.roster?.find((p) => p.id === id);
-  ensure(person, "\u5927\u4F1A\u540D\u7C3F\u306B\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
-  const next = text(name6, "\u6C0F\u540D"), reading = text(kana, "\u30D5\u30EA\u30AC\u30CA");
-  ensure(next, "\u6C0F\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  for (const event of t2.events) for (const entry of event.entries.filter((entry2) => entry2.players.includes(id))) {
-    if (event.type === "singles") Object.assign(entry, { name: next, kana: reading });
-    if (event.type === "doubles") {
-      const separator = /[／/\n]/.test(entry.name) ? /[／/\n]/ : /・/;
-      const names = entry.name.split(separator).map((value3) => value3.trim()), index = entry.players.indexOf(id);
-      if (names.length === 2 && names[index] === person.name) {
-        names[index] = next;
-        entry.name = names.join("\uFF0F");
-      }
-    }
-  }
-  Object.assign(person, { name: next, kana: reading });
-  audit(t2, "\u5927\u4F1A\u540D\u7C3F\u306E\u6C0F\u540D\u8A02\u6B63\uFF1A" + next);
-}
-function competitionSummary(event) {
-  const { rule: rule2, team } = event;
-  const scoring = rule2.base + "\u70B9\u30FB" + rule2.wins + "\u30B2\u30FC\u30E0\u5148\u53D6\uFF08" + (rule2.deuce ? "\u30C7\u30E5\u30FC\u30B9\u3042\u308A\u3001\u4E0A\u9650" + rule2.cap + "\u70B9" : "\u30C7\u30E5\u30FC\u30B9\u306A\u3057") + "\uFF09";
-  if (event.type !== "team") return scoring;
-  if (!team) return scoring + "\uFF0F\u56E3\u4F53\u6226\u306E\u7D42\u4E86\u6761\u4EF6\u30FB\u5185\u8A33\u306F\u672A\u8A2D\u5B9A\u3067\u3059";
-  const rank = { rate: "\u52DD\u7387", rubber: "\u5BFE\u6226\u52DD\u6557\u5DEE", game: "\u5F97\u5931\u30B2\u30FC\u30E0", point: "\u5F97\u5931\u70B9" };
-  return [
-    scoring,
-    team.mode === "first" ? "\u5148\u53D6\u5236" : "\u5168\u672C\u6D88\u5316",
-    team.rubbers + "\u672C " + team.orderSizes.map((size) => size === 2 ? "\u30C0\u30D6\u30EB\u30B9" : "\u30B7\u30F3\u30B0\u30EB\u30B9").join(" \u2192 "),
-    "\u540C\u4E00\u9078\u624B " + team.maxAppearances + "\u672C\u307E\u3067",
-    "\u9806\u4F4D " + team.ranking.map((item) => rank[item]).join(" \u2192 "),
-    "\u540C\u70B9\u6642 " + (team.tieBreak === "representative" ? "\u4EE3\u8868\u6226\u306E\u5F97\u70B9\u3092\u8A18\u9332" : team.tieBreak === "manual" ? "\u6C7A\u7740\u3092\u8A18\u9332" : "\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306E\u6C7A\u7740\u672A\u8A2D\u5B9A") + (team.allowDraw ? "\u30FB\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF" : "")
-  ].join("\uFF0F");
-}
-function registerCompetitionRows(t2, eventId, rows) {
-  return atomicMutation(t2, (copy2) => {
-    const event = eventOf(copy2, eventId);
-    ensure(!copy2.stages.some((s2) => s2.eventId === eventId), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306F\u53C2\u52A0\u8005\u3092\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093");
-    ensure(rows.length > 0 && rows.length <= 500, "1\u301C500\u884C\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-    initializeRegistration(copy2);
-    const seen = /* @__PURE__ */ new Set();
-    for (const [index, raw] of rows.entries()) {
-      const team = text(raw.team, "\u56E3\u4F53\u540D"), club = text(raw.club, "\u6240\u5C5E\u540D"), name6 = text(raw.name, "\u6C0F\u540D"), kana = text(raw.kana, "\u30D5\u30EA\u30AC\u30CA");
-      const manager = text(raw.manager, "\u76E3\u7763\u540D", 80), coach = text(raw.coach, "\u30B3\u30FC\u30C1\u540D", 80);
-      ensure(club && name6, index + 1 + "\u884C\u76EE\u306E\u6240\u5C5E\u540D\u3068\u6C0F\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-      ensure(event.type === "team" || !team, index + 1 + "\u884C\u76EE\u306E\u56E3\u4F53\u540D\u306F\u56E3\u4F53\u6226\u306E\u307F\u6307\u5B9A\u3067\u304D\u307E\u3059");
-      const identifier = key5(club) + "	" + key5(name6) + "	" + key5(kana);
-      ensure(!seen.has(identifier), index + 1 + "\u884C\u76EE\u306B\u91CD\u8907\u304C\u3042\u308A\u307E\u3059");
-      seen.add(identifier);
-      const affiliation = registerTeam(copy2, club);
-      const matches = copy2.roster.filter((p) => p.teamId === affiliation.id && key5(p.name) === key5(name6) && (!kana || key5(p.kana ?? "") === key5(kana)));
-      ensure(matches.length <= 1, index + 1 + "\u884C\u76EE\u306F\u540C\u59D3\u540C\u540D\u5019\u88DC\u304C\u8907\u6570\u3042\u308A\u307E\u3059\u3002\u30D5\u30EA\u30AC\u30CA\u3067\u533A\u5225\u3057\u3066\u304F\u3060\u3055\u3044");
-      const person = matches[0] ?? putParticipant(copy2, { teamId: affiliation.id, name: name6, kana });
-      const staff = { manager: manager || person.defaultStaff?.manager || "", coach: coach || person.defaultStaff?.coach || "" };
-      ensure(!event.entries.some((entry2) => entry2.players.includes(person.id)) && !event.pairDrafts?.some((entry2) => entry2.players.includes(person.id)), name6 + "\u306F\u3053\u306E\u7A2E\u76EE\u306B\u767B\u9332\u6E08\u307F\u3067\u3059");
-      let entry;
-      if (event.type === "team") {
-        const teamName = team || affiliation.name;
-        entry = event.entries.find((entry2) => key5(entry2.name) === key5(teamName) && key5(entry2.club) === key5(affiliation.name));
-        if (!entry) {
-          entry = { id: uid(), name: teamName, club: affiliation.name, players: [], seed: 0, registrationTeamId: affiliation.id };
-          event.entries.push(entry);
-        }
-        assertEntryEligibility(copy2, event, [person.id]);
-        entry.players = entry.players.filter((id) => !id.startsWith("TEAM-PENDING-"));
-        entry.players.push(person.id);
-      } else {
-        setRegistration(copy2, event.id, person.id, true);
-        entry = event.entries.find((entry2) => entry2.players.includes(person.id));
-      }
-      if (staff.manager || staff.coach) {
-        const { manager: manager2, coach: coach2 } = staff;
-        if (entry) {
-          const existing = entry.defaultStaff;
-          ensure(!existing || (!manager2 || !existing.manager || manager2 === existing.manager) && (!coach2 || !existing.coach || coach2 === existing.coach), "\u540C\u3058\u53C2\u52A0\u67A0\u306E\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-          entry.defaultStaff = { manager: manager2 || existing?.manager || "", coach: coach2 || existing?.coach || "" };
-        } else person.defaultStaff = { manager: manager2, coach: coach2 };
-      }
-      if (event.type === "doubles" && entry) {
-        for (const id of entry.players) {
-          const staff2 = copy2.roster.find((p) => p.id === id)?.defaultStaff;
-          if (!staff2) continue;
-          const existing = entry.defaultStaff;
-          ensure(!existing || (!staff2.manager || !existing.manager || staff2.manager === existing.manager) && (!staff2.coach || !existing.coach || staff2.coach === existing.coach), "\u540C\u3058\u30DA\u30A2\u306E\u76E3\u7763\u30FB\u30B3\u30FC\u30C1\u540D\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-          entry.defaultStaff = { manager: existing?.manager || staff2.manager, coach: existing?.coach || staff2.coach };
-        }
-      }
-    }
-    return rows.length;
-  });
-}
-
 // src/pwa-update.ts
-var buildOf = (value3) => {
-  const b = value3;
+var buildOf = (value4) => {
+  const b = value4;
   if (!b || typeof b.version !== "string" || !/^1\.0\.0-rc\.\d+(?:\.\d+)*$/.test(b.version) || typeof b.assets !== "string" || !/^[a-f0-9]{16}$/.test(b.assets)) throw Error("\u66F4\u65B0\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059");
   return { version: b.version, assets: b.assets };
 };
@@ -113700,1107 +116252,6 @@ function mountPwaUpdate(reg, prepare) {
   })();
 }
 
-// src/distribution-xlsx.ts
-var import_exceljs4 = __toESM(require_exceljs_min(), 1);
-
-// src/distribution-label.ts
-function readableLabel(text3, width, measure, base = 9, min2 = 8) {
-  const span = Math.max(width, 1), size = Math.max(min2, Math.min(base, Math.floor(base * span / Math.max(1e-3, measure(text3, base)) * 10) / 10));
-  if (measure(text3, size) <= span && !text3.includes("\n")) return { rows: [text3], size };
-  const rows = [];
-  const boundary = /(?:\s|[・、,／/]|バドミントン|スポーツ|少年団|クラブ|中学校|小学校|高等学校|大学|支部|ジュニア)$/u;
-  for (const paragraph of text3.split("\n")) {
-    let rest = paragraph;
-    while (rest) {
-      const chars3 = [...rest];
-      let fit = 0;
-      while (fit < chars3.length && measure(chars3.slice(0, fit + 1).join(""), min2) <= span) fit++;
-      if (fit === 0) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      if (fit === chars3.length) {
-        rows.push(rest);
-        break;
-      }
-      let cut = fit;
-      for (let j = fit; j >= Math.ceil(fit * 0.5); j--) if (boundary.test(chars3.slice(0, j).join("")) && !/^[)）、。]/u.test(chars3[j] ?? "")) {
-        cut = j;
-        break;
-      }
-      if (/^[)）、。]/u.test(chars3[cut] ?? "") && cut > 1) cut--;
-      if (/[（(]$/u.test(chars3.slice(0, cut).join("")) && cut > 1) cut--;
-      rows.push(chars3.slice(0, cut).join(""));
-      rest = chars3.slice(cut).join("");
-    }
-  }
-  return { rows: rows.length ? rows : [""], size: min2 };
-}
-
-// src/distribution-league-reflow.ts
-var DEFAULT_FONT_MINIMUMS = { body: 8, number: 7 };
-function validFontMinimums(v2) {
-  if (!v2 || typeof v2 !== "object" || Array.isArray(v2)) return false;
-  const m = v2;
-  return Number.isFinite(m.body) && Number.isFinite(m.number) && m.body >= 5 && m.body <= 8 && m.number >= 5 && m.number <= 7 && Number.isInteger(m.body * 2) && Number.isInteger(m.number * 2);
-}
-function fontMinimums(v2) {
-  if (v2 === void 0) return { ...DEFAULT_FONT_MINIMUMS };
-  if (!validFontMinimums(v2)) throw Error("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF08\u672C\u65875\u301C8pt\u30FB\u8A66\u5408\u756A\u53F75\u301C7pt\uFF09");
-  return v2;
-}
-var eps = 1e-6;
-function allocateLeagueWidth(original, minimum, target) {
-  if (original.length < 2 || original.length !== minimum.length || !Number.isFinite(target) || original.some((v2, i) => !Number.isFinite(v2) || !Number.isFinite(minimum[i]) || minimum[i] <= 0 || v2 < minimum[i] - eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u5E45\u304C\u4E0D\u6B63\u3067\u3059");
-  const min2 = minimum.reduce((a, b) => a + b, 0), total = original.reduce((a, b) => a + b, 0);
-  if (target < min2 - eps) throw Error("\u5F97\u70B9\u6B04\u30FB\u6587\u5B57\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  const result2 = [...original];
-  if (target >= total) {
-    result2[0] += target - total;
-    return result2;
-  }
-  let remaining = total - target;
-  const first = Math.min(remaining, Math.max(0, result2[0] - minimum[0]));
-  result2[0] -= first;
-  remaining -= first;
-  if (remaining > eps) {
-    const capacity = original.slice(1).reduce((n2, w, i) => n2 + Math.max(0, w - minimum[i + 1]), 0);
-    if (capacity + eps < remaining) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-    for (let i = 1; i < result2.length; i++) result2[i] -= remaining * Math.max(0, original[i] - minimum[i]) / capacity;
-  }
-  return result2;
-}
-function wrapLeagueIdentity(names, club, innerWidth, measure, size, mode = "auto", minSize = 8) {
-  if (!names.length || !Number.isFinite(innerWidth) || innerWidth <= 0 || !Number.isFinite(size) || !Number.isFinite(minSize) || minSize < 5 || size < minSize) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6587\u5B57\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
-  const affiliation = club ? "(" + club + ")" : "";
-  const wrap2 = (text3) => readableLabel(text3, innerWidth, measure, size, size).rows;
-  let groups = [...names];
-  if (affiliation) {
-    const combined = names.length === 1 ? names[0] + affiliation : "";
-    if (mode === "auto" && combined && measure(combined, size) <= innerWidth) groups = [combined];
-    else groups.push(affiliation);
-  }
-  const rows = groups.flatMap(wrap2);
-  if (rows.some((row2) => measure(row2, size) > innerWidth + eps)) throw Error("\u6587\u5B57\u304C\u5E33\u7968\u306E\u30BB\u30EB\u5E45\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-  return { rows, size, height: rows.length * (size + 2) };
-}
-function columnGeometry(source, bodyFactor = 1, numberFactor = 1) {
-  const data2 = source.leagueReflow, glyph2 = Math.max(1, ...Object.values(data2.glyphWidths));
-  const nameMin = Math.min(data2.nameWidth, Math.max(32, 48 * bodyFactor, glyph2 * 9 * bodyFactor * 1.04 + 6));
-  const original = data2.columnWidths ?? [data2.nameWidth, source.width - data2.nameWidth];
-  const minimum = [nameMin, ...(data2.minimumWidths ?? original).slice(1)];
-  if (data2.columnMetrics && bodyFactor < 1 || data2.columnMetrics && numberFactor < 1) {
-    for (let i = 1; i < original.length; i++) {
-      const m = data2.columnMetrics[i];
-      if (!m) throw Error("\u5217\u5E45\u8A08\u6E2C\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
-      minimum[i] = Math.min(original[i], Math.max(m.floor, m.pdfBody * bodyFactor + 6, m.pdfNumber * numberFactor + 6, (m.excelBody * bodyFactor + 3) / 0.86, (m.excelNumber * numberFactor + 3) / 0.86));
-    }
-    const n2 = data2.opponentCount ?? 0;
-    if (n2) {
-      const w = Math.max(...minimum.slice(1, n2 + 1));
-      for (let i = 1; i <= n2; i++) minimum[i] = Math.min(original[i], w);
-    }
-  }
-  if (original.length !== minimum.length || Math.abs(original[0] - data2.nameWidth) > eps || Math.abs(original.reduce((a, b) => a + b, 0) - source.width) > eps) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u5217\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  return { original, minimum };
-}
-function leagueMinimumWidth(source, settings2) {
-  const floor = fontMinimums(settings2);
-  return columnGeometry({ ...source, height: 0 }, floor.body / 8, floor.number / 7).minimum.reduce((a, b) => a + b, 0);
-}
-function chooseFontFactors(source, target, settings2) {
-  const floor = fontMinimums(settings2), sum2 = (n2) => columnGeometry(source, floor.body / 8 + (1 - floor.body / 8) * n2, floor.number / 7 + (1 - floor.number / 7) * n2).minimum.reduce((a, b) => a + b, 0);
-  if (target >= sum2(1) - eps) return { body: 1, number: 1 };
-  let low = 0, high = 1;
-  for (let i = 0; i < 32; i++) {
-    const mid2 = (low + high) / 2;
-    if (sum2(mid2) <= target + eps) low = mid2;
-    else high = mid2;
-  }
-  return { body: floor.body / 8 + (1 - floor.body / 8) * low, number: floor.number / 7 + (1 - floor.number / 7) * low };
-}
-function leagueGeometry(source, targetWidth, mode = "auto", targetHeight, settings2) {
-  const { leagueReflow: data2 } = source;
-  if (mode !== "auto" && mode !== "separate") throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  if (!Number.isFinite(targetWidth) || targetWidth < leagueMinimumWidth(source, settings2) - eps || targetWidth > 2e3) throw Error("\u6C0F\u540D\u6B04\u30FB\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u5E45\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  if (!data2.rows.length || data2.rows[0].top !== 0 || Math.abs(data2.rows.at(-1).bottom - source.height) > eps || data2.rows.some((r, i) => r.bottom <= r.top || i > 0 && Math.abs(r.top - data2.rows[i - 1].bottom) > eps)) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u884C\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  const factors = chooseFontFactors(source, targetWidth, settings2);
-  const { original, minimum } = columnGeometry(source, factors.body, factors.number), widths3 = allocateLeagueWidth(original, minimum, targetWidth), nameWidth = widths3[0];
-  const edges = (ws) => ws.reduce((a, v2) => [...a, a.at(-1) + v2], [0]);
-  const oldEdges = edges(original), newEdges = edges(widths3);
-  const measure = (text3, size) => [...text3].reduce((n2, c) => n2 + (c === "\n" ? 0 : Math.max((data2.glyphWidths[c] ?? 1.2) * 1.04, /^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * size), 0);
-  const rows = data2.rows.map((row2) => {
-    const wrapped = wrapLeagueIdentity(row2.names, row2.club, Math.min(nameWidth - 6, nameWidth * 0.86 - 3), measure, 9 * factors.body, mode, fontMinimums(settings2).body);
-    return { old: row2, wrapped, minHeight: Math.max(row2.bottom - row2.top, Math.max(wrapped.height + 8, wrapped.rows.length * wrapped.size * 1.32 + 4)), top: 0, bottom: 0 };
-  });
-  const naturalHeight = rows.reduce((n2, r) => n2 + r.minHeight, 0);
-  const height = targetHeight ?? naturalHeight;
-  if (!Number.isFinite(height) || height < naturalHeight - eps || height > 4e3) throw Error("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044");
-  let cursor = 0;
-  for (const row2 of rows) {
-    row2.top = cursor;
-    cursor += row2.minHeight + (height - naturalHeight) / rows.length;
-    row2.bottom = cursor;
-  }
-  return { rows, height, naturalHeight, nameWidth, original, widths: widths3, oldEdges, newEdges, measure, factors };
-}
-function leagueNaturalHeight(source, targetWidth, mode = "auto", settings2) {
-  return leagueGeometry(source, targetWidth, mode, void 0, settings2).naturalHeight;
-}
-function reflowLeagueTable(source, targetWidth, mode = "auto", targetHeight, settings2) {
-  const { rows, height, naturalHeight, nameWidth, original, widths: widths3, oldEdges, newEdges, measure, factors } = leagueGeometry(source, targetWidth, mode, targetHeight, settings2);
-  const data2 = source.leagueReflow;
-  const findRow = (y) => rows.find((r) => y >= r.old.top - eps && y < r.old.bottom - eps) ?? rows.at(-1);
-  const mapY = (y) => {
-    const row2 = findRow(y);
-    return row2.top + (y - row2.old.top) * (row2.bottom - row2.top) / (row2.old.bottom - row2.old.top);
-  };
-  const col = (x) => Math.max(0, oldEdges.findIndex((left, i) => i < original.length && x >= left - eps && x < oldEdges[i + 1] - eps));
-  const moveX = (x) => {
-    if (Math.abs(x - source.width) < eps) return targetWidth;
-    const i = col(x);
-    return newEdges[i] + (x - oldEdges[i]) * widths3[i] / original[i];
-  };
-  const textX = (mark) => {
-    const i = col(mark.x), offset2 = mark.x - oldEdges[i];
-    if (Math.abs(widths3[i] - original[i]) < eps) return newEdges[i] + offset2;
-    const textWidth2 = [...mark.text].reduce((n2, c) => n2 + (data2.glyphWidths[c] ?? 1.2) * mark.size, 0);
-    const centered = rows[0].old.bottom > mark.y - mark.size / 2 || i >= original.length - 2 || mark.text === "\u2014";
-    const preferred = centered ? (widths3[i] - textWidth2) / 2 : offset2;
-    return newEdges[i] + Math.max(3, Math.min(preferred, widths3[i] - textWidth2 - 3));
-  };
-  const marks = [];
-  for (const mark of source.marks) {
-    if (mark.kind === "text") {
-      if (mark.x < data2.nameWidth - eps) continue;
-      const row2 = findRow(mark.y - mark.size / 2), area2 = mark.excelTextArea;
-      const size = mark.size * (mark.size < 8 ? factors.number : factors.body);
-      marks.push({ ...mark, size, minimumFontPt: mark.size < 8 ? fontMinimums(settings2).number : fontMinimums(settings2).body, x: textX({ ...mark, size }), y: mark.y + row2.top - row2.old.top, ...area2 ? { excelTextArea: { ...area2, x: moveX(area2.x), width: moveX(area2.x + area2.width) - moveX(area2.x), y: mapY(area2.y), height: mapY(area2.y + area2.height) - mapY(area2.y) } } : {} });
-    } else marks.push({ ...mark, x: moveX(mark.x), x2: moveX(mark.x2), y: mapY(mark.y), y2: mapY(mark.y2) });
-  }
-  for (const row2 of rows) {
-    const { rows: wrapped, size, height: labelHeight } = row2.wrapped;
-    const top = row2.top + (row2.bottom - row2.top - labelHeight) / 2;
-    wrapped.forEach((text3, i) => marks.push({ kind: "text", text: text3, size, minimumFontPt: fontMinimums(settings2).body, x: row2.old.header ? (nameWidth - measure(text3, size)) / 2 : 3, y: top + i * (size + 2) + size }));
-  }
-  const areas = (list2) => list2?.map((area2) => {
-    const row2 = findRow(area2.y), y = area2.y + row2.top - row2.old.top;
-    return { ...area2, x: moveX(area2.x), width: moveX(area2.x + area2.width) - moveX(area2.x), y, height: row2.bottom - y };
-  });
-  return { width: targetWidth, height, naturalHeight, nameWidth, columnWidths: widths3, marks, resultAreas: areas(source.resultAreas), excelScoreAreas: areas(source.excelScoreAreas), rowBounds: rows.map(({ top, bottom }) => ({ top, bottom })) };
-}
-
-// src/distribution-bracket-fit.ts
-var eps2 = 1e-6;
-function buildBracketFit(width, height, edge, top, marks, areas, measure) {
-  const texts = marks.flatMap((m, index) => m.kind === "text" ? [{ index, x: m.x, y: m.y, size: m.size, width: measure(m.text, m.size), excelWidth: [...m.text].reduce((n2, c) => n2 + (/^[\x00-\x7f]$/.test(c) ? c === " " ? 0.38 : 0.65 : 1.08) * m.size, 0), number: m.matchNumber ?? (m.y >= top && m.size === 8), area: m.excelTextArea, align: m.excelTextArea?.align }] : []);
-  return { width, height, edge, top, texts, areas: structuredClone(areas), segments: marks.filter((m) => m.kind === "line") };
-}
-function axis(total, spans, breaks) {
-  const e = [...new Set([0, total, ...breaks, ...spans.flatMap((s2) => [s2.a, s2.b])].filter((v2) => v2 >= -eps2 && v2 <= total + eps2).map((v2) => Math.abs(v2 - total) < eps2 ? total : Math.abs(v2) < eps2 ? 0 : Math.max(0, Math.min(total, Math.round(v2 * 1e6) / 1e6))))].sort((a, b) => a - b);
-  const lengths2 = e.slice(1).map((v2, i) => v2 - e[i]), min2 = lengths2.map((v2) => Math.min(v2, 0.35));
-  for (const s2 of spans) {
-    const size = s2.b - s2.a;
-    if (size <= eps2) continue;
-    const required = Math.min(size, s2.need);
-    for (let i = 0; i < lengths2.length; i++) if (e[i] >= s2.a - eps2 && e[i + 1] <= s2.b + eps2) min2[i] = Math.max(min2[i], required * lengths2[i] / size);
-  }
-  return { total, e, lengths: lengths2, min: min2, minimum: min2.reduce((a, b) => a + b, 0) };
-}
-function metrics(data2, settings2, fraction = 1) {
-  const floor = fontMinimums(settings2), body = floor.body / 9 + (1 - floor.body / 9) * fraction, number = floor.number / 8 + (1 - floor.number / 8) * fraction;
-  const factor = (t2) => t2.number ? number : Math.max(floor.body / t2.size, body);
-  const xs = [], ys = [];
-  for (const t2 of data2.texts) {
-    const sf = factor(t2), a = t2.area;
-    if (a) {
-      xs.push({ a: a.x, b: a.x + a.width, need: Math.max(t2.width * sf + 4, (t2.excelWidth * sf + 3) / 0.86) });
-      ys.push({ a: a.y, b: a.y + a.height, need: Math.max(1, t2.size * sf + 2) });
-    } else {
-      xs.push({ a: t2.x, b: Math.min(data2.width, t2.x + t2.width + 4), need: t2.width * sf + 4 });
-      ys.push({ a: Math.max(0, t2.y - t2.size), b: Math.min(data2.height, t2.y + 2), need: t2.size * sf + 2 });
-    }
-  }
-  const groups = /* @__PURE__ */ new Map();
-  for (const t2 of data2.texts) if (t2.area) {
-    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
-    const list2 = groups.get(k) ?? [];
-    list2.push(t2);
-    groups.set(k, list2);
-  }
-  for (const list2 of groups.values()) {
-    const a = list2[0].area;
-    ys.push({ a: a.y, b: a.y + a.height, need: list2.reduce((n2, t2) => n2 + t2.size * factor(t2) + 2, 0) });
-  }
-  for (const a of data2.areas) {
-    xs.push({ a: a.x, b: a.x + a.width, need: Math.min(a.width, 28.35) });
-    ys.push({ a: a.y, b: a.y + a.height, need: Math.min(a.height, 11.34) });
-  }
-  for (const l of data2.segments) {
-    if (Math.abs(l.y - l.y2) < eps2 && Math.abs(l.x - l.x2) > eps2) xs.push({ a: Math.min(l.x, l.x2), b: Math.max(l.x, l.x2), need: Math.min(8, Math.abs(l.x - l.x2)) });
-    if (Math.abs(l.x - l.x2) < eps2 && Math.abs(l.y - l.y2) > eps2) ys.push({ a: Math.min(l.y, l.y2), b: Math.max(l.y, l.y2), need: Math.min(8, Math.abs(l.y - l.y2)) });
-  }
-  for (const side of [0, 1]) {
-    const players = [...groups.values()].filter((g) => side === 0 ? g[0].area.x < data2.edge : g[0].area.x >= data2.width - data2.edge).map((g) => g[0].area).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < players.length; i++) {
-      const a = players[i - 1], b = players[i], end = a.y + a.height;
-      if (b.y > end + eps2) ys.push({ a: end, b: b.y, need: Math.min(3, b.y - end) });
-    }
-  }
-  return { x: axis(data2.width, xs, [data2.edge, data2.width - data2.edge]), y: axis(data2.height, ys, [data2.top]), factor, floor };
-}
-function allocate(a, target) {
-  if (!Number.isFinite(target) || target < a.minimum - eps2) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  const spare = a.total - a.minimum;
-  const next = [0];
-  a.lengths.forEach((v2, i) => next.push(next.at(-1) + (target >= a.total ? v2 * target / a.total : spare > eps2 ? a.min[i] + (v2 - a.min[i]) * (target - a.minimum) / spare : v2)));
-  return (v2) => {
-    if (v2 <= 0) return v2;
-    if (v2 >= a.total - eps2) return target + (v2 - a.total);
-    const i = a.e.findIndex((x, j) => j < a.lengths.length && v2 >= x - eps2 && v2 < a.e[j + 1] - eps2);
-    if (i < 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
-    return next[i] + (v2 - a.e[i]) * (next[i + 1] - next[i]) / a.lengths[i];
-  };
-}
-function bracketFitLimits(data2, settings2) {
-  const m = metrics(data2, settings2, 0);
-  return { width: m.x.minimum, height: m.y.minimum };
-}
-function bracketFitGeometry(data2, width, height, settings2) {
-  const valid = (m2) => width >= m2.x.minimum - eps2 && height >= m2.y.minimum - eps2;
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(metrics(data2, settings2, 0))) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u6587\u5B57\u30FB\u8A18\u5165\u6B04\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  let m = metrics(data2, settings2, 1);
-  if (!valid(m)) {
-    let lo = 0, hi = 1;
-    for (let i = 0; i < 32; i++) {
-      const mid2 = (lo + hi) / 2;
-      if (valid(metrics(data2, settings2, mid2))) lo = mid2;
-      else hi = mid2;
-    }
-    m = metrics(data2, settings2, lo);
-  }
-  return { x: allocate(m.x, width), y: allocate(m.y, height), factor: m.factor, floor: m.floor };
-}
-function resizeBracket(data2, marks, width, height, settings2) {
-  const g = bracketFitGeometry(data2, width, height, settings2), byIndex = new Map(data2.texts.map((t2) => [t2.index, t2]));
-  const area2 = (a) => ({ ...a, x: g.x(a.x), y: g.y(a.y), width: g.x(a.x + a.width) - g.x(a.x), height: g.y(a.y + a.height) - g.y(a.y) });
-  const groups = /* @__PURE__ */ new Map();
-  for (const t2 of data2.texts) if (t2.area) {
-    const a = t2.area, k = JSON.stringify([a.x, a.y, a.width, a.height]);
-    const list2 = groups.get(k) ?? [];
-    list2.push(t2);
-    groups.set(k, list2);
-  }
-  const baselines = /* @__PURE__ */ new Map();
-  for (const list2 of groups.values()) {
-    list2.sort((a2, b) => a2.y - b.y);
-    const a = area2(list2[0].area), heights = list2.map((t2) => t2.size * g.factor(t2)), block = heights.reduce((n2, h) => n2 + h + 2, 0);
-    let y = a.y + (a.height - block) / 2;
-    for (const [i, t2] of list2.entries()) {
-      baselines.set(t2.index, y + heights[i]);
-      y += heights[i] + 2;
-    }
-  }
-  const out = marks.map((m, i) => {
-    if (m.kind === "line") return { ...m, x: g.x(m.x), y: g.y(m.y), x2: g.x(m.x2), y2: g.y(m.y2) };
-    const t2 = byIndex.get(i);
-    const sf = g.factor(t2), size = m.size * sf, a = m.excelTextArea;
-    const mapped = a ? area2(a) : void 0;
-    const spare = mapped ? mapped.width - t2.width * sf : 0;
-    const x = mapped ? a.align === "right" ? mapped.x + Math.max(0, spare - Math.min(2, spare / 2)) : a.align === "center" ? mapped.x + spare / 2 : mapped.x + Math.min(2, Math.max(0, spare / 2)) : g.x(m.x);
-    return { ...m, x, y: baselines.get(i) ?? g.y(m.y), size, minimumFontPt: t2.number ? g.floor.number : g.floor.body, ...mapped ? { excelTextArea: mapped } : {} };
-  });
-  return { marks: out, resultAreas: data2.areas.map(area2) };
-}
-
-// src/distribution-timetable-fit.ts
-var eps3 = 1e-6;
-function buildTimetableFit(width, height, marks) {
-  const cells = marks.filter((m) => m.kind === "rect").map((m) => ({ x: m.x, y: m.y, width: m.width, height: m.height, labels: [] }));
-  const top = Math.min(...cells.map((c) => c.y));
-  if (!cells.length || !Number.isFinite(top)) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u30BB\u30EB\u304C\u3042\u308A\u307E\u305B\u3093");
-  const caption = { x: 0, y: 0, width, height: top, labels: [], caption: true };
-  cells.unshift(caption);
-  for (const [index, m] of marks.entries()) if (m.kind === "text") {
-    const y = m.y - m.size / 2;
-    const c = cells.find((c2) => m.x >= c2.x - eps3 && m.x < c2.x + c2.width - eps3 && y >= c2.y - eps3 && y < c2.y + c2.height - eps3);
-    if (!c || !Number.isFinite(m.textWidth) || m.textWidth < 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u8A08\u6E2C\u304C\u4E0D\u6B63\u3067\u3059");
-    const excelWidth = [...m.text].reduce((n2, ch) => n2 + (/^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08) * m.size, 0);
-    c.labels.push({ index, size: m.size, width: m.textWidth, excelWidth, number: !!m.matchNumber });
-  }
-  return { width, height, cells };
-}
-function constraints(data2, factors, axis2) {
-  const total = axis2 === "x" ? data2.width : data2.height;
-  const start = (c) => axis2 === "x" ? c.x : c.y, span = (c) => axis2 === "x" ? c.width : c.height;
-  const edges = [.../* @__PURE__ */ new Set([0, total, ...data2.cells.flatMap((c) => [start(c), start(c) + span(c)]).map((v2) => Math.abs(v2 - total) < eps3 ? total : Math.abs(v2) < eps3 ? 0 : Math.round(v2 * 1e6) / 1e6)])].sort((a, b) => a - b);
-  const original = edges.slice(1).map((v2, i) => v2 - edges[i]), minimum = original.map((v2) => Math.min(v2, axis2 === "x" ? 8 : 6));
-  const factor = (l) => l.number ? factors.number : Math.max(factors.body, 8 * factors.body / l.size);
-  for (const c of data2.cells) {
-    const from = start(c), to = from + span(c), labels = c.labels;
-    const need = axis2 === "x" ? Math.max(c.caption ? 0 : 12, ...labels.map((l) => Math.max(l.width * factor(l) + 6, (l.excelWidth * factor(l) + 3) / 0.86))) : Math.max(c.caption ? 0 : 12, labels.reduce((n2, l) => n2 + l.size * factor(l) * 1.32, 0) + 6);
-    const required = Math.min(span(c), need);
-    for (let i = 0; i < original.length; i++) if (edges[i] >= from - eps3 && edges[i + 1] <= to + eps3) {
-      minimum[i] = Math.max(minimum[i], required * original[i] / span(c));
-    }
-  }
-  return { edges, original, minimum, min: minimum.reduce((a, b) => a + b, 0), total };
-}
-function timetableFitLimits(data2, settings2) {
-  const floor = fontMinimums(settings2), factors = { body: floor.body / 8, number: floor.number / 8 };
-  return { width: constraints(data2, factors, "x").min, height: constraints(data2, factors, "y").min };
-}
-function allocate2(c, target) {
-  if (!Number.isFinite(target) || target < c.min - eps3) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  const capacity = c.total - c.min;
-  const widths3 = c.original.map((v2, i) => target >= c.total ? v2 * target / c.total : capacity > eps3 ? c.minimum[i] + (v2 - c.minimum[i]) * (target - c.min) / capacity : v2);
-  const next = [0];
-  for (const w of widths3) next.push(next.at(-1) + w);
-  return (v2) => {
-    if (Math.abs(v2 - c.total) < eps3) return target;
-    const i = c.edges.findIndex((e, j) => j < c.original.length && v2 >= e - eps3 && v2 < c.edges[j + 1] - eps3);
-    if (i < 0) throw Error("\u30BB\u30EB\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
-    return next[i] + (v2 - c.edges[i]) * widths3[i] / c.original[i];
-  };
-}
-function timetableFitGeometry(data2, width, height, settings2) {
-  const floor = fontMinimums(settings2), fits = (n2) => {
-    const factors = { body: floor.body / 8 + (1 - floor.body / 8) * n2, number: floor.number / 8 + (1 - floor.number / 8) * n2 };
-    return { factors, x: constraints(data2, factors, "x"), y: constraints(data2, factors, "y") };
-  };
-  const valid = (g2) => width >= g2.x.min - eps3 && height >= g2.y.min - eps3;
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !valid(fits(0))) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u6587\u5B57\u3068\u4F59\u767D\u3092\u7DAD\u6301\u3067\u304D\u308B\u6700\u5C0F\u30B5\u30A4\u30BA\u3092\u4E0B\u56DE\u3063\u3066\u3044\u307E\u3059");
-  let g = fits(1);
-  if (!valid(g)) {
-    let low = 0, high = 1;
-    for (let i = 0; i < 32; i++) {
-      const mid2 = (low + high) / 2;
-      if (valid(fits(mid2))) low = mid2;
-      else high = mid2;
-    }
-    g = fits(low);
-  }
-  return { x: allocate2(g.x, width), y: allocate2(g.y, height), factors: g.factors, floor };
-}
-function resizeTimetable(data2, marks, width, height, settings2) {
-  const g = timetableFitGeometry(data2, width, height, settings2);
-  const labels = /* @__PURE__ */ new Map();
-  for (const c of data2.cells) {
-    const left = g.x(c.x), right = g.x(c.x + c.width), top = g.y(c.y), bottom = g.y(c.y + c.height);
-    const ordered2 = [...c.labels].sort((a, b) => marks[a.index].y - marks[b.index].y);
-    const sizes = ordered2.map((l) => l.size * (l.number ? g.factors.number : g.factors.body));
-    const block = sizes.reduce((n2, s2) => n2 + s2 + 2, 0);
-    let cursor = top + (bottom - top - block) / 2;
-    for (const [i, l] of ordered2.entries()) {
-      const size = sizes[i], factor = l.number ? g.factors.number : g.factors.body;
-      labels.set(l.index, { x: c.caption ? left + Math.min(3, (right - left - l.width * factor) / 2) : left + (right - left - l.width * factor) / 2, y: cursor + size, size, minimumFontPt: l.number ? g.floor.number : g.floor.body });
-      cursor += size + 2;
-    }
-  }
-  return marks.map((m, i) => m.kind === "rect" ? { ...m, x: g.x(m.x), y: g.y(m.y), width: g.x(m.x + m.width) - g.x(m.x), height: g.y(m.y + m.height) - g.y(m.y) } : { ...m, ...labels.get(i) });
-}
-
-// src/distribution-editor.ts
-var mmToPt = (mm) => mm * 72 / 25.4;
-var ptToMm = (pt) => pt * 25.4 / 72;
-var eps4 = 1e-6;
-var finite = (...ns) => ns.every(Number.isFinite);
-var copy = structuredClone;
-var assert = (ok, msg) => {
-  if (!ok) throw Error(msg);
-};
-var verticalScale = (a) => a.scaleY ?? a.scale;
-var fontScale = (a) => Math.min(a.scale, verticalScale(a));
-function validateLayout(layout, items) {
-  const errors = [], seen = /* @__PURE__ */ new Set(), byId = new Map(items.map((i) => [i.id, i]));
-  if (byId.size !== items.length) errors.push("duplicate source item");
-  if (!layout.pages.length) errors.push("no pages");
-  for (const [index, p] of layout.pages.entries()) {
-    if (!finite(p.width, p.height, p.top, p.blankMm) || p.width <= 48 || p.height <= 48 || p.top < 24 || p.blankMm < 0 || p.blankMm > 100) {
-      errors.push("invalid page " + index);
-      continue;
-    }
-    const bottom = p.height - 24 - mmToPt(p.blankMm);
-    if (bottom <= p.top) errors.push("no printable space " + index);
-    for (const a of p.items) {
-      const source = byId.get(a.id);
-      if (!source) {
-        errors.push("unknown item " + a.id);
-        continue;
-      }
-      if (seen.has(a.id)) errors.push("duplicate item " + a.id);
-      seen.add(a.id);
-      if (!finite(a.x, a.y, a.scale, verticalScale(a), source.width, source.height, source.bodyPt, source.numberPt) || a.scale <= 0 || verticalScale(a) <= 0 || source.width <= 0 || source.height <= 0 || source.bodyPt <= 0 || source.numberPt <= 0) {
-        errors.push("invalid geometry " + a.id);
-        continue;
-      }
-      if (a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums)) {
-        errors.push("\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-        continue;
-      }
-      const floor = fontMinimums(a.fontMinimums), w = source.width * a.scale, h = source.height * verticalScale(a);
-      if (a.x < 24 - eps4 || a.y < p.top - eps4 || a.x + w > p.width - 24 + eps4 || a.y + h > bottom + eps4) errors.push("outside printable bounds " + a.id);
-      if (a.bracketFit !== void 0) {
-        if (a.bracketFit !== true || !source.bracketFit || a.timetableFit !== void 0 || a.leagueWrap !== void 0) {
-          errors.push("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-          continue;
-        }
-        try {
-          bracketFitGeometry(source.bracketFit, w, h, a.fontMinimums);
-        } catch (e) {
-          errors.push(String(e) + " " + a.id);
-        }
-      } else if (a.timetableFit !== void 0) {
-        if (a.timetableFit !== true || !source.timetableFit || a.leagueWrap !== void 0) {
-          errors.push("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-          continue;
-        }
-        try {
-          timetableFitGeometry(source.timetableFit, w, h, a.fontMinimums);
-        } catch (e) {
-          errors.push(String(e) + " " + a.id);
-        }
-      } else if (a.leagueWrap !== void 0) {
-        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
-        if (!source.leagueReflow || !["auto", "separate"].includes(a.leagueWrap)) {
-          errors.push("\u30EA\u30FC\u30B0\u8868\u306E\u6539\u884C\u65B9\u5F0F\u304C\u4E0D\u6B63\u3067\u3059 " + a.id);
-          continue;
-        }
-        try {
-          const minHeight = leagueNaturalHeight({ width: source.width, height: source.height, leagueReflow: source.leagueReflow }, w, a.leagueWrap, a.fontMinimums);
-          if (h < minHeight - eps4) errors.push("\u81EA\u52D5\u6539\u884C\u3068\u5F97\u70B9\u6B04\u3092\u7DAD\u6301\u3059\u308B\u305F\u3081\u3001\u5E33\u7968\u306E\u9AD8\u3055\u3092\u78BA\u4FDD\u3057\u3066\u304F\u3060\u3055\u3044 " + a.id);
-        } catch (e) {
-          errors.push(String(e) + " " + a.id);
-        }
-      } else {
-        if (source.bodyPt * fontScale(a) < floor.body - eps4 || source.numberPt * fontScale(a) < floor.number - eps4) errors.push("font too small " + a.id);
-        if (source.resultHeight !== void 0 && (!finite(source.resultHeight) || source.resultHeight * verticalScale(a) < mmToPt(4) - eps4)) errors.push("result area too small " + a.id);
-      }
-    }
-    for (let i = 0; i < p.items.length; i++) for (let j = i + 1; j < p.items.length; j++) {
-      const a = p.items[i], b = p.items[j], sa = byId.get(a.id), sb = byId.get(b.id);
-      if (!sa || !sb) continue;
-      if (a.x < b.x + sb.width * b.scale - eps4 && b.x < a.x + sa.width * a.scale - eps4 && a.y < b.y + sb.height * verticalScale(b) - eps4 && b.y < a.y + sa.height * verticalScale(a) - eps4) errors.push("overlap " + a.id + " " + b.id);
-    }
-  }
-  for (const id of byId.keys()) if (!seen.has(id)) errors.push("missing item " + id);
-  return errors;
-}
-function clampPlacement(p, x, y, w, h) {
-  const right = p.width - 24 - w, bottom = p.height - 24 - mmToPt(p.blankMm) - h;
-  if (!finite(x, y, w, h, right, bottom) || w <= 0 || h <= 0 || right < 24 - eps4 || bottom < p.top - eps4) return void 0;
-  return { x: Math.max(24, Math.min(x, right)), y: Math.max(p.top, Math.min(y, bottom)) };
-}
-function createEditor(initial, items) {
-  const source = copy(items), original = copy(initial), past = [], future = [];
-  let current = copy(original);
-  const check2 = (next) => validateLayout(next, source);
-  const commit = (next) => {
-    const errors = check2(next);
-    if (errors.length) return { ok: false, errors };
-    past.push(copy(current));
-    if (past.length > 100) past.shift();
-    current = copy(next);
-    future.length = 0;
-    return { ok: true, errors: [] };
-  };
-  const apply3 = (fn) => {
-    const next = copy(current);
-    fn(next);
-    return commit(next);
-  };
-  const locate = (state, id) => {
-    for (const [index, p] of state.pages.entries()) {
-      const item = p.items.find((a) => a.id === id);
-      if (item) return { item, index, p };
-    }
-    throw Error("unknown item " + id);
-  };
-  return {
-    state: () => copy(current),
-    errors: () => check2(current),
-    // Apply position and size together so intermediate collisions do not block a valid final layout.
-    transform(id, page2, xMm, yMm, widthMm, heightMm, removeEmpty = false, leagueWrap, settings2, timetableFit, bracketFit) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p, index } = locate(next, id), s2 = source.find((x) => x.id === id);
-        p.items = p.items.filter((a) => a.id !== id);
-        const scale2 = mmToPt(widthMm) / s2.width;
-        let sy2 = heightMm === void 0 ? scale2 : mmToPt(heightMm) / s2.height;
-        if (leagueWrap) {
-          assert(s2.leagueReflow, "\u30EA\u30FC\u30B0\u8868\u4EE5\u5916\u306F\u81EA\u52D5\u6539\u884C\u3067\u304D\u307E\u305B\u3093");
-          const natural = leagueNaturalHeight({ width: s2.width, height: s2.height, leagueReflow: s2.leagueReflow }, s2.width * scale2, leagueWrap, settings2 ?? item.fontMinimums);
-          if (heightMm === void 0) sy2 = natural / s2.height;
-        }
-        assert(finite(scale2, sy2) && scale2 > 0 && sy2 > 0, "invalid geometry " + id);
-        const selected3 = fontMinimums(settings2 ?? item.fontMinimums);
-        const { scaleY: _2, leagueWrap: _oldWrap, fontMinimums: _oldFloor, timetableFit: _oldFit, bracketFit: _oldBracket, ...rest } = item;
-        next.pages[page2].items.push({ ...rest, x: mmToPt(xMm), y: mmToPt(yMm), scale: scale2, ...Math.abs(sy2 - scale2) > eps4 ? { scaleY: sy2 } : {}, ...leagueWrap ? { leagueWrap } : {}, ...timetableFit ? { timetableFit } : {}, ...bracketFit ? { bracketFit } : {}, ...selected3.body !== 8 || selected3.number !== 7 ? { fontMinimums: { ...selected3 } } : {} });
-        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
-      });
-    },
-    move(id, page2, xMm, yMm) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p } = locate(next, id);
-        p.items = p.items.filter((a) => a.id !== id);
-        next.pages[page2].items.push({ ...item, x: mmToPt(xMm), y: mmToPt(yMm) });
-      });
-    },
-    moveClamped(id, page2, x, y, removeEmpty = false) {
-      return apply3((next) => {
-        assert(Number.isInteger(page2) && next.pages[page2], "unknown page");
-        const { item, p, index } = locate(next, id), s2 = source.find((x2) => x2.id === id);
-        const target = next.pages[page2], pos = clampPlacement(target, x, y, s2.width * item.scale, s2.height * verticalScale(item));
-        assert(pos, "outside printable bounds " + id);
-        p.items = p.items.filter((a) => a.id !== id);
-        target.items.push({ ...item, ...pos });
-        if (removeEmpty && index !== page2 && !p.items.length) next.pages.splice(index, 1);
-      });
-    },
-    arrange(ids3, action, dx = 0, dy = 0, destination) {
-      return apply3((next) => {
-        const unique = [...new Set(ids3)];
-        assert(unique.length >= 2, "\u5E33\u7968\u30922\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        const boxes = unique.map((id) => {
-          const { item, p, index } = locate(next, id), s2 = source.find((v2) => v2.id === id);
-          return { item, p, index, w: s2.width * item.scale, h: s2.height * verticalScale(item) };
-        });
-        const page2 = boxes[0].index;
-        assert(boxes.every((b) => b.index === page2), "\u540C\u3058\u30DA\u30FC\u30B8\u306E\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-        const left = Math.min(...boxes.map((b) => b.item.x)), right = Math.max(...boxes.map((b) => b.item.x + b.w));
-        const top = Math.min(...boxes.map((b) => b.item.y)), bottom = Math.max(...boxes.map((b) => b.item.y + b.h));
-        const horizontal2 = ["left", "right", "center", "space-x"].includes(action);
-        const pos = horizontal2 ? "x" : "y", dimension = horizontal2 ? "w" : "h";
-        if (action === "move") {
-          const target = next.pages[destination ?? page2];
-          assert(target, "unknown page");
-          for (const b of boxes) {
-            b.item.x += dx;
-            b.item.y += dy;
-          }
-          const start = next.pages[page2];
-          if (target !== start) {
-            start.items = start.items.filter((i) => !unique.includes(i.id));
-            target.items.push(...boxes.map((b) => b.item));
-          }
-        } else if (action === "space-x" || action === "space-y") {
-          assert(boxes.length >= 3, "\u5747\u7B49\u914D\u7F6E\u306B\u306F\u5E33\u7968\u30923\u4EF6\u4EE5\u4E0A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
-          const gap = (end - start - boxes.reduce((n2, b) => n2 + b[dimension], 0)) / (boxes.length - 1);
-          assert(gap >= 0, "\u5747\u7B49\u914D\u7F6E\u306B\u5FC5\u8981\u306A\u9593\u9694\u304C\u3042\u308A\u307E\u305B\u3093");
-          let cursor = start;
-          for (const b of boxes.sort((a, b2) => a.item[pos] - b2.item[pos])) {
-            b.item[pos] = cursor;
-            cursor += b[dimension] + gap;
-          }
-        } else {
-          assert(["left", "right", "center", "top", "bottom", "middle"].includes(action), "unknown alignment");
-          const start = horizontal2 ? left : top, end = horizontal2 ? right : bottom;
-          for (const b of boxes) b.item[pos] = action === "left" || action === "top" ? start : action === "right" || action === "bottom" ? end - b[dimension] : (start + end - b[dimension]) / 2;
-        }
-      });
-    },
-    movePage(from, to) {
-      return apply3((next) => {
-        assert(Number.isInteger(from) && Number.isInteger(to) && next.pages[from] && next.pages[to], "unknown page");
-        next.pages.splice(to, 0, next.pages.splice(from, 1)[0]);
-      });
-    },
-    insertPage(template, at) {
-      return apply3((next) => {
-        assert(Number.isInteger(at) && at >= 0 && at <= next.pages.length && next.pages[template], "unknown page");
-        next.pages.splice(at, 0, { ...next.pages[template], items: [] });
-      });
-    },
-    resize(id, widthMm) {
-      return apply3((next) => {
-        const { item } = locate(next, id), s2 = source.find((x) => x.id === id);
-        item.scale = mmToPt(widthMm) / s2.width;
-        delete item.scaleY;
-        delete item.leagueWrap;
-        delete item.timetableFit;
-        delete item.bracketFit;
-      });
-    },
-    blank(page2, mm) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        next.pages[page2].blankMm = mm;
-      });
-    },
-    addPage(templateIndex = 0) {
-      return apply3((next) => {
-        assert(next.pages[templateIndex], "unknown page");
-        next.pages.push({ ...copy(next.pages[templateIndex]), items: [] });
-      });
-    },
-    removePage(page2) {
-      return apply3((next) => {
-        assert(next.pages[page2], "unknown page");
-        assert(!next.pages[page2].items.length, "page is not empty");
-        next.pages.splice(page2, 1);
-      });
-    },
-    undo() {
-      if (!past.length) return false;
-      future.push(copy(current));
-      current = past.pop();
-      return true;
-    },
-    redo() {
-      if (!future.length) return false;
-      past.push(copy(current));
-      current = future.pop();
-      return true;
-    },
-    reset() {
-      return commit(original);
-    },
-    restore(layout) {
-      return commit(layout);
-    }
-  };
-}
-function placeItems(page2, remaining, byId, existing = []) {
-  const placed = [...existing];
-  const gap = 10, bottom = page2.height - 24 - mmToPt(page2.blankMm);
-  for (const item of remaining) {
-    const source = byId.get(item.id);
-    const w = source.width * item.scale, h = source.height * verticalScale(item);
-    const boxes = placed.map((p) => ({ x: p.x, y: p.y, right: p.x + byId.get(p.id).width * p.scale, bottom: p.y + byId.get(p.id).height * verticalScale(p) }));
-    const xs = [.../* @__PURE__ */ new Set([24, ...boxes.map((b) => b.right + gap)])].sort((a, b) => a - b);
-    const ys = [.../* @__PURE__ */ new Set([page2.top, ...boxes.map((b) => b.bottom + gap)])].sort((a, b) => a - b);
-    const last2 = placed.at(-1);
-    let position;
-    for (const y of ys) {
-      if (y + h > bottom + eps4) break;
-      if (existing.length && last2 && y < last2.y - eps4) continue;
-      for (const x of xs) {
-        if (x + w > page2.width - 24 + eps4) break;
-        if (existing.length && last2 && Math.abs(y - last2.y) < eps4 && x < last2.x - eps4) continue;
-        if (boxes.every((b) => x + w + gap <= b.x + eps4 || b.right + gap <= x + eps4 || y + h + gap <= b.y + eps4 || b.bottom + gap <= y + eps4)) {
-          position = { x, y };
-          break;
-        }
-      }
-      if (position) break;
-    }
-    if (!position) return void 0;
-    placed.push({ ...item, ...position });
-  }
-  return placed;
-}
-function compactEditorLayout(layout, sources) {
-  const result2 = copy(layout), byId = new Map(sources.map((s2) => [s2.id, s2]));
-  for (const page2 of result2.pages) page2.items = placeItems(page2, page2.items, byId) ?? page2.items;
-  return validateLayout(result2, sources).length ? layout : result2;
-}
-function aggregateEditorLayout(layout, sources) {
-  if (validateLayout(layout, sources).length) return layout;
-  const result2 = copy(layout);
-  const byId = new Map(sources.map((s2) => [s2.id, s2]));
-  const series = (page2) => {
-    const first = page2.items.length ? byId.get(page2.items[0].id)?.series : void 0;
-    return first && page2.items.every(({ id }) => {
-      const source = byId.get(id);
-      return !source.dedicated && source.series === first;
-    }) ? first : void 0;
-  };
-  const samePaper = (a, b) => a.width === b.width && a.height === b.height && a.top === b.top && a.blankMm === b.blankMm;
-  const pages = [];
-  for (const page2 of result2.pages) {
-    const target = pages.at(-1), key6 = series(page2);
-    const merged = target && key6 && key6 === series(target) && samePaper(target, page2) ? placeItems(target, page2.items, byId, target.items) : void 0;
-    if (target && merged) target.items = merged;
-    else pages.push(page2);
-  }
-  return validateLayout({ pages }, sources).length ? layout : { pages };
-}
-
-// src/distribution-editor-adapter.ts
-var min = (xs, fallback) => xs.length ? Math.min(...xs) : fallback;
-function drawEditorInput(reports, sheets2, top) {
-  const items = reports.map((r) => {
-    const sizes = r.marks.filter((m) => m.kind === "text").map((m) => m.size);
-    return {
-      id: r.id,
-      series: JSON.stringify([r.eventId, r.stageId]),
-      dedicated: r.dedicated,
-      width: r.width,
-      height: r.height,
-      numberPt: min(sizes, r.fontSize),
-      bodyPt: min(sizes.filter((s2) => s2 >= 8), r.fontSize),
-      ...r.resultAreas.length ? { resultHeight: min(r.resultAreas.map((a) => a.height), 0) } : {},
-      marks: structuredClone(r.marks),
-      resultAreas: structuredClone(r.resultAreas),
-      excelScoreAreas: structuredClone(r.excelScoreAreas),
-      ...r.leagueReflow ? { leagueReflow: structuredClone(r.leagueReflow) } : {},
-      ...r.bracketFit ? { bracketFit: structuredClone(r.bracketFit) } : {}
-    };
-  });
-  return { items, layout: { pages: sheets2.map((s2) => ({ width: s2.width, height: s2.height, top, blankMm: 0, items: s2.items.map((a) => ({ id: a.id, x: a.x, y: a.y, scale: 1 })) })) } };
-}
-function timetableEditorInput(plan2, previews) {
-  const items = [], pages = [];
-  for (const [i, p] of plan2.pages.entries()) {
-    const top = p.top - 18, id = "timetable-page-" + p.number;
-    const marks = previews[i].marks.filter((m) => m.kind === "rect" || m.y >= top && m.y < p.height - 15);
-    const last2 = p.rows.at(-1);
-    if (!last2) throw Error("empty timetable page");
-    const local = marks.map((m) => ({ ...m, x: m.x - 24, y: m.y - top }));
-    const width = p.width - 48, height = last2.y + last2.height - top;
-    items.push({ id, width, height, bodyPt: 8, numberPt: 8, marks: local, timetableFit: buildTimetableFit(width, height, local), day: p.day, section: p.section });
-    pages.push({ width: p.width, height: p.height, top, blankMm: ptToMm(p.blank.height), items: [{ id, x: 24, y: top, scale: 1 }] });
-  }
-  return { items, layout: { pages } };
-}
-function reflowed(item, placement) {
-  if (!placement.leagueWrap) return void 0;
-  if (!item.leagueReflow || item.width === void 0 || item.height === void 0 || item.marks.some((m) => m.kind === "rect")) throw Error("\u30EA\u30FC\u30B0\u8868\u306E\u81EA\u52D5\u6539\u884C\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093");
-  return reflowLeagueTable({ width: item.width, height: item.height, leagueReflow: item.leagueReflow, marks: item.marks, resultAreas: item.resultAreas, excelScoreAreas: item.excelScoreAreas }, item.width * placement.scale, placement.leagueWrap, item.height * verticalScale(placement), placement.fontMinimums);
-}
-function transformAreas(item, placement, kind2) {
-  if (placement.bracketFit && item.bracketFit && item.width !== void 0 && item.height !== void 0) {
-    const b = resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums);
-    return (kind2 === "resultAreas" ? b.resultAreas : []).map((a) => ({ ...a, x: a.x + placement.x, y: a.y + placement.y }));
-  }
-  const r = reflowed(item, placement), s2 = r ? 1 : placement.scale, sy2 = r ? 1 : verticalScale(placement);
-  return ((r ? r[kind2] : item[kind2]) ?? []).map((a) => ({ x: placement.x + a.x * s2, y: placement.y + a.y * sy2, width: a.width * s2, height: a.height * sy2 }));
-}
-function transformMarks(item, placement) {
-  if (placement.bracketFit) {
-    if (!item.bracketFit || item.width === void 0 || item.height === void 0) throw Error("\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u8868\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
-    return transformMarks({ marks: resizeBracket(item.bracketFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums).marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
-  }
-  if (placement.timetableFit) {
-    if (!item.timetableFit || item.width === void 0 || item.height === void 0) throw Error("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8ABF\u6574\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093");
-    return transformMarks({ marks: resizeTimetable(item.timetableFit, item.marks, item.width * placement.scale, item.height * verticalScale(placement), placement.fontMinimums) }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
-  }
-  const r = reflowed(item, placement);
-  if (r) return transformMarks({ marks: r.marks }, { id: placement.id, x: placement.x, y: placement.y, scale: 1 });
-  const s2 = placement.scale, sy2 = verticalScale(placement), sf = fontScale(placement);
-  return item.marks.map((m) => {
-    const base = { x: placement.x + m.x * s2, y: placement.y + m.y * sy2 };
-    if (m.kind === "text") {
-      const area2 = "excelTextArea" in m ? m.excelTextArea : void 0;
-      return { ...m, ...base, size: m.size * sf, ...placement.fontMinimums ? { minimumFontPt: m.size < 8 ? fontMinimums(placement.fontMinimums).number : fontMinimums(placement.fontMinimums).body } : {}, ...area2 ? { excelTextArea: { ...area2, x: placement.x + area2.x * s2, y: placement.y + area2.y * sy2, width: area2.width * s2, height: area2.height * sy2 } } : {} };
-    }
-    if (m.kind === "line") return { ...m, ...base, x2: placement.x + m.x2 * s2, y2: placement.y + m.y2 * sy2 };
-    return { ...m, ...base, width: m.width * s2, height: m.height * sy2 };
-  });
-}
-function compactTimetableLayout(input6) {
-  const layout = structuredClone(input6.layout), byId = new Map(input6.items.map((i) => [i.id, i]));
-  for (let i = 1; i < layout.pages.length; ) {
-    const target = layout.pages[i - 1], source = layout.pages[i];
-    const current = source.items.length === 1 ? source.items[0] : void 0, item = current ? byId.get(current.id) : void 0;
-    const sameDay = target.items.length > 0 && target.items.every((a) => byId.get(a.id)?.day === item?.day);
-    if (!current || !item?.day || item.section !== "unassigned" || !sameDay || !target.items.some((a) => byId.get(a.id)?.section === "assigned") || source.width !== target.width || source.height !== target.height) {
-      i++;
-      continue;
-    }
-    const y = Math.max(target.top, ...target.items.map((a) => a.y + byId.get(a.id).height * verticalScale(a))) + 12;
-    const candidate = structuredClone(layout);
-    candidate.pages[i - 1].items.push({ ...current, x: 24, y });
-    candidate.pages.splice(i, 1);
-    if (validateLayout(candidate, input6.items).length) {
-      i++;
-      continue;
-    }
-    layout.pages = candidate.pages;
-  }
-  return layout;
-}
-
-// src/distribution-xlsx.ts
-var coordinate = (value3) => Math.round(value3 * 10) / 10;
-var box = (left, top, right, bottom) => ({ left: coordinate(left), top: coordinate(top), right: coordinate(right), bottom: coordinate(bottom) });
-var within2 = (value3, a, b) => value3 >= Math.min(a, b) - 0.11 && value3 <= Math.max(a, b) + 0.11;
-var horizontal = (rule2) => coordinate(rule2.y) === coordinate(rule2.y2);
-var vertical = (rule2) => coordinate(rule2.x) === coordinate(rule2.x2);
-var overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-function fitWrappedFont(value3, width, height, preferred, minimum = 5) {
-  const usableWidth = Math.max(1, width * 0.86 - 3);
-  const usableHeight = Math.max(1, height - 3);
-  const linesAt = (size2) => value3.split("\n").reduce((sum2, line) => {
-    let count2 = 1, used = 0;
-    for (const ch of line) {
-      const unit = /^[\x00-\x7f]$/.test(ch) ? ch === " " ? 0.38 : 0.65 : 1.08;
-      const advance = unit * size2;
-      if (used > 0 && used + advance > usableWidth) {
-        count2++;
-        used = 0;
-      }
-      used += advance;
-    }
-    return sum2 + count2;
-  }, 0);
-  let size = Math.max(minimum, preferred);
-  while (size > minimum && linesAt(size) * size * 1.32 > usableHeight) size = Math.max(minimum, Math.round((size - 0.25) * 100) / 100);
-  return size;
-}
-function tableCell(mark, rows, columns) {
-  const x = mark.x + 0.2;
-  const y = mark.y - mark.size / 2;
-  const rowEdges = rows.filter((line) => within2(x, line.x, line.x2)).map((line) => line.y);
-  const columnEdges = columns.filter((line) => within2(y, line.y, line.y2)).map((line) => line.x);
-  const left = Math.max(...columnEdges.filter((edge) => edge <= x));
-  const right = Math.min(...columnEdges.filter((edge) => edge > x));
-  const top = Math.max(...rowEdges.filter((edge) => edge <= y));
-  const bottom = Math.min(...rowEdges.filter((edge) => edge > y));
-  if ([left, right, top, bottom].every(Number.isFinite) && [top, bottom].every((edge) => rows.some((line) => line.y === edge && within2(left, line.x, line.x2) && within2(right, line.x, line.x2)))) {
-    return box(left, top, right, bottom);
-  }
-}
-function worksheetContent(marks, scoreAreas, bracketEntries, pageRight, headingBottom, title3) {
-  const rules = [];
-  const rectangles = [];
-  for (const mark of marks) {
-    if (mark.kind === "line") rules.push(mark);
-    if (mark.kind === "rect") {
-      const { x, y, width, height } = mark;
-      const right = x + width, bottom = y + height;
-      rectangles.push({ box: box(x, y, right, bottom), head: !!mark.head });
-      rules.push(
-        { kind: "line", x, y, x2: right, y2: y },
-        { kind: "line", x, y: bottom, x2: right, y2: bottom },
-        { kind: "line", x, y, x2: x, y2: bottom },
-        { kind: "line", x: right, y, x2: right, y2: bottom }
-      );
-    }
-  }
-  const rows = rules.filter(horizontal), columns = rules.filter(vertical);
-  const texts = marks.filter((mark) => mark.kind === "text" && !!mark.text);
-  const scoreColumns = /* @__PURE__ */ new Map();
-  for (const area2 of scoreAreas) {
-    const list2 = scoreColumns.get(area2.left) ?? [];
-    list2.push(area2);
-    scoreColumns.set(area2.left, list2);
-  }
-  const grouped = /* @__PURE__ */ new Map();
-  for (const area2 of scoreAreas) grouped.set(JSON.stringify(area2), { box: area2, marks: [], align: "left" });
-  const floating = [];
-  for (const mark of texts) {
-    const caption = "excelTextArea" in mark ? mark.excelTextArea : void 0;
-    let cell = caption ? box(caption.x, caption.y, caption.x + caption.width, caption.y + caption.height) : rectangles.find(({ box: b }) => mark.x >= b.left - 0.11 && mark.x < b.right && mark.y > b.top && mark.y <= b.bottom)?.box ?? tableCell(mark, rows, columns);
-    if (cell) {
-      const score2 = scoreColumns.get(cell.left)?.find((area2) => area2.right === cell.right && area2.top > cell.top && area2.bottom === cell.bottom);
-      if (score2) cell = mark.y - mark.size / 2 >= score2.top ? score2 : { ...cell, bottom: score2.top };
-    }
-    if (!cell) {
-      floating.push(mark);
-      continue;
-    }
-    const key6 = JSON.stringify(cell);
-    const existing = grouped.get(key6);
-    if (existing) existing.marks.push(mark);
-    else grouped.set(key6, { box: cell, marks: [mark], align: caption?.align ?? (rectangles.length ? "center" : "left"), caption: !!caption });
-  }
-  const diagonalCells = rules.filter((line) => !horizontal(line) && !vertical(line)).map((line) => ({
-    box: box(Math.min(line.x, line.x2), Math.min(line.y, line.y2), Math.max(line.x, line.x2), Math.max(line.y, line.y2)),
-    marks: [],
-    align: "left"
-  }));
-  const blocks = [...diagonalCells, ...grouped.values()];
-  for (const mark of floating) {
-    const top = mark.y - mark.size;
-    const bottom = mark.y;
-    const right = Math.min(pageRight, ...texts.filter((other) => other.x > mark.x + 0.11 && other.y - other.size < bottom - 0.1 && other.y > top + 0.1).map((other) => other.x));
-    blocks.push({ box: box(mark.x, top, right, bottom), marks: [mark], align: "left" });
-  }
-  blocks.push({ box: box(24, 3, pageRight, headingBottom), marks: [{ kind: "text", x: 24, y: 17, size: 12, text: title3 }], align: "left" });
-  for (const area2 of bracketEntries) {
-    const crossesRule = rules.some((line) => horizontal(line) ? line.y > area2.top && line.y < area2.bottom && Math.min(line.x, line.x2) < area2.right && Math.max(line.x, line.x2) > area2.left : vertical(line) && line.x > area2.left && line.x < area2.right && Math.min(line.y, line.y2) < area2.bottom && Math.max(line.y, line.y2) > area2.top);
-    if (area2.left >= 24 && area2.right <= pageRight && area2.bottom > area2.top && !crossesRule && !blocks.some((block) => overlaps(block.box, area2))) {
-      blocks.push({ box: area2, marks: [], entry: true, align: "left" });
-    }
-  }
-  return { rules, rectangles, blocks };
-}
-async function distributionWorkbook(title3, input6, layout = input6.layout, onPage) {
-  const errors = validateLayout(layout, input6.items);
-  if (errors.length) throw Error(errors.join(" / "));
-  const workbook = new import_exceljs4.default.Workbook();
-  const items = new Map(input6.items.map((item) => [item.id, item]));
-  for (const [index, page2] of layout.pages.entries()) {
-    const right = coordinate(page2.width - 24), bottom = coordinate(page2.height - 25);
-    const marks = page2.items.flatMap((placement) => transformMarks(items.get(placement.id), placement));
-    const areas = (kind2) => page2.items.flatMap((placement) => {
-      const item = items.get(placement.id);
-      if (kind2 === "resultAreas" && item.excelScoreAreas?.length) return [];
-      return transformAreas(item, placement, kind2).map((area2) => box(area2.x, area2.y, area2.x + area2.width, area2.y + area2.height));
-    });
-    const { rules, rectangles, blocks } = worksheetContent(marks, areas("excelScoreAreas"), areas("resultAreas"), right, Math.min(page2.top, 31), title3);
-    const xs = /* @__PURE__ */ new Set([24, right]), ys = /* @__PURE__ */ new Set([0, bottom]);
-    for (const { box: b } of blocks) {
-      xs.add(b.left);
-      xs.add(b.right);
-      ys.add(b.top);
-      ys.add(b.bottom);
-    }
-    for (const line of rules) {
-      xs.add(coordinate(line.x));
-      xs.add(coordinate(line.x2));
-      ys.add(coordinate(line.y));
-      ys.add(coordinate(line.y2));
-    }
-    const xEdges = [...xs].sort((a, b) => a - b);
-    const stops = [...ys].sort((a, b) => a - b);
-    const yEdges = [stops[0]];
-    for (const edge of stops.slice(1)) {
-      for (let next = yEdges.at(-1) + 300; next < edge; next += 300) yEdges.push(coordinate(next));
-      yEdges.push(edge);
-    }
-    const xIndex = new Map(xEdges.map((value3, i) => [value3, i]));
-    const yIndex = new Map(yEdges.map((value3, i) => [value3, i]));
-    const col = (x) => xIndex.get(coordinate(x));
-    const row2 = (y) => yIndex.get(coordinate(y));
-    const sheet = workbook.addWorksheet("\u30DA\u30FC\u30B8 " + (index + 1), {
-      views: [{ showGridLines: false }],
-      pageSetup: {
-        paperSize: 9,
-        orientation: page2.width > page2.height ? "landscape" : "portrait",
-        fitToPage: true,
-        fitToWidth: 1,
-        fitToHeight: 1,
-        margins: { left: 24 / 72, right: 24 / 72, top: 0.03, bottom: 22 / 72, header: 0, footer: 6 / 72 }
-      },
-      headerFooter: { oddFooter: "&R" + (index + 1) + " / " + layout.pages.length }
-    });
-    xEdges.slice(1).forEach((edge, i) => {
-      sheet.getColumn(i + 1).width = Math.max(0.1, (edge - xEdges[i]) / 5.25);
-    });
-    yEdges.slice(1).forEach((edge, i) => {
-      sheet.getRow(i + 1).height = edge - yEdges[i];
-    });
-    sheet.pageSetup.printArea = "A1:" + sheet.getCell(yEdges.length - 1, xEdges.length - 1).address;
-    for (const { box: b, head: head2 } of rectangles) {
-      if (!head2) continue;
-      for (let r = row2(b.top); r < row2(b.bottom); r++) {
-        for (let c = col(b.left); c < col(b.right); c++) {
-          sheet.getCell(r + 1, c + 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F0F0" } };
-        }
-      }
-    }
-    const occupied = /* @__PURE__ */ new Set();
-    for (const { box: b, marks: labels, align, caption, entry } of blocks) {
-      const r = row2(b.top) + 1, c = col(b.left) + 1, endR = row2(b.bottom), endC = col(b.right);
-      const start = sheet.getCell(r, c);
-      const range3 = [];
-      for (let rr = r; rr <= endR; rr++) for (let cc = c; cc <= endC; cc++) range3.push(rr + ":" + cc);
-      if (range3.length && range3.every((address) => !occupied.has(address))) {
-        if (endR > r || endC > c) sheet.mergeCells(r, c, endR, endC);
-        range3.forEach((address) => occupied.add(address));
-      }
-      const cell = start.master;
-      if (!labels.length) {
-        cell.font = { name: "Yu Gothic", size: 8 };
-        cell.alignment = { vertical: "top", wrapText: true };
-        if (entry) cell.border = { ...cell.border, bottom: { style: "dotted", color: { argb: "FF777777" } } };
-        continue;
-      }
-      const value3 = labels.sort((a, b2) => a.y - b2.y || a.x - b2.x).map((mark) => mark.text).join("\n");
-      cell.value = cell.value == null ? value3 : String(cell.value) + "\n" + value3;
-      const preferred = Math.max(...labels.map((mark) => mark.size));
-      const minimum = Math.max(5, ...labels.map((mark) => mark.minimumFontPt ?? 5));
-      const protectedFont = labels.some((mark) => mark.minimumFontPt !== void 0);
-      cell.font = { name: "Yu Gothic", size: caption && labels.length === 1 ? Math.max(preferred, minimum) : fitWrappedFont(String(cell.value), b.right - b.left, b.bottom - b.top, preferred, minimum) };
-      cell.alignment = { vertical: "middle", horizontal: align, ...caption && labels.length === 1 && !protectedFont ? { shrinkToFit: true } : { wrapText: true } };
-    }
-    for (const line of rules) {
-      const r = row2(line.y), c = col(line.x), endR = row2(line.y2), endC = col(line.x2);
-      const style = { style: line.red ? "medium" : "thin", color: { argb: line.red ? "FFC31329" : "FF000000" } };
-      if (horizontal(line)) {
-        for (let i = Math.min(c, endC); i < Math.max(c, endC); i++) {
-          const cell = sheet.getCell(Math.max(1, r), i + 1);
-          const edge = r ? "bottom" : "top";
-          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
-        }
-      } else if (vertical(line)) {
-        for (let i = Math.min(r, endR); i < Math.max(r, endR); i++) {
-          const cell = sheet.getCell(i + 1, Math.max(1, c));
-          const edge = c ? "right" : "left";
-          if (cell.border?.[edge]?.style !== "medium") cell.border = { ...cell.border, [edge]: style };
-        }
-      } else {
-        const cell = sheet.getCell(Math.min(r, endR) + 1, Math.min(c, endC) + 1).master;
-        cell.border = { ...cell.border, diagonal: { ...style, down: (c - endC) * (r - endR) > 0, up: (c - endC) * (r - endR) < 0 } };
-      }
-    }
-    await onPage?.(index + 1, layout.pages.length);
-  }
-  return workbook;
-}
-
-// src/distribution-xlsx-ui.ts
-var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-var paint = () => new Promise((resolve) => setTimeout(resolve, 16));
-function offerWorkbook(bytes, title3) {
-  const filename = (title3.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/, "").slice(0, 100) || "\u914D\u5E03\u7528\u5E33\u7968") + ".xlsx";
-  const file = new File([new Uint8Array(bytes)], filename, { type: mime });
-  const url = URL.createObjectURL(file);
-  const dialog2 = document.createElement("dialog");
-  dialog2.className = "player-picker";
-  dialog2.innerHTML = '<h2>Excel\u306E\u4FDD\u5B58\u30FB\u5171\u6709</h2><p role="status"></p><div class="actions"><button type="button" data-share>\u5171\u6709\u30FB\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58</button><a class="file">\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9</a><button type="button" data-close>\u9589\u3058\u308B</button></div>';
-  const download2 = dialog2.querySelector("a");
-  download2.href = url;
-  download2.download = filename;
-  const share = dialog2.querySelector("[data-share]");
-  const status2 = dialog2.querySelector("p");
-  share.hidden = !navigator.share || !navigator.canShare?.({ files: [file] });
-  status2.textContent = filename;
-  share.onclick = async () => {
-    share.disabled = true;
-    try {
-      await navigator.share({ files: [file], title: filename });
-      status2.textContent = "\u5171\u6709\u5148\u3067\u4FDD\u5B58\u7D50\u679C\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
-    } catch (error2) {
-      status2.textContent = error2.name === "AbortError" ? "\u5171\u6709\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F\u3002" : "\u5171\u6709\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3092\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002";
-    } finally {
-      share.disabled = false;
-    }
-  };
-  dialog2.querySelector("[data-close]").onclick = () => dialog2.close();
-  dialog2.addEventListener("close", () => {
-    dialog2.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 6e4);
-  }, { once: true });
-  document.body.append(dialog2);
-  dialog2.showModal();
-}
-async function saveDistributionExcel(title3, input6, layout, status2, active) {
-  status2.textContent = "Excel\u5E33\u7968\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u2026";
-  await paint();
-  try {
-    const workbook = await distributionWorkbook(title3, input6, layout, async (done3, total) => {
-      if (!active()) throw Error("\u51FA\u529B\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F");
-      status2.textContent = "Excel\u5E33\u7968\u3092\u4F5C\u6210\u4E2D\uFF08" + done3 + " / " + total + "\u30DA\u30FC\u30B8\uFF09";
-      await paint();
-    });
-    status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3057\u3066\u3044\u307E\u3059\u2026";
-    await paint();
-    const bytes = await workbook.xlsx.writeBuffer();
-    if (active()) {
-      offerWorkbook(new Uint8Array(bytes), title3);
-      status2.textContent = "Excel\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002";
-    }
-  } catch (error2) {
-    if (active()) status2.textContent = "Excel\u51FA\u529B\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u518D\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002 " + error2.message;
-  }
-}
-function bindDistributionExcel(panel, title3, input6, layout) {
-  const button7 = panel.querySelector("[data-distribution-xlsx]");
-  const status2 = panel.querySelector("[data-distribution-xlsx-status]");
-  button7.onclick = async () => {
-    if (button7.disabled) return;
-    button7.disabled = true;
-    try {
-      const report2 = input6();
-      await saveDistributionExcel(title3, report2, layout ?? report2.layout, status2, () => panel.open);
-    } finally {
-      button7.disabled = false;
-    }
-  };
-}
-
 // src/distribution-bracket-results.ts
 init_display();
 init_model();
@@ -114924,8 +116375,8 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
     for (const p of parts2) {
       const top = y + (height - partHeight(p)) / 2;
       if (center) {
-        p.rows.forEach((v2, i) => label3(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
-      } else label3(r, x + 3 + p.x, top, p.rows, p.size);
+        p.rows.forEach((v2, i) => label2(r, x + (width - measure(v2, p.size)) / 2, top + i * (p.size + 2), [v2], p.size));
+      } else label2(r, x + 3 + p.x, top, p.rows, p.size);
     }
   }
   const cellHeight = (index, width) => Math.max(...cellLabel(index, width).map(partHeight)) + 8;
@@ -115020,14 +116471,14 @@ function leagueReports(t2, e, s2, g, grades, w, h, measure, results = false) {
           else if (projection) {
             const no = nums[j], top = y + no.length * 9 + 2;
             if (no.length) {
-              label3(r, left + 3, y + 1, no, 7);
+              label2(r, left + 3, y + 1, no, 7);
               (r.excelScoreAreas ??= []).push({ x: left, y: top, width: cell, height: y + rh - top });
             }
-            label3(r, left + 3, top, scores[j], 8);
+            label2(r, left + 3, top, scores[j], 8);
           } else if (!numbers.has(key6(ids3[row2], ids3[c + j]))) {
-            label3(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
+            label2(r, left + cell / 2 - measure("\u2014", 9) / 2, y + (rh - 11) / 2, ["\u2014"], 9);
           } else {
-            label3(r, left + 3, y + 1, nums[j], 7);
+            label2(r, left + 3, y + 1, nums[j], 7);
             const area2 = { x: left, y: y + nums[j].length * 9 + 2, width: cell, height: rh - nums[j].length * 9 - 2 };
             r.resultAreas.push(area2);
             (r.excelScoreAreas ??= []).push(area2);
@@ -115119,7 +116570,7 @@ function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w,
     r.columnWidths = widths3;
     r.fontSize = 8;
     r.dedicated = true;
-    label3(r, 2, 0, head2, 11);
+    label2(r, 2, 0, head2, 11);
     const start = head2.length * 13 + 8;
     let y = start;
     const writeRow = (values2, header = false) => {
@@ -115132,7 +116583,7 @@ function bracketResultDetails(t2, e, s2, groupId, groupName, matches, grades, w,
       let x2 = 0;
       rule(r, 0, y, w, y);
       for (const [i, c] of cells.entries()) {
-        label3(r, x2 + 4, y + 4, c, 8);
+        label2(r, x2 + 4, y + 4, c, 8);
         x2 += widths3[i];
       }
       y += rh;
@@ -115174,9 +116625,9 @@ function bracketReports(t2, e, s2, grades, w, h, measure, results = false) {
     if (slots.length) {
       const r = report(JSON.stringify([s2.id, "qualification"]), e.id, s2.id);
       const text3 = lines(e.name + " \uFF0F \u6C7A\u52DD\u9032\u51FA\u6761\u4EF6\uFF08\u7D44\u5408\u305B\u672A\u78BA\u5B9A\uFF09", 11, w - 6, measure);
-      label3(r, 2, 0, text3, 11);
+      label2(r, 2, 0, text3, 11);
       const values2 = lines(slots.join("\u3001"), 9, w - 6, measure);
-      label3(r, 2, text3.length * 13 + 4, values2, 9);
+      label2(r, 2, text3.length * 13 + 4, values2, 9);
       r.width = w;
       r.height = text3.length * 13 + 8 + values2.length * 11;
       reports.push(r);
@@ -115217,7 +116668,7 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
   const reports = parts2.map(({ title: title3, layout }, i) => {
     const r = report(JSON.stringify([s2.id, groupId ?? null, i]), e.id, s2.id), head2 = heading(results ? "\u5BFE\u6226\u7D50\u679C " + (i + 1) : title3), top = head2.length * 13 + 8;
     r.groupId = groupId;
-    label3(r, 2, 0, head2, 11);
+    label2(r, 2, 0, head2, 11);
     const inner = layout.width - 400;
     const scale2 = (w - 2 * edge) / inner;
     const X2 = (v2) => edge + (v2 - 200) * scale2;
@@ -115247,16 +116698,16 @@ function groupReports(t2, e, s2, matches, groupId, groupName, grades, w, h, meas
         if (results && a.kind === "count" && !a.match?.walkover) continue;
         const x = X2(a.x), y = Y(a.y + (results && a.kind === "score" && a.align !== "middle" ? 8 * Math.max(0, a.lines.length - 1) : 0));
         const lines2 = results ? a.lines : [a.lines.join(" ")];
-        const widest = Math.max(...lines2.map((value3) => measure(value3, 8)));
+        const widest = Math.max(...lines2.map((value4) => measure(value4, 8)));
         const left = x - (a.align === "middle" ? widest / 2 : a.align === "end" ? widest : 0);
         const right = Math.min(w, left + widest + 5);
-        for (const [index, value3] of lines2.entries()) {
+        for (const [index, value4] of lines2.entries()) {
           const textY = y + index * 10;
           r.marks.push({
             kind: "text",
             x: left,
             y: textY,
-            text: value3,
+            text: value4,
             size: 8,
             ...!results ? { matchNumber: true } : {},
             excelTextArea: { x: left, y: textY - 8, width: right - left, height: 10, align: "left" }
@@ -115344,850 +116795,6 @@ async function distribution(t2, eventId, o, grades, fontBytes, results = false) 
   return { previews, bytes: await pdf.save(), sheets: sheets2, reports, top };
 }
 
-// src/distribution-editor-output.ts
-async function renderEditedDistribution(title3, layout, items, fontBytes) {
-  const errors = validateLayout(layout, items);
-  if (errors.length) throw Error(errors.join(" / "));
-  const pdf = await PDFDocument_default.create();
-  pdf.registerFontkit(fontkit_es_default);
-  const font = await pdf.embedFont(fontBytes, { subset: false, features: { liga: false, clig: false, locl: false } });
-  const measure = (s2, size) => font.widthOfTextAtSize(s2, size);
-  const byId = new Map(items.map((i) => [i.id, i])), previews = [];
-  const esc2 = (s2) => s2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  for (const [index, p] of layout.pages.entries()) {
-    let draw3 = function(m) {
-      const { x, y } = m;
-      marks.push(m);
-      if (m.kind === "text") {
-        page2.drawText(m.text, { x, y: p.height - y, size: m.size, font, color: rgb(0.12, 0.12, 0.12) });
-        svg.push('<text x="' + x + '" y="' + y + '" font-size="' + m.size + '" fill="#222">' + esc2(m.text) + "</text>");
-      } else if (m.kind === "line") {
-        page2.drawLine({ start: { x, y: p.height - y }, end: { x: m.x2, y: p.height - m.y2 }, thickness: m.red ? reportLines.advance : reportLines.branch, color: m.red ? reportLines.red : reportLines.black });
-        svg.push('<line x1="' + x + '" y1="' + y + '" x2="' + m.x2 + '" y2="' + m.y2 + '" stroke="' + (m.red ? "#c31329" : "#000") + '" stroke-width="' + (m.red ? reportLines.advance : reportLines.branch) + '"/>');
-      } else {
-        page2.drawRectangle({ x, y: p.height - y - m.height, width: m.width, height: m.height, borderWidth: m.head ? reportLines.major : reportLines.cell, borderColor: reportLines.black, ...m.head ? { color: rgb(0.94, 0.94, 0.94) } : {} });
-        svg.push('<rect x="' + x + '" y="' + y + '" width="' + m.width + '" height="' + m.height + '" fill="' + (m.head ? "#eee" : "none") + '" stroke="#000" stroke-width="' + (m.head ? reportLines.major : reportLines.cell) + '"/>');
-      }
-    };
-    var draw2 = draw3;
-    const page2 = pdf.addPage([p.width, p.height]), svg = [], marks = [];
-    const headings2 = lines(title3, 12, p.width - 48, measure);
-    if (17 + 14 * (headings2.length - 1) > p.top - 5) throw Error("\u5927\u4F1A\u540D\u304C\u7DE8\u96C6\u7528\u30BF\u30A4\u30C8\u30EB\u6B04\u306B\u53CE\u307E\u308A\u307E\u305B\u3093");
-    headings2.forEach((text3, i) => draw3({ kind: "text", text: text3, x: 24, y: 17 + i * 14, size: 12 }));
-    for (const a of p.items) for (const m of transformMarks(byId.get(a.id), a)) draw3(m);
-    draw3({ kind: "text", text: index + 1 + " / " + layout.pages.length, x: 24, y: p.height - 9, size: 8 });
-    previews.push({ svg: '<svg role="img" aria-label="' + (index + 1) + '\u30DA\u30FC\u30B8" style="width:100%;background:white;border:1px solid #bbb" viewBox="0 0 ' + p.width + " " + p.height + '" xmlns="http://www.w3.org/2000/svg">' + svg.join("") + "</svg>", marks });
-  }
-  return { bytes: await pdf.save(), previews };
-}
-
-// src/distribution-layout-storage.ts
-var prefix2 = "bdmt-distribution-layout-v1:";
-var finite2 = (v2) => typeof v2 === "number" && Number.isFinite(v2);
-function record(v2) {
-  return !!v2 && typeof v2 === "object" && !Array.isArray(v2);
-}
-async function digest(s2) {
-  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s2))), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-async function layoutIdentity(context3, input6) {
-  if (!context3.tournamentId || !["draw", "time", "result"].includes(context3.kind)) throw Error("\u4FDD\u5B58\u5BFE\u8C61\u304C\u4E0D\u6B63\u3067\u3059");
-  const key6 = prefix2 + await digest(JSON.stringify([context3.tournamentId, context3.kind, context3.scope]));
-  const fingerprint2 = await digest(JSON.stringify([context3.structure, input6.layout, input6.items.map(({ id, width, height, bodyPt, numberPt, resultHeight }) => ({ id, width, height, bodyPt, numberPt, resultHeight }))]));
-  return { key: key6, fingerprint: fingerprint2 };
-}
-function shape(value3, input6) {
-  if (!record(value3) || !Array.isArray(value3.pages) || value3.pages.length < 1 || value3.pages.length > Math.max(input6.layout.pages.length + 100, 100)) return false;
-  let count2 = 0;
-  for (const p of value3.pages) {
-    if (!record(p) || !finite2(p.width) || !finite2(p.height) || !finite2(p.top) || !finite2(p.blankMm) || !Array.isArray(p.items)) return false;
-    if (!input6.layout.pages.some((a) => a.width === p.width && a.height === p.height && a.top === p.top)) return false;
-    count2 += p.items.length;
-    if (count2 > input6.items.length) return false;
-    for (const a of p.items) if (!record(a) || typeof a.id !== "string" || !finite2(a.x) || !finite2(a.y) || !finite2(a.scale) || a.scaleY !== void 0 && !finite2(a.scaleY) || a.leagueWrap !== void 0 && a.leagueWrap !== "auto" && a.leagueWrap !== "separate" || a.fontMinimums !== void 0 && !validFontMinimums(a.fontMinimums) || a.timetableFit !== void 0 && a.timetableFit !== true || a.bracketFit !== void 0 && a.bracketFit !== true) return false;
-  }
-  return count2 === input6.items.length;
-}
-function createLayoutStorage(storage, identity, input6) {
-  const check2 = (layout) => shape(layout, input6) && validateLayout(layout, input6.items).length === 0;
-  return {
-    exportFile(layout) {
-      if (!check2(layout)) throw Error("\u51FA\u529B\u3067\u304D\u306A\u3044\u914D\u7F6E\u3067\u3059");
-      return JSON.stringify({ schema: 1, fingerprint: identity.fingerprint, at: (/* @__PURE__ */ new Date()).toISOString(), layout });
-    },
-    importFile(raw) {
-      if (raw.length > 2e6) throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      let value3;
-      try {
-        value3 = JSON.parse(raw);
-      } catch {
-        throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306EJSON\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
-      }
-      if (!record(value3) || value3.schema !== 1 || value3.fingerprint !== identity.fingerprint || !check2(value3.layout)) throw Error("\u73FE\u5728\u306E\u5E33\u7968\u3068\u4E92\u63DB\u6027\u306E\u306A\u3044\u914D\u7F6E\u3067\u3059");
-      return structuredClone(value3.layout);
-    },
-    read() {
-      const raw = storage.getItem(identity.key);
-      if (raw === null) return { status: "missing" };
-      if (raw.length > 2e6) return { status: "invalid" };
-      let value3;
-      try {
-        value3 = JSON.parse(raw);
-      } catch {
-        return { status: "invalid" };
-      }
-      if (!record(value3) || value3.schema !== 1 || typeof value3.fingerprint !== "string" || typeof value3.at !== "string") return { status: "invalid" };
-      if (value3.fingerprint !== identity.fingerprint) return { status: "stale" };
-      if (!check2(value3.layout) || !Number.isFinite(Date.parse(value3.at))) return { status: "invalid" };
-      return { status: "ok", layout: structuredClone(value3.layout), at: value3.at };
-    },
-    save(layout, overwrite = false) {
-      if (!check2(layout)) throw Error("\u4FDD\u5B58\u3067\u304D\u306A\u3044\u914D\u7F6E\u3067\u3059");
-      if (!overwrite && storage.getItem(identity.key) !== null) throw Error("\u65E2\u5B58\u306E\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059\u3002\u4E0A\u66F8\u304D\u78BA\u8A8D\u304C\u5FC5\u8981\u3067\u3059");
-      const value3 = { schema: 1, fingerprint: identity.fingerprint, at: (/* @__PURE__ */ new Date()).toISOString(), layout: structuredClone(layout) };
-      const raw = JSON.stringify(value3);
-      if (raw.length > 2e6) throw Error("\u4FDD\u5B58\u914D\u7F6E\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      storage.setItem(identity.key, raw);
-    },
-    remove() {
-      storage.removeItem(identity.key);
-    }
-  };
-}
-function distributionLayoutContext(t2, kind2, scope, eventId) {
-  const stages = t2.stages.filter((s2) => !eventId || s2.eventId === eventId);
-  const ids3 = new Set(stages.map((s2) => s2.id));
-  const structure = JSON.stringify([
-    t2.name,
-    stages.map((s2) => [s2.id, s2.kind, s2.source, s2.name, s2.groups.map((g) => [g.id, g.name, g.entries, g.slots])]),
-    t2.events.filter((e) => !eventId || e.id === eventId).map((e) => [e.id, e.name, e.type, e.entries.map((a) => [a.id, a.name, a.club, a.players, a.grade])]),
-    t2.matches.filter((m) => ids3.has(m.stageId)).map((m) => [m.id, m.stageId, m.groupId, m.left, m.right, m.deps, m.feeds, m.displayNumber, m.number, ...kind2 === "time" ? [m.court, m.time, m.scheduledDate, m.scheduleOrdinal, m.queueOrder] : []])
-  ]);
-  return { tournamentId: t2.id, kind: kind2, scope: JSON.stringify(scope), structure };
-}
-function validLayoutName(name6) {
-  return name6.length > 0 && name6.length <= 40 && !/[\u0000-\u001f\u007f]/u.test(name6);
-}
-
-// src/distribution-editor-ui.ts
-function openDistributionEditor(title3, input6, font, save, context3, initialLayout, excelTitle = title3) {
-  const editor = createEditor(initialLayout ?? input6.layout, input6.items), byId = new Map(input6.items.map((i) => [i.id, i]));
-  const panel = document.createElement("dialog");
-  panel.className = "player-picker distribution-editor";
-  panel.innerHTML = '<h2>\u624B\u52D5\u30EC\u30A4\u30A2\u30A6\u30C8\u7DE8\u96C6</h2><p>\u5909\u66F4\u306F\u4ECA\u56DE\u306E\u5E33\u7968\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4F4D\u7F6E\u306F\u7528\u7D19\u5DE6\u4E0A\u304B\u3089\u306E\u8DDD\u96E2\u3067\u3059\u3002\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u67A0\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u30DA\u30FC\u30B8\u9593\u79FB\u52D5\uFF08\u753B\u9762\u4E0A\u4E0B\u7AEF\u3067\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB\uFF09\u3001\u53F3\u4E0B\u306E\u56DB\u89D2\u3067\u62E1\u5927\u7E2E\u5C0F\u3001\u53F3\u8FBA\u30FB\u4E0B\u8FBA\u306E\u56DB\u89D2\u3067\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002\u6587\u5B57\u306F\u5909\u5F62\u3057\u307E\u305B\u3093\u3002</p><label for="de-item">\u7DE8\u96C6\u3059\u308B\u5E33\u7968</label><select id="de-item"></select><label for="de-page">\u79FB\u52D5\u5148\u30DA\u30FC\u30B8</label><select id="de-page"></select><label for="de-x">\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-x" type="number" step="any"><label for="de-y">\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\uFF08mm\uFF09</label><input id="de-y" type="number" step="any"><label for="de-width">\u5E45\uFF08mm\uFF09</label><input id="de-width" type="number" step="any"><label for="de-height">\u9AD8\u3055\uFF08mm\uFF09</label><input id="de-height" type="number" step="any"><label><input id="de-ratio" type="checkbox" checked> \u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\uFF08\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\u3068\u5E45\u30FB\u9AD8\u3055\u3092\u500B\u5225\u6307\u5B9A\uFF09</label><div id="de-league-options" hidden><label for="de-league-wrap">\u30EA\u30FC\u30B0\u8868\u306E\u5E45\u8ABF\u6574\u65B9\u5F0F</label><select id="de-league-wrap"><option value="auto">\u81EA\u52D5\u6539\u884C\uFF08\u6C0F\u540D\u30FB\u6240\u5C5E\uFF09</option><option value="separate">\u6C0F\u540D\u30FB\u6240\u5C5E\u3092\u5E38\u306B\u5225\u884C</option><option value="legacy">\u5F93\u6765\u306E\u7E2E\u5C0F</option></select><p id="de-league-limit"></p><p>\u81EA\u52D5\u6539\u884C\u3067\u306F\u6587\u5B57\u30B5\u30A4\u30BA\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\u3057\u3001\u5217\u5E45\u3068\u9AD8\u3055\u3092\u81EA\u52D5\u8ABF\u6574\u3057\u307E\u3059\u3002\u7E26\u6A2A\u6BD4\u3092\u7DAD\u6301\u3059\u308B\u5834\u5408\u306F\u5F93\u6765\u65B9\u5F0F\u306B\u306A\u308A\u307E\u3059\u3002</p></div><div id="de-timetable-options" hidden><label><input type="checkbox" id="de-timetable-fit" checked> \u6587\u5B57\u3092\u7DAD\u6301\u3057\u3066\u30BB\u30EB\u4F59\u767D\u304B\u3089\u7E2E\u5C0F\uFF08\u63A8\u5968\uFF09</label><p id="de-timetable-limit"></p></div><div id="de-bracket-options" hidden><label><input type="checkbox" id="de-bracket-fit" checked> \u6587\u5B57\u3092\u7DAD\u6301\u3057\u3066\u5BFE\u6226\u56F3\u306E\u4F59\u767D\u304B\u3089\u7E2E\u5C0F\uFF08\u63A8\u5968\uFF09</label><p id="de-bracket-limit"></p></div><details id="de-font-options"><summary>\u6700\u5C0F\u6587\u5B57\u30B5\u30A4\u30BA\uFF08\u8A73\u7D30\u8A2D\u5B9A\uFF09</summary><label for="de-min-body">\u672C\u6587\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-body" type="number" min="5" max="8" step="0.5" value="8"><label for="de-min-number">\u8A66\u5408\u756A\u53F7\u306E\u4E0B\u9650\uFF08pt\uFF09</label><input id="de-min-number" type="number" min="5" max="7" step="0.5" value="7"><p>\u521D\u671F\u5024\u306F8pt\u30FB7pt\u3002\u5C0F\u3055\u306A\u5024\u306F\u5370\u5237\u6642\u306B\u8AAD\u307F\u3065\u3089\u304F\u306A\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u6539\u884C\u3067\u306F\u5FC5\u8981\u6642\u306E\u307F\u7E2E\u5C0F\u3057\u307E\u3059\u3002</p></details><button type="button" id="de-apply">\u4F4D\u7F6E\u30FB\u30B5\u30A4\u30BA\u3092\u53CD\u6620</button><label><input type="checkbox" id="de-auto-remove"> \u79FB\u52D5\u5143\u304C\u7A7A\u767D\u306B\u306A\u3063\u305F\u3089\u81EA\u52D5\u524A\u9664</label><label for="de-blank-page">\u4F59\u767D\u3092\u5909\u66F4\u3059\u308B\u30DA\u30FC\u30B8</label><select id="de-blank-page"></select><label for="de-blank">\u4E0B\u90E8\u7A7A\u767D\uFF08mm\uFF09</label><input id="de-blank" type="number" min="0" max="100" step="any"><button type="button" id="de-set-blank">\u7A7A\u767D\u3092\u53CD\u6620</button><div class="actions"><button type="button" id="de-add">\u7A7A\u767D\u30DA\u30FC\u30B8\u8FFD\u52A0</button><button type="button" id="de-remove">\u7A7A\u767D\u30DA\u30FC\u30B8\u524A\u9664</button><button type="button" id="de-undo">\u53D6\u308A\u6D88\u3057</button><button type="button" id="de-redo">\u3084\u308A\u76F4\u3057</button><button type="button" id="de-reset">\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button></div><div class="actions" id="de-layout-actions"><button type="button" id="de-store">\u914D\u7F6E\u3092\u4FDD\u5B58</button><button type="button" id="de-load">\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u8FBC</button><button type="button" id="de-delete">\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664</button></div><label for="de-named">\u540D\u524D\u4ED8\u304D\u914D\u7F6E</label><select id="de-named"><option value="">\u5F93\u6765\u306E\u4FDD\u5B58\u67A0</option></select><button type="button" id="de-name-new">\u65B0\u3057\u3044\u540D\u524D\u3067\u4FDD\u5B58</button><button type="button" id="de-name-rename">\u540D\u79F0\u5909\u66F4</button><button type="button" id="de-export" disabled>\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u66F8\u304D\u51FA\u3059</button><label for="de-import">\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080</label><input type="file" id="de-import" accept=".json,application/json" disabled><p id="de-layout-status" role="status"></p><details><summary>\u8907\u6570\u5E33\u7968\u30FB\u30DA\u30FC\u30B8\u7BA1\u7406\u30FB\u8868\u793A\u500D\u7387</summary><label for="de-group">\u5BFE\u8C61\u5E33\u7968\uFF08\u8907\u6570\u9078\u629E\uFF09</label><select id="de-group" multiple size="5"></select><label for="de-align">\u4E00\u62EC\u64CD\u4F5C</label><select id="de-align"><option value="move">\u6307\u5B9A\u4F4D\u7F6E\u3078\u307E\u3068\u3081\u3066\u79FB\u52D5</option><option value="left">\u5DE6\u63C3\u3048</option><option value="right">\u53F3\u63C3\u3048</option><option value="top">\u4E0A\u63C3\u3048</option><option value="bottom">\u4E0B\u63C3\u3048</option><option value="center">\u6C34\u5E73\u4E2D\u592E</option><option value="middle">\u5782\u76F4\u4E2D\u592E</option><option value="space-x">\u6C34\u5E73\u9593\u9694\u3092\u5747\u7B49\u306B</option><option value="space-y">\u5782\u76F4\u9593\u9694\u3092\u5747\u7B49\u306B</option></select><button type="button" id="de-arrange">\u4E00\u62EC\u64CD\u4F5C\u3092\u53CD\u6620</button><p>\u4E00\u62EC\u79FB\u52D5\u306F\u3001\u9078\u629E\u7BC4\u56F2\u306E\u5DE6\u4E0A\u3092\u300C\u5DE6\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u300C\u4E0A\u304B\u3089\u306E\u4F4D\u7F6E\u300D\u306B\u5408\u308F\u305B\u307E\u3059\u3002</p><button type="button" id="de-before">\u9078\u629E\u30DA\u30FC\u30B8\u306E\u524D\u306B\u7A7A\u767D\u30DA\u30FC\u30B8\u3092\u633F\u5165</button><button type="button" id="de-up">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u524D\u3078</button><button type="button" id="de-down">\u9078\u629E\u30DA\u30FC\u30B8\u3092\u5F8C\u308D\u3078</button><label for="de-zoom">\u8868\u793A\u500D\u7387</label><input id="de-zoom" type="range" min="100" max="300" step="10" value="100"><button id="de-fit" type="button">\u7528\u7D19\u5168\u4F53\u8868\u793A</button></details><label><input id="de-snap" type="checkbox"> \u30C9\u30E9\u30C3\u30B0\u6642\u306B\u4E2D\u592E\u30FB\u4F59\u767D\u30FB\u5E33\u7968\u7AEF\u3078\u5438\u7740</label><label for="de-auto-mode">\u81EA\u52D5\u914D\u7F6E\u65B9\u5F0F</label><select id="de-auto-mode"><option value="original">\u5F93\u6765</option><option value="compact">\u30DA\u30FC\u30B8\u5185\u306E\u7A7A\u304D\u9818\u57DF\u3092\u5229\u7528</option>' + (input6.items.some((item) => item.series) ? '<option value="aggregate">\u540C\u3058\u7A2E\u76EE\u30FB\u30B9\u30C6\u30FC\u30B8\u306E\u30DA\u30FC\u30B8\u3092\u96C6\u7D04</option>' : "") + '</select><button type="button" id="de-auto-apply">\u81EA\u52D5\u914D\u7F6E\u3092\u53CD\u6620</button><p id="de-status" role="status" aria-live="polite"></p><div class="actions"><button type="button" id="de-save">\u7DE8\u96C6\u5F8CPDF\u3092\u4FDD\u5B58</button><button type="button" id="de-save-xlsx">\u7DE8\u96C6\u5F8CExcel\u3092\u51FA\u529B</button><button type="button" id="de-close">\u9589\u3058\u308B</button></div><div id="de-preview" class="picker-options"></div>';
-  const field4 = (id) => panel.querySelector("#" + id);
-  const select5 = (id) => field4(id), number = (id) => {
-    const raw = field4(id).value;
-    if (!raw.trim() || !Number.isFinite(Number(raw))) throw Error("\u6570\u5024\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-    return Number(raw);
-  };
-  const exactFields = /* @__PURE__ */ new Map();
-  const setNumber = (id, value3) => {
-    const shown = String(Number(value3.toFixed(8)));
-    field4(id).value = shown;
-    exactFields.set(id, { shown, value: value3 });
-  };
-  const exactNumber = (id) => {
-    const saved = exactFields.get(id), shown = field4(id).value;
-    return saved && saved.shown === shown ? saved.value : number(id);
-  };
-  const addOption = (s2, value3, label7) => {
-    const option3 = document.createElement("option");
-    option3.value = value3;
-    option3.textContent = label7;
-    s2.append(option3);
-  };
-  let busy2 = false, closed = false, bytes;
-  let namedKey = "";
-  let namedIdentity;
-  let drag;
-  let scrollFrame = 0;
-  let layoutStore;
-  const layoutStatus = field4("de-layout-status");
-  const ratio2 = field4("de-ratio");
-  const bracketMode = (id) => byId.get(id)?.bracketFit && field4("de-bracket-fit").checked ? true : void 0;
-  const timetableMode = (id) => byId.get(id)?.timetableFit && field4("de-timetable-fit").checked ? true : void 0;
-  const wrapMode = (id) => {
-    const mode = select5("de-league-wrap").value;
-    return byId.get(id)?.leagueReflow && !ratio2.checked && (mode === "auto" || mode === "separate") ? mode : void 0;
-  };
-  const selectedFloor = () => fontMinimums({ body: number("de-min-body"), number: number("de-min-number") });
-  function naturalHeight(id, width, mode) {
-    const item = byId.get(id);
-    return leagueNaturalHeight({ width: item.width, height: item.height, leagueReflow: item.leagueReflow }, width, mode, selectedFloor());
-  }
-  let previousSelection = "";
-  let heightExplicit = false, widthExplicit = false, modeExplicit = false;
-  const status2 = field4("de-status"), preview = field4("de-preview"), saveButton = field4("de-save");
-  preview.style.maxHeight = "none";
-  preview.style.overflow = "visible";
-  panel.style.overflowY = "auto";
-  panel.style.overflowAnchor = "none";
-  const explain = (s2) => s2.replace("outside printable bounds", "\u5370\u5237\u7BC4\u56F2\u5916\uFF1A").replace("overlap", "\u5E33\u7968\u304C\u91CD\u306A\u3063\u3066\u3044\u307E\u3059\uFF1A").replace("font too small", "\u6587\u5B57\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("result area too small", "\u5F97\u70B9\u8A18\u5165\u6B04\u304C\u5C0F\u3055\u3059\u304E\u307E\u3059\uFF1A").replace("page is not empty", "\u5E33\u7968\u306E\u3042\u308B\u30DA\u30FC\u30B8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093").replace("invalid geometry", "\u4F4D\u7F6E\u30FB\u5BF8\u6CD5\u304C\u4E0D\u6B63\u3067\u3059\uFF1A").replace("invalid page", "\u30DA\u30FC\u30B8\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059\uFF1A");
-  function lock(value3) {
-    busy2 = value3;
-    panel.querySelectorAll("input,select,button").forEach((e) => {
-      if (e.id !== "de-close") e.disabled = value3;
-    });
-    saveButton.disabled = value3 || !bytes;
-    for (const id of ["de-store", "de-load", "de-delete", "de-export", "de-import", "de-named", "de-name-new", "de-name-rename"]) field4(id).disabled = value3 || !layoutStore;
-  }
-  function selectItem() {
-    const state = editor.state(), id = select5("de-item").value;
-    for (const [i, p] of state.pages.entries()) {
-      const a = p.items.find((v2) => v2.id === id);
-      if (!a) continue;
-      select5("de-page").value = String(i);
-      const item = byId.get(id), floor = fontMinimums(a.fontMinimums);
-      setNumber("de-min-body", floor.body);
-      setNumber("de-min-number", floor.number);
-      field4("de-league-options").hidden = !item.leagueReflow;
-      field4("de-timetable-options").hidden = !item.timetableFit;
-      field4("de-bracket-options").hidden = !item.bracketFit;
-      if (item.bracketFit) {
-        field4("de-bracket-fit").checked = !!a.bracketFit || Math.abs(a.scale - 1) < 1e-6 && Math.abs(verticalScale(a) - 1) < 1e-6;
-        if (previousSelection !== id) ratio2.checked = false;
-        const l = bracketFitLimits(item.bracketFit, floor);
-        field4("de-bracket-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
-      }
-      if (item.timetableFit) {
-        field4("de-timetable-fit").checked = !!a.timetableFit || Math.abs(a.scale - 1) < 1e-6 && Math.abs(verticalScale(a) - 1) < 1e-6;
-        if (previousSelection !== id) ratio2.checked = false;
-        const l = timetableFitLimits(item.timetableFit, floor);
-        field4("de-timetable-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
-      }
-      if (item.leagueReflow) {
-        select5("de-league-wrap").value = a.leagueWrap ?? (Math.abs(a.scale - 1) > 1e-6 || Math.abs(verticalScale(a) - 1) > 1e-6 ? "legacy" : "auto");
-        if (previousSelection !== id || a.leagueWrap) ratio2.checked = false;
-        field4("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, selectedFloor())).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
-      }
-      previousSelection = id;
-      heightExplicit = false;
-      widthExplicit = false;
-      modeExplicit = false;
-      setNumber("de-x", ptToMm(a.x));
-      setNumber("de-y", ptToMm(a.y));
-      setNumber("de-width", ptToMm(byId.get(id).width * a.scale));
-      setNumber("de-height", ptToMm(byId.get(id).height * verticalScale(a)));
-      if (Math.abs(a.scale - verticalScale(a)) > 1e-6) ratio2.checked = false;
-      break;
-    }
-  }
-  function refreshFields() {
-    const state = editor.state(), selected3 = select5("de-item").value, blankPage = Number(select5("de-blank-page").value) || 0;
-    select5("de-item").replaceChildren();
-    for (const [i, item] of input6.items.entries()) {
-      const heading = item.marks.filter((m) => m.kind === "text").find((m) => m.text)?.text ?? item.id;
-      addOption(select5("de-item"), item.id, i + 1 + "\uFF1A" + heading);
-    }
-    if (byId.has(selected3)) select5("de-item").value = selected3;
-    for (const id of ["de-page", "de-blank-page"]) {
-      const s2 = select5(id);
-      s2.replaceChildren();
-      state.pages.forEach((p, i) => addOption(s2, String(i), i + 1 + "\u30DA\u30FC\u30B8\uFF08" + p.items.length + "\u5E33\u7968\uFF09"));
-    }
-    select5("de-blank-page").value = String(Math.min(blankPage, state.pages.length - 1));
-    setNumber("de-blank", state.pages[Number(select5("de-blank-page").value)].blankMm);
-    selectItem();
-  }
-  const ns = "http://www.w3.org/2000/svg";
-  function localPoint(svg, e) {
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.createSVGPoint();
-    point.x = e.clientX;
-    point.y = e.clientY;
-    return point.matrixTransform(matrix.inverse());
-  }
-  function targetPoint(d) {
-    const svgs = Array.from(preview.querySelectorAll("svg")), state = editor.state();
-    const clip2 = panel.getBoundingClientRect();
-    const target = svgs.findIndex((s2) => {
-      const b = s2.getBoundingClientRect();
-      return d.clientX >= Math.max(b.left, clip2.left) && d.clientX <= Math.min(b.right, clip2.right) && d.clientY >= Math.max(b.top, clip2.top, 0) && d.clientY <= Math.min(b.bottom, clip2.bottom, window.innerHeight);
-    });
-    preview.querySelectorAll("[data-editor-guide]").forEach((line) => line.remove());
-    d.valid = false;
-    if (target < 0) {
-      d.rect.setAttribute("visibility", "hidden");
-      return;
-    }
-    const svg = svgs[target], matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.createSVGPoint();
-    point.x = d.clientX;
-    point.y = d.clientY;
-    const local = point.matrixTransform(matrix.inverse()), p = state.pages[target];
-    let x = local.x - (d.startX - d.x), y = local.y - (d.startY - d.y);
-    const bottom = p.height - 24 - mmToPt(p.blankMm), gx = [24, p.width - 24, p.width / 2], gy = [p.top, bottom, (p.top + bottom) / 2];
-    for (const a of p.items) {
-      if (a.id === d.id) continue;
-      const item = byId.get(a.id);
-      gx.push(a.x, a.x + item.width * a.scale);
-      gy.push(a.y, a.y + item.height * verticalScale(a));
-    }
-    function snap(value3, size, anchors, tolerance) {
-      let near = tolerance, delta = 0, guide2;
-      for (const anchor of anchors) for (const offset2 of [0, size / 2, size]) {
-        const shift = anchor - value3 - offset2;
-        if (Math.abs(shift) < near) {
-          near = Math.abs(shift);
-          delta = shift;
-          guide2 = anchor;
-        }
-      }
-      return { value: value3 + delta, guide: guide2 };
-    }
-    let guideX, guideY;
-    if (field4("de-snap").checked) {
-      const horizontal2 = snap(x, d.width, gx, 6 / Math.hypot(matrix.a, matrix.b)), vertical2 = snap(y, d.height, gy, 6 / Math.hypot(matrix.c, matrix.d));
-      x = horizontal2.value;
-      y = vertical2.value;
-      guideX = horizontal2.guide;
-      guideY = vertical2.guide;
-    }
-    const pos = clampPlacement(p, x, y, d.width, d.height);
-    if (!pos) {
-      d.rect.setAttribute("visibility", "hidden");
-      return;
-    }
-    const overlay = svg.querySelector("[data-editor-overlay]");
-    if (!overlay) return;
-    function guide(x1, y1, x2, y2) {
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      for (const [key6, value3] of Object.entries({ x1, y1, x2, y2 })) line.setAttribute(key6, String(value3));
-      line.setAttribute("stroke", "#1565c0");
-      line.setAttribute("stroke-dasharray", "4 3");
-      line.setAttribute("pointer-events", "none");
-      line.setAttribute("data-editor-guide", "");
-      overlay.append(line);
-    }
-    if (guideX !== void 0 && Math.abs(pos.x - x) < 1e-6) guide(guideX, p.top, guideX, bottom);
-    if (guideY !== void 0 && Math.abs(pos.y - y) < 1e-6) guide(24, guideY, p.width - 24, guideY);
-    overlay.append(d.rect);
-    d.rect.setAttribute("visibility", "visible");
-    d.rect.setAttribute("x", String(pos.x));
-    d.rect.setAttribute("y", String(pos.y));
-    d.targetPage = target;
-    d.targetX = pos.x;
-    d.targetY = pos.y;
-    d.valid = true;
-    select5("de-page").value = String(target);
-  }
-  function stopScroll() {
-    if (scrollFrame) cancelAnimationFrame(scrollFrame);
-    scrollFrame = 0;
-  }
-  function scrollDuringDrag() {
-    scrollFrame = 0;
-    const d = drag;
-    if (!d || d.resize !== "move" || closed) return;
-    const box2 = panel.getBoundingClientRect(), top = Math.max(0, box2.top), bottom = Math.min(window.innerHeight, box2.bottom), zone = 72;
-    const delta = d.clientY < top + zone ? -Math.min(22, Math.max(0, (top + zone - d.clientY) / 3)) : d.clientY > bottom - zone ? Math.min(22, Math.max(0, (d.clientY - bottom + zone) / 3)) : 0;
-    if (delta) {
-      const before = panel.scrollTop;
-      panel.scrollTop += delta;
-      if (panel.scrollTop !== before) targetPoint(d);
-    }
-    scrollFrame = requestAnimationFrame(scrollDuringDrag);
-  }
-  function dragSize(d, dx, dy) {
-    const w = d.resize === "x" || d.resize === "both" ? Math.max(1, d.width + dx) : d.width;
-    let h = d.resize === "y" || d.resize === "both" && !ratio2.checked ? Math.max(1, d.height + dy) : d.resize === "both" ? d.height * w / d.width : d.height;
-    const mode = wrapMode(d.id);
-    if (mode && d.resize !== "y") try {
-      const natural = naturalHeight(d.id, w, mode);
-      h = d.resize === "x" ? natural : Math.max(h, natural);
-    } catch {
-    }
-    return { w, h, mode };
-  }
-  const groups = () => Array.from(select5("de-group").selectedOptions, (o) => o.value);
-  const zoom = field4("de-zoom");
-  const groupSelect = select5("de-group");
-  for (const [i, item] of input6.items.entries()) groupSelect.add(new Option("\u5E33\u7968 " + (i + 1), item.id));
-  function paintZoom() {
-    for (const svg of preview.querySelectorAll("svg")) svg.style.width = zoom.value + "%";
-    preview.style.overflowX = "auto";
-  }
-  let pinch;
-  function pinchDistance(event) {
-    const [a, b] = Array.from(event.touches);
-    return a && b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0;
-  }
-  preview.addEventListener("touchstart", (event) => {
-    const distance = pinchDistance(event);
-    if (!distance || busy2) return;
-    if (drag) {
-      drag.rect.remove();
-      drag = void 0;
-      stopScroll();
-      decorate();
-    }
-    pinch = { distance, zoom: Number(zoom.value) };
-    event.preventDefault();
-  }, { capture: true, passive: false });
-  preview.addEventListener("touchmove", (event) => {
-    if (!pinch) return;
-    const distance = pinchDistance(event);
-    if (!distance) return;
-    event.preventDefault();
-    zoom.value = String(Math.min(300, Math.max(100, Math.round(pinch.zoom * distance / pinch.distance / 10) * 10)));
-    paintZoom();
-  }, { capture: true, passive: false });
-  for (const type of ["touchend", "touchcancel"]) preview.addEventListener(type, () => {
-    pinch = void 0;
-  }, true);
-  function decorate() {
-    paintZoom();
-    const state = editor.state();
-    preview.querySelectorAll("svg").forEach((svg, page2) => {
-      svg.querySelectorAll("[data-editor-overlay]").forEach((e) => e.remove());
-      const p = state.pages[page2];
-      if (!p) return;
-      const overlay = document.createElementNS(ns, "g");
-      overlay.setAttribute("data-editor-overlay", "");
-      const box2 = (x, y, w, h, fill3, stroke2) => {
-        const r = document.createElementNS(ns, "rect");
-        for (const [k, v2] of Object.entries({ x, y, width: w, height: h, fill: fill3, stroke: stroke2, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" })) r.setAttribute(k, String(v2));
-        return r;
-      };
-      if (p.blankMm > 0) {
-        const b = box2(24, p.height - 24 - mmToPt(p.blankMm), p.width - 48, mmToPt(p.blankMm), "#dbeafe55", "#7294b8");
-        b.setAttribute("stroke-dasharray", "4 3");
-        b.setAttribute("pointer-events", "none");
-        overlay.append(b);
-      }
-      for (const a of p.items) {
-        const source = byId.get(a.id), w = source.width * a.scale, h = source.height * verticalScale(a), selected3 = select5("de-item").value === a.id;
-        const frame = box2(a.x, a.y, w, h, "transparent", groups().includes(a.id) ? "#b45309" : selected3 ? "#1565c0" : "#78909c");
-        frame.setAttribute("data-editor-item", a.id);
-        frame.style.touchAction = "none";
-        frame.style.cursor = "move";
-        overlay.append(frame);
-        const begin = (e, resize, touch = false) => {
-          if (busy2 || closed || drag) return;
-          const point = localPoint(svg, e);
-          if (!point) return;
-          select5("de-item").value = a.id;
-          selectItem();
-          const ghost = box2(a.x, a.y, w, h, "#90caf955", "#1565c0");
-          ghost.setAttribute("pointer-events", "none");
-          overlay.append(ghost);
-          drag = { id: a.id, page: page2, svg, pointer: e.pointerId, touch, startX: point.x, startY: point.y, x: a.x, y: a.y, width: w, height: h, resize, rect: ghost, clientX: e.clientX, clientY: e.clientY, targetPage: page2, targetX: a.x, targetY: a.y, valid: true };
-          if (!touch) svg.setPointerCapture(e.pointerId);
-          if (resize === "move") scrollFrame = requestAnimationFrame(scrollDuringDrag);
-        };
-        const bindDrag = (element, resize) => {
-          element.addEventListener("pointerdown", (e) => {
-            if (e.pointerType === "touch" || !e.isPrimary || e.button !== 0 || busy2 || closed || drag) return;
-            e.preventDefault();
-            e.stopPropagation();
-            begin(e, resize);
-            if (resize === "x" || resize === "y") ratio2.checked = false;
-          });
-          element.addEventListener("touchstart", (e) => {
-            if (busy2 || closed || drag || pinch || e.touches.length !== 1) return;
-            const t2 = e.changedTouches[0];
-            if (!t2) return;
-            e.preventDefault();
-            e.stopPropagation();
-            begin({ clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier }, resize, true);
-            if (resize === "x" || resize === "y") ratio2.checked = false;
-          }, { passive: false });
-        };
-        bindDrag(frame, "move");
-        const handle = box2(a.x + w - 8, a.y + h - 8, 8, 8, "#1565c0", "#fff");
-        handle.setAttribute("data-editor-resize", a.id);
-        handle.style.touchAction = "none";
-        handle.style.cursor = "nwse-resize";
-        overlay.append(handle);
-        bindDrag(handle, "both");
-        for (const axis2 of ["x", "y"]) {
-          const hw = Math.min(14, w / 3), hh = Math.min(14, h / 3);
-          const grip = box2(axis2 === "x" ? a.x + w - hw : a.x + (w - hw) / 2, axis2 === "y" ? a.y + h - hh : a.y + (h - hh) / 2, hw, hh, "#1565c0", "#fff");
-          grip.setAttribute("data-editor-resize-" + axis2, a.id);
-          grip.style.touchAction = "none";
-          grip.style.cursor = axis2 === "x" ? "ew-resize" : "ns-resize";
-          overlay.append(grip);
-          bindDrag(grip, axis2);
-        }
-      }
-      svg.style.flexShrink = "0";
-      svg.append(overlay);
-      const move = (e, touch = false) => {
-        const d = drag;
-        if (!d || d.svg !== svg || d.pointer !== e.pointerId || d.touch !== touch) return;
-        const point = localPoint(svg, e);
-        if (!point) return;
-        const dx = point.x - d.startX, dy = point.y - d.startY;
-        if (d.resize !== "move") {
-          const size = dragSize(d, dx, dy);
-          d.rect.setAttribute("width", String(size.w));
-          d.rect.setAttribute("height", String(size.h));
-        } else {
-          d.clientX = e.clientX;
-          d.clientY = e.clientY;
-          targetPoint(d);
-        }
-      };
-      const end = (e, touch = false) => {
-        const d = drag;
-        if (!d || d.svg !== svg || d.pointer !== e.pointerId || d.touch !== touch) return;
-        const point = localPoint(svg, e);
-        if (d.resize === "move") {
-          d.clientX = e.clientX;
-          d.clientY = e.clientY;
-          targetPoint(d);
-        }
-        drag = void 0;
-        stopScroll();
-        d.rect.remove();
-        if (!touch && svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
-        if (!point) {
-          decorate();
-          return;
-        }
-        const dx = point.x - d.startX, dy = point.y - d.startY;
-        if (d.resize === "move") {
-          if (!d.valid) {
-            selectItem();
-            decorate();
-            status2.textContent = "\u79FB\u52D5\u5148\u306E\u7528\u7D19\u5185\u3067\u6307\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044";
-            return;
-          }
-          if (d.targetPage === d.page && Math.abs(d.targetX - d.x) + Math.abs(d.targetY - d.y) < 0.5) {
-            selectItem();
-            decorate();
-            return;
-          }
-          change(() => editor.moveClamped(d.id, d.targetPage, d.targetX, d.targetY, field4("de-auto-remove").checked));
-          if (!busy2) selectItem();
-        } else {
-          if (Math.abs(dx) + Math.abs(dy) < 0.5) {
-            decorate();
-            return;
-          }
-          const size = dragSize(d, dx, dy);
-          change(() => editor.transform(d.id, d.page, ptToMm(d.x), ptToMm(d.y), ptToMm(size.w), size.mode && d.resize === "x" ? void 0 : ptToMm(size.h), false, size.mode, selectedFloor(), timetableMode(d.id), bracketMode(d.id)));
-        }
-        if (!busy2) decorate();
-      };
-      const cancel2 = (pointer, touch = false) => {
-        if (drag?.svg === svg && drag.pointer === pointer && drag.touch === touch) {
-          drag.rect.remove();
-          drag = void 0;
-          stopScroll();
-          selectItem();
-          decorate();
-        }
-      };
-      svg.onpointermove = (e) => move(e);
-      svg.onpointerup = (e) => end(e);
-      svg.onpointercancel = (e) => cancel2(e.pointerId);
-      svg.onlostpointercapture = (e) => cancel2(e.pointerId);
-      const touchPoint = (e) => {
-        if (!drag?.touch || drag.svg !== svg) return;
-        const t2 = Array.from(e.changedTouches).find((t3) => t3.identifier === drag?.pointer);
-        if (!t2) return;
-        e.preventDefault();
-        return { clientX: t2.clientX, clientY: t2.clientY, pointerId: t2.identifier };
-      };
-      svg.ontouchmove = (e) => {
-        const t2 = touchPoint(e);
-        if (t2) move(t2, true);
-      };
-      svg.ontouchend = (e) => {
-        const t2 = touchPoint(e);
-        if (t2) end(t2, true);
-      };
-      svg.ontouchcancel = (e) => {
-        const t2 = touchPoint(e);
-        if (t2) cancel2(t2.pointerId, true);
-      };
-    });
-  }
-  async function redraw() {
-    bytes = void 0;
-    lock(true);
-    status2.textContent = "\u30D7\u30EC\u30D3\u30E5\u30FC\u4F5C\u6210\u4E2D\u2026";
-    try {
-      const out = await renderEditedDistribution(title3, editor.state(), input6.items, font);
-      if (closed) return;
-      preview.innerHTML = out.previews.map((p) => p.svg).join("");
-      bytes = out.bytes;
-      decorate();
-      status2.textContent = out.previews.length + "\u30DA\u30FC\u30B8\u30FB\u914D\u7F6E\u691C\u67FB\u5408\u683C";
-    } catch (e) {
-      if (!closed) {
-        preview.replaceChildren();
-        status2.textContent = explain(String(e));
-      }
-    } finally {
-      if (!closed) lock(false);
-    }
-  }
-  function change(fn) {
-    if (busy2 || closed) return;
-    try {
-      const r = fn();
-      if (!r.ok) {
-        status2.textContent = r.errors.map(explain).join(" / ");
-        return;
-      }
-      refreshFields();
-      void redraw();
-    } catch (e) {
-      status2.textContent = explain(String(e));
-    }
-  }
-  const on2 = (id, fn) => {
-    field4(id).onclick = fn;
-  };
-  select5("de-item").onchange = () => {
-    selectItem();
-    decorate();
-  };
-  select5("de-blank-page").onchange = () => setNumber("de-blank", editor.state().pages[Number(select5("de-blank-page").value)].blankMm);
-  on2("de-apply", () => change(() => {
-    const id = select5("de-item").value, mode = wrapMode(id);
-    const current = editor.state().pages.flatMap((p) => p.items).find((a) => a.id === id);
-    if (!widthExplicit && !heightExplicit && !modeExplicit) {
-      return editor.transform(id, Number(select5("de-page").value), exactNumber("de-x"), exactNumber("de-y"), ptToMm(byId.get(id).width * current.scale), ptToMm(byId.get(id).height * verticalScale(current)), field4("de-auto-remove").checked, current.leagueWrap, current.fontMinimums, current.timetableFit, current.bracketFit);
-    }
-    return editor.transform(id, Number(select5("de-page").value), exactNumber("de-x"), exactNumber("de-y"), exactNumber("de-width"), ratio2.checked || mode && !heightExplicit ? void 0 : exactNumber("de-height"), field4("de-auto-remove").checked, mode, selectedFloor(), timetableMode(id), bracketMode(id));
-  }));
-  const syncWidth = () => {
-    const id = select5("de-item").value, mode = wrapMode(id), item = byId.get(id);
-    if (!item) return;
-    try {
-      if (mode) {
-        setNumber("de-height", ptToMm(naturalHeight(id, mmToPt(number("de-width")), mode)));
-        heightExplicit = false;
-      } else if (ratio2.checked) setNumber("de-height", number("de-width") * item.height / item.width);
-    } catch {
-    }
-  };
-  field4("de-width").oninput = () => {
-    widthExplicit = true;
-    syncWidth();
-  };
-  select5("de-league-wrap").onchange = () => {
-    modeExplicit = true;
-    ratio2.checked = false;
-    syncWidth();
-  };
-  ratio2.onchange = () => {
-    modeExplicit = true;
-    syncWidth();
-  };
-  field4("de-timetable-fit").onchange = () => {
-    modeExplicit = true;
-  };
-  field4("de-bracket-fit").onchange = () => {
-    modeExplicit = true;
-  };
-  for (const id of ["de-min-body", "de-min-number"]) field4(id).oninput = () => {
-    modeExplicit = true;
-    try {
-      const item = byId.get(select5("de-item").value);
-      const floor = selectedFloor();
-      if (item?.bracketFit) {
-        const l = bracketFitLimits(item.bracketFit, floor);
-        field4("de-bracket-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
-      }
-      if (item?.timetableFit) {
-        const l = timetableFitLimits(item.timetableFit, floor);
-        field4("de-timetable-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(l.width).toFixed(1) + " mm \uFF0F \u6700\u5C0F\u9AD8\u3055 " + ptToMm(l.height).toFixed(1) + " mm";
-      }
-      if (item?.leagueReflow) field4("de-league-limit").textContent = "\u6700\u5C0F\u5E45 " + ptToMm(leagueMinimumWidth({ width: item.width, leagueReflow: item.leagueReflow }, floor)).toFixed(1) + " mm\uFF08\u6587\u5B57\u30FB\u5F97\u70B9\u8A18\u5165\u4F59\u767D\u3092\u78BA\u4FDD\uFF09";
-      syncWidth();
-    } catch {
-    }
-  };
-  field4("de-height").oninput = () => {
-    heightExplicit = true;
-    if (ratio2.checked) {
-      const item = byId.get(select5("de-item").value);
-      if (item) try {
-        setNumber("de-width", number("de-height") * item.width / item.height);
-      } catch {
-      }
-    }
-  };
-  on2("de-set-blank", () => change(() => editor.blank(Number(select5("de-blank-page").value), number("de-blank"))));
-  on2("de-add", () => change(() => editor.addPage(Number(select5("de-blank-page").value))));
-  on2("de-remove", () => change(() => editor.removePage(Number(select5("de-blank-page").value))));
-  groupSelect.onchange = () => decorate();
-  zoom.oninput = paintZoom;
-  on2("de-fit", () => {
-    zoom.value = "100";
-    paintZoom();
-  });
-  const pageIndex = () => Number(select5("de-blank-page").value);
-  on2("de-before", () => change(() => editor.insertPage(pageIndex(), pageIndex())));
-  on2("de-up", () => change(() => editor.movePage(pageIndex(), pageIndex() - 1)));
-  on2("de-down", () => change(() => editor.movePage(pageIndex(), pageIndex() + 1)));
-  on2("de-arrange", () => change(() => {
-    const ids3 = groups(), action = select5("de-align").value;
-    if (action !== "move") return editor.arrange(ids3, action);
-    const items = editor.state().pages.flatMap((p) => p.items).filter((a) => ids3.includes(a.id));
-    return editor.arrange(ids3, action, mmToPt(number("de-x")) - Math.min(...items.map((a) => a.x)), mmToPt(number("de-y")) - Math.min(...items.map((a) => a.y)), Number(select5("de-page").value));
-  }));
-  on2("de-auto-apply", () => change(() => {
-    const original = initialLayout ?? input6.layout;
-    const mode = select5("de-auto-mode").value;
-    if (mode === "aggregate") return editor.restore(aggregateEditorLayout(editor.state(), input6.items));
-    return editor.restore(mode === "compact" ? compactEditorLayout(original, input6.items) : original);
-  }));
-  on2("de-reset", () => change(() => editor.reset()));
-  on2("de-undo", () => {
-    if (!busy2 && editor.undo()) {
-      refreshFields();
-      void redraw();
-    }
-  });
-  on2("de-redo", () => {
-    if (!busy2 && editor.redo()) {
-      refreshFields();
-      void redraw();
-    }
-  });
-  const storeAction = (fn) => {
-    if (!busy2 && layoutStore) try {
-      fn();
-    } catch (e) {
-      layoutStatus.textContent = String(e);
-    }
-  };
-  on2("de-store", () => storeAction(() => {
-    const current = layoutStore.read();
-    if (current.status !== "missing" && !confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u4E0A\u66F8\u304D\u3057\u307E\u3059\u304B\uFF1F")) return;
-    layoutStore.save(editor.state(), current.status !== "missing");
-    layoutStatus.textContent = "\u914D\u7F6E\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F\uFF08\u3053\u306E\u7AEF\u672B\u30FB\u30D6\u30E9\u30A6\u30B6\u306E\u307F\uFF09";
-  }));
-  on2("de-load", () => storeAction(() => {
-    const saved = layoutStore.read();
-    if (saved.status !== "ok") {
-      layoutStatus.textContent = saved.status === "missing" ? "\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u305B\u3093" : saved.status === "stale" ? "\u7D44\u5408\u305B\u30FB\u5E33\u7968\u6761\u4EF6\u304C\u5909\u308F\u3063\u305F\u305F\u3081\u8AAD\u8FBC\u3067\u304D\u307E\u305B\u3093" : "\u4FDD\u5B58\u914D\u7F6E\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059";
-      return;
-    }
-    if (!confirm("\u73FE\u5728\u306E\u7DE8\u96C6\u914D\u7F6E\u3092\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u306B\u7F6E\u304D\u63DB\u3048\u307E\u3059\u304B\uFF1F")) return;
-    change(() => editor.restore(saved.layout));
-    layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F";
-  }));
-  on2("de-delete", () => storeAction(() => {
-    if (!confirm("\u4FDD\u5B58\u6E08\u307F\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F")) return;
-    layoutStore.remove();
-    selectSlot("");
-    layoutStatus.textContent = "\u4FDD\u5B58\u914D\u7F6E\u3092\u524A\u9664\u3057\u307E\u3057\u305F";
-  }));
-  const named = select5("de-named");
-  const namedPrefix = () => namedIdentity.key + ":named:";
-  function listNames() {
-    named.replaceChildren(new Option("\u5F93\u6765\u306E\u4FDD\u5B58\u67A0", ""));
-    const prefix3 = namedPrefix();
-    const keys5 = Array.from({ length: localStorage.length }, (_2, i) => localStorage.key(i)).filter((k) => !!k && k.startsWith(prefix3)).sort();
-    for (const key6 of keys5) {
-      const saved = createLayoutStorage(localStorage, { ...namedIdentity, key: key6 }, input6).read();
-      const name6 = key6.slice(prefix3.length);
-      named.add(new Option(name6 + (saved.status === "ok" ? " \uFF0F " + new Date(saved.at).toLocaleString("ja-JP") : " \uFF0F " + (saved.status === "stale" ? "\u5BFE\u8C61\u5909\u66F4" : "\u8AAD\u8FBC\u4E0D\u53EF")), name6));
-    }
-    named.value = namedKey;
-  }
-  function selectSlot(name6) {
-    namedKey = name6;
-    const identity = namedIdentity;
-    layoutStore = createLayoutStorage(localStorage, name6 ? { ...identity, key: namedPrefix() + name6 } : identity, input6);
-    listNames();
-  }
-  function requestName(initial = "") {
-    const result2 = prompt("\u914D\u7F6E\u306E\u540D\u524D\uFF0840\u6587\u5B57\u4EE5\u5185\uFF09", initial)?.trim();
-    if (!result2) return;
-    if (!validLayoutName(result2)) throw Error("\u914D\u7F6E\u306E\u540D\u524D\u304C\u4E0D\u6B63\u3067\u3059");
-    if (localStorage.getItem(namedPrefix() + result2) !== null) throw Error("\u540C\u3058\u540D\u524D\u306E\u914D\u7F6E\u304C\u3042\u308A\u307E\u3059");
-    return result2;
-  }
-  named.onchange = () => storeAction(() => selectSlot(named.value));
-  on2("de-name-new", () => storeAction(() => {
-    const name6 = requestName();
-    if (!name6) return;
-    createLayoutStorage(localStorage, { ...namedIdentity, key: namedPrefix() + name6 }, input6).save(editor.state());
-    selectSlot(name6);
-    layoutStatus.textContent = "\u540D\u524D\u4ED8\u304D\u914D\u7F6E\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F";
-  }));
-  on2("de-name-rename", () => storeAction(() => {
-    if (!namedKey) throw Error("\u540D\u524D\u4ED8\u304D\u914D\u7F6E\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-    const name6 = requestName(namedKey);
-    if (!name6) return;
-    const old = namedPrefix() + namedKey, raw = localStorage.getItem(old);
-    if (raw === null) throw Error("\u4FDD\u5B58\u914D\u7F6E\u304C\u3042\u308A\u307E\u305B\u3093");
-    localStorage.setItem(namedPrefix() + name6, raw);
-    localStorage.removeItem(old);
-    selectSlot(name6);
-  }));
-  on2("de-export", () => storeAction(() => {
-    const url = URL.createObjectURL(new Blob([layoutStore.exportFile(editor.state())], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "badminton-layout.json";
-    panel.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 6e4);
-  }));
-  const importField = field4("de-import");
-  importField.onchange = async () => {
-    const file = importField.files?.[0];
-    importField.value = "";
-    if (!file || busy2 || closed || !layoutStore) return;
-    try {
-      if (file.size > 2e6) throw Error("\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u306E\u5BB9\u91CF\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-      const next = layoutStore.importFile(await file.text());
-      change(() => editor.restore(next));
-      layoutStatus.textContent = "\u914D\u7F6E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F";
-    } catch (e) {
-      if (!closed) layoutStatus.textContent = String(e);
-    }
-  };
-  on2("de-close", () => panel.close());
-  on2("de-save", () => {
-    if (!busy2 && bytes && !editor.errors().length) {
-      const out = bytes;
-      panel.close();
-      save(out);
-    }
-  });
-  field4("de-save-xlsx").onclick = async () => {
-    if (busy2 || closed || editor.errors().length) return;
-    lock(true);
-    try {
-      await saveDistributionExcel(excelTitle, input6, editor.state(), status2, () => !closed && panel.open);
-    } finally {
-      if (!closed) lock(false);
-    }
-  };
-  panel.addEventListener("close", () => {
-    closed = true;
-    stopScroll();
-    panel.remove();
-  }, { once: true });
-  document.body.append(panel);
-  panel.showModal();
-  refreshFields();
-  void redraw();
-  if (context3) void layoutIdentity(context3, input6).then((identity) => {
-    if (closed) return;
-    namedIdentity = identity;
-    selectSlot("");
-    layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u306F\u3053\u306E\u7AEF\u672B\u306E\u30D6\u30E9\u30A6\u30B6\u5185\u306E\u307F\u3067\u3059\u3002";
-    if (!busy2) lock(false);
-  }).catch((e) => {
-    if (!closed) layoutStatus.textContent = "\u914D\u7F6E\u4FDD\u5B58\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093\uFF1A" + String(e);
-  });
-  else field4("de-layout-actions").hidden = true;
-}
-
 // src/distribution-timetable-output.ts
 init_calendar();
 
@@ -116260,11 +116867,11 @@ function timetablePlan(t2, { orientation = "landscape", blankMm = 0, date = "", 
       const cellsByPanel = panels.map((panel) => {
         const cells = [{ x: margin, width: axis2, lines: wrap2(band.label, axis2 - 4), size: font }];
         for (let j = 0; j < panel.courts.length; ) {
-          const value3 = band.values[panel.courts[j]] ?? "";
+          const value4 = band.values[panel.courts[j]] ?? "";
           let k = j + 1;
-          if (band.merge && value3) while (k < panel.courts.length && (band.values[panel.courts[k]] ?? "") === value3) k++;
+          if (band.merge && value4) while (k < panel.courts.length && (band.values[panel.courts[k]] ?? "") === value4) k++;
           const span = (k - j) * panel.cellWidth;
-          cells.push({ x: margin + axis2 + j * panel.cellWidth, width: span, lines: wrap2(value3, span - 2 * gap), size: font });
+          cells.push({ x: margin + axis2 + j * panel.cellWidth, width: span, lines: wrap2(value4, span - 2 * gap), size: font });
           j = k;
         }
         return cells;
@@ -116475,9 +117082,8 @@ function relayPanel(rows, masters = []) {
    <td>${escapeHtml(label5(entry.left))}</td><td>${escapeHtml(label5(entry.right))}</td><td>${current.completed[i]?.join("-") ?? "\u2014"}</td></tr>`).join("")}</tbody></table></div>
   ${leg ? `<p>\u7B2C${position + 1}\u533A\u9593 \xB7 ${escapeHtml(label5(leg.left))} \u5BFE ${escapeHtml(label5(leg.right))}</p>
    ${current.rule.procedure && procedure ? `<p>\u30B5\u30FC\u30D3\u30B9\uFF1A${escapeHtml(procedure.service)} \uFF0F \u30A8\u30F3\u30C9\uFF1A${escapeHtml(procedure.ends)}</p>` : ""}
-   <label>\u5DE6\u306E\u7D2F\u7A4D\u5F97\u70B9<input id="relayLeft" type="number" min="${(current.completed.at(-1) ?? relayInitialPoints(current.rule))[0]}" value="${score2[0]}"></label>
-   <label>\u53F3\u306E\u7D2F\u7A4D\u5F97\u70B9<input id="relayRight" type="number" min="${(current.completed.at(-1) ?? relayInitialPoints(current.rule))[1]}" value="${score2[1]}"></label>
-   ${act("\u9014\u4E2D\u4FDD\u5B58", "Draft", record2.id)}${act("\u533A\u9593\u3092\u78BA\u5B9A", "Advance", record2.id)}` : `<p>${winner === "left" ? "\u5DE6" : "\u53F3"}\u306E\u52DD\u3061 \xB7 ${score2.join("-")}</p>`}
+   ${relayScoreFields("relay", score2, current.completed.at(-1) ?? relayInitialPoints(current.rule), label5(leg.left), label5(leg.right))}
+   ${scoreEditorActions({ final: `data-act="cmRelayAdvance" data-id="${escapeHtml(record2.id)}"`, draft: `data-act="cmRelayDraft" data-id="${escapeHtml(record2.id)}"` }, "\u533A\u9593\u3092\u78BA\u5B9A")}` : `<p>${winner === "left" ? "\u5DE6" : "\u53F3"}\u306E\u52DD\u3061 \xB7 ${score2.join("-")}</p>`}
   ${relayLinksPanel(record2, masters)}
   ${position ? act("\u76F4\u524D\u306E\u533A\u9593\u3092\u53D6\u308A\u6D88\u3059", "Undo", record2.id) : ""}${act("\u30EA\u30EC\u30FC\u5E33\u7968PDF", "PDF", record2.id)}${act("\u30EA\u30EC\u30FC\u5E33\u7968Excel", "XLSX", record2.id)}${act("\u30EA\u30EC\u30FC\u7D50\u679CCSV", "Csv", record2.id)}` : "";
   return `<section class="cm-panel"><h2>\u7D2F\u7A4D\u30EA\u30EC\u30FC</h2><details ${record2 ? "" : "open"}><summary>\u30EA\u30EC\u30FC\u3092\u4F5C\u6210</summary>
@@ -116527,7 +117133,7 @@ async function relayAction(action, id, rows, put, render2, masters = []) {
     const limit = get3("relayLimit");
     const enabled = !!document.querySelector("#relayInitialEnabled")?.checked;
     const starts = [get3("relayInitialLeft"), get3("relayInitialRight")];
-    if (enabled) ensure(starts.every((value3) => value3.trim() !== ""), "\u5DE6\u53F3\u306E\u958B\u59CB\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (enabled) ensure(starts.every((value4) => value4.trim() !== ""), "\u5DE6\u53F3\u306E\u958B\u59CB\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
     const initial = enabled ? starts.map(Number) : void 0;
     const procedure = readRelayProcedure(get3("relayProcedureService"), get3("relayProcedureEnds"), get3("relayProcedureAfter"), legs.length);
     const record2 = { kind: "relay", id: uid(), name: name6 || "\u7D2F\u7A4D\u30EA\u30EC\u30FC", created: (/* @__PURE__ */ new Date()).toISOString(), ...formats2 ? { formats: formats2, genders } : {}, state: {
@@ -116570,9 +117176,8 @@ async function relayAction(action, id, rows, put, render2, masters = []) {
     return;
   }
   ensure(action === "Draft" || action === "Advance", "\u30EA\u30EC\u30FC\u64CD\u4F5C\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093");
-  const values2 = [get3("relayLeft"), get3("relayRight")];
-  ensure(values2.every((value3) => value3.trim() !== ""), "\u5DE6\u53F3\u306E\u7D2F\u7A4D\u5F97\u70B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  await put({ ...row2, state: advanceRelay(row2.state, values2.map(Number), action === "Draft") });
+  const points = readRelayScoreFields("relay");
+  await put({ ...row2, state: advanceRelay(row2.state, points, action === "Draft") });
 }
 
 // src/community-ui.ts
@@ -116581,12 +117186,12 @@ init_reports();
 init_io();
 init_practice();
 var button3 = (label7, action, id = "") => `<button type="button" data-act="cm${action}"${id ? ' data-id="' + escapeHtml(id) + '"' : ""}>${escapeHtml(label7)}</button>`;
-var input3 = (label7, id, value3 = "", type = "text") => `<label>${escapeHtml(label7)}<input id="${id}" type="${type}" value="${escapeHtml(value3)}"></label>`;
+var input3 = (label7, id, value4 = "", type = "text") => `<label>${escapeHtml(label7)}<input id="${id}" type="${type}" value="${escapeHtml(value4)}"></label>`;
 var opts = (rows, selected3 = "") => rows.map((r) => `<option value="${escapeHtml(r.id)}"${r.id === selected3 ? " selected" : ""}>${escapeHtml(r.name)}</option>`).join("");
 var select2 = (label7, id, rows, current = "") => `<label>${escapeHtml(label7)}<select id="${id}">${opts(rows, current)}</select></label>`;
 var check = (key6, name6, on2 = false) => `<label class="cm-check"><input type="checkbox" value="${escapeHtml(key6)}"${on2 ? " checked" : ""}> ${escapeHtml(name6)}</label>`;
 var get4 = (id) => document.getElementById(id);
-var value2 = (id) => get4(id)?.value ?? "";
+var value3 = (id) => get4(id)?.value ?? "";
 var selected2 = (selector, scope = document) => [...scope.querySelectorAll(selector)].filter((x) => x.checked).map((x) => x.value);
 var title2 = (label7, html) => '<section class="card cm-panel"><h2>' + escapeHtml(label7) + "</h2>" + html + "</section>";
 var displayPerson = (p) => [p.name, p.kana, p.grade].filter(Boolean).join(" \xB7 ");
@@ -116641,7 +117246,7 @@ function sessionPanel(s2, rows) {
   const name6 = (id) => s2.members.find((m) => m.id === id)?.name || "\u6C0F\u540D\u672A\u767B\u9332";
   const members = s2.members.map((m) => `<li>${escapeHtml(m.name + " \xB7 " + m.club)}${m.inactive ? "\uFF08\u9000\u51FA\uFF09" : ""} ${button3(m.inactive ? "\u518D\u53C2\u52A0" : "\u9014\u4E2D\u9000\u51FA", "Attendance", m.id)}</li>`).join("");
   const list2 = s2.matches.map((m) => `<li>${m.round}\u5DE1\u30FB${m.court}\u9762 \xB7 ${escapeHtml(m.left.map(name6).join("\uFF0F"))} \u5BFE ${escapeHtml(m.right.map(name6).join("\uFF0F"))} ${m.winner ? escapeHtml(m.games.map((g) => g.join("-")).join(" / ")) : m.draftGames?.length ? "\u9014\u4E2D\u4FDD\u5B58" : m.startedAt ? "\u8A66\u5408\u4E2D" : "\u5F85\u6A5F"} ${!m.winner && !m.startedAt ? button3("\u8A66\u5408\u958B\u59CB", "Begin", m.id) : ""} ${button3(m.winner ? "\u5F97\u70B9\u3092\u8A02\u6B63" : "\u5F97\u70B9\u3092\u5165\u529B", "Score", m.id)}</li>`).join("");
-  return title2(s2.name, `<p>${s2.members.filter((x) => !x.inactive).length}\u540D\u53C2\u52A0\u4E2D \xB7 ${s2.courts}\u9762 \xB7 ${s2.matches.filter((m) => m.winner).length}\u8A66\u5408\u7D42\u4E86</p><details><summary>\u53C2\u52A0\u8005\u3068\u9014\u4E2D\u53C2\u52A0\u30FB\u9000\u51FA</summary><ul>${members}</ul>${teamChoices(rows, [], "cm-join-options")}${input3("\u81E8\u6642\u53C2\u52A0\u8005\u540D", "cm-join-guest")}${button3("\u9014\u4E2D\u53C2\u52A0\u3092\u767B\u9332", "Join")}${input3("\u8FFD\u52A0\u3059\u308B\u5DE1\u6570", "cm-more", "1", "number")}${button3("\u6B21\u306E\u7D44\u5408\u305B\u3092\u8FFD\u52A0", "More")}</details><details open><summary>\u5BFE\u6226\u30FB\u5F97\u70B9</summary><ol>${list2}</ol></details><details open><summary>\u9078\u624B\u5225\u7D50\u679C</summary><ol>${practiceRanking(s2).map((m) => `<li>${escapeHtml(m.name)} \xB7 ${m.played}\u8A66\u5408 ${m.wins}\u52DD</li>`).join("")}</ol></details>${button3("\u7DF4\u7FD2\u5E33\u7968PDF", "PracticePDF", s2.id)}${button3("\u7DF4\u7FD2\u5E33\u7968Excel", "PracticeXLSX", s2.id)}${button3("\u7DF4\u7FD2\u7D50\u679CCSV", "PracticeCsv", s2.id)}${button3("\u7DF4\u7FD2\u7D50\u679C\u3092\u5370\u5237", "PracticePrint", s2.id)}`);
+  return title2(s2.name, `<p>${s2.members.filter((x) => !x.inactive).length}\u540D\u53C2\u52A0\u4E2D \xB7 ${s2.courts}\u9762 \xB7 ${s2.matches.filter((m) => m.winner).length}\u8A66\u5408\u7D42\u4E86</p><details><summary>\u53C2\u52A0\u8005\u3068\u9014\u4E2D\u53C2\u52A0\u30FB\u9000\u51FA</summary><ul>${members}</ul>${teamChoices(rows, [], "cm-join-options")}${input3("\u81E8\u6642\u53C2\u52A0\u8005\u540D", "cm-join-guest")}${button3("\u9014\u4E2D\u53C2\u52A0\u3092\u767B\u9332", "Join")}${input3("\u8FFD\u52A0\u3059\u308B\u5DE1\u6570", "cm-more", "1", "number")}${button3("\u6B21\u306E\u7D44\u5408\u305B\u3092\u8FFD\u52A0", "More")}</details><details open><summary>\u5BFE\u6226\u30FB\u5F97\u70B9</summary><ol>${list2}</ol></details><details open><summary>\u9078\u624B\u5225\u7D50\u679C</summary><ol>${practiceRanking(s2).map((m) => `<li>${escapeHtml(m.name)} \xB7 ${m.played}\u8A66\u5408 ${m.wins}\u52DD</li>`).join("")}</ol></details>${button3("\u914D\u5E03\u7528\u5E33\u7968", "PracticeDistribution", s2.id)}${button3("\u7DF4\u7FD2\u5E33\u7968PDF", "PracticePDF", s2.id)}${button3("\u7DF4\u7FD2\u5E33\u7968Excel", "PracticeXLSX", s2.id)}${button3("\u7DF4\u7FD2\u7D50\u679CCSV", "PracticeCsv", s2.id)}${button3("\u7DF4\u7FD2\u7D50\u679C\u3092\u5370\u5237", "PracticePrint", s2.id)}`);
 }
 function tournamentBridge(t2, rows) {
   return '<details class="cm-panel"><summary>\u5171\u901A\u540D\u7C3F\u3068\u5927\u4F1A\u53C2\u52A0\u8005\u306E\u9023\u643A</summary>' + teamChoices(rows) + button3("\u9078\u629E\u3057\u305F\u9078\u624B\u3092\u5927\u4F1A\u3078\u53D6\u308A\u8FBC\u3080", "ToTournament") + "<h4>\u5927\u4F1A\u304B\u3089\u5171\u901A\u540D\u7C3F\u3078</h4>" + select2("\u5143\u306E\u6240\u5C5E", "cm-from-team", [{ id: "", name: "\u5168\u6240\u5C5E" }, ...[...new Set(tournamentPeople(t2).map((x) => x.club).filter(Boolean))].map((name6) => ({ id: name6, name: name6 }))]) + button3("\u5143\u306E\u9078\u624B\u3092\u78BA\u8A8D\u3059\u308B", "FromTournament") + "</details>";
@@ -116691,7 +117296,7 @@ async function communityAction(c, action, id) {
   const club = clubs.find((x) => x.id === id), person = people.find((x) => x.id === id);
   switch (action) {
     case "Search":
-      search = value2("cm-search");
+      search = value3("cm-search");
       await c.render();
       return;
     case "ClubOpen":
@@ -116705,11 +117310,11 @@ async function communityAction(c, action, id) {
       return;
     case "ClubAdd":
     case "ClubSave": {
-      const name6 = value2(action === "ClubAdd" ? "cm-new-club" : "cm-club-name").trim();
+      const name6 = value3(action === "ClubAdd" ? "cm-new-club" : "cm-club-name").trim();
       ensure(name6 && name6.length <= 120, "\u30C1\u30FC\u30E0\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
       ensure(!clubs.some((x) => x.id !== id && x.status === "\u6709\u52B9" && normalizeName(x.name) === normalizeName(name6)), "\u540C\u540D\u306E\u30C1\u30FC\u30E0\u304C\u767B\u9332\u6E08\u307F\u3067\u3059");
       preferredClub = club?.id ?? uid();
-      await put([{ id: preferredClub, kind: "club", name: name6, status: "\u6709\u52B9", note: club ? value2("cm-club-note").slice(0, 500) : "", ...club ? { defaultStaff: { manager: value2("cm-club-manager").trim(), coach: value2("cm-club-coach").trim() } } : {} }]);
+      await put([{ id: preferredClub, kind: "club", name: name6, status: "\u6709\u52B9", note: club ? value3("cm-club-note").slice(0, 500) : "", ...club ? { defaultStaff: { manager: value3("cm-club-manager").trim(), coach: value3("cm-club-coach").trim() } } : {} }]);
       return;
     }
     case "ClubDelete": {
@@ -116719,11 +117324,11 @@ async function communityAction(c, action, id) {
       return;
     }
     case "PersonSave": {
-      const name6 = value2("cm-person-name").trim(), clubId = value2("cm-person-club");
+      const name6 = value3("cm-person-name").trim(), clubId = value3("cm-person-club");
       ensure(name6 && name6.length <= 120 && clubs.some((x) => x.id === clubId), "\u6C0F\u540D\u3068\u6240\u5C5E\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
       if ((person?.name !== name6 || person.clubId !== clubId) && duplicateName(people.filter((p) => p.id !== id), name6, clubId) && !await confirmWithHelp("\u540C\u3058\u6240\u5C5E\u306B\u540C\u540D\u306E\u9078\u624B\u304C\u3044\u307E\u3059\u3002\u5225\u4EBA\u3068\u3057\u3066\u767B\u9332\u3057\u307E\u3059\u304B\uFF1F")) return;
-      const row2 = { ...person, id: person?.id ?? uid(), kind: "player", status: person?.status ?? "\u6709\u52B9", name: name6, clubId, kana: value2("cm-person-kana").slice(0, 120), grade: value2("cm-person-grade").slice(0, 120), gender: value2("cm-person-gender").slice(0, 120) };
-      const manager = value2("cm-person-manager").trim(), coach = value2("cm-person-coach").trim();
+      const row2 = { ...person, id: person?.id ?? uid(), kind: "player", status: person?.status ?? "\u6709\u52B9", name: name6, clubId, kana: value3("cm-person-kana").slice(0, 120), grade: value3("cm-person-grade").slice(0, 120), gender: value3("cm-person-gender").slice(0, 120) };
+      const manager = value3("cm-person-manager").trim(), coach = value3("cm-person-coach").trim();
       if (manager || coach) row2.defaultStaff = { manager, coach };
       else delete row2.defaultStaff;
       preferredClub = clubId;
@@ -116739,7 +117344,7 @@ async function communityAction(c, action, id) {
     }
     case "Bulk": {
       ensure(club, "\u30C1\u30FC\u30E0\u304C\u3042\u308A\u307E\u305B\u3093");
-      const parsed = parsePeople(value2("cm-bulk")), names = /* @__PURE__ */ new Set(), duplicates = parsed.map((p) => {
+      const parsed = parsePeople(value3("cm-bulk")), names = /* @__PURE__ */ new Set(), duplicates = parsed.map((p) => {
         const key6 = normalizeName(p.name), dup2 = names.has(key6) || duplicateName(people, p.name, club.id);
         names.add(key6);
         return dup2;
@@ -116781,7 +117386,7 @@ async function communityAction(c, action, id) {
     case "FromTournament": {
       const t2 = c.t;
       ensure(t2, "\u5927\u4F1A\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-      const source = value2("cm-from-team"), participants = tournamentPeople(t2).filter((p) => !source || p.club === source);
+      const source = value3("cm-from-team"), participants = tournamentPeople(t2).filter((p) => !source || p.club === source);
       ensure(participants.length, "\u5BFE\u8C61\u9078\u624B\u304C\u3044\u307E\u305B\u3093");
       dialog(
         c,
@@ -116790,7 +117395,7 @@ async function communityAction(c, action, id) {
         async (panel) => {
           const ids3 = selected2("#cm-from-people input", panel);
           ensure(ids3.length, "\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-          const destination = clubs.find((x) => x.id === value2("cm-destination")), name6 = value2("cm-import-club").trim();
+          const destination = clubs.find((x) => x.id === value3("cm-destination")), name6 = value3("cm-import-club").trim();
           ensure(destination || name6 && !clubs.some((x) => x.status === "\u6709\u52B9" && normalizeName(x.name) === normalizeName(name6)), "\u65E2\u5B58\u30C1\u30FC\u30E0\u3092\u9078\u3076\u304B\u3001\u91CD\u8907\u3057\u306A\u3044\u30C1\u30FC\u30E0\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
           const team = destination ?? { id: uid(), name: name6, status: "\u6709\u52B9", kind: "club" };
           const links = new Map([...panel.querySelectorAll("[data-link-source]")].filter((x) => x.value).map((x) => [x.dataset.linkSource, x.value]));
@@ -116799,7 +117404,7 @@ async function communityAction(c, action, id) {
         },
         (panel) => {
           const refresh = () => {
-            const destination = value2("cm-destination"), list2 = people.filter((x) => x.clubId === destination), ids3 = selected2("#cm-from-people input", panel);
+            const destination = value3("cm-destination"), list2 = people.filter((x) => x.clubId === destination), ids3 = selected2("#cm-from-people input", panel);
             panel.querySelector("#cm-link-choices").innerHTML = participants.filter((p) => ids3.includes(p.id)).map((p) => {
               const same2 = list2.filter((x) => normalizeName(x.name) === normalizeName(p.name));
               return same2.length ? `<label>${escapeHtml(p.name)} \u306E\u7167\u5408\u5148<select data-link-source="${escapeHtml(p.id)}">${opts([{ id: "", name: "\u5225\u306E\u9078\u624B\u3068\u3057\u3066\u8FFD\u52A0" }, ...same2.map((x) => ({ ...x, name: displayPerson(x) }))])}</select></label>` : "";
@@ -116810,6 +117415,12 @@ async function communityAction(c, action, id) {
           });
         }
       );
+      return;
+    }
+    case "PracticeDistribution": {
+      const practice = sessionsOf(before).find((x) => x.id === id);
+      ensure(practice, "\u7DF4\u7FD2\u304C\u3042\u308A\u307E\u305B\u3093");
+      showPracticeDistribution(practice);
       return;
     }
     case "PracticePDF":
@@ -116851,9 +117462,9 @@ async function communityAction(c, action, id) {
     }
     case "Start": {
       const members = practiceEntrants(before, selected2("#cm-choices input"));
-      for (const name6 of value2("cm-guests").split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) members.push({ id: uid(), name: name6, clubId: "guests", club: "\u81E8\u6642\u53C2\u52A0" });
+      for (const name6 of value3("cm-guests").split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) members.push({ id: uid(), name: name6, clubId: "guests", club: "\u81E8\u6642\u53C2\u52A0" });
       const rule2 = readPracticeRule("cmRule");
-      const mode = value2("cm-mode") === "teams" ? "teams" : "rotation", p = newSession(value2("cm-session-name"), Number(value2("cm-courts")), Number(value2("cm-rounds")), members, mode, rule2, value2("cm-format") === "singles" ? "singles" : "doubles", readPracticeHandicap("cmRule", rule2));
+      const mode = value3("cm-mode") === "teams" ? "teams" : "rotation", p = newSession(value3("cm-session-name"), Number(value3("cm-courts")), Number(value3("cm-rounds")), members, mode, rule2, value3("cm-format") === "singles" ? "singles" : "doubles", readPracticeHandicap("cmRule", rule2));
       activeSession = p.id;
       await put([p]);
       return;
@@ -116867,7 +117478,7 @@ async function communityAction(c, action, id) {
       ensure(old, "\u7DF4\u7FD2\u304C\u3042\u308A\u307E\u305B\u3093");
       const p = structuredClone(old);
       if (action === "Join") {
-        const members = practiceEntrants(before, selected2("#cm-join-options input")), guest = value2("cm-join-guest").trim();
+        const members = practiceEntrants(before, selected2("#cm-join-options input")), guest = value3("cm-join-guest").trim();
         ensure(members.length || guest, "\u9014\u4E2D\u53C2\u52A0\u8005\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
         for (const member of members) {
           const prior = p.members.find((m) => m.masterId === member.masterId);
@@ -116881,29 +117492,43 @@ async function communityAction(c, action, id) {
         ensure(member, "\u9078\u624B\u304C\u3042\u308A\u307E\u305B\u3093");
         if (!member.inactive && !await confirmWithHelp("\u3053\u306E\u9078\u624B\u304C\u51FA\u5834\u3059\u308B\u5F97\u70B9\u672A\u5165\u529B\u306E\u7D44\u5408\u305B\u306F\u53D6\u6D88\u3055\u308C\u307E\u3059\u3002\u9000\u51FA\u3057\u307E\u3059\u304B\uFF1F")) return;
         changeAttendance(p, id, !member.inactive);
-      } else if (action === "More") addSessionRounds(p, Number(value2("cm-more")));
+      } else if (action === "More") addSessionRounds(p, Number(value3("cm-more")));
       else if (action === "Begin") startSessionMatch(p, id);
       else {
         const m = p.matches.find((x) => x.id === id);
         ensure(m, "\u5BFE\u8C61\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
         const label7 = (ids3) => ids3.map((id2) => p.members.find((member) => member.id === id2)?.name ?? id2).join("\uFF0F");
-        const score2 = await practiceScoreDialog(p.rule, m, label7(m.left), label7(m.right), p.handicap);
+        const next = p.matches.find((row2) => row2.id !== m.id && !row2.winner);
+        let expected = old;
+        const persist = async (next2) => {
+          await commitCommunity(c.db, [expected], [next2]);
+          expected = structuredClone(next2);
+          await c.render();
+        };
+        const score2 = await practiceScoreDialog(p.rule, m, label7(m.left), label7(m.right), p.handicap, !!next, false, async (games2) => {
+          const copy2 = structuredClone(expected);
+          savePracticeDraft(copy2, m.id, games2);
+          await persist(copy2);
+        });
         if (!score2) return;
-        if (score2.draft) savePracticeDraft(p, m.id, score2.games);
-        else sessionScore(p, m.id, score2.games);
+        const result2 = structuredClone(expected);
+        sessionScore(result2, m.id, score2.games);
+        await persist(result2);
+        if (score2.next && next) await communityAction(c, "Score", next.id);
+        return;
       }
       await put([p]);
       return;
     }
     case "Backup": {
-      const password = value2("cm-password"), blob = await communityExport(before, password);
+      const password = value3("cm-password"), blob = await communityExport(before, password);
       download(blob, password ? "\u540D\u7C3F\u30FB\u7DF4\u7FD2\u30FB\u4E71\u6570\u8868.bdmtx" : "\u540D\u7C3F\u30FB\u7DF4\u7FD2\u30FB\u4E71\u6570\u8868.json");
       return;
     }
     case "Restore": {
       const file = get4("cm-backup-file")?.files?.[0];
       ensure(file && file.size <= 30 * 1024 * 1024, "\u5FA9\u5143\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
-      const rows = await communityDecode(await file.arrayBuffer(), file.name.endsWith(".bdmtx") ? value2("cm-password") : "");
+      const rows = await communityDecode(await file.arrayBuffer(), file.name.endsWith(".bdmtx") ? value3("cm-password") : "");
       const map = new Map(before.map((r) => [r.id, r])), added = rows.filter((r) => !map.has(r.id)), same2 = rows.filter((r) => JSON.stringify(map.get(r.id)) === JSON.stringify(r));
       const conflict = rows.length - added.length - same2.length;
       dialog(c, "\u540D\u7C3F\u30FB\u7DF4\u7FD2\u30FB\u4E71\u6570\u8868\u306E\u5FA9\u5143\u30D7\u30EC\u30D3\u30E5\u30FC", `<p>\u65B0\u898F ${added.length}\u4EF6\u3001\u540C\u4E00 ${same2.length}\u4EF6\u3001\u65E2\u5B58\u3068\u7570\u306A\u308BID ${conflict}\u4EF6\u3002</p><p>\u65E2\u5B58\u30C7\u30FC\u30BF\u306F\u4FDD\u6301\u3057\u3001\u65B0\u898FID\u306E\u307F\u8FFD\u52A0\u3057\u307E\u3059\u3002\u540C\u4E00ID\u3067\u5185\u5BB9\u304C\u7570\u306A\u308B\u5834\u5408\u306F\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093\u3002</p>`, async () => {
@@ -116937,8 +117562,8 @@ function minute(text3, allowEnd = false) {
   return h * 60 + m;
 }
 var eventCode = (t2, id) => id ? t2.events.find((e) => e.id === id)?.code ?? "\u7A2E\u76EE" + (t2.events.findIndex((e) => e.id === id) + 1) : "*";
-function parseRanges(t2, value3) {
-  return value3.split(";").map((s2) => s2.trim()).filter(Boolean).map((s2) => {
+function parseRanges(t2, value4) {
+  return value4.split(";").map((s2) => s2.trim()).filter(Boolean).map((s2) => {
     const [code4, kind2, arg] = s2.split(":");
     const e = t2.events.find((e2) => e2.code === code4 || e2.id === code4 || eventCode(t2, e2.id) === code4);
     ensure(code4 === "*" || e, "\u7A2E\u76EE\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF1A" + code4);
@@ -116946,9 +117571,9 @@ function parseRanges(t2, value3) {
     let r;
     if (kind2 === "all" || kind2 === "finals") r = { kind: kind2, eventId };
     else if (kind2 === "best" || kind2 === "round" || kind2 === "after-best" || kind2 === "after-round") {
-      const value4 = Number(arg);
-      ensure(kind2.endsWith("best") ? [2, 4, 8, 16, 32, 64, 128, 256].includes(value4) : Number.isInteger(value4) && value4 >= 1 && value4 <= 32, "\u30E9\u30A6\u30F3\u30C9\u306E\u6307\u5B9A\u304C\u4E0D\u6B63\uFF1A" + s2);
-      r = { kind: kind2, eventId, value: value4 };
+      const value5 = Number(arg);
+      ensure(kind2.endsWith("best") ? [2, 4, 8, 16, 32, 64, 128, 256].includes(value5) : Number.isInteger(value5) && value5 >= 1 && value5 <= 32, "\u30E9\u30A6\u30F3\u30C9\u306E\u6307\u5B9A\u304C\u4E0D\u6B63\uFF1A" + s2);
+      r = { kind: kind2, eventId, value: value5 };
     } else if (kind2 === "stage" || kind2 === "through-stage") {
       const stages = t2.stages.filter((s3) => !eventId || s3.eventId === eventId);
       const stage = stages.find((s3) => s3.id === arg) ?? stages[Number(arg) - 1];
@@ -117583,10 +118208,10 @@ async function formsWorkbook(t2, layout = "time", showTime = false, includePlaye
           for (const p of layout2.captions) {
             const x = col(p.x), y = row2(p.y), player = p.kind === "player";
             const column = p.align === "start" ? x + 1 : x;
-            for (const [i, value3] of p.lines.entries()) {
+            for (const [i, value4] of p.lines.entries()) {
               const rr = y + i + (p.kind === "number" || p.kind === "score" ? 1 : 0);
               const cell = ws2.getCell(rr, column);
-              cell.value = value3;
+              cell.value = value4;
               cell.alignment = { horizontal: p.align === "end" ? "right" : p.align === "middle" ? "center" : "left" };
               cell.font = { size: player ? 10 : 9, color: { argb: p.kind === "number" ? "FF777777" : "FF000000" } };
             }
@@ -117645,7 +118270,7 @@ var import_exceljs7 = __toESM(require_exceljs_min(), 1);
 init_model();
 init_io();
 init_reports();
-var field2 = (id) => document.querySelector("#" + id)?.value.trim() ?? "";
+var field3 = (id) => document.querySelector("#" + id)?.value.trim() ?? "";
 function analysisControls() {
   return `<label>\u5BFE\u8C61<select id="statsScope">
   <option value="all">\u5927\u4F1A\u3068\u7DF4\u7FD2</option><option value="competition">\u5927\u4F1A\u306E\u7A2E\u76EE</option><option value="practice">\u7DF4\u7FD2\u306E\u307F</option>
@@ -117663,9 +118288,9 @@ function analysisControls() {
   <div id="playerAnalysisOutput" aria-live="polite"></div>`;
 }
 async function analysisAction(db2, action) {
-  const scope = field2("statsScope"), rank = field2("statsRank");
-  const criteria = rankingCriteria(rank, rank === "custom" ? Object.keys(rankLabels).map((_2, i) => field2("statsCriterion" + i)).filter(Boolean) : void 0);
-  const options3 = { scope, rank, criteria, year: field2("statsYear"), event: field2("statsEvent") };
+  const scope = field3("statsScope"), rank = field3("statsRank");
+  const criteria = rankingCriteria(rank, rank === "custom" ? Object.keys(rankLabels).map((_2, i) => field3("statsCriterion" + i)).filter(Boolean) : void 0);
+  const options3 = { scope, rank, criteria, year: field3("statsYear"), event: field3("statsEvent") };
   ensure(!(scope === "practice" && options3.event), "\u7DF4\u7FD2\u306E\u307F\u3092\u96C6\u8A08\u3059\u308B\u3068\u304D\u306F\u7A2E\u76EE\u540D\u30FB\u8A18\u53F7\u3092\u7A7A\u6B04\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
   const selected3 = new Set([...document.querySelectorAll("#annualTournaments input:checked")].map((control) => control.value));
   const entries = (await db2.list()).filter((entry) => !entry.error && (!options3.year || entry.date.startsWith(options3.year + "-")));
@@ -117681,7 +118306,7 @@ async function analysisAction(db2, action) {
     output.innerHTML = "<p>" + escapeHtml(summary) + "</p>" + tabs.map((tab2, i) => `<details ${i === 0 ? "open" : ""}><summary>${escapeHtml(tab2.name)}\uFF08${tab2.rows.length}\u4EF6\uFF09</summary>
    ${tab2.rows.length > 100 ? "<p>\u5148\u982D100\u4EF6\u3092\u8868\u793A\u3002\u5168\u4EF6\u306FCSV\u30FBExcel\u30FBPDF\u3067\u51FA\u529B\u3067\u304D\u307E\u3059\u3002</p>" : ""}
    <div class="table"><table><thead><tr>${tab2.headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("")}</tr></thead>
-   <tbody>${tab2.rows.slice(0, 100).map((row2) => "<tr>" + row2.map((value3) => "<td>" + escapeHtml(value3) + "</td>").join("") + "</tr>").join("")}</tbody></table></div></details>`).join("");
+   <tbody>${tab2.rows.slice(0, 100).map((row2) => "<tr>" + row2.map((value4) => "<td>" + escapeHtml(value4) + "</td>").join("") + "</tr>").join("")}</tbody></table></div></details>`).join("");
     return;
   }
   if (action === "xAnalysisCSV") {
@@ -117715,8 +118340,8 @@ async function historyExport(db2, t2) {
   const current = currentRequest.result, all = snapshotsRequest.result;
   ensure(current && current.revision === t2.revision, "\u66F4\u65B0\u7AF6\u5408\uFF1A\u5927\u4F1A\u3092\u518D\u8AAD\u8FBC");
   await db2.decode(current);
-  const value3 = { format: "bdmt-history-v1", tournamentId: t2.id, current, snapshots: all.filter((s2) => s2.tournamentId === t2.id) };
-  const text3 = JSON.stringify(value3);
+  const value4 = { format: "bdmt-history-v1", tournamentId: t2.id, current, snapshots: all.filter((s2) => s2.tournamentId === t2.id) };
+  const text3 = JSON.stringify(value4);
   await readHistory(text3);
   return text3;
 }
@@ -118317,13 +118942,13 @@ init_planning();
 var v = (id) => document.getElementById(id)?.value || "";
 var n = (id) => Number(v(id));
 var button5 = (label7, act3, extra = "") => `<button data-act="${act3}" ${extra}>${escapeHtml(label7)}</button>`;
-var input4 = (label7, id, value3 = "", type = "text") => `<label>${escapeHtml(label7)}<input id="${id}" type="${type}" value="${escapeHtml(value3)}"></label>`;
-var select3 = (label7, id, rows, value3 = "") => `<label>${escapeHtml(label7)}<select id="${id}">${rows.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === value3 ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}</select></label>`;
+var input4 = (label7, id, value4 = "", type = "text") => `<label>${escapeHtml(label7)}<input id="${id}" type="${type}" value="${escapeHtml(value4)}"></label>`;
+var select3 = (label7, id, rows, value4 = "") => `<label>${escapeHtml(label7)}<select id="${id}">${rows.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === value4 ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}</select></label>`;
 var sec = (label7, body) => `<details class="advanced"><summary>${escapeHtml(label7)}</summary>${body}</details>`;
 var sheets = [];
 var migration;
-function primeWorkbook(value3) {
-  sheets = structuredClone(value3);
+function primeWorkbook(value4) {
+  sheets = structuredClone(value4);
 }
 function mappingHtml() {
   return sheets.length ? select3("\u30B7\u30FC\u30C8", "sheetPick", sheets.map((s2, i) => ({ id: String(i), name: s2.name }))) + input4("\u8868\u793A\u540D\u306E\u5217\u756A\u53F7\uFF081\u958B\u59CB\uFF09", "colName", 1, "number") + input4("\u6240\u5C5E\u5217", "colClub", 2, "number") + input4("\u69CB\u6210ID\u5217", "colPlayers", 3, "number") + input4("\u30B7\u30FC\u30C9\u5217", "colSeed", 4, "number") + select3("1\u884C\u76EE", "hasHeader", [{ id: "yes", name: "\u898B\u51FA\u3057" }, { id: "no", name: "\u30C7\u30FC\u30BF" }]) + button5("\u30DE\u30C3\u30D4\u30F3\u30B0\u7D50\u679C\u3092\u30D7\u30EC\u30D3\u30E5\u30FC", "xMapPreview") + button5("\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u78BA\u8A8D\u3057\u3066\u767B\u9332", "xMapImport") + '<pre id="mappedPreview"></pre>' : "";
@@ -118368,7 +118993,8 @@ async function renderAdvanced(c, area2 = "all") {
       html += sec("\u7D44\u5408\u305B\u78BA\u5B9A\u30FB\u624B\u52D5\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u67A0", `<p>\u72B6\u614B\uFF1A${s2.locked ? "\u78BA\u5B9A" : "\u672A\u78BA\u5B9A"}</p><p>\u7AF6\u6280\u8A2D\u5B9A\u3000${escapeHtml(competitionSummary(eventOf(t2, s2.eventId)))}</p>${button5("\u78BA\u5B9A\u30FB\u89E3\u9664", "xLock")}${s2.kind === "bracket" ? `<p>\u5404\u67A0\u306E\u53C2\u52A0\u756A\u53F7\u3092\u9806\u756A\u306B1\u884C\u305A\u3064\u8A18\u5165\u3002\u7A7A\u67A0\u306F - \u3002\u5168\u54E11\u56DE\u305A\u3064\u3001\u521D\u6226\u306E\u4E21\u5074\u7A7A\u6B04\u306F\u7981\u6B62\u3002</p><textarea id="bracketSlots">${escapeHtml(bracketSlots(t2, s2.id).map((id) => id ? String(s2.groups[0].entries.indexOf(id) + 1) : "-").join("\n"))}</textarea><ul>${s2.groups[0].entries.map((id, i) => `<li>${i + 1}\u3000${escapeHtml(entryOf(t2, id)?.name)}</li>`).join("")}</ul>${button5("\u67A0\u914D\u7F6E\u3092\u4FDD\u5B58", "xBracket")}${button5("\u540C\u6240\u5C5E\u521D\u6226\u3092\u56DE\u907F\uFF08\u30B7\u30FC\u30C9\u56FA\u5B9A\uFF09", "xAvoid")}<p>${escapeHtml(s2.warnings?.join("\n") || "")}</p>` : ""}`);
     }
   }
-  if (e && show("registration")) html += sec("\u7A2E\u76EE\u30EB\u30FC\u30EB\u30FB\u56E3\u4F53\u6226\u8A2D\u5B9A", `<h3>${escapeHtml(e.name)}</h3>${select3("\u7AF6\u6280\u5F62\u5F0F", "xType", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }], e.type)}${input4("\u57FA\u672C\u70B9", "xBase", e.rule.base, "number")}${input4("\u4E0A\u9650", "xCap", e.rule.cap, "number")}${input4("\u5FC5\u8981\u52DD\u6570", "xWins", e.rule.wins, "number")}${select3("\u30C7\u30E5\u30FC\u30B9", "xDeuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }], e.rule.deuce ? "yes" : "no")}<fieldset id="existingTeamSettings"><legend>\u56E3\u4F53\u6226\u8A2D\u5B9A</legend>${select3("\u56E3\u4F53\u6226\u7D42\u4E86\u6761\u4EF6", "xTeamMode", [{ id: "first", name: "\u5148\u53D6\u5236" }, { id: "all", name: "\u5168\u672C\u6D88\u5316" }], e.team?.mode)}${teamSettingsFields("xTeam", e.team, [2, 1, 1])}${input4("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "xMaxAppear", e.team?.maxAppearances || 2, "number")}${select3("\u56E3\u4F53T\u540C\u70B9\u306E\u6C7A\u7740\u65B9\u5F0F", "xTieBreak", [{ id: "reject", name: "\u540C\u70B9\u3092\u78BA\u5B9A\u3057\u306A\u3044" }, { id: "manual", name: "\u898F\u5B9A\u306B\u3088\u308B\u5F79\u54E1\u306E\u6C7A\u7740\u8A18\u9332" }, { id: "representative", name: "\u4EE3\u8868\u6226\uFF08\u7A2E\u76EE\u3068\u540C\u3058\u5F97\u70B9\u30EB\u30FC\u30EB\uFF09" }], e.team?.tieBreak || "reject")}${select3("\u5F15\u5206\u3051\u8A31\u53EF\uFF08\u30EA\u30FC\u30B0\u306E\u307F\uFF09", "xAllowDraw", [{ id: "no", name: "\u8A8D\u3081\u306A\u3044" }, { id: "yes", name: "\u8A8D\u3081\u308B" }], e.team?.allowDraw ? "yes" : "no")}${select3("\u5F15\u5206\u3051\u306E\u52DD\u7387\u7B97\u5165", "xDrawValue", [{ id: "0.5", name: "0.5\u52DD" }, { id: "0", name: "0\u52DD" }], String(e.team?.drawValue ?? 0.5))}<label>\u51FA\u5834\u8CC7\u683CJSON\uFF08\u7701\u7565\u53EF\uFF09<textarea id="xEligibility">${escapeHtml(e.team?.eligibility ? JSON.stringify(e.team.eligibility) : "")}</textarea></label><p>\u4F8B {"genders":["\u5973"],"grades":["2"],"players":{"p1":{"gender":"\u5973","grade":"2","active":true}}}\u3002\u5236\u9650\u3092\u8A2D\u5B9A\u3059\u308B\u3068\u672A\u78BA\u8A8D\u9078\u624B\u306F\u62D2\u5426\u3057\u307E\u3059\u3002</p></fieldset>${button5("\u7A2E\u76EE\u30FB\u56E3\u4F53\u30EB\u30FC\u30EB\u3092\u4FDD\u5B58", "xEventRule")}`);
+  if (e && !e.relay && show("registration")) html += sec("\u7A2E\u76EE\u30EB\u30FC\u30EB\u30FB\u56E3\u4F53\u6226\u8A2D\u5B9A", `<h3>${escapeHtml(e.name)}</h3>${select3("\u7AF6\u6280\u5F62\u5F0F", "xType", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }], e.type)}${input4("\u57FA\u672C\u70B9", "xBase", e.rule.base, "number")}${input4("\u4E0A\u9650", "xCap", e.rule.cap, "number")}${input4("\u5FC5\u8981\u52DD\u6570", "xWins", e.rule.wins, "number")}${select3("\u30C7\u30E5\u30FC\u30B9", "xDeuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }], e.rule.deuce ? "yes" : "no")}<fieldset id="existingTeamSettings"><legend>\u56E3\u4F53\u6226\u8A2D\u5B9A</legend>${select3("\u56E3\u4F53\u6226\u7D42\u4E86\u6761\u4EF6", "xTeamMode", [{ id: "first", name: "\u5148\u53D6\u5236" }, { id: "all", name: "\u5168\u672C\u6D88\u5316" }], e.team?.mode)}${teamSettingsFields("xTeam", e.team, [2, 1, 1])}${input4("\u540C\u4E00\u9078\u624B\u306E\u51FA\u5834\u4E0A\u9650", "xMaxAppear", e.team?.maxAppearances || 2, "number")}${select3("\u56E3\u4F53T\u540C\u70B9\u306E\u6C7A\u7740\u65B9\u5F0F", "xTieBreak", [{ id: "reject", name: "\u540C\u70B9\u3092\u78BA\u5B9A\u3057\u306A\u3044" }, { id: "manual", name: "\u898F\u5B9A\u306B\u3088\u308B\u5F79\u54E1\u306E\u6C7A\u7740\u8A18\u9332" }, { id: "representative", name: "\u4EE3\u8868\u6226\uFF08\u7A2E\u76EE\u3068\u540C\u3058\u5F97\u70B9\u30EB\u30FC\u30EB\uFF09" }], e.team?.tieBreak || "reject")}${select3("\u5F15\u5206\u3051\u8A31\u53EF\uFF08\u30EA\u30FC\u30B0\u306E\u307F\uFF09", "xAllowDraw", [{ id: "no", name: "\u8A8D\u3081\u306A\u3044" }, { id: "yes", name: "\u8A8D\u3081\u308B" }], e.team?.allowDraw ? "yes" : "no")}${select3("\u5F15\u5206\u3051\u306E\u52DD\u7387\u7B97\u5165", "xDrawValue", [{ id: "0.5", name: "0.5\u52DD" }, { id: "0", name: "0\u52DD" }], String(e.team?.drawValue ?? 0.5))}<details><summary>\u51FA\u5834\u8CC7\u683C\u306E\u4E00\u62EC\u8A2D\u5B9A\uFF08\u8A73\u7D30\uFF09</summary><label>\u51FA\u5834\u8CC7\u683C\u306E\u5165\u529B\u5F62\u5F0F\uFF08JSON\uFF09<textarea id="xEligibility">${escapeHtml(e.team?.eligibility ? JSON.stringify(e.team.eligibility) : "")}</textarea></label><p>\u4F8B {"genders":["\u5973"],"grades":["2"],"players":{"p1":{"gender":"\u5973","grade":"2","active":true}}}\u3002\u5236\u9650\u3092\u8A2D\u5B9A\u3059\u308B\u3068\u672A\u78BA\u8A8D\u9078\u624B\u306F\u62D2\u5426\u3057\u307E\u3059\u3002</p></details></fieldset>${button5("\u7A2E\u76EE\u30FB\u56E3\u4F53\u30EB\u30FC\u30EB\u3092\u4FDD\u5B58", "xEventRule")}`);
+  if (e?.relay && show("registration")) html += sec("\u30EA\u30EC\u30FC\u306E\u51FA\u5834\u8CC7\u683C\uFF08\u8A73\u7D30\uFF09", `<label>\u51FA\u5834\u8CC7\u683C\u306E\u5165\u529B\u5F62\u5F0F\uFF08JSON\uFF09<textarea id="xEligibility">${escapeHtml(e.team?.eligibility ? JSON.stringify(e.team.eligibility) : "")}</textarea></label>${button5("\u51FA\u5834\u8CC7\u683C\u3092\u4FDD\u5B58", "xRelayEligibility")}`);
   if (e && show("registration")) html += specialEventSettings(t2, e);
   if (e && show("registration")) html += sec("\u7D44\u5408\u305B\u5F8C\u306E\u53C2\u52A0\u8005\u5909\u66F4", `<p>\u9078\u624B\u69CB\u6210\u3084\u51FA\u5834\u67A0\u3092\u5909\u66F4\u3059\u308B\u5834\u5408\u3001\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88\u3057\u307E\u3059\u3002\u6C0F\u540D\u30FB\u6240\u5C5E\u306A\u3069\u8868\u793A\u3060\u3051\u306E\u8A02\u6B63\u306F\u300C\u767B\u9332\u30FB\u8A2D\u5B9A\u300D\u306E\u53C2\u52A0\u8005\u4E00\u89A7\u304B\u3089\u884C\u3048\u307E\u3059\u3002</p>${button5("\u7A2E\u76EE\u306E\u5168\u7D44\u5408\u305B\u3092\u4FDD\u7BA1\u30FB\u53D6\u6D88", "xClearEventDraws")}${select3("\u53C2\u52A0\u8005", "xEntry", e.entries.map((p) => ({ id: p.id, name: p.name })))}${input4("\u65B0\u3057\u3044\u8868\u793A\u540D\uFF08\u7A7A\u6B04\u306A\u3089\u73FE\u72B6\uFF09", "xEntryName")}${input4("\u6240\u5C5E", "xEntryClub")}${input4("\u69CB\u6210\u9078\u624BID\uFF08/\u533A\u5207\u308A\u3001\u7A7A\u6B04\u306A\u3089\u73FE\u72B6\uFF09", "xEntryPlayers")}${input4("\u53D7\u4ED8\u72B6\u6CC1", "xReception", "\u672A\u53D7\u4ED8")}${button5("\u53C2\u52A0\u8005\u3092\u66F4\u65B0", "xEntryUpdate")}${button5("\u53C2\u52A0\u8005\u3092\u524A\u9664", "xEntryRemove")}`);
   if (e && show("registration")) html += sec("\u5168\u5927\u4F1A\u5171\u901A\u30DE\u30B9\u30BF\u30FC", `${input4("\u6C0F\u540D", "masterName")}${input4("\u30D5\u30EA\u30AC\u30CA", "masterKana")}${input4("\u6027\u5225", "masterGender")}${input4("\u5B66\u5E74", "masterGrade")}${input4("\u6240\u5C5E\u56E3\u4F53\u540D", "masterClub")}${button5("\u65B0\u3057\u3044\u9078\u624B\u3092\u767B\u9332\uFF08\u540C\u540D\u53EF\u30FB\u5225ID\uFF09", "xMasterAdd")}${select3("\u9078\u624B\u30DE\u30B9\u30BF\u30FC", "masterPick", masters.filter((m) => m.kind === "player").map((m) => ({ id: m.id, name: m.name + (m.clubId ? " / " + (masters.find((c2) => c2.id === m.clubId)?.name || "\u6240\u5C5E\u306A\u3057") : "") })))}${button5("\u9078\u624B\u60C5\u5831\u3092\u66F4\u65B0", "xMasterEdit")}${button5("\u9078\u629E\u7A2E\u76EE\u3078\u9078\u624B\u3092\u53C2\u52A0\u767B\u9332", "xMasterRegister")}${button5("\u9078\u624B\u306E\u6709\u52B9\u30FB\u4F11\u6B62\u5207\u66FF", "xMasterToggle")}<p>${masters.filter((m) => m.kind === "player").length}\u540D / ${masters.filter((m) => m.kind === "club").length}\u56E3\u4F53\u3002\u30DE\u30B9\u30BF\u30FC\u60C5\u5831\u306E\u5909\u66F4\u306F\u904E\u53BB\u306E\u5927\u4F1A\u540D\u7C3F\u3092\u81EA\u52D5\u3067\u66F8\u304D\u63DB\u3048\u307E\u305B\u3093\u3002</p>${select3("\u6240\u5C5E\u56E3\u4F53\u3092\u7DE8\u96C6", "clubPick", masters.filter((m) => m.kind === "club").map((m) => ({ id: m.id, name: m.name })))}${input4("\u65B0\u3057\u3044\u56E3\u4F53\u540D", "clubEditName")}${button5("\u56E3\u4F53\u540D\u3092\u66F4\u65B0", "xClubEdit")}${button5("\u6709\u52B9\u30DE\u30B9\u30BF\u30FC\u9078\u624B\u3067\u7DF4\u7FD2\u7D44\u5408\u305B", "xMasterPractice")}${button5("\u5171\u901A\u30DE\u30B9\u30BF\u30FC\u3092\u5916\u90E8\u4FDD\u5B58", "xMasterExport")}<input type="file" id="masterImport" accept=".json">${button5("\u30DE\u30B9\u30BF\u30FC\u3092\u91CD\u8907\u306A\u3057\u3067\u53D6\u8FBC", "xMasterImport")}`);
@@ -118376,7 +119002,11 @@ async function renderAdvanced(c, area2 = "all") {
   if (show("home-backup")) html += gasMigrationPanel();
   if (area2 === "all") html += annualAnalysisPanel();
   if (e && show("progress")) html += sec("\u4E88\u5B9A\u8868CSV\u53D6\u8FBC\u30FB\u518D\u691C\u8A3C", `<p>UTF-8 CSV\uFF1A\u8A66\u5408ID,\u30B3\u30FC\u30C8\u756A\u53F7,\u958B\u59CB\u5206,\u6240\u8981\u5206\uFF08\u898B\u51FA\u3057\u3042\u308A\uFF09\u3002\u904B\u55B6\u753B\u9762\u3067\u4E88\u5B9A\u3092\u4F5C\u6210\u3057\u3066\u304B\u3089\u5909\u66F4\u3067\u304D\u307E\u3059\u3002</p><input type="file" id="scheduleFile" accept=".csv">${button5("\u4E88\u5B9A\u8868\u53D6\u8FBC", "xScheduleImport")}${button5("\u73FE\u5728\u306E\u4E88\u5B9A\u3092\u691C\u8A3C", "xScheduleValidate")}`);
-  if (show("reports")) html += sec("\u5168\u5E33\u7968\u30FB\u8CDE\u72B6", `${button5("\u30B3\u30FC\u30C8\u5225\u30FB\u9078\u624B\u5225\u30FB\u56E3\u4F53\u30FB\u6A39\u5F62\u56F3\u3092\u8868\u793A", "xReports")}${area2 === "all" ? button5("\u5E33\u7968PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfReport") : ""}${s2 ? button5("\u9078\u629E\u30B9\u30C6\u30FC\u30B8\u306E\u8CDE\u72B6\u3092\u8868\u793A", "xCertificates") + button5("\u8CDE\u72B6PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfCertificate") : ""}<label>\u8CDE\u72B6\u80CC\u666FPNG/JPEG\uFF082MB\u4EE5\u5185\uFF09<input type="file" id="certificateBg" accept="image/png,image/jpeg"></label>${input4("\u6A2A\u4F4D\u7F6E px", "certX", t2.certificate?.x || 0, "number")}${input4("\u7E26\u4F4D\u7F6E px", "certY", t2.certificate?.y || 0, "number")}${input4("\u6587\u5B57\u30B5\u30A4\u30BA px", "certFont", t2.certificate?.fontSize || 28, "number")}${button5("\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58", "xCertificateTemplate")}`);
+  if (show("reports")) {
+    const operations = button5("\u30B3\u30FC\u30C8\u5225\u30FB\u9078\u624B\u5225\u30FB\u56E3\u4F53\u30FB\u6A39\u5F62\u56F3\u3092\u8868\u793A", "xReports") + (area2 === "all" ? button5("\u5E33\u7968PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfReport") : "");
+    const awards = `${s2 ? button5("\u9078\u629E\u30B9\u30C6\u30FC\u30B8\u306E\u8CDE\u72B6\u3092\u8868\u793A", "xCertificates") + button5("\u8CDE\u72B6PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfCertificate") : ""}<label>\u8CDE\u72B6\u80CC\u666FPNG/JPEG\uFF082MB\u4EE5\u5185\uFF09<input type="file" id="certificateBg" accept="image/png,image/jpeg"></label>${input4("\u6A2A\u4F4D\u7F6E px", "certX", t2.certificate?.x || 0, "number")}${input4("\u7E26\u4F4D\u7F6E px", "certY", t2.certificate?.y || 0, "number")}${input4("\u6587\u5B57\u30B5\u30A4\u30BA px", "certFont", t2.certificate?.fontSize || 28, "number")}${button5("\u8CDE\u72B6\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58", "xCertificateTemplate")}`;
+    html += area2 === "all" ? sec("\u5168\u5E33\u7968\u30FB\u8CDE\u72B6", operations + awards) : sec("\u904B\u55B6\u8CC7\u6599", operations) + sec("\u8CDE\u72B6", awards);
+  }
   if (show("backup")) html += sec("\u6697\u53F7\u5316\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u30FB\u5FA9\u5143\u524D\u30D7\u30EC\u30D3\u30E5\u30FC", `<p>AES-256-GCM\u3001\u30D1\u30B9\u30EF\u30FC\u30C98\u6587\u5B57\u4EE5\u4E0A\u3002\u5FD8\u308C\u305F\u30D1\u30B9\u30EF\u30FC\u30C9\u306E\u5FA9\u65E7\u306F\u3067\u304D\u307E\u305B\u3093\u3002\u901A\u5E38.bdmt\u3082\u7DAD\u6301\u3057\u307E\u3059\u3002</p>${input4("\u30D1\u30B9\u30EF\u30FC\u30C9", "backupPassword", "", "password")}${button5("\u6697\u53F7\u5316\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u51FA\u529B", "xEncrypt")}<input type="file" id="encryptedFile" accept=".bdmtx">${button5("\u5FA9\u53F7\u3057\u3066\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "xDecrypt")}`);
   if (show("backup")) html += sec("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u78BA\u8A8D\u3068\u4E16\u4EE3\u6574\u7406", `<p>${escapeHtml(await backupStatus(db2, t2))}</p>${button5("\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u306E\u4FDD\u5B58\u5B9F\u7269\u3092\u78BA\u8A8D\u3057\u305F", "xBackupConfirm")}${button5("\u516820\u4E16\u4EE3\u3092\u5916\u90E8JSON\u3078\u4FDD\u5B58", "xHistoryExport")}<input type="file" id="historyFile" accept=".bdmthistory,.json">${input4("\u6B8B\u3059\u4E16\u4EE3\u6570\uFF081\u301C20\uFF09", "historyKeep", 5, "number")}${button5("\u4FDD\u5B58\u3057\u305F\u4E16\u4EE3JSON\u3092\u691C\u8A3C\u3057\u3066\u53E4\u3044\u5185\u90E8\u4E16\u4EE3\u3092\u6574\u7406", "xHistoryPrune")}${button5("\u4E16\u4EE3JSON\u304B\u3089\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "xHistoryRestore")}<p>\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u3073\u76F4\u3057SHA\u3092\u691C\u8A3C\u3057\u3066\u304B\u3089\u6574\u7406\u3057\u307E\u3059\u3002\u64CD\u4F5CID\u30FB\u524A\u9664\u4FDD\u8B77\u8A18\u9332\u306F\u6D88\u53BB\u3057\u307E\u305B\u3093\u3002</p>`);
   if (show("backup")) html += sec("\u518D\u8A66\u884C\u30FB\u4E0B\u66F8\u304D\u30FB\u5C65\u6B74\u7BA1\u7406", `<p>\u5BFE\u8C61\u5927\u4F1A\uFF1A${escapeHtml(t2.name)}</p><p>\u518D\u8A66\u884C\u5F85\u3061${pending.length}\u4EF6</p>${pending.map((p) => `<p>${escapeHtml(p.action)} / \u57FA\u6E96${p.expected} ${button5("\u540C\u64CD\u4F5CID\u3067\u518D\u8A66\u884C", "xPending", `data-id="${p.id}"`)}</p>`).join("")}<p>\u4E0B\u66F8\u304D${drafts.length}\u4EF6\uFF08\u30BF\u30D6\u5225\uFF09\u3002\u300C\u5165\u529B\u5024\u3092\u78BA\u8A8D\u300D\u3067\u4FDD\u5B58\u6E08\u307F\u5927\u4F1A\u3068\u5225\u306E\u30D5\u30A1\u30A4\u30EB\u3078\u53D6\u308A\u51FA\u305B\u307E\u3059\u3002</p>${drafts.slice(-30).map((d) => `<p>${escapeHtml(d.page || "\u4FDD\u5B58\u3055\u308C\u305F\u753B\u9762")} / \u66F4\u65B0${d.base} ${button5("\u5165\u529B\u5024\u3092\u78BA\u8A8D", "xDraftInspect", `data-id="${escapeHtml(d.id)}"`)}${button5("\u6BD4\u8F03\u3057\u3066\u9078\u629E\u5FA9\u5143", "xDraftRestore", `data-id="${escapeHtml(d.id)}"`)}</p>`).join("")}${button5("\u8A3A\u65AD\u30ED\u30B0\u3092500\u4EF6\u306B\u6574\u7406", "xPrune")}<p>\u4FDD\u7BA1\u3057\u305F\u7D44\u5408\u305B${t2.archives?.length || 0}\u4EF6 / \u8A02\u6B63${t2.corrections?.length || 0}\u4EF6</p>${button5("\u53D6\u6D88\u6E08\u307F\u7D44\u5408\u305B\u30FB\u8A02\u6B63\u8A18\u9332\u3092\u51FA\u529B", "xArchives")}`);
@@ -118454,6 +119084,15 @@ async function advancedAction(c, act3, b) {
     case "xEventRelayClear":
       await c.save("\u7D2F\u7A4D\u30EA\u30EC\u30FC\u8A2D\u5B9A\u89E3\u9664", (copy2) => configureRelayEvent(copy2, eid2, void 0));
       break;
+    case "xRelayEligibility": {
+      const r = await reason(), eligibility = v("xEligibility").trim() ? JSON.parse(v("xEligibility")) : void 0;
+      await c.save("\u30EA\u30EC\u30FC\u51FA\u5834\u8CC7\u683C", (copy2) => {
+        const event = eventOf(copy2, eid2);
+        ensure(event.relay && event.team, "\u30EA\u30EC\u30FC\u7A2E\u76EE\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+        updateEvent(copy2, eid2, { type: "team", rule: event.rule, team: { ...event.team, eligibility } }, r);
+      });
+      break;
+    }
     case "xEventRule": {
       const r = await reason();
       await c.save("\u7A2E\u76EE\u8A2D\u5B9A", (x) => {
@@ -118595,9 +119234,9 @@ async function advancedAction(c, act3, b) {
       await c.save("\u4E88\u5B9A\u8868\u53D6\u8FBC", (draft) => {
         const ids3 = /* @__PURE__ */ new Set();
         for (const [index, row2] of rows.entries()) {
-          const [id, ...values2] = row2.map((value3) => value3.trim());
+          const [id, ...values2] = row2.map((value4) => value4.trim());
           ensure(
-            id && values2.length === 3 && values2.every((value3) => /^\d+$/.test(value3)),
+            id && values2.length === 3 && values2.every((value4) => /^\d+$/.test(value4)),
             `\u4E88\u5B9A\u8868CSV\u306E\u30C7\u30FC\u30BF\u884C${index + 1}\uFF1A\u8A66\u5408ID\u3092\u6307\u5B9A\u3057\u3001\u30B3\u30FC\u30C8\u756A\u53F7\u30FB\u958B\u59CB\u5206\u30FB\u6240\u8981\u5206\u306F\u7A7A\u6B04\u306B\u305B\u305A0\u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044`
           );
           ensure(!ids3.has(id), "\u8A66\u5408ID\u91CD\u8907");
@@ -118735,9 +119374,9 @@ var ids2 = ["setupName", "setupDate", "setupVenue", "setupCourts", "setupEndDate
 function setupDraft() {
   return JSON.parse(sessionStorage.getItem(draftKey) ?? "{}");
 }
-var field3 = (id) => document.querySelector("#" + id)?.value ?? "";
+var field4 = (id) => document.querySelector("#" + id)?.value ?? "";
 function rememberTournamentSetup(update) {
-  sessionStorage.setItem(draftKey, JSON.stringify(update ? { ...setupDraft(), ...Object.fromEntries(Object.entries(update).filter(([, value3]) => value3 !== "")) } : Object.fromEntries(ids2.map((id) => [id, field3(id)]))));
+  sessionStorage.setItem(draftKey, JSON.stringify(update ? { ...setupDraft(), ...Object.fromEntries(Object.entries(update).filter(([, value4]) => value4 !== "")) } : Object.fromEntries(ids2.map((id) => [id, field4(id)]))));
 }
 function clearTournamentSetup() {
   sessionStorage.removeItem(draftKey);
@@ -118750,14 +119389,14 @@ function newTournamentPanel() {
   return "<section><h2>\u65B0\u898F\u5927\u4F1A\u306E\u57FA\u672C\u60C5\u5831</h2>" + input6("\u5927\u4F1A\u540D", "setupName") + input6("\u958B\u50AC\u65E5", "setupDate", "date", today) + input6("\u30B3\u30FC\u30C8\u6570\uFF081\u301C64\uFF09", "setupCourts", "number", "4") + "<details" + (draft.setupVenue || draft.setupOrganizer || draft.setupEndDate || draft.setupCategory ? " open" : "") + "><summary>\u4F1A\u5834\u30FB\u4E3B\u50AC\u8005\u306A\u3069\uFF08\u4EFB\u610F\uFF09</summary>" + input6("\u4F1A\u5834", "setupVenue") + input6("\u4E3B\u50AC\u8005", "setupOrganizer") + input6("\u7D42\u4E86\u65E5", "setupEndDate", "date") + input6("\u5927\u4F1A\u533A\u5206", "setupCategory") + '</details><div class="actions"><button data-act="saveTournamentSetup">\u5927\u4F1A\u3092\u4F5C\u6210\u3057\u3066\u7A2E\u76EE\u767B\u9332\u3078</button><button data-act="nav" data-page="home">\u5927\u4F1A\u4E00\u89A7\u3078\u623B\u308B</button></div></section>';
 }
 function readTournamentSetup() {
-  const tournament = create(field3("setupName").trim());
-  tournament.date = field3("setupDate");
+  const tournament = create(field4("setupName").trim());
+  tournament.date = field4("setupDate");
   ensure(tournament.date, "\u958B\u50AC\u65E5\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  tournament.courts = Number(field3("setupCourts"));
-  tournament.venue = field3("setupVenue").trim();
-  tournament.organizer = field3("setupOrganizer").trim();
-  tournament.endDate = field3("setupEndDate");
-  tournament.category = field3("setupCategory").trim();
+  tournament.courts = Number(field4("setupCourts"));
+  tournament.venue = field4("setupVenue").trim();
+  tournament.organizer = field4("setupOrganizer").trim();
+  tournament.endDate = field4("setupEndDate");
+  tournament.category = field4("setupCategory").trim();
   ensure(!tournament.endDate || tournament.date <= tournament.endDate, "\u7D42\u4E86\u65E5\u306F\u958B\u50AC\u65E5\u4EE5\u964D\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
   validate(tournament);
   return tournament;
@@ -118795,14 +119434,14 @@ function applySchedulePreview(t2, preview, undo = false, now = Date.now()) {
   }
   const updated = undo ? preview.before : preview.after;
   for (const key6 of ["scheduleMode", "restMinutes"]) if (updated[key6] === void 0) delete result2[key6];
-  Object.assign(result2, Object.fromEntries(Object.entries(updated).filter(([, value3]) => value3 !== void 0)));
+  Object.assign(result2, Object.fromEntries(Object.entries(updated).filter(([, value4]) => value4 !== void 0)));
   validate(result2);
   validateSchedule(result2, undo ? void 0 : now);
   Object.assign(t2, result2);
 }
 function parseCourtClosures(raw) {
   return raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
-    const [date, court, start, end, extra] = line.split("|").map((value3) => value3.trim());
+    const [date, court, start, end, extra] = line.split("|").map((value4) => value4.trim());
     ensure(date && court && start && end && extra === void 0 && validDay(date) && /^\d+$/.test(court), "\u30B3\u30FC\u30C8\u505C\u6B62\u306F\u300C\u65E5\u4ED8 | \u30B3\u30FC\u30C8\u756A\u53F7 | \u958B\u59CB | \u7D42\u4E86\u300D\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
     return { date, court: Number(court), start: minute(start), end: minute(end, true) };
   });
@@ -118888,7 +119527,7 @@ var retry;
 var retryForCurrentTournament = () => retry?.t.id === t?.id ? retry : void 0;
 var section = (title3, body) => `<section><h2>${esc(title3)}</h2>${body}</section>`;
 var button6 = (text3, act3, extra = "") => `<button data-act="${act3}" ${extra}>${esc(text3)}</button>`;
-var input5 = (label7, id, value3 = "", type = "text") => `<label for="${id}">${esc(label7)}</label><input id="${id}" type="${type}" value="${esc(value3)}">`;
+var input5 = (label7, id, value4 = "", type = "text") => `<label for="${id}">${esc(label7)}</label><input id="${id}" type="${type}" value="${esc(value4)}">`;
 var options2 = (rows, selected3 = "") => rows.map((r) => `<option value="${esc(r.id)}" ${r.id === selected3 ? "selected" : ""}>${esc(r.name)}</option>`).join("");
 var select4 = (label7, id, rows, selected3 = "") => `<label for="${id}">${esc(label7)}</label><select id="${id}">${options2(rows, selected3)}</select>`;
 var table10 = (heads, rows) => `<div class="table"><table><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -118936,11 +119575,14 @@ function newTeamSettings() {
  ${select4("\u540C\u70B9\u6642\u306E\u6271\u3044", "newTeamTie", [{ id: "pending", name: "\u6C7A\u7740\u304C\u306A\u3044\u5834\u5408\u306F\u4FDD\u7559" }, { id: "manual", name: "\u898F\u5B9A\u306B\u57FA\u3065\u304F\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u6C7A\u7740\u3092\u8A18\u9332" }, { id: "representative", name: "\u4EE3\u8868\u6226\uFF08\u7A2E\u76EE\u3068\u540C\u3058\u5F97\u70B9\u30EB\u30FC\u30EB\uFF09" }, { id: "draw", name: "\u30EA\u30FC\u30B0\u306F\u5F15\u5206\u3051\u53EF\u30FB\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u306F\u6C7A\u7740\u3092\u8A18\u9332" }])}</fieldset>`;
 }
 function eventCreation() {
-  return input5("\u7A2E\u76EE\u540D", "ename") + input5("\u7A2E\u76EE\u8A18\u53F7\uFF08BS\u30FBGS\u306A\u3069\uFF09", "newEventCode", "") + select4("\u7AF6\u6280\u5F62\u5F0F", "etype", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }]) + `<div class="row">${input5("\u57FA\u672C\u70B9", "base", 21, "number")}${input5("\u4E0A\u9650", "cap", 30, "number")}${input5("\u5FC5\u8981\u52DD\u6570", "wins", 2, "number")}</div>` + select4("\u30C7\u30E5\u30FC\u30B9", "deuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }]) + newTeamSettings() + button6("\u7A2E\u76EE\u3092\u8FFD\u52A0", "eventAdd");
+  return input5("\u7A2E\u76EE\u540D", "ename") + input5("\u7A2E\u76EE\u8A18\u53F7\uFF08BS\u30FBGS\u306A\u3069\uFF09", "newEventCode", "") + select4("\u7AF6\u6280\u5F62\u5F0F", "etype", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "team", name: "\u56E3\u4F53\u6226" }, { id: "relay", name: "\u30EA\u30EC\u30FC\u65B9\u5F0F" }]) + `<div id="newIndividualScoring"><div class="row">${input5("\u57FA\u672C\u70B9", "base", 21, "number")}${input5("\u4E0A\u9650", "cap", 30, "number")}${input5("\u5FC5\u8981\u52DD\u6570", "wins", 2, "number")}</div>${select4("\u30C7\u30E5\u30FC\u30B9", "deuce", [{ id: "yes", name: "\u3042\u308A" }, { id: "no", name: "\u306A\u3057" }])}</div>` + newTeamSettings() + relayRegistrationFields() + button6("\u7A2E\u76EE\u3092\u8FFD\u52A0", "eventAdd");
 }
 function syncCompetitionForm() {
   const team = document.getElementById("newTeamSettings");
   if (team) team.hidden = val3("etype") !== "team";
+  const scoring = document.getElementById("newIndividualScoring");
+  if (scoring) scoring.hidden = val3("etype") === "relay";
+  syncRelayRegistration();
   const advanced = document.getElementById("existingTeamSettings");
   if (advanced) advanced.hidden = val3("xType") !== "team";
 }
@@ -119028,7 +119670,7 @@ function teamOrderPanel(m) {
       `<output data-order-count="${esc(id)}">0</output>`
     ]))}<div data-order-feedback="${sideIndex}" aria-live="polite"></div>${!locked ? button6("\u3053\u306E\u30C1\u30FC\u30E0\u306E\u5165\u529B\u3092\u6D88\u53BB", "teamOrderClear", `data-side="${sideIndex}"`) : ""}</fieldset>`;
   }).join("");
-  const print = event.relay ? button6("\u30EA\u30EC\u30FC\u7528\u7D19PDF", "relayReport", 'data-format="pdf" data-match="yes"') + button6("\u30EA\u30EC\u30FC\u7528\u7D19Excel", "relayReport", 'data-format="xlsx" data-match="yes"') : button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19PDF", "teamOrderPdf") + button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19Excel", "teamOrderExcel");
+  const print = event.relay ? button6("\u539F\u672C\u69D8\u5F0F\u306E\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19PDF", "nativeRelayScores", 'data-match="yes"') + button6("\u30EA\u30EC\u30FC\u7528\u7D19PDF", "relayReport", 'data-format="pdf" data-match="yes"') + button6("\u30EA\u30EC\u30FC\u7528\u7D19Excel", "relayReport", 'data-format="xlsx" data-match="yes"') : button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19PDF", "teamOrderPdf") + button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19Excel", "teamOrderExcel");
   const history = [...m.orderHistory ?? []].reverse();
   const historyOrder = (items) => items.length ? items.map((order, i) => `<li>${i + 1}\u672C\u76EE\u3000${esc(order.left.map((id) => playerText(players, id)).join("\u30FB"))} \u5BFE ${esc(order.right.map((id) => playerText(players, id)).join("\u30FB"))}</li>`).join("") : "<li>\u672A\u767B\u9332</li>";
   const historyHtml = history.map((change) => `<details><summary>${esc(new Date(change.at).toLocaleString("ja-JP"))} ${{ saved: "\u767B\u9332", changed: "\u5909\u66F4", removed: "\u53D6\u6D88" }[change.action]}</summary>
@@ -119042,17 +119684,17 @@ function orderSelections(side, row2) {
 }
 function syncOrderSelections(from, side, row2) {
   const cells = orderChecks(), controls = orderSelects();
-  const applies = (field4) => (side === void 0 || Number(field4.dataset.side) === side) && (row2 === void 0 || Number(field4.dataset.row) === row2);
+  const applies = (field5) => (side === void 0 || Number(field5.dataset.side) === side) && (row2 === void 0 || Number(field5.dataset.row) === row2);
   if (from === "select") {
-    for (const cell of cells.filter(applies)) cell.checked = controls.some((field4) => field4.dataset.side === cell.dataset.side && field4.dataset.row === cell.dataset.row && field4.value === cell.value);
+    for (const cell of cells.filter(applies)) cell.checked = controls.some((field5) => field5.dataset.side === cell.dataset.side && field5.dataset.row === cell.dataset.row && field5.value === cell.value);
   } else {
-    const columns = new Set(controls.filter(applies).map((field4) => field4.dataset.side + "-" + field4.dataset.row));
+    const columns = new Set(controls.filter(applies).map((field5) => field5.dataset.side + "-" + field5.dataset.row));
     for (const column of columns) {
-      const [sideIndex, rowIndex] = column.split("-").map(Number), fields = controls.filter((field4) => field4.dataset.side + "-" + field4.dataset.row === column);
+      const [sideIndex, rowIndex] = column.split("-").map(Number), fields = controls.filter((field5) => field5.dataset.side + "-" + field5.dataset.row === column);
       const chosen = orderSelections(sideIndex, rowIndex);
-      const ordered2 = [.../* @__PURE__ */ new Set([...fields.map((field4) => field4.value).filter((id) => chosen.includes(id)), ...chosen])];
-      fields.forEach((field4, i) => {
-        field4.value = ordered2[i] ?? "";
+      const ordered2 = [.../* @__PURE__ */ new Set([...fields.map((field5) => field5.value).filter((id) => chosen.includes(id)), ...chosen])];
+      fields.forEach((field5, i) => {
+        field5.value = ordered2[i] ?? "";
       });
     }
   }
@@ -119077,31 +119719,156 @@ function refreshOrderPreview() {
     output.innerHTML = "<ul>" + columns.map((c, i) => `<li>${c.label} ${members[i].length}/${c.size}\u540D\u3000${esc(members[i].map(display).join("\u30FB") || "\u2014")}</li>`).join("") + "</ul><p>\u672A\u51FA\u5834\u3000" + esc(status2.unused.map(display).join("\u30FB") || "\u306A\u3057") + "</p>" + (messages.length ? '<p role="status">' + messages.map(esc).join("<br>") + "</p>" : "");
   }
 }
+function nextScoreMatch(t2, current) {
+  const matches = t2.matches.filter((match) => match.stageId === current.stageId && match.id !== current.id && match.left && match.right && !finished(match));
+  return matches.find((match) => match.number > current.number) ?? matches[0];
+}
+var reportPurposes = { program: "\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0", operations: "\u904B\u55B6\u7528\u5E33\u7968", distribution: "\u914D\u5E03\u7528\u7D50\u679C", analysis: "\u8A73\u7D30\u5206\u6790\u8CC7\u6599", awards: "\u8CDE\u72B6", all: "\u5168\u5E33\u7968" };
+var reportPurpose = "program";
+var reportSections = {
+  "[data-act=distributionDraw]": "program",
+  "[data-act=distributionTimeDraw]": "program",
+  "[data-act=distributionResultDraw]": "distribution",
+  "[data-act=formsXlsx]": "operations distribution",
+  "[data-act=nativeRelayScores]": "operations",
+  "[data-act=scoreSheet]": "operations",
+  "[data-act=scoreSheets]": "operations",
+  "#scoreSheetMatch": "operations",
+  "[data-act=teamOrderPrint]": "operations",
+  "#playerScheduleId": "operations",
+  "#pdfKind": "program operations distribution",
+  "[data-act=xReports]": "operations",
+  "[data-act=xCertificateTemplate]": "awards",
+  "[data-act=nav][data-page=analysis]": "analysis",
+  "[data-act=nav][data-page=preferences]": "program operations distribution awards"
+};
+var reportPdfKinds = {
+  program: ["draw"],
+  operations: ["team-league", "all-courts", "court"],
+  distribution: ["bracket", "results"]
+};
+function showReportPdfSettings() {
+  const kind2 = val3("pdfKind");
+  const options3 = document.querySelector("[data-pdf-schedule]");
+  if (options3) options3.hidden = !["all-courts", "court"].includes(kind2);
+}
+function showReportPurpose() {
+  const main = $2("main");
+  for (const [selector, purposes] of Object.entries(reportSections)) {
+    const control = main.querySelector(selector);
+    const group2 = control?.closest("section,details.advanced");
+    if (group2) group2.dataset.reportGroup = purposes;
+  }
+  for (const item of main.children) {
+    if (item instanceof HTMLElement && item.tagName === "SECTION" && item.querySelector("h2")?.textContent === "\u5BE9\u5224\u7528\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8")
+      item.dataset.reportGroup = "operations";
+  }
+  const selectors = main.querySelectorAll("#event,#stage");
+  for (const selector of selectors) {
+    const label7 = main.querySelector('label[for="' + selector.id + '"]');
+    selector.hidden = reportPurpose === "analysis";
+    if (label7) label7.hidden = selector.hidden;
+  }
+  for (const group2 of main.querySelectorAll("[data-report-group]"))
+    group2.hidden = reportPurpose !== "all" && !group2.dataset.reportGroup.split(" ").includes(reportPurpose);
+  for (const button7 of main.querySelectorAll("[data-act=reportPurpose]"))
+    button7.setAttribute("aria-pressed", String(button7.dataset.purpose === reportPurpose));
+  const pdfKind = main.querySelector("#pdfKind");
+  if (pdfKind) {
+    const visible = reportPdfKinds[reportPurpose];
+    for (const option3 of pdfKind.options) option3.hidden = Boolean(visible && !visible.includes(option3.value));
+    if (pdfKind.selectedOptions[0]?.hidden) pdfKind.value = visible[0];
+  }
+  showReportPdfSettings();
+}
+function updateBlankRelayLegs() {
+  const fields = document.getElementById("nativeRelayBlankLegs");
+  if (!fields) return;
+  const count2 = num("nativeRelayBlankCount");
+  if (!Number.isInteger(count2) || count2 < 1 || count2 > 60) return;
+  while (fields.children.length > count2) fields.lastElementChild?.remove();
+  for (let i = fields.children.length; i < count2; i++) fields.insertAdjacentHTML(
+    "beforeend",
+    "<div>" + select4("\u7B2C" + (i + 1) + "\u533A\u9593", "nativeRelayLeg" + i, [{ id: "S", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "D", name: "\u30C0\u30D6\u30EB\u30B9" }], i === 1 ? "D" : "S") + "</div>"
+  );
+}
+var preferredRelaySheetLayout = { rows: 3 };
+function relaySheetPreview(fixtures, templates, filename) {
+  const dialog2 = document.createElement("dialog");
+  dialog2.className = "player-picker";
+  dialog2.innerHTML = '<form><h2>\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19\u306E\u914D\u7F6E</h2><label>\u914D\u7F6E<select name="placement"><option value="split">\u6307\u5B9A\u3057\u305F\u6BB5\u6570\u3067\u6539\u30DA\u30FC\u30B8</option><option value="single">\u5168\u533A\u9593\u30921\u30DA\u30FC\u30B8\u306B\u914D\u7F6E</option></select></label><label>1\u30DA\u30FC\u30B8\u5F53\u305F\u308A\u306E\u6BB5\u6570<input name="rows" type="number" min="1" max="60" required></label><p role="status"></p><p role="alert"></p><div class="actions"><button type="submit">PDF\u3092\u30D7\u30EC\u30D3\u30E5\u30FC</button><button type="button" data-close>\u623B\u308B</button></div></form>';
+  const form = dialog2.querySelector("form"), placement = form.elements.namedItem("placement");
+  const rows = form.elements.namedItem("rows");
+  const status2 = form.querySelector("[role=status]"), error2 = form.querySelector("[role=alert]");
+  placement.value = preferredRelaySheetLayout.singlePage ? "single" : "split";
+  rows.value = String(preferredRelaySheetLayout.rows ?? 3);
+  const options3 = () => ({ rows: rows.valueAsNumber, singlePage: placement.value === "single" });
+  const summary = () => {
+    rows.disabled = placement.value === "single";
+    rows.closest("label").hidden = rows.disabled;
+    try {
+      const layouts = fixtures.map((f) => relaySheetPageLayout(f.legs.length, options3()));
+      const mm = Math.min(...layouts.map((l) => l.minimumWritingMm));
+      status2.textContent = fixtures.length + "\u8A66\u5408\u30FB\u5168" + layouts.reduce((total, l) => total + l.pages, 0) + "\u30DA\u30FC\u30B8\u3002" + (mm < 4 ? "\u8A18\u5165\u6B04\u304C\u72ED\u304F\u306A\u308A\u307E\u3059\uFF08\u8907\u306E\u6700\u5C0F\u884C\u9AD8 \u7D04" + mm.toFixed(1) + " mm\uFF09\u3002\u624B\u66F8\u304D\u7528\u306F\u6BB5\u6570\u3092\u6E1B\u3089\u3057\u3066\u5370\u5237\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : "");
+    } catch {
+      status2.textContent = "1\u301C60\u306E\u6574\u6570\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+    }
+  };
+  form.addEventListener("input", summary);
+  form.querySelector("[data-close]").addEventListener("click", () => dialog2.close());
+  dialog2.addEventListener("close", () => dialog2.remove(), { once: true });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
+    error2.textContent = "";
+    try {
+      const layout = options3();
+      const bytes = await generateRelayScoreSheetsPdf(fixtures, await loadPdfFont(), templates, currentLinePreference().scale, layout);
+      if (!dialog2.open) return;
+      preferredRelaySheetLayout = layout;
+      offerPdf(bytes, filename, true);
+    } catch (cause) {
+      error2.textContent = String(cause);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  summary();
+  document.body.append(dialog2);
+  showHelpableDialog(dialog2);
+}
 function renderScore(m, rubber = -1) {
   const e = eventOf(t, m.eventId), r = e.rule, partial = usableScorePartial(t, m, rubber), stored = findScorePartial(t, m.id, rubber), games2 = partial?.games ?? (rubber >= 0 ? m.rubbers[rubber].games : m.retirementGames ?? m.games);
   const params = 'data-index="' + rubber + '" data-id="' + esc(m.id) + '"';
   const partialNotice = stored ? (partial ? '<p role="status">\u9014\u4E2D\u4FDD\u5B58\u6E08\u307F\uFF08\u7D50\u679C\u672A\u78BA\u5B9A\uFF09 ' + esc(new Date(stored.savedAt).toLocaleString("ja-JP")) + "</p>" : '<p role="alert">\u4EE5\u524D\u306E\u9014\u4E2D\u4FDD\u5B58\u306F\u5BFE\u6226\u5185\u5BB9\u306E\u5909\u66F4\u306B\u3088\u308A\u81EA\u52D5\u5FA9\u5143\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u4FDD\u5B58\u5185\u5BB9\uFF1A' + esc(stored.games.map((g) => g.join("-")).join(" / ") || "\u5F97\u70B9\u306A\u3057") + "\u3000\u52DD\u8005\u6307\u5B9A\uFF1A" + esc(stored.choice || "\u306A\u3057") + "\u3000\u7406\u7531\uFF1A" + esc(stored.reason) + "</p>") + button6("\u9014\u4E2D\u4FDD\u5B58\u3092\u7834\u68C4", "discardScorePartial", params) : "";
-  const partialActions = scorePartialBasis(t, m, rubber) ? button6("\u9014\u4E2D\u4FDD\u5B58", "saveScorePartial", params) + button6("\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u623B\u308B", "saveScorePartial", params + ' data-return="yes"') : "";
-  const handicap = matchHandicap(e, m, rubber);
-  const opts2 = (values2, sel) => '<option value="">\u5F97\u70B9\u3092\u9078\u629E</option>' + values2.map((v2) => `<option value="${v2.score}" ${v2.score === sel ? "selected" : ""}>${v2.score.replace(",", " \u2212 ")}</option>`).join("");
+  const canDraft = Boolean(scorePartialBasis(t, m, rubber));
   const prefix3 = rubber >= 0 ? "rubber" + rubber + "game" : "game";
-  const scoreLists = /* @__PURE__ */ new Map();
-  const panels = Array.from({ length: 2 * r.wins - 1 }, (_2, i) => {
-    const id = prefix3 + i, selected3 = games2[i]?.join(",") ?? "", start = startingPoints(handicap, i + 1), key6 = start.join(",");
-    let choices2 = scoreLists.get(key6);
-    if (!choices2) {
-      choices2 = [];
-      for (let hi = r.base; hi <= r.cap; hi++) for (let low = Math.min(...start); low < hi; low++) {
-        if (handicapGameValid([hi, low], start, r)) choices2.push({ score: hi + "," + low, side: "left" });
-        if (handicapGameValid([low, hi], start, r)) choices2.push({ score: low + "," + hi, side: "right" });
-      }
-      scoreLists.set(key6, choices2);
-    }
-    return `<fieldset class="game-picker"><legend>\u7B2C${i + 1}\u30B2\u30FC\u30E0${handicap ? "\uFF08\u958B\u59CB " + start.join(" / ") + "\uFF09" : ""}</legend><div class="game-columns">${["left", "right"].map((side) => `<label>${side === "left" ? "\u5DE6\u5074" : "\u53F3\u5074"}\u306E\u52DD\u3061<select data-game-pair="${id}" aria-label="\u7B2C${i + 1}\u30B2\u30FC\u30E0 ${side === "left" ? "\u5DE6\u5074" : "\u53F3\u5074"}\u306E\u52DD\u3061\u5F97\u70B9">${opts2(choices2.filter((v2) => v2.side === side), selected3)}</select></label>`).join("")}</div><select hidden tabindex="-1" aria-hidden="true" id="${id}">${opts2(choices2, selected3)}</select></fieldset>`;
-  }).join("");
   const people = playerDirectory(t);
-  const sideLabel = (side) => name5(m[side]) + (rubber < 0 ? "" : "<br>" + m.rubbers[rubber][side].map((id) => esc(playerText(people, id, entryOf(t, m[side])?.players))).join("<br>"));
-  return `<div class="match"><strong>${sideLabel("left")}</strong><span>\u5BFE</span><strong>${sideLabel("right")}</strong></div><label>\u52DD\u8005\u5074\uFF08\u5148\u306B\u9078\u629E\u53EF\u30FB\u5F97\u70B9\u3068\u306E\u4E00\u81F4\u3092\u78BA\u8A8D\uFF09<select id="winnerChoice"><option value="">\u5F97\u70B9\u304B\u3089\u81EA\u52D5\u5224\u5B9A</option><option value="left" ${partial?.choice === "left" ? "selected" : ""}>\u5DE6\u306E\u52DD\u3061</option><option value="right" ${partial?.choice === "right" ? "selected" : ""}>\u53F3\u306E\u52DD\u3061</option></select></label><p>\u8A66\u5408 ${esc(label6(m, t))} \xB7 ${r.base}\u70B9 / \u4E0A\u9650${r.cap} / ${r.wins}\u30B2\u30FC\u30E0\u5148\u53D6</p>${partialNotice}${panels}<p id="${rubber >= 0 ? "rubber" + rubber + "Preview" : "scorePreview"}" aria-live="polite"></p><div class="actions">${button6("\u5F97\u70B9\u3092\u4FDD\u5B58\uFF08\u7D50\u679C\u78BA\u5B9A\uFF09", rubber >= 0 ? "rubberScore" : "saveScore", rubber >= 0 ? `data-index="${rubber}"` : "")}${partialActions}${rubber >= 0 ? button6("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : ""}${button6("\u623B\u308B", "back")}</div>${rubber < 0 ? `<div class="actions">${button6("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button6("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button6("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button6("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div><label>\u8A02\u6B63\u7406\u7531\uFF08\u65E2\u5B58\u7D50\u679C\u306E\u5909\u66F4\u6642\u306B\u5FC5\u9808\uFF09<input id="reason" value="${esc(partial?.reason ?? "")}"></label>` : ""}`;
+  const sideLabel = (side) => rubber < 0 ? name5(m[side]) : m.rubbers[rubber][side].map((id) => esc(playerText(people, id, entryOf(t, m[side])?.players))).join("\uFF0F");
+  const extras = rubber >= 0 ? button6("\u3053\u306E\u5185\u8A33\u3092\u53D6\u6D88", "rubberCancel", `data-index="${rubber}"`) : `<details><summary>\u4E0D\u6226\u52DD\u30FB\u68C4\u6A29\u30FB\u7D50\u679C\u306E\u53D6\u6D88</summary><div class="actions">${button6("\u5DE6\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="left"')}${button6("\u53F3\u306E\u4E0D\u6226\u52DD", "walkover", 'data-side="right"')}${button6("\u68C4\u6A29\u30FB\u9014\u4E2D\u68C4\u6A29", "termination")}${button6("\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel")}</div></details>`;
+  return scoreEditor({
+    left: sideLabel("left"),
+    right: sideLabel("right"),
+    rule: r,
+    saved: games2,
+    prefix: prefix3,
+    handicap: matchHandicap(e, m, rubber),
+    context: "\u8A66\u5408 " + label6(m, t),
+    notice: partialNotice,
+    previewId: rubber < 0 ? "scorePreview" : "rubber" + rubber + "Preview",
+    choice: partial?.choice,
+    choiceId: rubber < 0 ? "winnerChoice" : "rubber" + rubber + "winnerChoice",
+    reasonId: rubber < 0 ? "reason" : void 0,
+    reason: partial?.reason,
+    actions: {
+      final: rubber < 0 ? 'data-act="saveScore"' : `data-act="rubberScore" data-index="${rubber}"`,
+      draft: canDraft ? 'data-act="saveScorePartial" ' + params : void 0,
+      draftBack: canDraft ? 'data-act="saveScorePartial" data-return="yes" ' + params : void 0,
+      next: rubber < 0 && nextScoreMatch(t, m) ? 'data-act="saveScoreNext"' : void 0,
+      back: 'data-act="back"'
+    }
+  }) + extras;
 }
 function representativePanel(t2, match) {
   const event = eventOf(t2, match.eventId), rule2 = event.rule, rubbers = match.rubbers ?? [];
@@ -119195,23 +119962,33 @@ function registrationPanel(t2) {
 function tournamentImportPanel() {
   return section("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u304B\u3089\u53D6\u8FBC", `<label>\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream"></label>` + button6("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import"));
 }
+function settingsTemplatePanel() {
+  let names = [];
+  try {
+    names = readTournamentTemplates(localStorage).map((item) => item.name);
+  } catch {
+  }
+  return names.length ? "<details><summary>\u4FDD\u5B58\u3057\u305F\u5927\u4F1A\u8A2D\u5B9A\u304B\u3089\u4F5C\u6210</summary>" + select4("\u8A2D\u5B9A\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8", "useSettingsTemplate", names.map((name6) => ({ id: name6, name: name6 }))) + button6("\u8A2D\u5B9A\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u65B0\u898F\u4F5C\u6210", "useSettingsTemplate") + "</details>" : "";
+}
 function tournamentSettings(t2) {
-  return section("\u5927\u4F1A\u8A2D\u5B9A", input5("\u5927\u4F1A\u540D", "tname", t2.name) + input5("\u958B\u50AC\u65E5", "tdate", t2.date, "date") + input5("\u4F1A\u5834", "venue", t2.venue) + input5("\u4E3B\u50AC\u8005", "organizer", t2.organizer || "") + input5("\u7D42\u4E86\u65E5", "endDate", t2.endDate || "", "date") + input5("\u5927\u4F1A\u533A\u5206", "category", t2.category || "") + input5("\u5927\u4F1A\u72B6\u614B", "tourState", t2.state || "\u6E96\u5099\u4E2D") + input5("\u30B3\u30FC\u30C8\u6570\uFF081\u301C64\uFF09", "courts", t2.courts, "number") + button6("\u8A2D\u5B9A\u3092\u4FDD\u5B58", "settings") + button6("\u5927\u4F1A\u3092\u8907\u88FD", "duplicate") + button6("\u5927\u4F1A\u3092\u524A\u9664", "delete"));
+  return section("\u5927\u4F1A\u8A2D\u5B9A", input5("\u5927\u4F1A\u540D", "tname", t2.name) + input5("\u958B\u50AC\u65E5", "tdate", t2.date, "date") + input5("\u4F1A\u5834", "venue", t2.venue) + input5("\u4E3B\u50AC\u8005", "organizer", t2.organizer || "") + input5("\u7D42\u4E86\u65E5", "endDate", t2.endDate || "", "date") + input5("\u5927\u4F1A\u533A\u5206", "category", t2.category || "") + input5("\u5927\u4F1A\u72B6\u614B", "tourState", t2.state || "\u6E96\u5099\u4E2D") + input5("\u30B3\u30FC\u30C8\u6570\uFF081\u301C64\uFF09", "courts", t2.courts, "number") + button6("\u8A2D\u5B9A\u3092\u4FDD\u5B58", "settings") + "<details><summary>\u8A2D\u5B9A\u306E\u518D\u5229\u7528</summary>" + input5("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D", "settingsTemplateName", t2.name) + button6("\u8A2D\u5B9A\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58", "saveSettingsTemplate") + button6("\u8A2D\u5B9A\u3060\u3051\u3092\u5225\u5927\u4F1A\u306B\u8907\u88FD", "cloneSettings") + "</details>" + button6("\u5927\u4F1A\u3092\u8907\u88FD", "duplicate") + button6("\u5927\u4F1A\u3092\u524A\u9664", "delete"));
 }
 async function render() {
   const token = ++epoch;
   const homePages = ["home", "newTournament", "community", "practice-home", "rotation", "homeBackup", "recovery", "preferences", "homeReports", "analysis"];
   const onHome = !t || homePages.includes(page);
+  $2("nav").classList.toggle("home-navigation", onHome);
   const tabs = onHome ? [["home", "\u5927\u4F1A\u4E00\u89A7"], ["newTournament", "\u65B0\u898F\u5927\u4F1A"], ["practice-home", "\u7DF4\u7FD2"], ["rotation", "\u7C21\u6613\u4E71\u6570\u8868"], ["community", "\u5171\u901A\u540D\u7C3F"], ["analysis", "\u6210\u7E3E\u5206\u6790"], ["homeReports", "\u5E33\u7968\u30FB\u7528\u7D19"], ["homeBackup", "\u4FDD\u5B58\u30FB\u5FA9\u65E7"], ["preferences", "\u8A2D\u5B9A"], ["help", "\u4F7F\u3044\u65B9"]] : [["home", "\u5927\u4F1A\u4E00\u89A7"], ["overview", "\u6982\u8981"], ["manage", "\u767B\u9332\u30FB\u8A2D\u5B9A"], ["draw", "\u7D44\u5408\u305B"], ["matches", "\u5F97\u70B9\u30FB\u9032\u884C"], ["standings", "\u6210\u7E3E"], ["results", "\u5E33\u7968"], ["practice", "\u7DF4\u7FD2"], ["tools", "\u904B\u55B6\u8A2D\u5B9A"], ["backup", "\u4FDD\u5B58\u30FB\u5FA9\u65E7"], ["help", "\u4F7F\u3044\u65B9"]];
   const parent = { eventRegistration: "manage", batchRegistration: "manage", score: "matches", recovery: "homeBackup" };
   $2("nav").innerHTML = tabs.map(([route, title3]) => {
     const active = (parent[page] ?? page) === route;
-    return button6(title3, "nav", `data-page="${route}" ${active ? 'class="selected" aria-current="page"' : ""} ${busy || saving ? "disabled" : ""}`);
+    const classes = [active ? "selected" : "", onHome && ["home", "newTournament", "practice-home", "rotation"].includes(route) ? "nav-primary" : ""].filter(Boolean).join(" ");
+    return button6(title3, "nav", `data-page="${route}" class="${classes}" ${active ? 'aria-current="page"' : ""} ${busy || saving ? "disabled" : ""}`);
   }).join("");
   if (page === "home") {
     const list2 = await db.list();
     if (token !== epoch) return;
-    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", table10(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list2.map((x) => [esc(x.name), esc(x.date), x.revision, button6("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled data-fixed-disabled" : ""}`)]))) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input5("\u5927\u4F1A\u540D", "newName") + button6("\u30A6\u30A3\u30B6\u30FC\u30C9\u3067\u65B0\u898F\u4F5C\u6210", "createWizard") + button6("\u65B0\u898F\u4F5C\u6210", "create")) + tournamentImportPanel();
+    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", table10(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list2.map((x) => [esc(x.name), esc(x.date), x.revision, button6("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled data-fixed-disabled" : ""}`)]))) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input5("\u5927\u4F1A\u540D", "newName") + button6("\u30A6\u30A3\u30B6\u30FC\u30C9\u3067\u65B0\u898F\u4F5C\u6210", "createWizard") + button6("\u65B0\u898F\u4F5C\u6210", "create") + settingsTemplatePanel()) + tournamentImportPanel();
     return;
   }
   if (page === "newTournament") {
@@ -119241,7 +120018,8 @@ async function render() {
     return;
   }
   if (page === "homeReports") {
-    $2("main").innerHTML = section("\u5BE9\u5224\u7528\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8", '<p><a href="./score-sheets/singles.pdf">\u30B7\u30F3\u30B0\u30EB\u30B9\uFF08\u539F\u672CPDF\uFF09</a></p><p><a href="./score-sheets/doubles.pdf">\u30C0\u30D6\u30EB\u30B9\uFF08\u539F\u672CPDF\uFF09</a></p>' + select4("\u7528\u7D19", "blankRefereeKind", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }], "singles") + input5("\u90E8\u6570\uFF081\u301C50\uFF09", "blankRefereeCount", 1, "number") + button6("\u767D\u7D19\u306E\u539F\u672CPDF\u3092\u4F5C\u6210", "blankRefereePdf") + "<p>\u539F\u672C\u306E\u6587\u5B57\u30FB\u914D\u7F6E\u3092\u4FDD\u6301\u3057\u3001\u8A2D\u5B9A\u3057\u305F\u7F6B\u7DDA\u306E\u592A\u3055\u3067\u6307\u5B9A\u90E8\u6570\u3092\u4F5C\u6210\u3057\u307E\u3059\u3002\u539F\u672CPDF\u30EA\u30F3\u30AF\u306F\u672A\u52A0\u5DE5\u3067\u3059\u3002</p>") + section("\u8A18\u5165\u7528\u767D\u7D19\u5E33\u7968", select4("\u7528\u7D19\u306E\u7A2E\u985E", "blankReportKind", Object.entries(blankKinds).map(([id, name6]) => ({ id, name: name6 })), "singles") + input5("\u8A18\u5165\u884C\u6570\uFF081\u301C60\uFF09", "blankReportCount", 10, "number") + "<p>\u5927\u4F1A\u4F5C\u6210\u3084\u9078\u624B\u767B\u9332\u306F\u4E0D\u8981\u3067\u3059\u3002\u5F97\u70B9\u30FB\u6C0F\u540D\u306A\u3069\u3092\u7A7A\u6B04\u3067\u4F5C\u6210\u3057\u307E\u3059\u3002PDF\u306F\u751F\u6210\u5E33\u7968\u306E\u7F6B\u7DDA\u8A2D\u5B9A\u3092\u4F7F\u7528\u3057\u3001Excel\u3067\u306F\u30BB\u30EB\u3092\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002</p>" + button6("PDF\u4F5C\u6210", "blankReportPdf") + button6("Excel\u4F5C\u6210", "blankReportXlsx")) + section("\u5927\u4F1A\u5E33\u7968", t ? button6("\u73FE\u5728\u306E\u5927\u4F1A\u306E\u5E33\u7968", "nav", 'data-page="results"') : button6("\u5927\u4F1A\u3092\u9078\u3076", "nav", 'data-page="home"'));
+    $2("main").innerHTML = section("\u5BE9\u5224\u7528\u30B9\u30B3\u30A2\u30B7\u30FC\u30C8", '<p><a href="./score-sheets/singles.pdf">\u30B7\u30F3\u30B0\u30EB\u30B9\uFF08\u539F\u672CPDF\uFF09</a></p><p><a href="./score-sheets/doubles.pdf">\u30C0\u30D6\u30EB\u30B9\uFF08\u539F\u672CPDF\uFF09</a></p>' + select4("\u7528\u7D19", "blankRefereeKind", [{ id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }, { id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }], "singles") + input5("\u90E8\u6570\uFF081\u301C50\uFF09", "blankRefereeCount", 1, "number") + button6("\u767D\u7D19\u306E\u539F\u672CPDF\u3092\u4F5C\u6210", "blankRefereePdf") + "<p>\u539F\u672C\u306E\u6587\u5B57\u30FB\u914D\u7F6E\u3092\u4FDD\u6301\u3057\u3001\u8A2D\u5B9A\u3057\u305F\u7F6B\u7DDA\u306E\u592A\u3055\u3067\u6307\u5B9A\u90E8\u6570\u3092\u4F5C\u6210\u3057\u307E\u3059\u3002\u539F\u672CPDF\u30EA\u30F3\u30AF\u306F\u672A\u52A0\u5DE5\u3067\u3059\u3002</p>") + section("\u8A18\u5165\u7528\u767D\u7D19\u5E33\u7968", select4("\u7528\u7D19\u306E\u7A2E\u985E", "blankReportKind", Object.entries(blankKinds).map(([id, name6]) => ({ id, name: name6 })), "singles") + input5("\u8A18\u5165\u884C\u6570\uFF081\u301C60\uFF09", "blankReportCount", 10, "number") + "<p>\u5927\u4F1A\u4F5C\u6210\u3084\u9078\u624B\u767B\u9332\u306F\u4E0D\u8981\u3067\u3059\u3002\u5F97\u70B9\u30FB\u6C0F\u540D\u306A\u3069\u3092\u7A7A\u6B04\u3067\u4F5C\u6210\u3057\u307E\u3059\u3002PDF\u306F\u751F\u6210\u5E33\u7968\u306E\u7F6B\u7DDA\u8A2D\u5B9A\u3092\u4F7F\u7528\u3057\u3001Excel\u3067\u306F\u30BB\u30EB\u3092\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002</p>" + button6("PDF\u4F5C\u6210", "blankReportPdf") + button6("Excel\u4F5C\u6210", "blankReportXlsx")) + section("\u767D\u7D19\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19", input5("\u5168\u533A\u9593\u306E\u6BB5\u6570\uFF081\u301C60\uFF09", "nativeRelayBlankCount", 3, "number") + '<div id="nativeRelayBlankLegs"></div>' + button6("\u539F\u672C\u69D8\u5F0F\u3092\u9078\u3093\u3067\u30D7\u30EC\u30D3\u30E5\u30FC", "nativeBlankRelay")) + section("\u5927\u4F1A\u5E33\u7968", t ? button6("\u73FE\u5728\u306E\u5927\u4F1A\u306E\u5E33\u7968", "nav", 'data-page="results"') : button6("\u5927\u4F1A\u3092\u9078\u3076", "nav", 'data-page="home"'));
+    updateBlankRelayLegs();
     return;
   }
   if (page === "recovery") {
@@ -119250,8 +120028,8 @@ async function render() {
     const rows = snapshots.sort((a, b) => b.savedAt - a.savedAt).map((s2) => {
       let title3 = "\u5927\u4F1A\u540D\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093";
       try {
-        const value3 = JSON.parse(s2.json).name;
-        if (typeof value3 === "string") title3 = value3;
+        const value4 = JSON.parse(s2.json).name;
+        if (typeof value4 === "string") title3 = value4;
       } catch {
       }
       return `<li><strong>${esc(title3)}</strong><span>\u66F4\u65B0 ${s2.revision}\u3000${esc(new Date(s2.savedAt).toLocaleString("ja-JP"))}</span>${button6("\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "snapshot", `data-id="${esc(s2.id)}"`)}</li>`;
@@ -119287,7 +120065,8 @@ async function render() {
     if (token !== epoch) return;
   }
   if (page === "overview") {
-    html = section("\u5927\u4F1A\u306E\u6982\u8981", `<p>${t.events.length}\u7A2E\u76EE \uFF0F ${t.courts}\u30B3\u30FC\u30C8 \uFF0F ${t.matches.length}\u8A66\u5408</p>` + button6("\u5927\u4F1A\u767B\u9332\u30A6\u30A3\u30B6\u30FC\u30C9\u30FB\u4E00\u62EC\u767B\u9332", "nav", 'data-page="batchRegistration"') + button6("\u30B3\u30FC\u30C8\u30FB\u8A66\u5408\u9032\u884C", "nav", 'data-page="matches"')) + tournamentSettings(t);
+    const next = !t.events.length ? ["manage", "\u7A2E\u76EE\u3092\u767B\u9332\u3059\u308B"] : !t.events.some((event) => event.entries.length >= 2) ? ["manage", "\u53C2\u52A0\u8005\u3092\u767B\u9332\u3059\u308B"] : !t.stages.length ? ["draw", "\u7D44\u5408\u305B\u3092\u4F5C\u308B"] : t.matches.some((match) => !finished(match)) ? ["matches", "\u8A66\u5408\u3092\u9032\u3081\u308B"] : ["results", "\u7D50\u679C\u3092\u914D\u5E03\u3059\u308B"];
+    html = section("\u5927\u4F1A\u306E\u6982\u8981", `<p>${t.events.length}\u7A2E\u76EE \uFF0F ${t.courts}\u30B3\u30FC\u30C8 \uFF0F ${t.matches.length}\u8A66\u5408</p>` + button6(next[1], "nav", `data-page="${next[0]}" data-next-action`) + button6("\u5927\u4F1A\u767B\u9332\u30A6\u30A3\u30B6\u30FC\u30C9\u30FB\u4E00\u62EC\u767B\u9332", "nav", 'data-page="batchRegistration"') + button6("\u30B3\u30FC\u30C8\u30FB\u8A66\u5408\u9032\u884C", "nav", 'data-page="matches"')) + tournamentSettings(t);
   }
   if (page === "manage") html = section("\u767B\u9332\u3092\u59CB\u3081\u308B", button6("\u5927\u4F1A\u767B\u9332\u30A6\u30A3\u30B6\u30FC\u30C9\u30FB\u4E00\u62EC\u767B\u9332", "nav", 'data-page="batchRegistration"') + button6("\u5927\u4F1A\u57FA\u672C\u60C5\u5831\u3092\u7DE8\u96C6", "nav", 'data-page="overview"')) + section("\u7A2E\u76EE\u8FFD\u52A0", eventCreation());
   if (page === "manage" || page === "eventRegistration") {
@@ -119296,6 +120075,7 @@ async function render() {
       event.type === "team" ? "\u56E3\u4F53\u6226\u306E\u9078\u624B\u767B\u9332" : "\u500B\u4EBA\u6226\u306E\u9078\u624B\u767B\u9332",
       `<p>${esc(event.name)}\u3000${esc(competitionSummary(event))}</p>` + button6("\u5927\u4F1A\u8A2D\u5B9A\u3078\u623B\u308B", "nav", 'data-page="manage"') + button6("\u7D44\u5408\u305B\u3078", "nav", 'data-page="draw"')
     );
+    if (event) html += numberedRegistrationPanel(t, event, expandedRegistration.has("numbered"));
     if (event && !t.stages.some((s2) => s2.eventId === event.id)) html += registrationGrid();
     html += registrationPanel(t);
     if (t.events.length) {
@@ -119322,12 +120102,12 @@ async function render() {
         if (s2.rankDraw) html += section("\u30E9\u30F3\u30AF\u56FA\u5B9A", button6("\u672A\u5165\u529B\u30E9\u30F3\u30AF\u3060\u3051\u518D\u62BD\u9078", "redrawUnranked"));
         if (s2.kind === "bracket" && !s2.source) {
           const from = t.matches.filter((m) => m.stageId === s2.id && m.status !== "bye");
-          const choices2 = [{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...from.flatMap((m) => ["winner", "loser"].map((side) => ({ id: m.id + ":" + side, name: (s2.groups.find((g) => g.id === m.groupId)?.name || "") + " " + label6(m, t) + " " + (side === "winner" ? "\u52DD\u8005" : "\u6557\u8005") })))];
+          const choices3 = [{ id: "", name: "\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044" }, ...from.flatMap((m) => ["winner", "loser"].map((side) => ({ id: m.id + ":" + side, name: (s2.groups.find((g) => g.id === m.groupId)?.name || "") + " " + label6(m, t) + " " + (side === "winner" ? "\u52DD\u8005" : "\u6557\u8005") })))];
           const count2 = slotCount || s2.finalSlots?.length || 2;
           html += section("\u6C7A\u52DD\u9032\u51FA\u5143\u3092\u67A0\u5225\u306B\u6307\u5B9A", input5("\u6C7A\u52DD\u53C2\u52A0\u67A0\u6570", "slotCount", count2, "number") + button6("\u67A0\u6570\u3092\u53CD\u6620", "slotCount") + '<div data-final-slot-count="' + count2 + '">' + Array.from({ length: count2 }, (_2, i) => {
             const slot = s2.finalSlots?.[i], id = slot && resolveFinalSlot(t, slot);
             const selected3 = slot ? slot.matchId + ":" + slot.side : "";
-            return select4("\u6C7A\u52DD " + (i + 1) + "\u67A0", "finalSlot" + i, choices2, selected3) + (selected3 ? "<p>" + esc(id ? entryOf(t, id)?.name : choices2.find((c) => c.id === selected3)?.name + "\uFF08\u672A\u78BA\u5B9A\uFF09") + "</p>" : "");
+            return select4("\u6C7A\u52DD " + (i + 1) + "\u67A0", "finalSlot" + i, choices3, selected3) + (selected3 ? "<p>" + esc(id ? entryOf(t, id)?.name : choices3.find((c) => c.id === selected3)?.name + "\uFF08\u672A\u78BA\u5B9A\uFF09") + "</p>" : "");
           }).join("") + "</div>" + button6("\u9032\u51FA\u5143\u8A2D\u5B9A\u3092\u4FDD\u5B58", "saveFinalSlots") + button6("\u78BA\u5B9A\u3057\u305F\u9032\u51FA\u5143\u304B\u3089\u6C7A\u52DD\u3092\u751F\u6210", "promoteSlots"));
         }
         html += section("\u7D44\u5408\u305B\u78BA\u8A8D", s2.groups.map((g) => `<h3>${esc(g.name)}</h3>${s2.kind === "league" ? table10(["\u67A0", "\u9078\u624B\uFF08\u30BF\u30C3\u30D7\u3057\u3066\u5165\u66FF\uFF09", ...g.entries.map((_2, i) => String(i + 1))], g.entries.map((id, i) => [i + 1, visualSlot(id, g.id, i), ...g.entries.map((other, j) => i === j ? "\u2014" : (() => {
@@ -119408,11 +120188,11 @@ async function render() {
     html += matchHandicapPanel(t, m);
   }
   if (page === "results") {
-    html = eventPicker() + stagePicker() + section("\u51FA\u529B\u30FB\u5370\u5237", `<div class="actions">${button6("\u5370\u5237\u30FBPDF\u4FDD\u5B58", "print")}${button6("\u5E33\u7968PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfReport")}${button6("Excel\u7D50\u679C\u51FA\u529B", "xlsx")}${button6("\u7D44\u5408\u305B\u30FB\u7D50\u679C\u30FB\u4E88\u5B9A\u306EExcel\u5E33\u7968", "formsXlsx")}${button6("CSV\u7D50\u679C\u51FA\u529B", "csv")}</div><p class="muted">\u5370\u5237\u306F\u73FE\u5728\u306E\u9806\u4F4D\u30FB\u7D44\u5408\u305B\u30FB\u7D50\u679C\u3092\u5BFE\u8C61\u306B\u3057\u307E\u3059\u3002\u8CDE\u72B6\u306F\u4E0B\u306E\u30DC\u30BF\u30F3\u3067\u751F\u6210\u3057\u307E\u3059\u3002</p>`);
+    html = section("\u5E33\u7968\u3092\u7528\u9014\u3067\u9078\u3076", `<div class="actions" aria-label="\u5E33\u7968\u306E\u7528\u9014">${Object.entries(reportPurposes).map(([key6, label7]) => button6(label7, "reportPurpose", `data-purpose="${key6}" aria-pressed="false"`)).join("")}</div>`) + eventPicker() + stagePicker() + section("\u4E00\u89A7\u30FB\u7DE8\u96C6\u7528\u30C7\u30FC\u30BF", `<div class="actions">${button6("\u5370\u5237\u30FBPDF\u4FDD\u5B58", "print")}${button6("\u5E33\u7968PDF\u3092\u76F4\u63A5\u51FA\u529B", "xPdfReport")}${button6("Excel\u7D50\u679C\u51FA\u529B", "xlsx")}${button6("\u7D44\u5408\u305B\u30FB\u7D50\u679C\u30FB\u4E88\u5B9A\u306EExcel\u5E33\u7968", "formsXlsx")}${button6("CSV\u7D50\u679C\u51FA\u529B", "csv")}</div>`) + section("\u8A73\u7D30\u5206\u6790\u8CC7\u6599", "<p>\u500B\u4EBA\u30FB\u30C1\u30FC\u30E0\u306E\u6210\u7E3E\u3092\u5927\u4F1A\u3084\u7DF4\u7FD2\u3092\u307E\u305F\u3044\u3067\u96C6\u8A08\u3057\u3001PDF\u30FBExcel\u30FBCSV\u3078\u51FA\u529B\u3067\u304D\u307E\u3059\u3002</p>" + button6("\u6210\u7E3E\u5206\u6790\u3092\u958B\u304F", "nav", 'data-page="analysis"'));
   }
   if (page === "results" && currentEvent()?.relay) html += section(
     "\u30EA\u30EC\u30FC\u5C02\u7528\u5E33\u7968",
-    button6("\u9078\u629E\u7A2E\u76EE\u306E\u30EA\u30EC\u30FC\u5E33\u7968PDF", "relayReport", 'data-format="pdf"') + button6("\u9078\u629E\u7A2E\u76EE\u306E\u30EA\u30EC\u30FC\u5E33\u7968Excel", "relayReport", 'data-format="xlsx"')
+    button6("\u539F\u672C\u69D8\u5F0F\u306E\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19PDF", "nativeRelayScores") + button6("\u9078\u629E\u7A2E\u76EE\u306E\u30EA\u30EC\u30FC\u5E33\u7968PDF", "relayReport", 'data-format="pdf"') + button6("\u9078\u629E\u7A2E\u76EE\u306E\u30EA\u30EC\u30FC\u5E33\u7968Excel", "relayReport", 'data-format="xlsx"')
   );
   if (page === "standings") {
     html = eventPicker() + stagePicker() + section("\u6210\u7E3E", button6("\u5E74\u9593\u30FB\u5927\u4F1A\u7DF4\u7FD2\u6210\u7E3E", "nav", 'data-page="analysis"') + button6("\u7D50\u679C\u306E\u5E33\u7968\u3092\u51FA\u529B", "nav", 'data-page="results"'));
@@ -119440,7 +120220,7 @@ async function render() {
     const prefs = t.schedulePdf;
     html += section(
       "\u500B\u5225PDF\u51FA\u529B",
-      select4("\u5E33\u7968", "pdfKind", [{ id: "draw", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D44\u5408\u305B" }, { id: "bracket", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D50\u679C" }, { id: "results", name: "\u9078\u629E\u7A2E\u76EE\u306E\u8A66\u5408\u7D50\u679C\u4E00\u89A7" }, { id: "team-league", name: "\u9078\u629E\u7A2E\u76EE\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" }, { id: "all-courts", name: "\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB" }, { id: "court", name: "\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868" }]) + select4("\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868\u306E\u30B3\u30FC\u30C8", "pdfCourt", [...Array.from({ length: timetableCourts(t) }, (_2, i) => ({ id: String(i + 1), name: i + 1 + "\u30B3\u30FC\u30C8" })), { id: "0", name: "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u306E\u307F" }]) + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19", "pdfOrientation", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }], prefs?.landscape ? "landscape" : "portrait") + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5185\u5BB9", "pdfPreset", [{ id: "simple", name: "\u7C21\u6613\u7248 \xB7 \u8A66\u5408\u756A\u53F7\u3068\u6642\u523B" }, { id: "standard", name: "\u6A19\u6E96\u7248 \xB7 \u9078\u624B\u540D\u3082\u8868\u793A" }, { id: "detail", name: "\u8A73\u7D30\u7248 \xB7 \u9078\u624B\u540D\u30FB\u6240\u5C5E\u30FB\u9032\u884C\u72B6\u614B" }, { id: "custom", name: "\u30AB\u30B9\u30BF\u30E0" }], prefs?.preset ?? "simple") + select4("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u914D\u7F6E", "pdfScheduleLayout", timetableLayouts, prefs?.layout ?? "court") + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u958B\u50AC\u65E5", "pdfDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))], prefs?.date) + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7A2E\u76EE", "pdfEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], prefs?.eventId) + select4("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5206\u5272", "pdfSplit", [
+      select4("\u5E33\u7968", "pdfKind", [{ id: "draw", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D44\u5408\u305B" }, { id: "bracket", name: "\u9078\u629E\u7A2E\u76EE\u306E\u30C8\u30FC\u30CA\u30E1\u30F3\u30C8\u7D50\u679C" }, { id: "results", name: "\u9078\u629E\u7A2E\u76EE\u306E\u8A66\u5408\u7D50\u679C\u4E00\u89A7" }, { id: "team-league", name: "\u9078\u629E\u7A2E\u76EE\u306E\u56E3\u4F53\u6226\u30EA\u30FC\u30B0\u8868" }, { id: "all-courts", name: "\u5168\u30B3\u30FC\u30C8\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB" }, { id: "court", name: "\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868" }]) + "<div data-pdf-schedule>" + select4("\u30B3\u30FC\u30C8\u5225\u4E88\u5B9A\u8868\u306E\u30B3\u30FC\u30C8", "pdfCourt", [...Array.from({ length: timetableCourts(t) }, (_2, i) => ({ id: String(i + 1), name: i + 1 + "\u30B3\u30FC\u30C8" })), { id: "0", name: "\u30B3\u30FC\u30C8\u672A\u5272\u5F53\u306E\u307F" }]) + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19", "pdfOrientation", [{ id: "portrait", name: "A4\u7E26" }, { id: "landscape", name: "A4\u6A2A" }], prefs?.landscape ? "landscape" : "portrait") + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5185\u5BB9", "pdfPreset", [{ id: "simple", name: "\u7C21\u6613\u7248 \xB7 \u8A66\u5408\u756A\u53F7\u3068\u6642\u523B" }, { id: "standard", name: "\u6A19\u6E96\u7248 \xB7 \u9078\u624B\u540D\u3082\u8868\u793A" }, { id: "detail", name: "\u8A73\u7D30\u7248 \xB7 \u9078\u624B\u540D\u30FB\u6240\u5C5E\u30FB\u9032\u884C\u72B6\u614B" }, { id: "custom", name: "\u30AB\u30B9\u30BF\u30E0" }], prefs?.preset ?? "simple") + select4("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u914D\u7F6E", "pdfScheduleLayout", timetableLayouts, prefs?.layout ?? "court") + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u958B\u50AC\u65E5", "pdfDate", [{ id: "", name: "\u5168\u65E5\u7A0B" }, ...(t.competitionDays ?? [{ date: t.date }]).map((d) => ({ id: d.date, name: d.date }))], prefs?.date) + select4("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7A2E\u76EE", "pdfEvent", [{ id: "", name: "\u5168\u7A2E\u76EE" }, ...t.events], prefs?.eventId) + select4("\u5171\u901A\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u5206\u5272", "pdfSplit", [
         { id: "one", name: "\u5168\u65E5\u7A0B\u30921\u30DA\u30FC\u30B8" },
         { id: "days", name: "\u958B\u50AC\u65E5\u3054\u3068" },
         { id: "boundaries", name: "\u8A66\u5408\u756A\u53F7\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
@@ -119449,7 +120229,7 @@ async function render() {
         { id: "rounds", name: "\u30E9\u30A6\u30F3\u30C9\u3054\u3068" },
         { id: "times", name: "\u6307\u5B9A\u65E5\u6642\u304B\u3089\u65B0\u30DA\u30FC\u30B8" },
         { id: "ranges", name: "\u30DA\u30FC\u30B8\u3054\u3068\u306B\u7BC4\u56F2\u30FB\u8A66\u5408\u3092\u6307\u5B9A" }
-      ], t.printSplit?.kind ?? "one") + `<label for="pdfSplitText">\u5206\u5272\u306E\u8A73\u7D30</label><textarea id="pdfSplitText" rows="3">${esc(formatPrintSplit(t, t.printSplit))}</textarea><p>\u8A66\u5408\u756A\u53F7\u6307\u5B9A\u306F BS-41 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3057\u3001\u8907\u6570\u5883\u754C\u306F1\u884C\u305A\u3064\u5165\u529B\u3002\u65E5\u6642\u306F YYYY-MM-DD HH:MM\u3002\u7BC4\u56F2\u306F\u300C\u30DA\u30FC\u30B8\u898B\u51FA\u3057 | BS:best:8; GS:matches:GS-1,GS-3\u300D\u30921\u884C\u305A\u3064\u3002\u672A\u6307\u5B9A\u306F\u5225\u30DA\u30FC\u30B8\u306B\u6B8B\u3057\u307E\u3059\u3002</p>` + rangeGuide(t) + `<fieldset><legend>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8A18\u8F09\u9805\u76EE</legend><div class="actions">
+      ], t.printSplit?.kind ?? "one") + `<details><summary>\u5206\u5272\u306E\u8A73\u7D30\u8A2D\u5B9A</summary><label for="pdfSplitText">\u5206\u5272\u306E\u8A73\u7D30</label><textarea id="pdfSplitText" rows="3">${esc(formatPrintSplit(t, t.printSplit))}</textarea><p>\u8A66\u5408\u756A\u53F7\u6307\u5B9A\u306F BS-41 \u306E\u3088\u3046\u306B\u6307\u5B9A\u3057\u3001\u8907\u6570\u5883\u754C\u306F1\u884C\u305A\u3064\u5165\u529B\u3002\u65E5\u6642\u306F YYYY-MM-DD HH:MM\u3002\u7BC4\u56F2\u306F\u300C\u30DA\u30FC\u30B8\u898B\u51FA\u3057 | BS:best:8; GS:matches:GS-1,GS-3\u300D\u30921\u884C\u305A\u3064\u3002\u672A\u6307\u5B9A\u306F\u5225\u30DA\u30FC\u30B8\u306B\u6B8B\u3057\u307E\u3059\u3002</p>` + rangeGuide(t) + `</details><fieldset><legend>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8A18\u8F09\u9805\u76EE</legend><div class="actions">
    <label><input type="checkbox" checked disabled> \u8A66\u5408\u756A\u53F7\u30FB\u7A2E\u76EE\u30B3\u30FC\u30C9</label>
    <label><input type="checkbox" id="pdfTime" ${prefs?.time === false ? "" : "checked"}> \u8A66\u5408\u4E88\u5B9A\u6642\u523B</label>
    <label><input type="checkbox" id="pdfNames" ${prefs?.names ? "checked" : ""}> \u9078\u624B\u540D</label>
@@ -119458,7 +120238,7 @@ async function render() {
    <label><input type="checkbox" id="pdfAutoPages" ${prefs?.autoPages ? "checked" : ""}> \u884C\u6570\u306B\u5FDC\u3058\u3066\u81EA\u52D5\u6539\u30DA\u30FC\u30B8\uFF08\u5168\u65E5\u7A0B\u30FB\u958B\u50AC\u65E5\u3054\u3068\uFF09</label>
    <label><input type="checkbox" id="pdfScore" ${prefs?.score ? "checked" : ""}> \u8A66\u5408\u7D50\u679C\u30FB\u30B9\u30B3\u30A2</label>
    <label><input type="checkbox" id="pdfReferee" ${prefs?.referee ? "checked" : ""}> \u5BE9\u5224\u62C5\u5F53</label>
-   </div></fieldset>` + button6("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u3092\u4FDD\u5B58", "savePdfSplit") + button6("\u9078\u629E\u3057\u305FPDF\u3092\u4F5C\u6210", "preparePdf")
+   </div></fieldset>` + button6("\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EBPDF\u8A2D\u5B9A\u3092\u4FDD\u5B58", "savePdfSplit") + "</div>" + button6("\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u8868\u793A", "preparePdf")
     );
   }
   if (page === "results") {
@@ -119468,12 +120248,15 @@ async function render() {
   }
   if (page === "results" && t.matches.some((match) => match.status !== "bye" && t.events.some((event) => event.id === match.eventId && event.type === "team")))
     html += section("\u56E3\u4F53\u6226\u306E\u30AA\u30FC\u30C0\u30FC\u7528\u7D19", button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19\u3092\u4E00\u62EC\u51FA\u529B", "teamOrderPrint"));
-  if (page === "results" || page === "standings") html += stageForms(t, t.stages.filter((s2) => s2.eventId === eid && (!s2.exchange || s2.groups[0].entries.length <= 24)));
+  if (page === "results" || page === "standings") {
+    const forms = stageForms(t, t.stages.filter((s2) => s2.eventId === eid && (!s2.exchange || s2.groups[0].entries.length <= 24)));
+    html += page === "results" ? '<div data-report-group="operations">' + forms + "</div>" : forms;
+  }
   if (page === "practice") {
     html = section("\u72EC\u7ACB\u7DF4\u7FD2", button6("\u5171\u901A\u540D\u7C3F\u304B\u3089\u7DF4\u7FD2\u3092\u958B\u304F", "nav", 'data-page="practice-home"')) + section("\u7DF4\u7FD2\u7D44\u5408\u305B", `<p class="muted">1\u884C\u306B1\u540D\u3092\u5165\u529B\u3057\u307E\u3059\u3002</p><textarea id="practiceNames"></textarea>` + input5("\u4F7F\u7528\u30B3\u30FC\u30C8\u6570", "practiceCourts", t.courts, "number") + input5("\u5DE1\u6570", "practiceRounds", 5, "number") + select4("\u7AF6\u6280\u5F62\u5F0F", "practiceFormat", [{ id: "doubles", name: "\u30C0\u30D6\u30EB\u30B9" }, { id: "singles", name: "\u30B7\u30F3\u30B0\u30EB\u30B9" }]) + practiceRuleFields("practiceRule") + button6("\u7DF4\u7FD2\u7D44\u5408\u305B\u3092\u4F5C\u6210", "practiceGenerate"));
     for (const p of t.practice || []) {
       const pn = (ids3) => esc(ids3.map((id) => p.members.find((m) => m.id === id)?.name).join("\u30FB"));
-      html += section(p.name, table10(["\u5DE1", "\u30B3\u30FC\u30C8", "\u5DE6", "\u53F3", "\u7D50\u679C", "\u64CD\u4F5C"], p.matches.map((m) => [m.round, m.court, pn(m.left), pn(m.right), m.games.map((g) => g.join("-")).join("/") + (m.draftGames?.length ? "\uFF08\u9014\u4E2D\u4FDD\u5B58\uFF09" : ""), button6("\u5F97\u70B9\u5165\u529B", "practiceScore", `data-session="${p.id}" data-id="${m.id}"`)])) + table10(["\u9806\u4F4D", "\u540D\u524D", "\u8A66\u5408", "\u52DD", "\u5F97\u5931\u70B9"], practiceRanking(p).map((r) => [r.rank, esc(r.name), r.played, r.wins, r.diff])) + button6("\u7DF4\u7FD2\u5E33\u7968PDF", "practiceReport", `data-session="${p.id}" data-format="pdf"`) + button6("\u7DF4\u7FD2\u5E33\u7968Excel", "practiceReport", `data-session="${p.id}" data-format="xlsx"`) + button6("\u7DF4\u7FD2\u7D50\u679CCSV", "practiceCsv", `data-session="${p.id}"`) + button6("\u7DF4\u7FD2\u7D50\u679C\u3092\u5370\u5237", "print"));
+      html += section(p.name, table10(["\u5DE1", "\u30B3\u30FC\u30C8", "\u5DE6", "\u53F3", "\u7D50\u679C", "\u64CD\u4F5C"], p.matches.map((m) => [m.round, m.court, pn(m.left), pn(m.right), m.games.map((g) => g.join("-")).join("/") + (m.draftGames?.length ? "\uFF08\u9014\u4E2D\u4FDD\u5B58\uFF09" : ""), button6("\u5F97\u70B9\u5165\u529B", "practiceScore", `data-session="${p.id}" data-id="${m.id}"`)])) + table10(["\u9806\u4F4D", "\u540D\u524D", "\u8A66\u5408", "\u52DD", "\u5F97\u5931\u70B9"], practiceRanking(p).map((r) => [r.rank, esc(r.name), r.played, r.wins, r.diff])) + button6("\u914D\u5E03\u7528\u5E33\u7968", "practiceDistribution", `data-session="${p.id}"`) + button6("\u7DF4\u7FD2\u5E33\u7968PDF", "practiceReport", `data-session="${p.id}" data-format="pdf"`) + button6("\u7DF4\u7FD2\u5E33\u7968Excel", "practiceReport", `data-session="${p.id}" data-format="xlsx"`) + button6("\u7DF4\u7FD2\u7D50\u679CCSV", "practiceCsv", `data-session="${p.id}"`) + button6("\u7DF4\u7FD2\u7D50\u679C\u3092\u5370\u5237", "print"));
     }
   }
   if (page === "backup") {
@@ -119497,9 +120280,9 @@ async function render() {
     for (const control of $2("main").querySelectorAll("[data-league-zoom]")) {
       const key6 = control.dataset.leagueZoom, surface = control.querySelector("[data-league-surface]");
       const apply3 = () => {
-        const value3 = leagueZoom.get(key6);
-        surface.style.zoom = value3 === void 0 ? "" : String(value3);
-        control.querySelector("output").textContent = value3 === void 0 ? "\u81EA\u52D5" : Math.round(value3 * 100) + "%";
+        const value4 = leagueZoom.get(key6);
+        surface.style.zoom = value4 === void 0 ? "" : String(value4);
+        control.querySelector("output").textContent = value4 === void 0 ? "\u81EA\u52D5" : Math.round(value4 * 100) + "%";
       };
       control.querySelector("[data-fit]").addEventListener("click", () => {
         leagueZoom.delete(key6);
@@ -119517,6 +120300,8 @@ async function render() {
     }
   }
   await restoreDraft();
+  if (page === "results") showReportPurpose();
+  renderNumberedControls();
   syncSpecialFields($2("main"));
   if (page === "batchRegistration") mountBatchRegistration();
   refreshOrderPreview();
@@ -119539,24 +120324,24 @@ function captureDraft(force = false) {
     if (e.id) fields[e.id] = e instanceof HTMLInputElement && e.type === "checkbox" ? String(e.checked) : e.value;
   });
   const match = page === "score" ? t.matches.find((m) => m.id === mid) : void 0;
-  const value3 = { id: draftKey2(), tab, tournamentId: t.id, page, mid, eid, sid, base: t.revision, fields, at: Date.now(), ...match ? { scoreContexts: scoreDraftContexts(t, match) } : {} };
-  draftQueue = draftQueue.then(() => db.put("drafts", value3)).catch(async (e) => {
+  const value4 = { id: draftKey2(), tab, tournamentId: t.id, page, mid, eid, sid, base: t.revision, fields, at: Date.now(), ...match ? { scoreContexts: scoreDraftContexts(t, match) } : {} };
+  draftQueue = draftQueue.then(() => db.put("drafts", value4)).catch(async (e) => {
     notice("\u4E0B\u66F8\u304D\u4FDD\u5B58\u5931\u6557\uFF1A\u753B\u9762\u3092\u9589\u3058\u305A\u306B\u5165\u529B\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044 " + String(e), true);
     await db.log("\u4E0B\u66F8\u304D", e, "IndexedDB");
   });
 }
 function draftField(id) {
   if (id === "event" || id === "stage") return;
-  const field4 = document.getElementById(id);
-  if (!(field4 instanceof HTMLInputElement || field4 instanceof HTMLSelectElement || field4 instanceof HTMLTextAreaElement)) return;
-  if (!field4.closest("#main") || field4.type === "file" || field4.type === "password") return;
-  return field4;
+  const field5 = document.getElementById(id);
+  if (!(field5 instanceof HTMLInputElement || field5 instanceof HTMLSelectElement || field5 instanceof HTMLTextAreaElement)) return;
+  if (!field5.closest("#main") || field5.type === "file" || field5.type === "password") return;
+  return field5;
 }
-function applyDraftField(id, value3) {
-  const field4 = draftField(id);
-  if (!field4) return;
-  if (field4 instanceof HTMLInputElement && field4.type === "checkbox") field4.checked = value3 === "true";
-  else if (!(field4 instanceof HTMLSelectElement) || Array.from(field4.options).some((option3) => option3.value === value3)) field4.value = value3;
+function applyDraftField(id, value4) {
+  const field5 = draftField(id);
+  if (!field5) return;
+  if (field5 instanceof HTMLInputElement && field5.type === "checkbox") field5.checked = value4 === "true";
+  else if (!(field5 instanceof HTMLSelectElement) || Array.from(field5.options).some((option3) => option3.value === value4)) field5.value = value4;
 }
 async function restoreDraft() {
   const key6 = draftKey2(), token = epoch;
@@ -119568,7 +120353,7 @@ async function restoreDraft() {
   if (draft.base !== t.revision) {
     const match = page === "score" ? t.matches.find((m) => m.id === mid) : void 0;
     const safe = match && draft.scoreContexts ? safeScoreDraftFields(t, match, draft.fields, draft.scoreContexts) : [];
-    for (const [id, value3] of safe) applyDraftField(id, value3);
+    for (const [id, value4] of safe) applyDraftField(id, value4);
     notice(safe.length ? "\u4ED6\u8A66\u5408\u306E\u66F4\u65B0\u524D\u306E\u5F97\u70B9\u4E0B\u66F8\u304D\u3092\u5B89\u5168\u306A\u9805\u76EE\u3060\u3051\u5FA9\u5143\u3057\u307E\u3057\u305F\u3002\u305D\u306E\u4ED6\u306E\u53E4\u3044\u5165\u529B\u306F\u904B\u55B6\u8A2D\u5B9A\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002" : "\u53E4\u3044\u66F4\u65B0\u756A\u53F7\u306E\u4E0B\u66F8\u304D\u3092\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059\u3002\u904B\u55B6\u8A2D\u5B9A\u3067\u6BD4\u8F03\u3067\u304D\u307E\u3059\u3002", !safe.length);
     return;
   }
@@ -119577,7 +120362,7 @@ async function restoreDraft() {
     const count2 = Math.min(500, Math.max(8, ...Object.keys(draft.fields).flatMap((id) => /^grid-(\d+)-/.test(id) ? [Number(id.split("-")[1]) + 1] : [])));
     for (let index = grid2.rows.length; index < count2; index++) grid2.insertAdjacentHTML("beforeend", registrationGridRow(index));
   }
-  for (const [id, value3] of Object.entries(draft.fields)) applyDraftField(id, value3);
+  for (const [id, value4] of Object.entries(draft.fields)) applyDraftField(id, value4);
   if (page === "score" && !Object.keys(draft.fields).some((id) => id.startsWith("ordercheck-"))) syncOrderSelections("select");
   notice("\u5165\u529B\u9014\u4E2D\u306E\u4E0B\u66F8\u304D\u3092\u5FA9\u5143\u3057\u307E\u3057\u305F");
 }
@@ -119624,20 +120409,9 @@ async function persistRetry() {
   await render();
   notice(cleanupFailed ? "\u5927\u4F1A\u306E\u4FDD\u5B58\u306F\u5B8C\u4E86\u3057\u307E\u3057\u305F\u3002\u53E4\u3044\u4E0B\u66F8\u304D\u306E\u6574\u7406\u3060\u3051\u5931\u6557\u3057\u305F\u305F\u3081\u3001\u904B\u55B6\u8A2D\u5B9A\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : `\u4FDD\u5B58\u5B8C\u4E86 \xB7 \u66F4\u65B0 ${t.revision}\uFF08\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u3082\u5B9A\u671F\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\uFF09`, cleanupFailed);
 }
-function games(prefix3 = "game") {
-  const e = eventOf(t, t.matches.find((m) => m.id === mid).eventId);
-  const list2 = [];
-  let blank2 = false;
-  for (let i = 0; i < 2 * e.rule.wins - 1; i++) {
-    const s2 = val3(prefix3 + i);
-    if (!s2) {
-      blank2 = true;
-      continue;
-    }
-    ensure(!blank2, "\u9014\u4E2D\u306E\u30B2\u30FC\u30E0\u304C\u672A\u5165\u529B\u3067\u3059");
-    list2.push(s2.split(",").map(Number));
-  }
-  return list2;
+function games(prefix3 = "game", draft = false) {
+  const event = eventOf(t, t.matches.find((m) => m.id === mid).eventId);
+  return readScoreEditor(document, event.rule, prefix3, draft);
 }
 function representativeGames(m) {
   const rule2 = eventOf(t, m.eventId).rule, values2 = [];
@@ -119663,7 +120437,7 @@ function siblingScoreInputs(m, except) {
     if (rubber === except || !scorePartialBasis(t, m, rubber)) return [];
     const prefix3 = "rubber" + rubber;
     try {
-      return [{ rubber, games: games(prefix3 + "game"), choice: val3(prefix3 + "winnerChoice") }];
+      return [{ rubber, games: games(prefix3 + "game", true), allowLive: true, choice: val3(prefix3 + "winnerChoice") }];
     } catch (error2) {
       throw Error(rubber + 1 + "\u672C\u76EE\u306E\u5165\u529B\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A" + String(error2));
     }
@@ -119711,18 +120485,18 @@ async function compareDraft(draft) {
   overlay.id = "draftCompare";
   overlay.className = "draft-dialog";
   overlay.setAttribute("aria-labelledby", "draftCompareTitle");
-  const comparison = Object.entries(fields).flatMap(([id, value3], index) => {
-    const field4 = draftField(id);
-    if (!field4) return [];
-    const label7 = field4.labels?.[0]?.textContent?.trim() || field4.getAttribute("aria-label") || id;
-    const checkbox = field4 instanceof HTMLInputElement && field4.type === "checkbox";
-    const current = checkbox ? String(field4.checked) : field4.value;
+  const comparison = Object.entries(fields).flatMap(([id, value4], index) => {
+    const field5 = draftField(id);
+    if (!field5) return [];
+    const label7 = field5.labels?.[0]?.textContent?.trim() || field5.getAttribute("aria-label") || id;
+    const checkbox = field5 instanceof HTMLInputElement && field5.type === "checkbox";
+    const current = checkbox ? String(field5.checked) : field5.value;
     const description = (saved) => {
       if (checkbox) return saved === "true" ? "\u30AA\u30F3" : "\u30AA\u30D5";
-      if (field4 instanceof HTMLSelectElement) return Array.from(field4.options).find((option3) => option3.value === saved)?.label || (saved ? "\uFF08\u73FE\u5728\u9078\u3079\u306A\u3044\u5024\uFF09" : "\uFF08\u7A7A\u6B04\uFF09");
+      if (field5 instanceof HTMLSelectElement) return Array.from(field5.options).find((option3) => option3.value === saved)?.label || (saved ? "\uFF08\u73FE\u5728\u9078\u3079\u306A\u3044\u5024\uFF09" : "\uFF08\u7A7A\u6B04\uFF09");
       return saved || "\uFF08\u7A7A\u6B04\uFF09";
     };
-    return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label7)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value3))}</label>`;
+    return `<label><input type="checkbox" id="draftChoice${index}" data-field="${esc(id)}">${esc(label7)}<br>\u73FE\u5728\uFF1A${esc(description(current))}<br>\u4E0B\u66F8\u304D\uFF1A${esc(description(value4))}</label>`;
   });
   overlay.innerHTML = '<h2 id="draftCompareTitle">\u53E4\u3044\u4E0B\u66F8\u304D\u3068\u73FE\u5728\u753B\u9762\u3092\u6BD4\u8F03</h2><p>\u9078\u629E\u9805\u76EE\u3060\u3051\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143\u3057\u307E\u3059\u3002\u5BFE\u6226\u6761\u4EF6\u304C\u7570\u306A\u308B\u53E4\u3044\u5F97\u70B9\u5165\u529B\u306F\u5BFE\u8C61\u5916\u3067\u3059\u3002\u5927\u4F1A\u3078\u306E\u78BA\u5B9A\u4FDD\u5B58\u306F\u5225\u64CD\u4F5C\u3067\u3059\u3002</p>' + comparison.join("") + button6("\u9078\u629E\u9805\u76EE\u3092\u5165\u529B\u6B04\u3078\u5FA9\u5143", "draftApply") + button6("\u6BD4\u8F03\u3092\u9589\u3058\u308B", "draftClose");
   overlay.addEventListener("close", () => {
@@ -119742,10 +120516,10 @@ function context2() {
     render,
     notice,
     restoreInput: compareDraft,
-    open: async (value3, completedOperation) => {
+    open: async (value4, completedOperation) => {
       if (completedOperation && retry?.op === completedOperation) retry = void 0;
-      if (completedOperation) changes?.postMessage({ id: value3.id, revision: value3.revision, tab });
-      t = value3;
+      if (completedOperation) changes?.postMessage({ id: value4.id, revision: value4.revision, tab });
+      t = value4;
       page = "matches";
       await render();
     }
@@ -119776,8 +120550,8 @@ async function act2(action, b) {
       break;
     }
     case "saveReportLines": {
-      const value3 = saveLinePreference({ preset: val3("reportLinePreset"), scale: Number(val3("reportLineScale")) });
-      notice("PDF\u7F6B\u7DDA\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F\uFF08" + value3.scale + "\u500D\uFF09");
+      const value4 = saveLinePreference({ preset: val3("reportLinePreset"), scale: Number(val3("reportLineScale")) });
+      notice("PDF\u7F6B\u7DDA\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F\uFF08" + value4.scale + "\u500D\uFF09");
       break;
     }
     case "bulkPreview": {
@@ -120196,10 +120970,64 @@ async function act2(action, b) {
       ));
       break;
     }
+    case "reportPurpose": {
+      const purpose = b.dataset.purpose;
+      ensure(Object.hasOwn(reportPurposes, purpose), "\u5E33\u7968\u306E\u7528\u9014\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+      reportPurpose = purpose;
+      showReportPurpose();
+      break;
+    }
+    case "practiceDistribution": {
+      const p = t?.practice?.find((p2) => p2.id === b.dataset.session);
+      ensure(p, "\u7DF4\u7FD2\u304C\u3042\u308A\u307E\u305B\u3093");
+      showPracticeDistribution(p);
+      break;
+    }
     case "practiceReport": {
       const p = t?.practice?.find((p2) => p2.id === b.dataset.session);
       ensure(p, "\u7DF4\u7FD2\u304C\u3042\u308A\u307E\u305B\u3093");
       await outputSupplemental(practiceReports(p), b.dataset.format === "xlsx" ? "xlsx" : "pdf");
+      break;
+    }
+    case "nativeRelayScores": {
+      ensure(t, "\u5927\u4F1A\u306A\u3057");
+      const match = b.dataset.match === "yes" ? t.matches.find((m) => m.id === mid) : void 0;
+      const event = match ? eventOf(t, match.eventId) : currentEvent();
+      ensure(event?.relay, "\u30EA\u30EC\u30FC\u7A2E\u76EE\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044");
+      const fixtures = t.matches.filter((m) => m.eventId === event.id && m.rubbers?.length && (!match || m.id === match.id));
+      ensure(fixtures.length, "\u5BFE\u6226\u3092\u4F5C\u6210\u3057\u3001\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044");
+      const templates = await loadScoreTemplates(t, fixtures.map((m) => m.id)), people = playerDirectory(t);
+      const sheets2 = fixtures.map((m) => ({
+        title: t.name,
+        event: event.name,
+        number: label6(m, t),
+        court: m.court ? String(m.court) : "",
+        date: plannedDate(t, m) ?? t.date,
+        time: m.court ? String(Math.floor(m.time / 60)).padStart(2, "0") + ":" + String(m.time % 60).padStart(2, "0") : "",
+        left: lookupEntry(m.left)?.name,
+        right: lookupEntry(m.right)?.name,
+        legs: m.rubbers.map((rubber, i) => ({
+          kind: rubber.left.length === 1 ? "singles" : "doubles",
+          target: event.relay.targets[i],
+          format: event.relay.formats?.[i],
+          start: i === 0 ? relayMatchInitial(event, m) ?? [0, 0] : m.relayProgress?.completed[i - 1],
+          names: [...rubber.left, ...rubber.right].map((id) => playerText(people, id))
+        }))
+      }));
+      relaySheetPreview(sheets2, templates, "\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19.pdf");
+      break;
+    }
+    case "nativeBlankRelay": {
+      const count2 = num("nativeRelayBlankCount");
+      ensure(Number.isInteger(count2) && count2 >= 1 && count2 <= 60, "\u5168\u533A\u9593\u306E\u6BB5\u6570\u306F1\u301C60\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      const formats2 = Array.from({ length: count2 }, (_2, i) => val3("nativeRelayLeg" + i));
+      const templates = {};
+      for (const kind2 of ["singles", "doubles"]) {
+        const response = await fetch("./score-sheets/" + kind2 + ".pdf");
+        ensure(response.ok, "\u539F\u672C\u7528\u7D19\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093");
+        templates[kind2] = new Uint8Array(await response.arrayBuffer());
+      }
+      relaySheetPreview([{ legs: formats2.map((f) => ({ kind: f === "S" ? "singles" : "doubles" })) }], templates, "\u767D\u7D19\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19.pdf");
       break;
     }
     case "relayReport": {
@@ -120217,22 +121045,23 @@ async function act2(action, b) {
       break;
     }
     case "practiceScore": {
-      const p = t?.practice?.find((p2) => p2.id === b.dataset.session), m = p?.matches.find((m2) => m2.id === b.dataset.id);
-      ensure(p && m, "\u7DF4\u7FD2\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
-      const names = (ids3) => ids3.map((id) => p.members.find((member) => member.id === id)?.name ?? id).join("\uFF0F");
-      const value3 = await practiceScoreDialog(p.rule, m, names(m.left), names(m.right), p.handicap);
-      if (!value3) return;
-      if (value3.draft) {
-        await mutate("\u7DF4\u7FD2\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58", (copy2) => savePracticeDraft(copy2.practice.find((row2) => row2.id === p.id), m.id, value3.games));
-        break;
+      const id = b.dataset.session;
+      let matchId = b.dataset.id;
+      while (matchId) {
+        const p = t?.practice?.find((row2) => row2.id === id), m = p?.matches.find((row2) => row2.id === matchId);
+        ensure(p && m, "\u7DF4\u7FD2\u8A66\u5408\u304C\u3042\u308A\u307E\u305B\u3093");
+        const next = p.matches.find((row2) => row2.id !== m.id && !row2.winner);
+        const names = (ids3) => ids3.map((player) => p.members.find((member) => member.id === player)?.name ?? player).join("\uFF0F");
+        const value4 = await practiceScoreDialog(p.rule, m, names(m.left), names(m.right), p.handicap, !!next, true, (games2) => mutate("\u7DF4\u7FD2\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58", (copy2) => savePracticeDraft(copy2.practice.find((row2) => row2.id === p.id), m.id, games2)));
+        if (!value4) break;
+        const reason2 = value4.reason ?? "\u521D\u56DE\u8A18\u9332";
+        ensure(reason2.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
+        await mutate("\u7DF4\u7FD2\u5F97\u70B9\u4FDD\u5B58", (copy2) => {
+          practiceScore(copy2, p.id, m.id, value4.games);
+          recordCorrection(copy2, m.id, reason2, structuredClone(m), copy2.practice.find((row2) => row2.id === p.id).matches.find((row2) => row2.id === m.id));
+        });
+        matchId = value4.next ? next?.id : void 0;
       }
-      const reason2 = m.games.length ? await promptWithHelp("\u7DF4\u7FD2\u7D50\u679C\u306E\u8A02\u6B63\u7406\u7531") : "\u521D\u56DE\u8A18\u9332";
-      if (reason2 === null) return;
-      ensure(reason2.trim(), "\u7406\u7531\u304C\u5FC5\u8981\u3067\u3059");
-      await mutate("\u7DF4\u7FD2\u5F97\u70B9\u4FDD\u5B58", (copy2) => {
-        practiceScore(copy2, p.id, m.id, value3.games);
-        recordCorrection(copy2, m.id, reason2, structuredClone(m), copy2.practice.find((row2) => row2.id === p.id).matches.find((row2) => row2.id === m.id));
-      });
       break;
     }
     case "nav":
@@ -120328,6 +121157,7 @@ async function act2(action, b) {
       });
       break;
     case "eventAdd": {
+      const relay = val3("etype") === "relay" ? readNewRelay() : void 0;
       await mutate("\u7A2E\u76EE\u8FFD\u52A0", (c) => {
         let code4 = val3("newEventCode").trim();
         if (!code4) {
@@ -120336,8 +121166,9 @@ async function act2(action, b) {
             code4 = "E" + i++;
           } while (c.events.some((x) => x.code === code4));
         }
-        const e = addEvent(c, val3("ename"), val3("etype"), num("base"), num("wins"), val3("deuce") === "yes", num("cap"));
-        if (e.type === "team") {
+        const e = relay ? addEvent(c, val3("ename"), "team") : addEvent(c, val3("ename"), val3("etype"), num("base"), num("wins"), val3("deuce") === "yes", num("cap"));
+        if (relay) configureRelayEvent(c, e.id, relay.settings, relay.sizes, relay.limit);
+        else if (e.type === "team") {
           const tie = val3("newTeamTie");
           e.team = {
             mode: val3("newTeamMode"),
@@ -120355,6 +121186,61 @@ async function act2(action, b) {
       document.getElementById("competitionGrid")?.closest("section")?.scrollIntoView?.();
       break;
     }
+    case "numberedCreate":
+      await mutate("\u4EBA\u6570\u306E\u307F\u767B\u9332", (c) => addNumberedPlayers(c, num("numberedCount")));
+      break;
+    case "numberedPick":
+    case "numberedClear": {
+      const available = new Set(visualNumbers()), number = Number(b.dataset.number);
+      if (action === "numberedClear") available.clear();
+      else if (available.has(number)) available.delete(number);
+      else available.add(number);
+      $2("numberedVisual").value = [...available].join(",");
+      renderNumberedControls();
+      captureDraft(true);
+      break;
+    }
+    case "numberedPreview": {
+      const event = currentEvent();
+      ensure(t && event, "\u7A2E\u76EE\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
+      const typed = val3("numberedSelection"), visual = visualNumbers(), allocation = val3("numberedAllocation");
+      const mode = val3("numberedMode");
+      if (mode === "manual" && !visual.length && !typed) {
+        $2("numberedChoices").open = true;
+        notice("\u51FA\u5834\u3055\u305B\u308B\u9078\u624B\u756A\u53F7\u3092\u30BF\u30C3\u30D7\u3057\u3066\u304F\u3060\u3055\u3044");
+        break;
+      }
+      const size = event.type === "team" ? num("numberedTeamSize") : event.type === "doubles" ? 2 : 1;
+      const groups = previewNumberedGroups(t, event, visual.length ? "" : typed, size, mode === "random", allocation ? Number(allocation) : void 0, visual);
+      $2("numberedPlan").value = groups.map((group2) => group2.join(" / ")).join("\n");
+      renderNumberedControls();
+      captureDraft(true);
+      break;
+    }
+    case "numberedSwap": {
+      const selected3 = document.querySelector('[data-act="numberedSwap"][aria-pressed=true]');
+      if (!selected3 || selected3 === b) {
+        b.setAttribute("aria-pressed", String(!selected3));
+        break;
+      }
+      const groups = numberedPlan(val3("numberedPlan"));
+      const source = groups[Number(selected3.dataset.group)], target = groups[Number(b.dataset.group)];
+      const from = Number(selected3.dataset.index), to = Number(b.dataset.index);
+      [source[from], target[to]] = [target[to], source[from]];
+      $2("numberedPlan").value = groups.map((group2) => group2.join(" / ")).join("\n");
+      renderNumberedControls();
+      captureDraft(true);
+      document.querySelector(`[data-act=numberedSwap][data-group="${b.dataset.group}"][data-index="${b.dataset.index}"]`)?.focus();
+      break;
+    }
+    case "numberedCommit": {
+      const groups = numberedPlan(val3("numberedPlan")), eventId = eid;
+      await mutate("\u756A\u53F7\u306B\u3088\u308B\u7A2E\u76EE\u30A8\u30F3\u30C8\u30EA\u30FC", (c) => enterNumberedGroups(c, eventId, groups));
+      break;
+    }
+    case "numberedRename":
+      await mutate("\u756A\u53F7\u9078\u624B\u306E\u6C0F\u540D\u5909\u66F4", (c) => renameNumberedPlayer(c, num("numberedPerson"), val3("numberedName")));
+      break;
     case "competitionGridMore": {
       const grid2 = document.getElementById("competitionGrid");
       const count2 = Math.min(500, grid2.rows.length + 8);
@@ -120589,12 +121475,12 @@ async function act2(action, b) {
       break;
     case "entryLevel": {
       const entry = eventOf(t, eid).entries.find((p) => p.id === b.dataset.id);
-      const value3 = await promptWithHelp("\u30EC\u30D9\u30EB\uFF08\u4F8B\uFF1A\u521D\u7D1A\u30FB\u4E2D\u7D1A\u30FB\u4E0A\u7D1A\uFF09", entry.level || "");
-      if (value3 === null) return;
-      ensure(value3.trim().length <= 32, "\u30EC\u30D9\u30EB\u306F32\u6587\u5B57\u4EE5\u5185\u3067\u3059");
+      const value4 = await promptWithHelp("\u30EC\u30D9\u30EB\uFF08\u4F8B\uFF1A\u521D\u7D1A\u30FB\u4E2D\u7D1A\u30FB\u4E0A\u7D1A\uFF09", entry.level || "");
+      if (value4 === null) return;
+      ensure(value4.trim().length <= 32, "\u30EC\u30D9\u30EB\u306F32\u6587\u5B57\u4EE5\u5185\u3067\u3059");
       await mutate("\u53C2\u52A0\u8005\u30EC\u30D9\u30EB\u8A2D\u5B9A", (c) => {
         ensure(!c.stages.some((s2) => s2.eventId === eid), "\u7D44\u5408\u305B\u4F5C\u6210\u5F8C\u306E\u30EC\u30D9\u30EB\u306F\u4FDD\u8B77\u3055\u308C\u3066\u3044\u307E\u3059");
-        eventOf(c, eid).entries.find((p) => p.id === entry.id).level = value3.normalize("NFKC").trim();
+        eventOf(c, eid).entries.find((p) => p.id === entry.id).level = value4.normalize("NFKC").trim();
       });
       break;
     }
@@ -120633,10 +121519,10 @@ async function act2(action, b) {
           const [h, m] = raw.split(":").map(Number);
           c.stages.find((stage) => stage.id === id).exchange.end = raw ? h * 60 + m : 0;
         } else {
-          const player = val3("exRestPlayer" + id), value3 = val3("exRest" + id);
+          const player = val3("exRestPlayer" + id), value4 = val3("exRest" + id);
           ensure(player, "\u9078\u624B\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
           c.playerRest = (c.playerRest ?? []).filter((p) => p.id !== player);
-          if (value3) c.playerRest.push({ id: player, minutes: Number(value3) });
+          if (value4) c.playerRest.push({ id: player, minutes: Number(value4) });
         }
       });
       break;
@@ -120778,10 +121664,10 @@ async function act2(action, b) {
       });
       const judgeButton = panel.querySelector("[data-save-referee]");
       judgeButton.addEventListener("click", async () => {
-        const field4 = panel.querySelector('[name="referee"]');
+        const field5 = panel.querySelector('[name="referee"]');
         if (judgeButton.disabled) return;
         const feedback = panel.querySelector("[data-referee-feedback]");
-        const referee = field4.value;
+        const referee = field5.value;
         judgeButton.disabled = true;
         feedback.textContent = "\u4FDD\u5B58\u4E2D\u2026";
         try {
@@ -120882,20 +121768,20 @@ async function act2(action, b) {
       const match = t.matches.find((m) => m.id === mid);
       ensure(match && document.getElementById("repLeft0"), "\u4EE3\u8868\u6226\u306E\u5165\u529B\u753B\u9762\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044");
       if (!await confirmWithHelp("\u4EE3\u8868\u6226\u306E\u672A\u4FDD\u5B58\u5165\u529B\u3060\u3051\u3092\u3001\u4FDD\u5B58\u6E08\u307F\u306E\u5185\u5BB9\u306B\u623B\u3057\u307E\u3059\u304B\uFF1F")) return;
-      for (const [id, value3] of Object.entries(representativeInputFields(t, match))) applyDraftField(id, value3);
+      for (const [id, value4] of Object.entries(representativeInputFields(t, match))) applyDraftField(id, value4);
       captureDraft(true);
       notice("\u4EE3\u8868\u6226\u306E\u672A\u4FDD\u5B58\u5165\u529B\u3092\u5143\u306B\u623B\u3057\u307E\u3057\u305F");
       break;
     }
     case "matchHandicap": {
-      const value3 = readMatchHandicap();
-      await mutate("\u5BFE\u6226\u30CF\u30F3\u30C7\u30A3\u8A2D\u5B9A", (copy2) => configureMatchHandicap(copy2, mid, value3));
+      const value4 = readMatchHandicap();
+      await mutate("\u5BFE\u6226\u30CF\u30F3\u30C7\u30A3\u8A2D\u5B9A", (copy2) => configureMatchHandicap(copy2, mid, value4));
       break;
     }
     case "relayMatchDraft":
     case "relayMatchAdvance": {
-      const value3 = readRelayMatchPoints();
-      await mutate(action === "relayMatchDraft" ? "\u30EA\u30EC\u30FC\u9014\u4E2D\u4FDD\u5B58" : "\u30EA\u30EC\u30FC\u533A\u9593\u78BA\u5B9A", (copy2) => recordRelayScore(copy2, mid, value3, action === "relayMatchDraft"));
+      const value4 = readRelayMatchPoints();
+      await mutate(action === "relayMatchDraft" ? "\u30EA\u30EC\u30FC\u9014\u4E2D\u4FDD\u5B58" : "\u30EA\u30EC\u30FC\u533A\u9593\u78BA\u5B9A", (copy2) => recordRelayScore(copy2, mid, value4, action === "relayMatchDraft"));
       break;
     }
     case "relayMatchRewind": {
@@ -120915,12 +121801,12 @@ async function act2(action, b) {
       ensure(m && m.id === b.dataset.id, "\u9014\u4E2D\u4FDD\u5B58\u5BFE\u8C61\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
       const index = Number(b.dataset.index);
       const prefix3 = index < 0 ? "" : "rubber" + index;
-      const gs = index === -2 ? representativeGames(m) : games(prefix3 + "game"), choice = index === -2 ? "" : val3(prefix3 + "winnerChoice"), reason2 = index === -2 ? val3("repReason") : index < 0 ? val3("reason") : "";
+      const gs = index === -2 ? representativeGames(m) : games(prefix3 + "game", true), choice = index === -2 ? "" : val3(prefix3 + "winnerChoice"), reason2 = index === -2 ? val3("repReason") : index < 0 ? val3("reason") : "";
       if (index >= 0) guardRepresentativeInput(m);
       const siblings = index !== -1 ? siblingScoreInputs(m, index) : [];
       await mutate("\u5F97\u70B9\u9014\u4E2D\u4FDD\u5B58", (c) => {
         if (index !== -1) preserveSiblingScores(c, m.id, siblings, index);
-        saveScorePartial(c, m.id, index, gs, choice, reason2);
+        saveScorePartial(c, m.id, index, gs, choice, reason2, index !== -2);
       });
       if (b.dataset.return === "yes") await act2("back", b);
       notice("\u9014\u4E2D\u4FDD\u5B58\u5B8C\u4E86\uFF08\u7D50\u679C\u306F\u672A\u78BA\u5B9A\u3067\u3059\uFF09");
@@ -120940,6 +121826,7 @@ async function act2(action, b) {
       });
       break;
     }
+    case "saveScoreNext":
     case "saveScore": {
       const m = t.matches.find((m2) => m2.id === mid);
       ensure(!finished(m) || val3("reason").trim(), "\u8A02\u6B63\u7406\u7531\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
@@ -120949,6 +121836,14 @@ async function act2(action, b) {
         score(c, mid, gs);
         if (finished(m)) recordCorrection(c, mid, val3("reason"), m, c.matches.find((x) => x.id === mid));
       });
+      if (action === "saveScoreNext") {
+        const next = nextScoreMatch(t, m);
+        if (next) {
+          mid = next.id;
+          await render();
+          document.querySelector(".game-picker select:not([hidden])")?.focus();
+        }
+      }
       break;
     }
     case "termination": {
@@ -121013,12 +121908,12 @@ async function act2(action, b) {
       for (const [side, key6] of ["left", "right"].entries()) {
         const prior = t.matches.filter((other) => other.id !== m.id && other.eventId === m.eventId && other.rubbers?.length && (other.left === m[key6] || other.right === m[key6])).sort((a, b2) => (b2.orderSavedAt ?? b2.finishedAt ?? b2.startedAt ?? 0) - (a.orderSavedAt ?? a.finishedAt ?? a.startedAt ?? 0) || b2.number - a.number)[0];
         if (!prior) continue;
-        for (const field4 of document.querySelectorAll('.order-select[data-side="' + side + '"]')) {
-          const rubber = prior.rubbers[Number(field4.dataset.row)];
+        for (const field5 of document.querySelectorAll('.order-select[data-side="' + side + '"]')) {
+          const rubber = prior.rubbers[Number(field5.dataset.row)];
           const members = rubber?.[prior.left === m[key6] ? "left" : "right"];
-          const value3 = members?.[Number(field4.dataset.position)];
-          if (value3 && [...field4.options].some((option3) => option3.value === value3)) {
-            field4.value = value3;
+          const value4 = members?.[Number(field5.dataset.position)];
+          if (value4 && [...field5.options].some((option3) => option3.value === value4)) {
+            field5.value = value4;
             used++;
           }
         }
@@ -121095,6 +121990,27 @@ async function act2(action, b) {
         teamScore(c, mid, index, gs);
         recordCorrection(c, mid, reason2, before, c.matches.find((m) => m.id === mid));
       });
+      break;
+    }
+    case "saveSettingsTemplate": {
+      const name6 = val3("settingsTemplateName").trim();
+      if (readTournamentTemplates(localStorage).some((item) => item.name === name6) && !await confirmWithHelp("\u540C\u540D\u306E\u8A2D\u5B9A\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4E0A\u66F8\u304D\u3057\u307E\u3059\u304B\uFF1F")) break;
+      saveTournamentTemplate(localStorage, t, name6);
+      notice("\u8A2D\u5B9A\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F");
+      break;
+    }
+    case "cloneSettings":
+    case "useSettingsTemplate": {
+      const source = action === "cloneSettings" ? t : readTournamentTemplates(localStorage).find((item) => item.name === val3("useSettingsTemplate"))?.settings;
+      ensure(source, "\u8A2D\u5B9A\u304C\u3042\u308A\u307E\u305B\u3093");
+      const name6 = await promptWithHelp("\u65B0\u3057\u3044\u5927\u4F1A\u540D", source.name + "\uFF08\u65B0\u898F\uFF09");
+      if (name6 === null) break;
+      t = await db.save(copyTournamentSettings(source, name6), 0, uid(), "\u8A2D\u5B9A\u306E\u307F\u518D\u5229\u7528");
+      eid = "";
+      sid = "";
+      page = "overview";
+      await render();
+      notice("\u8A2D\u5B9A\u3092\u4F7F\u3063\u3066\u65B0\u3057\u3044\u5927\u4F1A\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F");
       break;
     }
     case "duplicate":
@@ -121174,8 +122090,8 @@ async function act2(action, b) {
       const rows = await db.rows("trash");
       const checkedRows = await Promise.all(rows.map(async (r) => {
         try {
-          const value3 = await db.decode(r);
-          return [esc(value3.name), r.revision, "SHA\u7167\u5408\u6E08\u307F", button6("\u5225\u5927\u4F1A\u3078\u6551\u51FA", "rescue", 'data-id="' + esc(r.id) + '"')];
+          const value4 = await db.decode(r);
+          return [esc(value4.name), r.revision, "SHA\u7167\u5408\u6E08\u307F", button6("\u5225\u5927\u4F1A\u3078\u6551\u51FA", "rescue", 'data-id="' + esc(r.id) + '"')];
         } catch {
           return ["\u7834\u640D\u3057\u305F\u524A\u9664\u6E08\u307F\u5927\u4F1A", r.revision, "\u7834\u640D\u30FB\u4FDD\u6301", "\u5FA9\u5143\u4E0D\u53EF"];
         }
@@ -121294,13 +122210,13 @@ async function act2(action, b) {
       ensure(kind2, "\u5E33\u7968\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
       let warning = "", pages = [];
       const split = kind2 === "all-courts" ? parsePrintSplit(t, val3("pdfSplit"), val3("pdfSplitText")) : void 0;
-      const bytes = await generateReportPdf(t, await loadPdfFont(), { kind: kind2, eventId: eid, court: num("pdfCourt"), schedule: { ...readSchedulePdf(), split, warn: (message) => warning = message, preview: (value3) => pages = value3 } });
+      const bytes = await generateReportPdf(t, await loadPdfFont(), { kind: kind2, eventId: eid, court: num("pdfCourt"), schedule: { ...readSchedulePdf(), split, warn: (message) => warning = message, preview: (value4) => pages = value4 } });
       const deliver = () => {
         offerPdf(bytes, "\u5927\u4F1A\u5E33\u7968-" + kind2 + ".pdf");
         notice(warning || "PDF\u3092\u4F5C\u6210\u3057\u307E\u3057\u305F\u3002\u4FDD\u5B58\u5148\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044", !!warning);
       };
       if (!pages.length) {
-        deliver();
+        offerPdf(bytes, "\u5927\u4F1A\u5E33\u7968-" + kind2 + ".pdf", true);
         break;
       }
       const panel = document.createElement("dialog");
@@ -121362,20 +122278,10 @@ function updateScorePreview() {
   }
 }
 function syncGamePickers() {
-  for (const field4 of document.querySelectorAll("[data-game-pair]")) {
-    const score2 = val3(field4.dataset.gamePair);
-    field4.value = Array.from(field4.options).some((o) => o.value === score2) ? score2 : "";
+  for (const field5 of document.querySelectorAll("[data-game-pair]")) {
+    const score2 = val3(field5.dataset.gamePair);
+    field5.value = Array.from(field5.options).some((o) => o.value === score2) ? score2 : "";
   }
-}
-function syncChosenGame(event) {
-  const field4 = event.target;
-  if (!(field4 instanceof HTMLSelectElement) || !field4.dataset.gamePair) return;
-  const canonical = $2(field4.dataset.gamePair);
-  const peer = Array.from(document.querySelectorAll("[data-game-pair]")).find((x) => x !== field4 && x.dataset.gamePair === field4.dataset.gamePair);
-  if (field4.value) {
-    canonical.value = field4.value;
-    if (peer) peer.value = "";
-  } else canonical.value = peer?.value ?? "";
 }
 document.addEventListener("toggle", (event) => {
   const panel = event.target;
@@ -121397,24 +122303,31 @@ document.addEventListener("paste", (event) => {
     return;
   }
   for (let i = grid2.rows.length; i < start + rows.length; i++) grid2.insertAdjacentHTML("beforeend", registrationGridRow(i));
-  rows.forEach((row2, i) => row2.forEach((value3, j) => {
-    grid2.rows[start + i].cells[column + j].querySelector("input").value = value3;
+  rows.forEach((row2, i) => row2.forEach((value4, j) => {
+    grid2.rows[start + i].cells[column + j].querySelector("input").value = value4;
   }));
   captureDraft();
 });
 document.addEventListener("input", (e) => {
-  const field4 = e.target;
-  if (field4 instanceof HTMLElement && field4.hasAttribute("data-special-toggle")) syncSpecialFields($2("main"));
-  if (field4 instanceof HTMLInputElement && field4.hasAttribute("data-order-check")) syncOrderSelections("check", Number(field4.dataset.side), Number(field4.dataset.row));
-  if (field4 instanceof HTMLSelectElement && field4.matches(".order-select")) syncOrderSelections("select", Number(field4.dataset.side), Number(field4.dataset.row));
+  const field5 = e.target;
+  if (field5 instanceof HTMLElement && field5.id === "nativeRelayBlankCount") updateBlankRelayLegs();
+  if (field5 instanceof HTMLElement && ["numberedPlan", "numberedMode"].includes(field5.id)) renderNumberedControls();
+  if (field5 instanceof HTMLElement && field5.hasAttribute("data-special-toggle")) syncSpecialFields($2("main"));
+  if (field5 instanceof HTMLInputElement && field5.hasAttribute("data-order-check")) syncOrderSelections("check", Number(field5.dataset.side), Number(field5.dataset.row));
+  if (field5 instanceof HTMLSelectElement && field5.matches(".order-select")) syncOrderSelections("select", Number(field5.dataset.side), Number(field5.dataset.row));
   syncChosenGame(e);
   syncCompetitionForm();
-  if (field4 instanceof HTMLElement && field4.closest("[data-team-rules],#newTeamMode,#xTeamMode")) syncTeamSettings(field4);
+  if (field5 instanceof HTMLElement && field5.closest("[data-team-rules],#newTeamMode,#xTeamMode")) syncTeamSettings(field5);
   captureDraft();
   updateScorePreview();
 });
 document.addEventListener("change", async (e) => {
   const el = e.target;
+  if (el.id === "newRelayPreset") {
+    applyNewRelayPreset();
+    captureDraft();
+    return;
+  }
   if (e.target instanceof HTMLSelectElement && e.target.hasAttribute("data-relay-preset")) {
     applyRelayPreset(e.target);
     captureDraft();
@@ -121423,6 +122336,7 @@ document.addEventListener("change", async (e) => {
   if (el.hasAttribute("data-special-toggle")) syncSpecialFields($2("main"));
   syncChosenGame(e);
   updateScorePreview();
+  if (el.id === "pdfKind") showReportPdfSettings();
   if (el.id === "importFile") document.getElementById("comparison")?.replaceChildren();
   if (el.id === "timetableLayout") {
     timetableLayout = el.value === "time" ? "time" : "court";
@@ -121564,10 +122478,10 @@ async function checkOffline() {
       if (!worker) break;
       result2 = await new Promise((resolve) => {
         const channel = new MessageChannel();
-        const finish = (value3) => {
+        const finish = (value4) => {
           clearTimeout(timeout);
           channel.port1.close();
-          resolve(value3);
+          resolve(value4);
         };
         const timeout = setTimeout(() => finish({ complete: false, error: "\u30AA\u30D5\u30E9\u30A4\u30F3\u8CC7\u7523\u691C\u8A3C\u306E\u5FDC\u7B54\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F" }), 15e3);
         channel.port1.onmessage = (e) => finish({ complete: e.data?.complete === true, error: typeof e.data?.error === "string" ? e.data.error : void 0 });
