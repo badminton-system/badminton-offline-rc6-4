@@ -223,3 +223,9 @@ input[data-order-check] { appearance: auto; width: 1.5rem; height: 1.5rem; min-h
 .score-editor-actions .score-primary{background:#a32231;color:white}
 [data-report-group][hidden],[data-pdf-schedule][hidden],label[hidden]{display:none}
 [data-act=reportPurpose][aria-pressed=true]{background:#a32231;color:white}
+
+.roster-import{width:min(94vw,900px)}
+.roster-import-row{min-width:0;margin-block:.65rem}
+.roster-import-row legend{max-width:100%;overflow-wrap:anywhere}
+.roster-import-row .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.4rem}
+.roster-import-row input:not([type=checkbox]),.roster-import-row select{width:100%;min-width:0}
