@@ -229,3 +229,15 @@ input[data-order-check] { appearance: auto; width: 1.5rem; height: 1.5rem; min-h
 .roster-import-row legend{max-width:100%;overflow-wrap:anywhere}
 .roster-import-row .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.4rem}
 .roster-import-row input:not([type=checkbox]),.roster-import-row select{width:100%;min-width:0}
+
+.program-editor{width:min(94vw,740px);max-width:96vw;max-height:94dvh}
+.program-editor .picker-options{max-height:62dvh}
+.program-editor input[type=checkbox]{width:24px;min-height:24px;margin:0 .45rem 0 0;flex:none;vertical-align:middle}
+.program-editor label:has(input[type=checkbox]){display:flex;align-items:center;min-height:44px}
+.program-section{border:1px solid #ddd;border-radius:8px;padding:8px;margin-block:6px}
+.program-section .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.program-section .row label{flex:1 1 100%;overflow-wrap:anywhere}
+.program-section .row button{flex:1;min-width:70px;text-align:center}
+.program-section-fields[hidden]{display:none}
+.program-editor .actions{flex-wrap:wrap}
+.program-editor .actions button{min-height:44px}
