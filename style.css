@@ -241,3 +241,11 @@ input[data-order-check] { appearance: auto; width: 1.5rem; height: 1.5rem; min-h
 .program-section-fields[hidden]{display:none}
 .program-editor .actions{flex-wrap:wrap}
 .program-editor .actions button{min-height:44px}
+.program-editor [data-transfer-link]:not([hidden]){display:block;min-height:44px;padding:.65rem;text-align:center;font-weight:bold;text-decoration:underline}
+.program-editor .picker-options{overscroll-behavior:contain;overflow-wrap:anywhere}
+@media screen and (max-width:540px){
+ .program-editor .picker-options :is(select,input:not([type=checkbox]),textarea){max-width:100%;min-width:0;font-size:16px;box-sizing:border-box}
+ .program-editor :is(button,summary),.score-editor :is(button,summary,select){min-height:44px}
+ .program-editor summary,.score-editor summary{line-height:1.5;padding-block:10px;box-sizing:border-box}
+ .score-editor :is(select,input){font-size:16px;max-width:100%}
+}

@@ -1,0 +1,32 @@
+:root{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#252432;background:#f1f2f5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;overflow-wrap:anywhere}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px max(calc((100vw - 680px)/2),16px);background:#8e2032;color:#fff}
+header a{color:inherit;flex-shrink:0;padding:10px}
+h1,h2,h3{line-height:1.4;font-size:20px;margin:8px 0}
+h3{font-size:17px;margin-top:22px}
+main{max-width:680px;margin:auto;padding:0 12px 4rem}
+section,details{background:white;border:1px solid #dedee8;border-radius:14px;padding:14px;margin:12px 0}
+summary{padding:10px 0;min-height:44px;font-weight:bold;cursor:pointer}
+button,input,select{font:inherit;padding:10px;border-radius:9px;min-height:46px;max-width:100%}
+button{border:none;background:#a72135;color:white;cursor:pointer;margin:4px 0;padding:10px 14px}
+.light{background:#e9edf4;color:#252b3c}
+button:disabled,fieldset:disabled{opacity:.52}
+input,select{width:100%;min-width:0;display:block;border:1px solid #bbc2cd;background:#fff;color:inherit;margin:4px 0}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin-right:9px;vertical-align:middle;display:inline;accent-color:#8e2032}
+label{display:block;margin:10px 0;font-size:16px}
+p,#sync,#draft,#count{color:#515968;font-size:14px}
+#status{background:#f1f2f5;position:sticky;top:0;z-index:2;padding:8px 0}
+#message:not(:empty),#review{padding:10px;background:#fff1d6;color:#733b06;border-radius:9px}
+#message.success:not(:empty){background:#d3f6e5;color:#125632}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}
+#matches button{background:#fff;width:100%;color:#252432;border:1px solid #dedee8;display:block;text-align:left;white-space:pre-line}
+#matches button:focus,#matches button:hover{background:#f3f5fc;border-color:#8e2032}
+#matches strong{color:#8e2032;display:block}
+.actions,.scores{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scores{flex-wrap:nowrap;text-align:center}
+.scores input,.scores select,.scores div{flex:1;min-width:0;text-align:center}
+.scores input{font-size:20px;font-weight:bold}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+a{color:#8e2032}

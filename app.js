@@ -35508,32 +35508,32 @@ function parse_PropertySet(blob, PIDSI) {
   var PropH = {};
   for (i = 0; i != NumProps; ++i) {
     if (blob.l !== Props[i][1]) {
-      var fail = true;
+      var fail2 = true;
       if (i > 0 && PIDSI) switch (PIDSI[Props[i - 1][0]].t) {
         case 2:
           if (blob.l + 2 === Props[i][1]) {
             blob.l += 2;
-            fail = false;
+            fail2 = false;
           }
           break;
         case 80:
           if (blob.l <= Props[i][1]) {
             blob.l = Props[i][1];
-            fail = false;
+            fail2 = false;
           }
           break;
         case 4108:
           if (blob.l <= Props[i][1]) {
             blob.l = Props[i][1];
-            fail = false;
+            fail2 = false;
           }
           break;
       }
       if ((!PIDSI || i == 0) && blob.l <= Props[i][1]) {
-        fail = false;
+        fail2 = false;
         blob.l = Props[i][1];
       }
-      if (fail) throw new Error("Read Error: Expected address " + Props[i][1] + " at " + blob.l + " :" + i);
+      if (fail2) throw new Error("Read Error: Expected address " + Props[i][1] + " at " + blob.l + " :" + i);
     }
     if (PIDSI) {
       if (Props[i][0] == 0 && Props.length > i + 1 && Props[i][1] == Props[i + 1][1]) continue;
@@ -37206,9 +37206,9 @@ function hsl2RGB(hsl) {
   for (var i = 0; i != 3; ++i) rgb3[i] = Math.round(rgb3[i] * 255);
   return rgb3;
 }
-function rgb_tint(hex, tint) {
-  if (tint === 0) return hex;
-  var hsl = rgb2HSL(hex2RGB(hex));
+function rgb_tint(hex2, tint) {
+  if (tint === 0) return hex2;
+  var hsl = rgb2HSL(hex2RGB(hex2));
   if (tint < 0) hsl[2] = hsl[2] * (1 + tint);
   else hsl[2] = 1 - (1 - hsl[2]) * (1 - tint);
   return rgb2Hex(hsl2RGB(hsl));
@@ -50882,7 +50882,7 @@ var init_xlsx = __esm({
       function decode3(s2) {
         return s2.replace(/\\b/g, "\\").replace(/\\c/g, ":").replace(/\\n/g, "\n");
       }
-      function encode(s2) {
+      function encode2(s2) {
         return s2.replace(/\\/g, "\\b").replace(/:/g, "\\c").replace(/\n/g, "\\n");
       }
       function eth_to_aoa(str, opts2) {
@@ -50954,13 +50954,13 @@ var init_xlsx = __esm({
             oo = ["cell", coord, "t"];
             switch (cell.t) {
               case "s":
-                oo.push(encode(cell.v));
+                oo.push(encode2(cell.v));
                 break;
               case "b":
                 oo[2] = "vt" + (cell.f ? "f" : "c");
                 oo[3] = "nl";
                 oo[4] = cell.v ? "1" : "0";
-                oo[5] = encode(cell.f || (cell.v ? "TRUE" : "FALSE"));
+                oo[5] = encode2(cell.f || (cell.v ? "TRUE" : "FALSE"));
                 break;
               case "d":
                 var t2 = datenum(parseDate2(cell.v));
@@ -50978,7 +50978,7 @@ var init_xlsx = __esm({
                     oo[2] = "vtf";
                     oo[3] = "n";
                     oo[4] = cell.v;
-                    oo[5] = encode(cell.f);
+                    oo[5] = encode2(cell.f);
                   }
                 } else {
                   oo[2] = "vt" + (cell.f ? "f" : "c");
@@ -59307,8 +59307,8 @@ function schedule(rotation, fixed, random) {
   const roster = Array.from({ length: players }, (_2, index) => index + 1);
   const played = roster.map(() => 0), rest = roster.map(() => 0);
   const pairs = /* @__PURE__ */ new Map(), opponents = /* @__PURE__ */ new Map(), venues = /* @__PURE__ */ new Map();
-  const history = (counts2, key6) => counts2.get(key6) ?? 0;
-  const count2 = (counts2, key6) => counts2.set(key6, history(counts2, key6) + 1);
+  const history2 = (counts2, key6) => counts2.get(key6) ?? 0;
+  const count2 = (counts2, key6) => counts2.set(key6, history2(counts2, key6) + 1);
   const record3 = ({ left, right, court }) => {
     for (const player of [...left, ...right]) {
       played[player - 1]++;
@@ -59341,11 +59341,11 @@ function schedule(rotation, fixed, random) {
         for (let i = 1; i < pool3.length; i++) if (cost(pool3[i]) < cost(pool3[best])) best = i;
         return pool3.splice(best, 1)[0];
       };
-      const venue = (player) => history(venues, player * 65 + court);
-      const partner = (player, other) => 4 * history(pairs, pairKey2(player, other));
+      const venue = (player) => history2(venues, player * 65 + court);
+      const partner = (player, other) => 4 * history2(pairs, pairKey2(player, other));
       const left = [take(venue)];
       if (size === 2) left.push(take((player) => venue(player) + partner(player, left[0])));
-      const rival = (player) => venue(player) + left.reduce((cost, other) => cost + history(opponents, pairKey2(player, other)), 0);
+      const rival = (player) => venue(player) + left.reduce((cost, other) => cost + history2(opponents, pairKey2(player, other)), 0);
       const right = [take(rival)];
       if (size === 2) right.push(take((player) => rival(player) + partner(player, right[0])));
       const generated = { round, court, left, right, done: false };
@@ -59623,8 +59623,8 @@ async function readSheets(buffer2, name6, encoding = "utf-8", editable2 = false)
   };
   if (/\.xls$/i.test(name6)) {
     ensure(buffer2.byteLength <= 5 * 1024 * 1024, "\u65E7.xls\u306F5MB\u4EE5\u5185");
-    const magic = new Uint8Array(buffer2);
-    ensure([208, 207, 17, 224, 161, 177, 26, 225].every((b, i) => magic[i] === b), "\u5BFE\u5FDC\u3059\u308B\u65E7.xls\u306FOLE/BIFF8\u5F62\u5F0F\u3067\u3059\u3002\u307B\u304B\u306F.xlsx\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
+    const magic2 = new Uint8Array(buffer2);
+    ensure([208, 207, 17, 224, 161, 177, 26, 225].every((b, i) => magic2[i] === b), "\u5BFE\u5FDC\u3059\u308B\u65E7.xls\u306FOLE/BIFF8\u5F62\u5F0F\u3067\u3059\u3002\u307B\u304B\u306F.xlsx\u3078\u5909\u63DB\u3057\u3066\u304F\u3060\u3055\u3044");
     const wb2 = readSync(buffer2, { type: "array", cellFormula: true, sheetRows: 10001 });
     ensure(wb2.SheetNames.length > 0 && wb2.SheetNames.length <= 100, "\u30B7\u30FC\u30C8\u6570\u4E0D\u6B63");
     return wb2.SheetNames.map((name7) => {
@@ -62091,6 +62091,64 @@ var require_jszip_min = __commonJS({
   }
 });
 
+// public/bridge.js
+async function transaction(fn) {
+  const db2 = await new Promise((resolve, reject) => {
+    const r = indexedDB.open("bdmt-transfer-91", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("items").createIndex("expires", "expires");
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db2.transaction("items", "readwrite");
+      tx.onabort = () => reject(tx.error);
+      const store = tx.objectStore("items");
+      const expired = store.index("expires").openCursor(IDBKeyRange.upperBound(Date.now()));
+      expired.onsuccess = () => {
+        const cursor = expired.result;
+        if (cursor) {
+          cursor.delete();
+          cursor.continue();
+        }
+      };
+      const result2 = fn(store);
+      tx.oncomplete = () => resolve(result2.result);
+    });
+  } finally {
+    db2.close();
+  }
+}
+async function readBridge(key6) {
+  const item = sessionStorage.getItem(key6);
+  if (!item?.startsWith("@")) return item;
+  const row2 = await transaction((store) => store.get(item));
+  if (!row2 || row2.expires <= Date.now()) throw Error("\u4E00\u6642\u30C7\u30FC\u30BF\u306E\u671F\u9650\u304C\u5207\u308C\u307E\u3057\u305F\u3002\u5143\u306E\u753B\u9762\u304B\u3089\u518D\u5EA6\u64CD\u4F5C\u3057\u3066\u304F\u3060\u3055\u3044");
+  return row2.json;
+}
+async function clearBridge(key6) {
+  const item = sessionStorage.getItem(key6);
+  sessionStorage.removeItem(key6);
+  if (item?.startsWith("@")) await transaction((store) => store.delete(item));
+}
+async function writeBridge(key6, json) {
+  const old = sessionStorage.getItem(key6);
+  try {
+    if (json.length > 1e6) throw Error("large");
+    sessionStorage.setItem(key6, json);
+  } catch {
+    const pointer = "@" + crypto.randomUUID();
+    await transaction((store) => store.put({ json, expires: Date.now() + 864e5 }, pointer));
+    try {
+      sessionStorage.setItem(key6, pointer);
+    } catch (error2) {
+      await transaction((store) => store.delete(pointer));
+      throw error2;
+    }
+  }
+  if (old?.startsWith("@")) await transaction((store) => store.delete(old));
+}
+
 // src/practice-distribution.ts
 init_model();
 
@@ -62166,13 +62224,13 @@ function aggregateTeamFixtures(fixtures) {
   for (const f of fixtures) {
     if (!f.games.length) continue;
     if (f.left.id === f.right.id) throw Error("\u540C\u3058\u30C1\u30FC\u30E0\u304C\u5BFE\u6226\u306E\u4E21\u5074\u306B\u3042\u308A\u307E\u3059");
-    const signature2 = JSON.stringify([f.left.id, f.right.id, f.winner, f.games, f.earned, !!f.relay]);
+    const signature3 = JSON.stringify([f.left.id, f.right.id, f.winner, f.games, f.earned, !!f.relay]);
     const old = seen.get(f.id);
     if (old !== void 0) {
-      if (old !== signature2) throw Error("\u540C\u3058\u56E3\u4F53\u8A66\u5408\u306B\u7570\u306A\u308B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059");
+      if (old !== signature3) throw Error("\u540C\u3058\u56E3\u4F53\u8A66\u5408\u306B\u7570\u306A\u308B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059");
       continue;
     }
-    seen.set(f.id, signature2);
+    seen.set(f.id, signature3);
     for (const side of ["left", "right"]) {
       const team = f[side], i = side === "left" ? 0 : 1, j = 1 - i;
       const r = teams.get(team.id) ?? { ...team, played: 0, wins: 0, draws: 0, losses: 0, gamesWon: 0, gamesLost: 0, points: 0, against: 0, earned: 0, earnedAgainst: 0 };
@@ -62322,7 +62380,7 @@ function analysePlayers(tournaments, sessions, options3, masterIds = [], relays 
   for (const tournament of tournaments) {
     if (options3.year && !tournament.date.startsWith(options3.year + "-")) continue;
     const rows = tournamentRows(tournament, masters, options3);
-    const signature2 = JSON.stringify(rows.map(({ left, right, winner, games: games2, earned, relayLegs }) => key(
+    const signature3 = JSON.stringify(rows.map(({ left, right, winner, games: games2, earned, relayLegs }) => key(
       key(...left.map((player) => player.key)),
       key(...right.map((player) => player.key)),
       winner,
@@ -62331,8 +62389,8 @@ function analysePlayers(tournaments, sessions, options3, masterIds = [], relays 
       JSON.stringify(relayLegs?.map((leg) => [leg.left.map((p) => p.key), leg.right.map((p) => p.key), leg.points, leg.earned ?? leg.points])) ?? ""
     )).sort());
     const prior = counted.get(tournament.origin);
-    ensure(!prior || prior.signature === signature2, "\u540C\u3058\u5927\u4F1A\u306E\u5FA9\u5143\u30B3\u30D4\u30FC\u306B\u7570\u306A\u308B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u96C6\u8A08\u3059\u308B\u5927\u4F1A\u30921\u4EF6\u306B\u7D5E\u3063\u3066\u304F\u3060\u3055\u3044");
-    if (!prior) counted.set(tournament.origin, { rows, signature: signature2 });
+    ensure(!prior || prior.signature === signature3, "\u540C\u3058\u5927\u4F1A\u306E\u5FA9\u5143\u30B3\u30D4\u30FC\u306B\u7570\u306A\u308B\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u96C6\u8A08\u3059\u308B\u5927\u4F1A\u30921\u4EF6\u306B\u7D5E\u3063\u3066\u304F\u3060\u3055\u3044");
+    if (!prior) counted.set(tournament.origin, { rows, signature: signature3 });
   }
   const matches = [...counted.values()].flatMap((entry) => entry.rows);
   if (options3.scope !== "competition" && !options3.event) for (const practice of sessions) {
@@ -62446,11 +62504,11 @@ function teamAnalysisTables(tournaments, sessions, options3, relays = [], includ
       const side = (id, name6) => ({ id: key("team", t2.origin, e.id, id), name: name6, context: t2.name + " / " + e.name });
       rows.push({ id: key(t2.origin, m.id), left: side(l.id, l.name), right: side(r.id, r.name), winner: m.draw ? "draw" : m.winner === m.left ? "left" : "right", games: games2, earned, relay: !!e.relay });
     }
-    const signature2 = JSON.stringify(rows.map((f) => JSON.stringify([f.id, f.left.id, f.right.id, f.winner, f.games, f.earned, f.relay])).sort());
+    const signature3 = JSON.stringify(rows.map((f) => JSON.stringify([f.id, f.left.id, f.right.id, f.winner, f.games, f.earned, f.relay])).sort());
     const old = copies.get(t2.origin);
-    ensure(old === void 0 || old === signature2, "\u540C\u3058\u5927\u4F1A\u306E\u5FA9\u5143\u30B3\u30D4\u30FC\u306B\u7570\u306A\u308B\u56E3\u4F53\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u96C6\u8A08\u3059\u308B\u5927\u4F1A\u30921\u4EF6\u306B\u7D5E\u3063\u3066\u304F\u3060\u3055\u3044");
+    ensure(old === void 0 || old === signature3, "\u540C\u3058\u5927\u4F1A\u306E\u5FA9\u5143\u30B3\u30D4\u30FC\u306B\u7570\u306A\u308B\u56E3\u4F53\u7D50\u679C\u304C\u3042\u308A\u307E\u3059\u3002\u96C6\u8A08\u3059\u308B\u5927\u4F1A\u30921\u4EF6\u306B\u7D5E\u3063\u3066\u304F\u3060\u3055\u3044");
     if (old === void 0) {
-      copies.set(t2.origin, signature2);
+      copies.set(t2.origin, signature3);
       official.push(...rows);
     }
   }
@@ -63987,8 +64045,8 @@ var toHexString = function(num2) {
 var charFromCode = function(code3) {
   return String.fromCharCode(code3);
 };
-var charFromHexCode = function(hex) {
-  return charFromCode(parseInt(hex, 16));
+var charFromHexCode = function(hex2) {
+  return charFromCode(parseInt(hex2, 16));
 };
 var padStart = function(value4, length, padChar) {
   var padding = "";
@@ -65598,8 +65656,8 @@ IsIrregular[CharCodes_default.Hash] = 1;
 
 // node_modules/pdf-lib/es/core/objects/PDFName.js
 var decodeName = function(name6) {
-  return name6.replace(/#([\dABCDEF]{2})/g, function(_2, hex) {
-    return charFromHexCode(hex);
+  return name6.replace(/#([\dABCDEF]{2})/g, function(_2, hex2) {
+    return charFromHexCode(hex2);
   });
 };
 var isRegularChar = function(charCode) {
@@ -65627,7 +65685,7 @@ var PDFName = (
     }
     PDFName2.prototype.asBytes = function() {
       var bytes = [];
-      var hex = "";
+      var hex2 = "";
       var escaped = false;
       var pushByte = function(byte2) {
         if (byte2 !== void 0)
@@ -65645,10 +65703,10 @@ var PDFName = (
             pushByte(byte);
         } else {
           if (byte >= CharCodes_default.Zero && byte <= CharCodes_default.Nine || byte >= CharCodes_default.a && byte <= CharCodes_default.f || byte >= CharCodes_default.A && byte <= CharCodes_default.F) {
-            hex += char;
-            if (hex.length === 2 || !(nextChar >= "0" && nextChar <= "9" || nextChar >= "a" && nextChar <= "f" || nextChar >= "A" && nextChar <= "F")) {
-              pushByte(parseInt(hex, 16));
-              hex = "";
+            hex2 += char;
+            if (hex2.length === 2 || !(nextChar >= "0" && nextChar <= "9" || nextChar >= "a" && nextChar <= "f" || nextChar >= "A" && nextChar <= "F")) {
+              pushByte(parseInt(hex2, 16));
+              hex2 = "";
             }
           } else {
             pushByte(byte);
@@ -66175,14 +66233,14 @@ var PDFFlateStream = (
   /** @class */
   (function(_super) {
     __extends(PDFFlateStream2, _super);
-    function PDFFlateStream2(dict, encode) {
+    function PDFFlateStream2(dict, encode2) {
       var _this = _super.call(this, dict) || this;
       _this.computeContents = function() {
         var unencodedContents = _this.getUnencodedContents();
         return _this.encode ? import_pako2.default.deflate(unencodedContents) : unencodedContents;
       };
-      _this.encode = encode;
-      if (encode)
+      _this.encode = encode2;
+      if (encode2)
         dict.set(PDFName_default.of("Filter"), PDFName_default.of("FlateDecode"));
       _this.contentsCache = Cache_default.populatedBy(_this.computeContents);
       return _this;
@@ -66206,11 +66264,11 @@ var PDFContentStream = (
   /** @class */
   (function(_super) {
     __extends(PDFContentStream2, _super);
-    function PDFContentStream2(dict, operators, encode) {
-      if (encode === void 0) {
-        encode = true;
+    function PDFContentStream2(dict, operators, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      var _this = _super.call(this, dict, encode) || this;
+      var _this = _super.call(this, dict, encode2) || this;
       _this.operators = operators;
       return _this;
     }
@@ -66227,8 +66285,8 @@ var PDFContentStream = (
       for (var idx = 0, len2 = this.operators.length; idx < len2; idx++) {
         operators[idx] = this.operators[idx].clone(context3);
       }
-      var _a2 = this, dict = _a2.dict, encode = _a2.encode;
-      return PDFContentStream2.of(dict.clone(context3), operators, encode);
+      var _a2 = this, dict = _a2.dict, encode2 = _a2.encode;
+      return PDFContentStream2.of(dict.clone(context3), operators, encode2);
     };
     PDFContentStream2.prototype.getContentsString = function() {
       var value4 = "";
@@ -66253,11 +66311,11 @@ var PDFContentStream = (
       }
       return size;
     };
-    PDFContentStream2.of = function(dict, operators, encode) {
-      if (encode === void 0) {
-        encode = true;
+    PDFContentStream2.of = function(dict, operators, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      return new PDFContentStream2(dict, operators, encode);
+      return new PDFContentStream2(dict, operators, encode2);
     };
     return PDFContentStream2;
   })(PDFFlateStream_default)
@@ -66943,11 +67001,11 @@ var PDFObjectStream = (
   /** @class */
   (function(_super) {
     __extends(PDFObjectStream2, _super);
-    function PDFObjectStream2(context3, objects, encode) {
-      if (encode === void 0) {
-        encode = true;
+    function PDFObjectStream2(context3, objects, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      var _this = _super.call(this, context3.obj({}), encode) || this;
+      var _this = _super.call(this, context3.obj({}), encode2) || this;
       _this.objects = objects;
       _this.offsets = _this.computeObjectOffsets();
       _this.offsetsString = _this.computeOffsetsString();
@@ -67001,11 +67059,11 @@ var PDFObjectStream = (
       }
       return offsets;
     };
-    PDFObjectStream2.withContextAndObjects = function(context3, objects, encode) {
-      if (encode === void 0) {
-        encode = true;
+    PDFObjectStream2.withContextAndObjects = function(context3, objects, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      return new PDFObjectStream2(context3, objects, encode);
+      return new PDFObjectStream2(context3, objects, encode2);
     };
     return PDFObjectStream2;
   })(PDFFlateStream_default)
@@ -67196,11 +67254,11 @@ var PDFCrossRefStream = (
   /** @class */
   (function(_super) {
     __extends(PDFCrossRefStream2, _super);
-    function PDFCrossRefStream2(dict, entries, encode) {
-      if (encode === void 0) {
-        encode = true;
+    function PDFCrossRefStream2(dict, entries, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      var _this = _super.call(this, dict, encode) || this;
+      var _this = _super.call(this, dict, encode2) || this;
       _this.computeIndex = function() {
         var subsections = [];
         var subsectionLength = 0;
@@ -67287,8 +67345,8 @@ var PDFCrossRefStream = (
       this.contentsCache.invalidate();
     };
     PDFCrossRefStream2.prototype.clone = function(context3) {
-      var _a2 = this, dict = _a2.dict, entries = _a2.entries, encode = _a2.encode;
-      return PDFCrossRefStream2.of(dict.clone(context3), entries.slice(), encode);
+      var _a2 = this, dict = _a2.dict, entries = _a2.entries, encode2 = _a2.encode;
+      return PDFCrossRefStream2.of(dict.clone(context3), entries.slice(), encode2);
     };
     PDFCrossRefStream2.prototype.getContentsString = function() {
       var entryTuples = this.entryTuplesCache.access();
@@ -67346,19 +67404,19 @@ var PDFCrossRefStream = (
       this.dict.set(PDFName_default.of("W"), context3.obj(byteWidths));
       this.dict.set(PDFName_default.of("Index"), context3.obj(index));
     };
-    PDFCrossRefStream2.create = function(dict, encode) {
-      if (encode === void 0) {
-        encode = true;
+    PDFCrossRefStream2.create = function(dict, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      var stream2 = new PDFCrossRefStream2(dict, [], encode);
+      var stream2 = new PDFCrossRefStream2(dict, [], encode2);
       stream2.addDeletedEntry(PDFRef_default.of(0, 65535), 0);
       return stream2;
     };
-    PDFCrossRefStream2.of = function(dict, entries, encode) {
-      if (encode === void 0) {
-        encode = true;
+    PDFCrossRefStream2.of = function(dict, entries, encode2) {
+      if (encode2 === void 0) {
+        encode2 = true;
       }
-      return new PDFCrossRefStream2(dict, entries, encode);
+      return new PDFCrossRefStream2(dict, entries, encode2);
     };
     return PDFCrossRefStream2;
   })(PDFFlateStream_default)
@@ -67481,13 +67539,13 @@ var PDFHexString = (
       return _this;
     }
     PDFHexString2.prototype.asBytes = function() {
-      var hex = this.value + (this.value.length % 2 === 1 ? "0" : "");
-      var hexLength = hex.length;
-      var bytes = new Uint8Array(hex.length / 2);
+      var hex2 = this.value + (this.value.length % 2 === 1 ? "0" : "");
+      var hexLength = hex2.length;
+      var bytes = new Uint8Array(hex2.length / 2);
       var hexOffset = 0;
       var bytesOffset = 0;
       while (hexOffset < hexLength) {
-        var byte = parseInt(hex.substring(hexOffset, hexOffset + 2), 16);
+        var byte = parseInt(hex2.substring(hexOffset, hexOffset + 2), 16);
         bytes[bytesOffset] = byte;
         hexOffset += 2;
         bytesOffset += 1;
@@ -67530,11 +67588,11 @@ var PDFHexString = (
     };
     PDFHexString2.fromText = function(value4) {
       var encoded = utf16Encode(value4);
-      var hex = "";
+      var hex2 = "";
       for (var idx = 0, len2 = encoded.length; idx < len2; idx++) {
-        hex += toHexStringOfMinLength(encoded[idx], 4);
+        hex2 += toHexStringOfMinLength(encoded[idx], 4);
       }
-      return new PDFHexString2(hex);
+      return new PDFHexString2(hex2);
     };
     return PDFHexString2;
   })(PDFObject_default)
@@ -67659,8 +67717,8 @@ var cmapCodePointFormat = function(codePoint) {
     var ls = lowSurrogate(codePoint);
     return "" + cmapHexString(hs) + cmapHexString(ls);
   }
-  var hex = toHexString(codePoint);
-  var msg = "0x" + hex + " is not a valid UTF-8 or UTF-16 codepoint.";
+  var hex2 = toHexString(codePoint);
+  var msg = "0x" + hex2 + " is not a valid UTF-8 or UTF-16 codepoint.";
   throw new Error(msg);
 };
 
@@ -93293,7 +93351,7 @@ var lib = createCommonjsModule(function(module) {
   iconv.encodings = null;
   iconv.defaultCharUnicode = "\uFFFD";
   iconv.defaultCharSingleByte = "?";
-  iconv.encode = function encode(str, encoding, options3) {
+  iconv.encode = function encode2(str, encoding, options3) {
     str = "" + (str || "");
     var encoder2 = iconv.getEncoder(encoding, options3);
     var res = encoder2.write(str);
@@ -95803,7 +95861,7 @@ var CFFIndex = /* @__PURE__ */ (function() {
     size2 += offset2 - 1;
     return size2;
   };
-  _proto.encode = function encode(stream2, arr, parent) {
+  _proto.encode = function encode2(stream2, arr, parent) {
     stream2.writeUInt16BE(arr.length);
     if (arr.length === 0) {
       return;
@@ -96680,7 +96738,7 @@ var CFFOperand = /* @__PURE__ */ (function() {
       return 5;
     }
   };
-  CFFOperand2.encode = function encode(stream2, value4) {
+  CFFOperand2.encode = function encode2(stream2, value4) {
     var val4 = Number(value4);
     if (value4.forceLarge) {
       stream2.writeUInt8(29);
@@ -96873,7 +96931,7 @@ var CFFDict = /* @__PURE__ */ (function() {
     }
     return len2;
   };
-  _proto.encode = function encode(stream2, dict, parent) {
+  _proto.encode = function encode2(stream2, dict, parent) {
     var ctx = {
       pointers: [],
       startOffset: stream2.pos,
@@ -96933,7 +96991,7 @@ var CFFPointer = /* @__PURE__ */ (function(_r$Pointer) {
     };
     return _r$Pointer.prototype.decode.call(this, stream2, parent, operands);
   };
-  _proto.encode = function encode(stream2, value4, ctx) {
+  _proto.encode = function encode2(stream2, value4, ctx) {
     if (!stream2) {
       this.offsetType = {
         size: function size() {
@@ -96945,7 +97003,7 @@ var CFFPointer = /* @__PURE__ */ (function(_r$Pointer) {
     }
     var ptr2 = null;
     this.offsetType = {
-      encode: function encode2(stream3, val4) {
+      encode: function encode3(stream3, val4) {
         return ptr2 = val4;
       }
     };
@@ -97274,7 +97332,7 @@ var PredefinedOp = /* @__PURE__ */ (function() {
   _proto.size = function size(value4, ctx) {
     return this.type.size(value4, ctx);
   };
-  _proto.encode = function encode(stream2, value4, ctx) {
+  _proto.encode = function encode2(stream2, value4, ctx) {
     var index = this.predefinedOps.indexOf(value4);
     if (index !== -1) {
       return index;
@@ -97393,7 +97451,7 @@ var CFFPrivateOp = /* @__PURE__ */ (function() {
   _proto4.size = function size(dict, ctx) {
     return [CFFPrivateDict.size(dict, ctx, false), ptr.size(dict, ctx)[0]];
   };
-  _proto4.encode = function encode(stream2, dict, ctx) {
+  _proto4.encode = function encode2(stream2, dict, ctx) {
     return [CFFPrivateDict.size(dict, ctx, false), ptr.encode(stream2, dict, ctx)[0]];
   };
   return CFFPrivateOp2;
@@ -98682,7 +98740,7 @@ var LookupTable = function LookupTable2(ValueType) {
       ctx = ctx.parent.parent;
       return this.type.size(val4, ctx);
     };
-    _proto3.encode = function encode(stream2, val4, ctx) {
+    _proto3.encode = function encode2(stream2, val4, ctx) {
       ctx = ctx.parent.parent;
       return this.type.encode(stream2, val4, ctx);
     };
@@ -106968,7 +107026,7 @@ var Point$1 = /* @__PURE__ */ (function() {
   Point2.size = function size(val4) {
     return val4 >= 0 && val4 <= 255 ? 1 : 2;
   };
-  Point2.encode = function encode(stream2, value4) {
+  Point2.encode = function encode2(stream2, value4) {
     if (value4 >= 0 && value4 <= 255) {
       stream2.writeUInt8(value4);
     } else {
@@ -107157,7 +107215,7 @@ var TTFSubset = /* @__PURE__ */ (function(_Subset) {
     this.offset += buffer2.length;
     return this.glyf.length - 1;
   };
-  _proto.encode = function encode(stream2) {
+  _proto.encode = function encode2(stream2) {
     this.glyf = [];
     this.offset = 0;
     this.loca = {
@@ -107343,7 +107401,7 @@ var CFFSubset = /* @__PURE__ */ (function(_Subset) {
     this.strings.push(string2);
     return standardStrings.length + this.strings.length - 1;
   };
-  _proto.encode = function encode(stream2) {
+  _proto.encode = function encode2(stream2) {
     this.subsetCharstrings();
     var charset = {
       version: this.charstrings.length > 255 ? 2 : 1,
@@ -114582,10 +114640,26 @@ function practiceScoreDialog(rule2, match, left, right, handicap, hasNext = fals
       panel.remove();
       resolve(response);
     }, { once: true });
-    panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
-    let saving2 = false;
+    let saving2 = false, dirty = false;
+    const canLeave = () => !saving2 && (!dirty || window.confirm("\u9014\u4E2D\u4FDD\u5B58\u3057\u3066\u3044\u306A\u3044\u5165\u529B\u3092\u7834\u68C4\u3057\u3066\u623B\u308A\u307E\u3059\u304B\uFF1F"));
+    const guardExit = (event) => {
+      if (dirty || saving2) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    window.addEventListener("beforeunload", guardExit);
+    panel.addEventListener("close", () => window.removeEventListener("beforeunload", guardExit), { once: true });
+    panel.addEventListener("input", () => {
+      dirty = true;
+      panel.querySelector('[role="alert"]').textContent = "";
+      panel.querySelector("#" + prefix3 + "Preview").textContent = "\u672A\u4FDD\u5B58";
+    });
+    panel.querySelector("[data-close]").addEventListener("click", () => {
+      if (canLeave()) panel.close();
+    });
     panel.addEventListener("cancel", (event) => {
-      if (saving2) event.preventDefault();
+      if (!canLeave()) event.preventDefault();
     });
     const save = async (draft, next = false, back = false) => {
       if (saving2) return;
@@ -114601,6 +114675,7 @@ function practiceScoreDialog(rule2, match, left, right, handicap, hasNext = fals
           saving2 = true;
           panel.inert = true;
           await saveDraft(games2);
+          dirty = Boolean(reason2);
           if (back) panel.close();
           else panel.querySelector("#" + prefix3 + "Preview").textContent = "\u9014\u4E2D\u4FDD\u5B58\u5B8C\u4E86\uFF08\u7D50\u679C\u306F\u672A\u78BA\u5B9A\u3067\u3059\uFF09";
         } else {
@@ -114682,7 +114757,7 @@ function rotationPanel(shown) {
   const op = (name6, command, attributes = "") => `<button data-act="quickRotation" data-command="${command}" ${attributes}>${name6}</button>`;
   const setup = '<label>\u8868\u306E\u540D\u524D\uFF08\u4EFB\u610F\uFF09<input id="rotationName" maxlength="120"></label>' + input6("\u4EBA\u6570", "rotationPlayers", rotation?.players ?? 8) + input6("\u30B3\u30FC\u30C8\u6570", "rotationCourts", rotation?.courts ?? 2) + '<label for="rotationFormat">\u7AF6\u6280\u5F62\u5F0F</label><select id="rotationFormat"><option value="singles">\u30B7\u30F3\u30B0\u30EB\u30B9</option><option value="doubles"' + (rotation?.format === "singles" ? "" : " selected") + ">\u30C0\u30D6\u30EB\u30B9</option></select>" + input6("\u5DE1\u6570", "rotationRounds", rotation?.rounds ?? 10) + op("\u4E71\u6570\u8868\u3092\u4F5C\u308B", "create");
   if (!rotation) return "<section><h2>\u7C21\u6613\u4E71\u6570\u8868</h2>" + setup + "</section>";
-  const history = '<details class="noprint"><summary>\u4E71\u6570\u8868\u306E\u5C65\u6B74\uFF08' + shown.rows.length + "\u4EF6\uFF09</summary>" + shown.rows.map((row2) => op(escapeHtml(row2.name) + " \xB7 " + row2.rotation.matches.filter((match) => match.done).length + "/" + row2.rotation.matches.length + "\u8A66\u5408", "open", `data-rotation-id="${escapeHtml(row2.id)}" aria-pressed="${shown.current?.id === row2.id}"`)).join("") + "</details>";
+  const history2 = '<details class="noprint"><summary>\u4E71\u6570\u8868\u306E\u5C65\u6B74\uFF08' + shown.rows.length + "\u4EF6\uFF09</summary>" + shown.rows.map((row2) => op(escapeHtml(row2.name) + " \xB7 " + row2.rotation.matches.filter((match) => match.done).length + "/" + row2.rotation.matches.length + "\u8A66\u5408", "open", `data-rotation-id="${escapeHtml(row2.id)}" aria-pressed="${shown.current?.id === row2.id}"`)).join("") + "</details>";
   const player = (n2) => escapeHtml(rotation.names[n2 - 1] ? `${n2} ${rotation.names[n2 - 1]}` : n2);
   const completed = rotation.matches.filter((match) => match.done).length;
   const courts = activeCourts(rotation);
@@ -114699,7 +114774,7 @@ function rotationPanel(shown) {
    ${op(matches.every((match) => match.done) ? "\u3053\u306E\u5DE1\u306E\u8A66\u5408\u6E08\u307F\u3092\u53D6\u6D88" : "\u3053\u306E\u5DE1\u3092\u8A66\u5408\u6E08\u307F\u306B\u3059\u308B", "round", `data-round="${round}"`)}
    </section>`;
   }).join("");
-  return `<section><h2>${escapeHtml(shown.current?.name)}</h2>${history}<p id="rotationProgress" role="status">\u8A66\u5408\u6E08\u307F ${completed} / ${rotation.matches.length} \xB7 \u6B8B\u308A ${rotation.matches.length - completed} \xB7 ${Math.round(100 * completed / rotation.matches.length)}%</p>
+  return `<section><h2>${escapeHtml(shown.current?.name)}</h2>${history2}<p id="rotationProgress" role="status">\u8A66\u5408\u6E08\u307F ${completed} / ${rotation.matches.length} \xB7 \u6B8B\u308A ${rotation.matches.length - completed} \xB7 ${Math.round(100 * completed / rotation.matches.length)}%</p>
   ${courts < rotation.courts ? `<p>${rotation.players}\u540D\u3067\u540C\u6642\u306B\u4F7F\u3048\u308B\u306E\u306F${courts}\u30B3\u30FC\u30C8\u3067\u3059\u3002</p>` : ""}
   <details class="noprint"><summary>\u6C0F\u540D\u3092\u767B\u9332\u30FB\u5909\u66F4\uFF08\u4EFB\u610F\uFF09</summary><label for="rotationNames">\u756A\u53F7\u9806\u306B1\u884C1\u540D</label><textarea id="rotationNames" rows="5">${escapeHtml(rotation.names.join("\n"))}</textarea>${op("\u6C0F\u540D\u3092\u4FDD\u5B58", "names")}</details>
   <details class="noprint"><summary>\u5DE1\u306E\u8FFD\u52A0\u30FB\u7D44\u5408\u305B\u5909\u66F4</summary>${input6("\u8FFD\u52A0\u3059\u308B\u5DE1\u6570", "rotationMore", 1)}${op("\u5DE1\u3092\u8FFD\u52A0", "extend")}${op("\u672A\u5B9F\u65BD\u67A0\u3092\u518D\u751F\u6210", "redraw")}
@@ -114927,7 +115002,7 @@ var Store = class _Store {
     t2.revision = expected + 1;
     t2.updated = (/* @__PURE__ */ new Date()).toISOString();
     t2.history.push({ at: t2.updated, op, action, revision: t2.revision });
-    const json = JSON.stringify(t2), digest2 = await hash(json), env2 = { id: t2.id, revision: t2.revision, json, hash: digest2 };
+    const json = JSON.stringify(t2), digest3 = await hash(json), env2 = { id: t2.id, revision: t2.revision, json, hash: digest3 };
     const verified = await this.raw(t2.id);
     if (verified) await this.decode(verified);
     let tx;
@@ -114938,7 +115013,7 @@ var Store = class _Store {
     }
     const end = done2(tx), ts = tx.objectStore("tournaments"), ops = tx.objectStore("operations"), snaps = tx.objectStore("snapshots");
     let failure, duplicate = false;
-    const fail = (message2) => {
+    const fail2 = (message2) => {
       failure = Error(message2);
       tx.abort();
     };
@@ -114956,7 +115031,7 @@ var Store = class _Store {
     const seen = ops.get(t2.id + ":" + op);
     seen.onsuccess = guard(() => {
       if (seen.result) {
-        if (seen.result.requestHash !== requestHash) fail("\u64CD\u4F5CID\u304C\u7570\u306A\u308B\u5185\u5BB9\u3067\u518D\u5229\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
+        if (seen.result.requestHash !== requestHash) fail2("\u64CD\u4F5CID\u304C\u7570\u306A\u308B\u5185\u5BB9\u3067\u518D\u5229\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
         else duplicate = true;
         return;
       }
@@ -114965,12 +115040,12 @@ var Store = class _Store {
         const old = current.result;
         const apply3 = () => {
           if ((old ? old.revision : 0) !== expected || !!old !== !!verified || old && verified && (old.id !== verified.id || old.revision !== verified.revision || old.hash !== verified.hash || old.json !== verified.json)) {
-            fail("\u66F4\u65B0\u7AF6\u5408\uFF1A\u518D\u8AAD\u8FBC\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5165\u529B\u306F\u4E0B\u66F8\u304D\u306B\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059");
+            fail2("\u66F4\u65B0\u7AF6\u5408\uFF1A\u518D\u8AAD\u8FBC\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5165\u529B\u306F\u4E0B\u66F8\u304D\u306B\u4FDD\u6301\u3057\u3066\u3044\u307E\u3059");
             return;
           }
           if (old) snaps.put({ ...old, id: t2.id + ":" + old.revision, tournamentId: t2.id, savedAt: Date.now() });
           ts.put(env2);
-          ops.put({ id: t2.id + ":" + op, hash: digest2, requestHash, revision: t2.revision });
+          ops.put({ id: t2.id + ":" + op, hash: digest3, requestHash, revision: t2.revision });
           const keys5 = typeof IDBKeyRange === "undefined" ? snaps.getAllKeys() : snaps.getAllKeys(IDBKeyRange.bound(t2.id + ":", t2.id + ":\uFFFF"));
           keys5.onsuccess = guard(() => {
             const items = keys5.result.filter((key6) => typeof key6 === "string" && key6.startsWith(t2.id + ":") && /^\d+$/.test(key6.slice(t2.id.length + 1))).sort((a, b) => Number(b.slice(t2.id.length + 1)) - Number(a.slice(t2.id.length + 1)));
@@ -114981,7 +115056,7 @@ var Store = class _Store {
         else {
           const deleted = tx.objectStore("trash").get(t2.id);
           deleted.onsuccess = guard(() => {
-            if (deleted.result) fail("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u3078\u306E\u53E4\u3044\u4FDD\u5B58\u306F\u62D2\u5426\u3057\u307E\u3057\u305F\u3002\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143\u3057\u3066\u304F\u3060\u3055\u3044");
+            if (deleted.result) fail2("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u3078\u306E\u53E4\u3044\u4FDD\u5B58\u306F\u62D2\u5426\u3057\u307E\u3057\u305F\u3002\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143\u3057\u3066\u304F\u3060\u3055\u3044");
             else apply3();
           });
         }
@@ -115138,7 +115213,7 @@ var Store = class _Store {
   async queue(input6, expected, op, action, tab2) {
     validate(input6);
     ensure(op && op.length <= 150 && input6.revision === expected, "\u518D\u8A66\u884C\u64CD\u4F5CID\u30FB\u66F4\u65B0\u756A\u53F7\u304C\u4E0D\u6B63");
-    const signature2 = JSON.stringify({ input: input6, expected, action });
+    const signature3 = JSON.stringify({ input: input6, expected, action });
     const value4 = { id: op, t: structuredClone(input6), expected, op, action, tab: tab2, at: Date.now() };
     const tx = this.db.transaction("pending", "readwrite"), end = done2(tx);
     let failure;
@@ -115146,7 +115221,7 @@ var Store = class _Store {
     r.onsuccess = () => {
       if (r.result) {
         const p = r.result;
-        if (JSON.stringify({ input: p.t, expected: p.expected, action: p.action }) !== signature2) {
+        if (JSON.stringify({ input: p.t, expected: p.expected, action: p.action }) !== signature3) {
           failure = Error("\u64CD\u4F5CID\u304C\u7570\u306A\u308B\u5185\u5BB9\u3067\u518D\u5229\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
           tx.abort();
         }
@@ -118680,9 +118755,6 @@ async function loadProgramExternal(bytes, label7 = "\u5916\u90E8PDF") {
   return source;
 }
 
-// src/program-report.ts
-init_calendar();
-
 // src/program-report-settings.ts
 var defaultProgramReportSettings = { drawEvent: "", grades: false, timeEvent: "", timeDate: "", showTime: false, timeLayout: "court", blankText: "0", courtGroups: "", refereeHelpers: "", compact: true };
 function programReportScope(kind2, orientation, s2) {
@@ -118694,7 +118766,269 @@ function programReportBlank(s2) {
   return n2;
 }
 
+// src/program-storage.ts
+var text2 = (v2, max3) => typeof v2 === "string" && v2.length <= max3;
+var record2 = (v2) => !!v2 && typeof v2 === "object" && !Array.isArray(v2);
+var orient = (v2) => v2 === "portrait" || v2 === "landscape";
+function validProgramTemplateName(v2) {
+  return text2(v2, 40) && !!v2.trim() && v2 === v2.trim() && !/[\u0000-\u001f\u007f]/u.test(v2);
+}
+function checkSections(v2) {
+  if (!Array.isArray(v2) || v2.length > 56 || !v2.every((s2) => record2(s2) && typeof s2.enabled === "boolean" && (s2.id === void 0 || text2(s2.id, 40)) && (s2.title === void 0 || text2(s2.title, 120)) && (s2.text === void 0 || text2(s2.text, 12e3)))) throw Error("\u4FDD\u5B58\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  selectedProgramSections(v2.map((s2) => ({ ...s2, enabled: true })));
+}
+function checkCommon(v2) {
+  if (v2.schema !== 1 || !text2(v2.subtitle, 120) || !orient(v2.draw) || !orient(v2.time) || typeof v2.contents !== "boolean" || typeof v2.pageNumbers !== "boolean") throw Error("\u4FDD\u5B58\u69CB\u6210\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
+  checkSections(v2.sections);
+}
+function checkAssets(v2, keys5, kind2) {
+  if (!Array.isArray(v2) || v2.length > keys5.size) throw Error("\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u306E\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
+  const seen = /* @__PURE__ */ new Set();
+  let total = 0;
+  for (const a of v2) {
+    if (!record2(a) || typeof a.key !== "string" || !keys5.has(a.key) || seen.has(a.key) || !text2(a.name, 255) || !a.name || !(a.bytes instanceof Uint8Array)) throw Error("\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u304C\u4E0D\u6B63\u3067\u3059");
+    if (kind2 === "image") {
+      if (a.bytes.length > maxProgramImageBytes) throw Error("\u753B\u50CF\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
+      programImage(a.bytes);
+    } else {
+      if (a.bytes.length > maxProgramPdfBytes) throw Error("PDF\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
+      validateProgramPdf(a.bytes);
+    }
+    total += a.bytes.length;
+    seen.add(a.key);
+    if (total > (kind2 === "image" ? maxProgramImagesBytes : maxProgramPdfsBytes)) throw Error("\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u306E\u5408\u8A08\u5BB9\u91CF\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+  }
+}
+function validateProgramDraft(value4, tournamentId) {
+  if (!record2(value4) || value4.tournamentId !== tournamentId || !tournamentId || !text2(value4.title, 240) || !text2(value4.coverInfo, 1e3)) throw Error("\u5225\u5927\u4F1A\u306E\u69CB\u6210\u307E\u305F\u306F\u4E0D\u6B63\u306A\u4FDD\u5B58\u30C7\u30FC\u30BF\u3067\u3059");
+  checkCommon(value4);
+  const sections = value4.sections;
+  const s2 = value4.settings;
+  if (!record2(s2) || !["drawEvent", "timeEvent", "timeDate", "blankText", "courtGroups", "refereeHelpers"].every((k) => text2(s2[k], 12e3)) || !["grades", "showTime", "compact"].every((k) => typeof s2[k] === "boolean") || !(s2.timeLayout === "court" || s2.timeLayout === "time")) throw Error("\u4FDD\u5B58\u3055\u308C\u305F\u5E33\u7968\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
+  programReportBlank(s2);
+  checkAssets(value4.images, /* @__PURE__ */ new Set(["cover", ...sections.filter((s3) => s3.kind === "image").map((s3) => s3.id)]), "image");
+  checkAssets(value4.pdfs, new Set(sections.filter((s3) => s3.kind === "external-pdf").map((s3) => s3.id)), "pdf");
+  if (!record2(value4.layouts) || Object.keys(value4.layouts).some((k) => k !== "draw" && k !== "time") || Object.values(value4.layouts).some((v2) => !text2(v2, 2e6))) throw Error("\u4FDD\u5B58\u3055\u308C\u305F\u624B\u52D5\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
+  return structuredClone(value4);
+}
+function makeProgramTemplate(draft, name6) {
+  if (!validProgramTemplateName(name6)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u306F40\u6587\u5B57\u4EE5\u5185\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
+  const d = validateProgramDraft(draft, draft.tournamentId);
+  return { schema: 1, name: name6, sections: d.sections.map((s2) => ({ ...s2, enabled: s2.kind === "image" || s2.kind === "external-pdf" ? false : s2.enabled })), subtitle: d.subtitle, draw: d.draw, time: d.time, contents: d.contents, pageNumbers: d.pageNumbers };
+}
+function validateProgramTemplate(value4) {
+  if (!record2(value4) || !validProgramTemplateName(value4.name)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
+  checkCommon(value4);
+  const sections = value4.sections.map((s2) => ({ ...s2, enabled: s2.kind === "image" || s2.kind === "external-pdf" ? false : s2.enabled }));
+  return { schema: 1, name: value4.name, sections, subtitle: value4.subtitle, draw: value4.draw, time: value4.time, contents: value4.contents, pageNumbers: value4.pageNumbers };
+}
+function applyProgramTemplate(value4, target, hasDraw, hasMatches) {
+  const template = validateProgramTemplate(value4);
+  return { ...target, sections: template.sections.map((s2) => ({ ...s2, enabled: s2.kind === "draw" && !hasDraw || s2.kind === "timetable" && !hasMatches ? false : s2.enabled })), subtitle: template.subtitle, draw: template.draw, time: template.time, contents: template.contents, pageNumbers: template.pageNumbers, settings: { ...defaultProgramReportSettings }, images: [], pdfs: [], layouts: {} };
+}
+async function validateAssets(draft) {
+  for (const asset of draft.images) {
+    try {
+      const pdf = await PDFDocument_default.create();
+      const image = programImage(asset.bytes);
+      if (image.format === "png") await pdf.embedPng(image.bytes);
+      else await pdf.embedJpg(image.bytes);
+    } catch {
+      throw Error(asset.name + "\uFF1A\u753B\u50CF\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
+    }
+  }
+  for (const asset of draft.pdfs) await loadProgramExternal(asset.bytes, asset.name);
+}
+var dbName = "bdmt-program-composition-v1";
+var storeName = "compositions";
+function openDb(factory) {
+  return new Promise((resolve, reject) => {
+    const req2 = factory.open(dbName, 1);
+    req2.onupgradeneeded = () => {
+      if (!req2.result.objectStoreNames.contains(storeName)) req2.result.createObjectStore(storeName);
+    };
+    let blocked = false;
+    req2.onsuccess = () => {
+      if (blocked) req2.result.close();
+      else resolve(req2.result);
+    };
+    req2.onerror = () => reject(req2.error ?? Error("\u4FDD\u5B58\u9818\u57DF\u3092\u958B\u3051\u307E\u305B\u3093"));
+    req2.onblocked = () => {
+      blocked = true;
+      reject(Error("\u4ED6\u306E\u753B\u9762\u304C\u4FDD\u5B58\u9818\u57DF\u3092\u4F7F\u7528\u3057\u3066\u3044\u307E\u3059"));
+    };
+  });
+}
+function createProgramStorage(factory = indexedDB) {
+  async function run(mode, action) {
+    const db2 = await openDb(factory);
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db2.transaction(storeName, mode);
+        let request;
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error ?? Error("\u69CB\u6210\u3092\u4FDD\u5B58\u30FB\u8AAD\u8FBC\u3067\u304D\u307E\u305B\u3093"));
+        tx.onerror = () => {
+        };
+        try {
+          request = action(tx.objectStore(storeName));
+        } catch (e) {
+          tx.abort();
+          reject(e);
+        }
+      });
+    } finally {
+      db2.close();
+    }
+  }
+  const draftKey3 = (id) => "draft:" + id, templateKey = (name6) => "template:" + name6;
+  const revisionOf = (value4) => value4 === void 0 ? void 0 : record2(value4) && "draft" in value4 ? typeof value4.revision === "string" && value4.revision ? value4.revision : "invalid" : "legacy";
+  const unpack2 = (value4, id) => {
+    if (value4 === void 0) return { draft: void 0, revision: void 0 };
+    if (record2(value4) && "draft" in value4) {
+      if (typeof value4.revision !== "string" || !value4.revision) throw Error("\u4FDD\u5B58\u69CB\u6210\u306E\u66F4\u65B0\u756A\u53F7\u304C\u4E0D\u6B63\u3067\u3059");
+      return { draft: validateProgramDraft(value4.draft, id), revision: value4.revision };
+    }
+    return { draft: validateProgramDraft(value4, id), revision: "legacy" };
+  };
+  async function changeDraft(id, expected, value4) {
+    const nextRevision = value4 ? crypto.randomUUID() : void 0;
+    const db2 = await openDb(factory);
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db2.transaction(storeName, "readwrite"), store = tx.objectStore(storeName);
+        let failure;
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(failure ?? tx.error ?? Error("\u69CB\u6210\u306E\u4FDD\u5B58\u306B\u5931\u6557\u3057\u307E\u3057\u305F"));
+        const key6 = draftKey3(id), req2 = store.get(key6);
+        req2.onsuccess = () => {
+          try {
+            if (revisionOf(req2.result) !== expected) throw Error("\u5225\u306E\u753B\u9762\u3067\u69CB\u6210\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u4FDD\u5B58\u69CB\u6210\u3092\u8AAD\u307F\u8FBC\u307F\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+            if (value4) store.put({ draft: value4, revision: nextRevision }, key6);
+            else store.delete(key6);
+          } catch (e) {
+            failure = e;
+            tx.abort();
+          }
+        };
+      });
+      return nextRevision;
+    } finally {
+      db2.close();
+    }
+  }
+  async function readDraftSnapshot(id) {
+    const result2 = unpack2(await run("readonly", (s2) => s2.get(draftKey3(id))), id);
+    if (result2.draft) await validateAssets(result2.draft);
+    return result2;
+  }
+  return {
+    async saveDraft(draft, expected) {
+      const value4 = validateProgramDraft(draft, draft.tournamentId);
+      await validateAssets(value4);
+      return changeDraft(value4.tournamentId, expected, value4);
+    },
+    readDraftSnapshot,
+    async readDraftRevision(id) {
+      return revisionOf(await run("readonly", (s2) => s2.get(draftKey3(id))));
+    },
+    async readDraft(id) {
+      return (await readDraftSnapshot(id)).draft;
+    },
+    async deleteDraft(id, expected) {
+      await changeDraft(id, expected);
+    },
+    async saveTemplate(value4) {
+      const t2 = validateProgramTemplate(value4);
+      await run("readwrite", (s2) => s2.add(t2, templateKey(t2.name)));
+    },
+    async readTemplate(name6) {
+      if (!validProgramTemplateName(name6)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
+      const v2 = await run("readonly", (s2) => s2.get(templateKey(name6)));
+      if (v2 === void 0) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+      return validateProgramTemplate(v2);
+    },
+    async listTemplates() {
+      return (await run("readonly", (s2) => s2.getAllKeys())).filter((k) => typeof k === "string" && k.startsWith("template:")).map((k) => k.slice(9)).filter(validProgramTemplateName).sort((a, b) => a.localeCompare(b, "ja"));
+    },
+    async deleteTemplate(name6) {
+      if (!validProgramTemplateName(name6)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
+      await run("readwrite", (s2) => s2.delete(templateKey(name6)));
+    }
+  };
+}
+
+// src/program-transfer.ts
+var magic = "BDMTP1";
+var headerSize = 8 + 32;
+var manifestLimit = 12 * 1024 * 1024;
+var fail = () => {
+  throw Error("\u69CB\u6210\u30D5\u30A1\u30A4\u30EB\u304C\u7834\u640D\u3057\u3066\u3044\u308B\u304B\u3001\u5F62\u5F0F\u304C\u7570\u306A\u308A\u307E\u3059");
+};
+var digest2 = async (bytes) => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes.buffer instanceof ArrayBuffer ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : new Uint8Array(bytes)));
+var hex = async (bytes) => Array.from(await digest2(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+var encode = (data2) => new TextEncoder().encode(JSON.stringify(data2));
+var signature2 = (t2) => hex(encode([t2.date, t2.events.map((e) => e.id), t2.matches.map((m) => m.id)]));
+async function exportComposition(draft, t2) {
+  const d = validateProgramDraft(draft, t2.id);
+  await validateAssets(d);
+  const parts2 = [];
+  async function pack2(assets) {
+    const list2 = [];
+    for (const { key: key6, name: name6, bytes } of assets) {
+      const data2 = bytes.buffer instanceof ArrayBuffer ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : new Uint8Array(bytes);
+      list2.push({ key: key6, name: name6, length: data2.length, sha: await hex(data2) });
+      parts2.push(data2);
+    }
+    return list2;
+  }
+  const manifest = encode({ magic, source: t2.name, signature: await signature2(t2), draft: { ...d, images: await pack2(d.images), pdfs: await pack2(d.pdfs) } });
+  if (manifest.length > manifestLimit) throw Error("\u69CB\u6210\u60C5\u5831\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
+  const header = new Uint8Array(headerSize);
+  header.set(new TextEncoder().encode(magic.slice(0, 4)));
+  new DataView(header.buffer).setUint32(4, manifest.length);
+  header.set(await digest2(manifest), 8);
+  return new Blob([header, manifest, ...parts2], { type: "application/octet-stream" });
+}
+async function importComposition(file, t2) {
+  if (file.size < headerSize || file.size > headerSize + manifestLimit + maxProgramImagesBytes + maxProgramPdfsBytes) fail();
+  const read3 = async (start, n2) => new Uint8Array(await file.slice(start, start + n2).arrayBuffer());
+  const header = await read3(0, headerSize), length = new DataView(header.buffer).getUint32(4);
+  if (new TextDecoder().decode(header.subarray(0, 4)) !== magic.slice(0, 4) || length > manifestLimit || length + headerSize > file.size) fail();
+  const manifest = await read3(headerSize, length);
+  if (!(await digest2(manifest)).every((v2, i) => v2 === header[i + 8])) fail();
+  const payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(manifest), (key6, v2) => {
+    if (["__proto__", "constructor", "prototype"].includes(key6)) fail();
+    return v2;
+  });
+  if (payload?.magic !== magic || typeof payload.source !== "string" || payload.source.length > 120 || !payload.draft) fail();
+  const d = payload.draft;
+  if (d.tournamentId !== t2.id && (payload.signature !== await signature2(t2) || !(t2.events.length || t2.matches.length || [payload.source, payload.source + "\uFF08\u5FA9\u5143\uFF09"].includes(t2.name)))) throw Error("\u5225\u5927\u4F1A\u306E\u69CB\u6210\u3067\u3059\u3002\u540C\u3058\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u5FA9\u5143\u3057\u3066\u304B\u3089\u53D6\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044");
+  let cursor = headerSize + length;
+  async function unpack2(list2, count2, limit, total) {
+    if (!Array.isArray(list2) || list2.length > count2) return fail();
+    const result2 = [];
+    for (const item of list2) {
+      const { key: key6, name: name6, length: length2, sha } = item;
+      if (!Number.isSafeInteger(length2) || length2 < 1 || length2 > limit || length2 > total || cursor + length2 > file.size) fail();
+      const bytes = await read3(cursor, length2);
+      cursor += length2;
+      total -= length2;
+      if (await hex(bytes) !== sha) fail();
+      result2.push({ key: key6, name: name6, bytes });
+    }
+    return result2;
+  }
+  d.images = await unpack2(d.images, 13, maxProgramImageBytes, maxProgramImagesBytes);
+  d.pdfs = await unpack2(d.pdfs, 10, maxProgramPdfBytes, maxProgramPdfsBytes);
+  if (cursor !== file.size) fail();
+  const draft = validateProgramDraft({ ...d, tournamentId: t2.id }, t2.id);
+  await validateAssets(draft);
+  return { draft, source: payload.source };
+}
+
 // src/program-report.ts
+init_calendar();
 async function prepareProgramReport(t2, kind2, orientation, s2, font) {
   if (kind2 === "draw") {
     const data3 = await distribution(t2, s2.drawEvent, orientation, s2.grades, font);
@@ -118899,7 +119233,7 @@ async function buildProgramWorkbook(t2, options3, fontBytes, onProgress) {
     if (!bytes) throw Error("\u753B\u50CF\u30DA\u30FC\u30B8\u306E\u753B\u50CF\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044");
     imageBytes += bytes.length;
     if (imageBytes > maxProgramImagesBytes) throw Error("\u753B\u50CF\u306E\u5408\u8A08\u306F32MB\u4EE5\u5185\u3067\u3059");
-    const input6 = programImage(bytes), embedded = input6.format === "png" ? await metric.embedPng(bytes) : await metric.embedJpg(bytes);
+    const probe = await PDFDocument_default.create(), input6 = programImage(bytes), embedded = input6.format === "png" ? await probe.embedPng(bytes) : await probe.embedJpg(bytes);
     validateImageDimensions(embedded.width, embedded.height);
     return { bytes, format: input6.format, width: embedded.width, height: embedded.height };
   };
@@ -118976,23 +119310,26 @@ async function buildProgramWorkbook(t2, options3, fontBytes, onProgress) {
         const b = p.getCropBox(), v2 = externalPagePlacement(b.width, b.height, p.getRotation().angle);
         return v2.pageWidth > v2.pageHeight;
       });
+      const heading = programTextPages(label7, width - 2 * margin, 18, 8, measure);
+      if (heading.length > 1) throw Error("\u5916\u90E8PDF\u306E\u898B\u51FA\u3057\u304C\u9577\u3059\u304E\u307E\u3059");
       write3 = async (book2, start, total) => {
         for (let i = 0; i < count2; i++) {
           const sheet = pageSheet(book2, start + i, "\u5916\u90E8PDF", orientations[i], footer(start + i, total));
-          line(sheet, 2, label7, 18, false, 30);
-          line(sheet, 4, "\u5916\u90E8PDF " + (i + 1) + " / " + count2, 12);
-          line(sheet, 6, "\u3053\u306E\u30B7\u30FC\u30C8\u306B\u5916\u90E8PDF\u306E\u672C\u6587\u306F\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093\u3002", 12, false, 30);
-          line(sheet, 7, "\u5B8C\u5168\u7248\u306F\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0PDF\u3092\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002", 12, false, 30);
-          finish(sheet, 8);
+          let row2 = 2;
+          for (const h of heading[0]) line(sheet, row2++, h, 18, false, 30);
+          line(sheet, row2 + 1, "\u5916\u90E8PDF " + (i + 1) + " / " + count2, 12);
+          line(sheet, row2 + 3, "\u3053\u306E\u30B7\u30FC\u30C8\u306B\u5916\u90E8PDF\u306E\u672C\u6587\u306F\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093\u3002", 12, false, 30);
+          line(sheet, row2 + 4, "\u5B8C\u5168\u7248\u306F\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0PDF\u3092\u51FA\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002", 12, false, 30);
+          finish(sheet, row2 + 5);
         }
       };
     } else {
       const k = kind2 === "draw" ? "draw" : "time", orientation = k === "draw" ? options3.drawOrientation : options3.timetableOrientation;
-      const report2 = await prepareProgramReport(t2, k, orientation, options3.reportSettings ?? defaultProgramReportSettings, fontBytes);
-      const layout = options3.reportLayouts?.[k] ?? report2.initial;
+      const { input: input6, excelTitle, initial } = await prepareProgramReport(t2, k, orientation, options3.reportSettings ?? defaultProgramReportSettings, fontBytes);
+      const layout = options3.reportLayouts?.[k] ?? initial;
       count2 = layout.pages.length;
       write3 = async (book2, start, total) => {
-        await distributionWorkbook(report2.excelTitle, report2.input, layout, async (done3, all) => {
+        await distributionWorkbook(excelTitle, input6, layout, async (done3, all) => {
           onProgress?.(label7 + " " + done3 + " / " + all);
         }, { workbook: book2, sheetName: (i) => String(start + i).padStart(3, "0") + " " + label7, footer: (i) => footer(start + i, total) });
       };
@@ -119038,197 +119375,6 @@ async function buildProgramWorkbook(t2, options3, fontBytes, onProgress) {
   return { bytes: new Uint8Array(await book.xlsx.writeBuffer()), pages: book.worksheets.length, externalPages: plans.filter((p) => p.span.section.kind === "external-pdf").reduce((n2, p) => n2 + p.span.pageCount, 0) };
 }
 
-// src/program-storage.ts
-var text2 = (v2, max3) => typeof v2 === "string" && v2.length <= max3;
-var record2 = (v2) => !!v2 && typeof v2 === "object" && !Array.isArray(v2);
-var orient = (v2) => v2 === "portrait" || v2 === "landscape";
-function validProgramTemplateName(v2) {
-  return text2(v2, 40) && !!v2.trim() && v2 === v2.trim() && !/[\u0000-\u001f\u007f]/u.test(v2);
-}
-function checkSections(v2) {
-  if (!Array.isArray(v2) || v2.length > 56 || !v2.every((s2) => record2(s2) && typeof s2.enabled === "boolean" && (s2.id === void 0 || text2(s2.id, 40)) && (s2.title === void 0 || text2(s2.title, 120)) && (s2.text === void 0 || text2(s2.text, 12e3)))) throw Error("\u4FDD\u5B58\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  selectedProgramSections(v2.map((s2) => ({ ...s2, enabled: true })));
-}
-function checkCommon(v2) {
-  if (v2.schema !== 1 || !text2(v2.subtitle, 120) || !orient(v2.draw) || !orient(v2.time) || typeof v2.contents !== "boolean" || typeof v2.pageNumbers !== "boolean") throw Error("\u4FDD\u5B58\u69CB\u6210\u306E\u5F62\u5F0F\u304C\u4E0D\u6B63\u3067\u3059");
-  checkSections(v2.sections);
-}
-function checkAssets(v2, keys5, kind2) {
-  if (!Array.isArray(v2) || v2.length > keys5.size) throw Error("\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u306E\u69CB\u6210\u304C\u4E0D\u6B63\u3067\u3059");
-  const seen = /* @__PURE__ */ new Set();
-  let total = 0;
-  for (const a of v2) {
-    if (!record2(a) || typeof a.key !== "string" || !keys5.has(a.key) || seen.has(a.key) || !text2(a.name, 255) || !a.name || !(a.bytes instanceof Uint8Array)) throw Error("\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u304C\u4E0D\u6B63\u3067\u3059");
-    if (kind2 === "image") {
-      if (a.bytes.length > maxProgramImageBytes) throw Error("\u753B\u50CF\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
-      programImage(a.bytes);
-    } else {
-      if (a.bytes.length > maxProgramPdfBytes) throw Error("PDF\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
-      validateProgramPdf(a.bytes);
-    }
-    total += a.bytes.length;
-    seen.add(a.key);
-    if (total > (kind2 === "image" ? maxProgramImagesBytes : maxProgramPdfsBytes)) throw Error("\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u306E\u5408\u8A08\u5BB9\u91CF\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
-  }
-}
-function validateProgramDraft(value4, tournamentId) {
-  if (!record2(value4) || value4.tournamentId !== tournamentId || !tournamentId || !text2(value4.title, 240) || !text2(value4.coverInfo, 1e3)) throw Error("\u5225\u5927\u4F1A\u306E\u69CB\u6210\u307E\u305F\u306F\u4E0D\u6B63\u306A\u4FDD\u5B58\u30C7\u30FC\u30BF\u3067\u3059");
-  checkCommon(value4);
-  const sections = value4.sections;
-  const s2 = value4.settings;
-  if (!record2(s2) || !["drawEvent", "timeEvent", "timeDate", "blankText", "courtGroups", "refereeHelpers"].every((k) => text2(s2[k], 12e3)) || !["grades", "showTime", "compact"].every((k) => typeof s2[k] === "boolean") || !(s2.timeLayout === "court" || s2.timeLayout === "time")) throw Error("\u4FDD\u5B58\u3055\u308C\u305F\u5E33\u7968\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059");
-  programReportBlank(s2);
-  checkAssets(value4.images, /* @__PURE__ */ new Set(["cover", ...sections.filter((s3) => s3.kind === "image").map((s3) => s3.id)]), "image");
-  checkAssets(value4.pdfs, new Set(sections.filter((s3) => s3.kind === "external-pdf").map((s3) => s3.id)), "pdf");
-  if (!record2(value4.layouts) || Object.keys(value4.layouts).some((k) => k !== "draw" && k !== "time") || Object.values(value4.layouts).some((v2) => !text2(v2, 2e6))) throw Error("\u4FDD\u5B58\u3055\u308C\u305F\u624B\u52D5\u914D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
-  return structuredClone(value4);
-}
-function makeProgramTemplate(draft, name6) {
-  if (!validProgramTemplateName(name6)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u306F40\u6587\u5B57\u4EE5\u5185\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");
-  const d = validateProgramDraft(draft, draft.tournamentId);
-  return { schema: 1, name: name6, sections: d.sections.map((s2) => ({ ...s2, enabled: s2.kind === "image" || s2.kind === "external-pdf" ? false : s2.enabled })), subtitle: d.subtitle, draw: d.draw, time: d.time, contents: d.contents, pageNumbers: d.pageNumbers };
-}
-function validateProgramTemplate(value4) {
-  if (!record2(value4) || !validProgramTemplateName(value4.name)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
-  checkCommon(value4);
-  const sections = value4.sections.map((s2) => ({ ...s2, enabled: s2.kind === "image" || s2.kind === "external-pdf" ? false : s2.enabled }));
-  return { schema: 1, name: value4.name, sections, subtitle: value4.subtitle, draw: value4.draw, time: value4.time, contents: value4.contents, pageNumbers: value4.pageNumbers };
-}
-function applyProgramTemplate(value4, target, hasDraw, hasMatches) {
-  const template = validateProgramTemplate(value4);
-  return { ...target, sections: template.sections.map((s2) => ({ ...s2, enabled: s2.kind === "draw" && !hasDraw || s2.kind === "timetable" && !hasMatches ? false : s2.enabled })), subtitle: template.subtitle, draw: template.draw, time: template.time, contents: template.contents, pageNumbers: template.pageNumbers, settings: { ...defaultProgramReportSettings }, images: [], pdfs: [], layouts: {} };
-}
-async function validateAssets(draft) {
-  const pdf = await PDFDocument_default.create();
-  for (const asset of draft.images) {
-    try {
-      const image = programImage(asset.bytes);
-      if (image.format === "png") await pdf.embedPng(image.bytes);
-      else await pdf.embedJpg(image.bytes);
-    } catch {
-      throw Error(asset.name + "\uFF1A\u753B\u50CF\u304C\u7834\u640D\u3057\u3066\u3044\u307E\u3059");
-    }
-  }
-  for (const asset of draft.pdfs) await loadProgramExternal(asset.bytes, asset.name);
-}
-var dbName = "bdmt-program-composition-v1";
-var storeName = "compositions";
-function openDb(factory) {
-  return new Promise((resolve, reject) => {
-    const req2 = factory.open(dbName, 1);
-    req2.onupgradeneeded = () => {
-      if (!req2.result.objectStoreNames.contains(storeName)) req2.result.createObjectStore(storeName);
-    };
-    let blocked = false;
-    req2.onsuccess = () => {
-      if (blocked) req2.result.close();
-      else resolve(req2.result);
-    };
-    req2.onerror = () => reject(req2.error ?? Error("\u4FDD\u5B58\u9818\u57DF\u3092\u958B\u3051\u307E\u305B\u3093"));
-    req2.onblocked = () => {
-      blocked = true;
-      reject(Error("\u4ED6\u306E\u753B\u9762\u304C\u4FDD\u5B58\u9818\u57DF\u3092\u4F7F\u7528\u3057\u3066\u3044\u307E\u3059"));
-    };
-  });
-}
-function createProgramStorage(factory = indexedDB) {
-  async function run(mode, action) {
-    const db2 = await openDb(factory);
-    try {
-      return await new Promise((resolve, reject) => {
-        const tx = db2.transaction(storeName, mode);
-        let request;
-        tx.oncomplete = () => resolve(request.result);
-        tx.onabort = () => reject(tx.error ?? Error("\u69CB\u6210\u3092\u4FDD\u5B58\u30FB\u8AAD\u8FBC\u3067\u304D\u307E\u305B\u3093"));
-        tx.onerror = () => {
-        };
-        try {
-          request = action(tx.objectStore(storeName));
-        } catch (e) {
-          tx.abort();
-          reject(e);
-        }
-      });
-    } finally {
-      db2.close();
-    }
-  }
-  const draftKey3 = (id) => "draft:" + id, templateKey = (name6) => "template:" + name6;
-  const revisionOf = (value4) => value4 === void 0 ? void 0 : record2(value4) && "draft" in value4 ? typeof value4.revision === "string" && value4.revision ? value4.revision : "invalid" : "legacy";
-  const unpack2 = (value4, id) => {
-    if (value4 === void 0) return { draft: void 0, revision: void 0 };
-    if (record2(value4) && "draft" in value4) {
-      if (typeof value4.revision !== "string" || !value4.revision) throw Error("\u4FDD\u5B58\u69CB\u6210\u306E\u66F4\u65B0\u756A\u53F7\u304C\u4E0D\u6B63\u3067\u3059");
-      return { draft: validateProgramDraft(value4.draft, id), revision: value4.revision };
-    }
-    return { draft: validateProgramDraft(value4, id), revision: "legacy" };
-  };
-  async function changeDraft(id, expected, value4) {
-    const db2 = await openDb(factory), nextRevision = value4 ? crypto.randomUUID() : void 0;
-    try {
-      await new Promise((resolve, reject) => {
-        const tx = db2.transaction(storeName, "readwrite"), store = tx.objectStore(storeName);
-        let failure;
-        tx.oncomplete = () => resolve();
-        tx.onabort = () => reject(failure ?? tx.error ?? Error("\u69CB\u6210\u306E\u4FDD\u5B58\u306B\u5931\u6557\u3057\u307E\u3057\u305F"));
-        const key6 = draftKey3(id), req2 = store.get(key6);
-        req2.onsuccess = () => {
-          try {
-            if (revisionOf(req2.result) !== expected) throw Error("\u5225\u306E\u753B\u9762\u3067\u69CB\u6210\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u4FDD\u5B58\u69CB\u6210\u3092\u8AAD\u307F\u8FBC\u307F\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
-            if (value4) store.put({ draft: value4, revision: nextRevision }, key6);
-            else store.delete(key6);
-          } catch (e) {
-            failure = e;
-            tx.abort();
-          }
-        };
-      });
-      return nextRevision;
-    } finally {
-      db2.close();
-    }
-  }
-  async function readDraftSnapshot(id) {
-    const result2 = unpack2(await run("readonly", (s2) => s2.get(draftKey3(id))), id);
-    if (result2.draft) await validateAssets(result2.draft);
-    return result2;
-  }
-  return {
-    async saveDraft(draft, expected) {
-      const value4 = validateProgramDraft(draft, draft.tournamentId);
-      await validateAssets(value4);
-      return changeDraft(value4.tournamentId, expected, value4);
-    },
-    readDraftSnapshot,
-    async readDraftRevision(id) {
-      return revisionOf(await run("readonly", (s2) => s2.get(draftKey3(id))));
-    },
-    async readDraft(id) {
-      return (await readDraftSnapshot(id)).draft;
-    },
-    async deleteDraft(id, expected) {
-      await changeDraft(id, expected);
-    },
-    async saveTemplate(value4) {
-      const t2 = validateProgramTemplate(value4);
-      await run("readwrite", (s2) => s2.add(t2, templateKey(t2.name)));
-    },
-    async readTemplate(name6) {
-      if (!validProgramTemplateName(name6)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
-      const v2 = await run("readonly", (s2) => s2.get(templateKey(name6)));
-      if (v2 === void 0) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
-      return validateProgramTemplate(v2);
-    },
-    async listTemplates() {
-      return (await run("readonly", (s2) => s2.getAllKeys())).filter((k) => typeof k === "string" && k.startsWith("template:")).map((k) => k.slice(9)).filter(validProgramTemplateName).sort((a, b) => a.localeCompare(b, "ja"));
-    },
-    async deleteTemplate(name6) {
-      if (!validProgramTemplateName(name6)) throw Error("\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u540D\u304C\u4E0D\u6B63\u3067\u3059");
-      await run("readwrite", (s2) => s2.delete(templateKey(name6)));
-    }
-  };
-}
-
 // src/program-ui.ts
 function openProgramEditor(t2, settings2 = defaultProgramReportSettings, orientations = { draw: "portrait", time: "landscape" }) {
   const source = structuredClone(t2), reportSettings = { ...settings2 };
@@ -119236,7 +119382,7 @@ function openProgramEditor(t2, settings2 = defaultProgramReportSettings, orienta
   let sections = defaultProgramSections(source.stages.length > 0, source.matches.some((m) => m.status !== "bye"));
   const dialog2 = document.createElement("dialog");
   dialog2.className = "player-picker program-editor";
-  dialog2.innerHTML = '<h2>\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0\u4F5C\u6210</h2><p>\u542B\u3081\u308B\u30DA\u30FC\u30B8\u3092\u9078\u3073\u3001\u4E0A\u4E0B\u30DC\u30BF\u30F3\u3067\u9806\u5E8F\u3092\u5909\u66F4\u3067\u304D\u307E\u3059\u3002\u5927\u4F1A\u60C5\u5831\u30FB\u5BFE\u6226\u8868\u30FB\u4E88\u5B9A\u8868\u306F\u958B\u3044\u305F\u6642\u70B9\u306E\u5185\u5BB9\u3092\u4F7F\u7528\u3057\u307E\u3059\u3002\u69CB\u6210\u306F\u660E\u793A\u7684\u306B\u4FDD\u5B58\u3059\u308B\u3068\u518D\u5229\u7528\u3067\u304D\u307E\u3059\uFF08\u7AEF\u672B\u5185\u306E\u307F\u30FB\u5927\u4F1A\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3068\u306F\u5225\uFF09\u3002</p><div class="picker-options"><details><summary>\u69CB\u6210\u4FDD\u5B58\u30FB\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8</summary><p>\u5927\u4F1A\u3054\u3068\u306E\u4FDD\u5B58\u306B\u306F\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u3068\u624B\u52D5\u914D\u7F6E\u3092\u542B\u307F\u307E\u3059\u3002\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u306F\u6587\u7AE0\u3068\u69CB\u6210\u306E\u307F\uFF08\u6DFB\u4ED8\u30FB\u5927\u4F1A\u56FA\u6709\u306E\u8A2D\u5B9A\u30FB\u624B\u52D5\u914D\u7F6E\u306F\u9664\u5916\uFF09\u3002\u6587\u7AE0\u5185\u306E\u65E7\u5927\u4F1A\u540D\u30FB\u65E5\u4ED8\u7B49\u306F\u8AAD\u307F\u8FBC\u307F\u5F8C\u306B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p><button type="button" data-draft-save>\u3053\u306E\u5927\u4F1A\u306E\u69CB\u6210\u3092\u4FDD\u5B58</button><button type="button" data-draft-load>\u4FDD\u5B58\u3057\u305F\u69CB\u6210\u3092\u8AAD\u307F\u8FBC\u3080</button><button type="button" data-draft-delete>\u4FDD\u5B58\u69CB\u6210\u3092\u524A\u9664</button><label>\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8<select data-template></select></label><button type="button" data-template-save>\u65B0\u3057\u3044\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58</button><button type="button" data-template-load>\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9069\u7528</button><button type="button" data-template-delete>\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u524A\u9664</button></details><details><summary>\u8868\u7D19\u3092\u7DE8\u96C6</summary><label>\u8868\u7D19\u30BF\u30A4\u30C8\u30EB<input data-title maxlength="240"></label><label>\u526F\u984C<input data-subtitle maxlength="120" value="\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0"></label><label>\u65E5\u4ED8\u30FB\u4F1A\u5834\u30FB\u4E3B\u50AC\u306A\u3069<textarea data-cover-info rows="4" maxlength="1000"></textarea></label><div data-cover-image></div></details><details><summary>\u5BFE\u6226\u8868\u30FB\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8A2D\u5B9A\u3068\u624B\u52D5\u7DE8\u96C6</summary><p>\u5E33\u7968\u753B\u9762\u3067\u9078\u629E\u3057\u305F\u5BFE\u8C61\u7A2E\u76EE\u30FB\u65E5\u4ED8\u30FB\u5B66\u5E74\u30FB\u6642\u523B\u30FB\u4F59\u767D\u30FB\u6CE8\u8A18\u306A\u3069\u3092\u4F7F\u7528\u3057\u307E\u3059\u3002</p><p data-report-scope></p><label>\u5BFE\u6226\u8868\u306E\u7528\u7D19<select data-draw><option value="portrait">A4\u7E26</option><option value="landscape">A4\u6A2A</option></select></label><button type="button" data-edit-draw>\u5BFE\u6226\u8868\u3092\u624B\u52D5\u7DE8\u96C6\u30FB\u4FDD\u5B58\u914D\u7F6E\u8AAD\u8FBC</button><button type="button" data-reset-draw>\u5BFE\u6226\u8868\u3092\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button><p data-draw-state></p><label>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19<select data-time><option value="landscape">A4\u6A2A</option><option value="portrait">A4\u7E26</option></select></label><button type="button" data-edit-time>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u3092\u624B\u52D5\u7DE8\u96C6\u30FB\u4FDD\u5B58\u914D\u7F6E\u8AAD\u8FBC</button><button type="button" data-reset-time>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u3092\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button><p data-time-state></p></details><label><input type="checkbox" data-contents>\u76EE\u6B21\u3092\u4ED8\u3051\u308B\uFF08\u5148\u982D\u306E\u8868\u7D19\u306E\u6B21\u3001\u307E\u305F\u306F\u5148\u982D\uFF09</label><label><input type="checkbox" data-page-numbers>\u5168\u4F53\u306E\u901A\u3057\u30DA\u30FC\u30B8\u756A\u53F7\u3092\u4ED8\u3051\u308B\uFF08\u8868\u7D19\u306F\u975E\u8868\u793A\uFF09</label><div data-sections></div><button type="button" data-add-notice>\u81EA\u7531\u6587\u7AE0\u3092\u8FFD\u52A0</button><button type="button" data-add-image>\u753B\u50CF\u30DA\u30FC\u30B8\u3092\u8FFD\u52A0</button><button type="button" data-add-pdf>\u5916\u90E8PDF\u3092\u8FFD\u52A0</button></div><p data-status role="status" aria-live="polite"></p><div class="actions"><button type="button" data-export>PDF\u30D7\u30EC\u30D3\u30E5\u30FC\u30FB\u4FDD\u5B58</button><button type="button" data-excel>\u7DE8\u96C6\u53EF\u80FDExcel\u3092\u51FA\u529B</button><button type="button" data-close>\u9589\u3058\u308B</button></div>';
+  dialog2.innerHTML = '<h2>\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0\u4F5C\u6210</h2><p>\u542B\u3081\u308B\u30DA\u30FC\u30B8\u3092\u9078\u3073\u3001\u4E0A\u4E0B\u30DC\u30BF\u30F3\u3067\u9806\u5E8F\u3092\u5909\u66F4\u3067\u304D\u307E\u3059\u3002\u5927\u4F1A\u60C5\u5831\u30FB\u5BFE\u6226\u8868\u30FB\u4E88\u5B9A\u8868\u306F\u958B\u3044\u305F\u6642\u70B9\u306E\u5185\u5BB9\u3092\u4F7F\u7528\u3057\u307E\u3059\u3002\u69CB\u6210\u306F\u660E\u793A\u7684\u306B\u4FDD\u5B58\u3059\u308B\u3068\u518D\u5229\u7528\u3067\u304D\u307E\u3059\uFF08\u5927\u4F1A\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3068\u306F\u5225\u3002\u7AEF\u672B\u79FB\u884C\u306F\u69CB\u6210\u30D5\u30A1\u30A4\u30EB\u3092\u4F7F\u7528\uFF09\u3002</p><div class="picker-options"><details><summary>\u69CB\u6210\u4FDD\u5B58\u30FB\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8</summary><p>\u5927\u4F1A\u3054\u3068\u306E\u4FDD\u5B58\u306B\u306F\u6DFB\u4ED8\u30D5\u30A1\u30A4\u30EB\u3068\u624B\u52D5\u914D\u7F6E\u3092\u542B\u307F\u307E\u3059\u3002\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u306F\u6587\u7AE0\u3068\u69CB\u6210\u306E\u307F\uFF08\u6DFB\u4ED8\u30FB\u5927\u4F1A\u56FA\u6709\u306E\u8A2D\u5B9A\u30FB\u624B\u52D5\u914D\u7F6E\u306F\u9664\u5916\uFF09\u3002\u6587\u7AE0\u5185\u306E\u65E7\u5927\u4F1A\u540D\u30FB\u65E5\u4ED8\u7B49\u306F\u8AAD\u307F\u8FBC\u307F\u5F8C\u306B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002</p><button type="button" data-draft-save>\u3053\u306E\u5927\u4F1A\u306E\u69CB\u6210\u3092\u4FDD\u5B58</button><button type="button" data-draft-load>\u4FDD\u5B58\u3057\u305F\u69CB\u6210\u3092\u8AAD\u307F\u8FBC\u3080</button><button type="button" data-draft-delete>\u4FDD\u5B58\u69CB\u6210\u3092\u524A\u9664</button><button type="button" data-transfer-toggle aria-expanded="false">\u7AEF\u672B\u9593\u306E\u79FB\u884C\u30FB\u5916\u90E8\u4FDD\u5B58</button><div data-transfer-box hidden><p>\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\uFF08.bdmt\uFF09\u3068\u69CB\u6210\uFF08.bdmtp\uFF09\u306F\u5225\u306B\u4FDD\u5B58\u3057\u307E\u3059\u3002\u79FB\u884C\u5148\u3067\u5148\u306B\u5927\u4F1A\u3092\u5FA9\u5143\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u69CB\u6210\u306B\u306F\u6DFB\u4ED8\u3084\u624B\u52D5\u914D\u7F6E\u3092\u542B\u307F\u307E\u3059\u3002\u500B\u4EBA\u60C5\u5831\u3092\u542B\u3080\u5834\u5408\u306F\u53D6\u6271\u3044\u306B\u6CE8\u610F\u3057\u3001\u4FE1\u983C\u3067\u304D\u308B\u30D5\u30A1\u30A4\u30EB\u306E\u307F\u53D6\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044\u3002</p><button type="button" data-transfer-out>\u7DE8\u96C6\u4E2D\u306E\u69CB\u6210\u3092\u66F8\u304D\u51FA\u3059</button><a data-transfer-link hidden>\u69CB\u6210\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58</a><label>\u69CB\u6210\u3092\u53D6\u308A\u8FBC\u3080<input type="file" data-transfer-in accept=".bdmtp,application/octet-stream"></label></div><label>\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8<select data-template></select></label><button type="button" data-template-save>\u65B0\u3057\u3044\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4FDD\u5B58</button><button type="button" data-template-load>\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9069\u7528</button><button type="button" data-template-delete>\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u524A\u9664</button></details><details><summary>\u8868\u7D19\u3092\u7DE8\u96C6</summary><label>\u8868\u7D19\u30BF\u30A4\u30C8\u30EB<input data-title maxlength="240"></label><label>\u526F\u984C<input data-subtitle maxlength="120" value="\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0"></label><label>\u65E5\u4ED8\u30FB\u4F1A\u5834\u30FB\u4E3B\u50AC\u306A\u3069<textarea data-cover-info rows="4" maxlength="1000"></textarea></label><div data-cover-image></div></details><details><summary>\u5BFE\u6226\u8868\u30FB\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u8A2D\u5B9A\u3068\u624B\u52D5\u7DE8\u96C6</summary><p>\u5E33\u7968\u753B\u9762\u3067\u9078\u629E\u3057\u305F\u5BFE\u8C61\u7A2E\u76EE\u30FB\u65E5\u4ED8\u30FB\u5B66\u5E74\u30FB\u6642\u523B\u30FB\u4F59\u767D\u30FB\u6CE8\u8A18\u306A\u3069\u3092\u4F7F\u7528\u3057\u307E\u3059\u3002</p><p data-report-scope></p><label>\u5BFE\u6226\u8868\u306E\u7528\u7D19<select data-draw><option value="portrait">A4\u7E26</option><option value="landscape">A4\u6A2A</option></select></label><button type="button" data-edit-draw>\u5BFE\u6226\u8868\u3092\u624B\u52D5\u7DE8\u96C6\u30FB\u4FDD\u5B58\u914D\u7F6E\u8AAD\u8FBC</button><button type="button" data-reset-draw>\u5BFE\u6226\u8868\u3092\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button><p data-draw-state></p><label>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u306E\u7528\u7D19<select data-time><option value="landscape">A4\u6A2A</option><option value="portrait">A4\u7E26</option></select></label><button type="button" data-edit-time>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u3092\u624B\u52D5\u7DE8\u96C6\u30FB\u4FDD\u5B58\u914D\u7F6E\u8AAD\u8FBC</button><button type="button" data-reset-time>\u30BF\u30A4\u30E0\u30C6\u30FC\u30D6\u30EB\u3092\u81EA\u52D5\u914D\u7F6E\u306B\u623B\u3059</button><p data-time-state></p></details><label><input type="checkbox" data-contents>\u76EE\u6B21\u3092\u4ED8\u3051\u308B\uFF08\u5148\u982D\u306E\u8868\u7D19\u306E\u6B21\u3001\u307E\u305F\u306F\u5148\u982D\uFF09</label><label><input type="checkbox" data-page-numbers>\u5168\u4F53\u306E\u901A\u3057\u30DA\u30FC\u30B8\u756A\u53F7\u3092\u4ED8\u3051\u308B\uFF08\u8868\u7D19\u306F\u975E\u8868\u793A\uFF09</label><div data-sections></div><button type="button" data-add-notice>\u81EA\u7531\u6587\u7AE0\u3092\u8FFD\u52A0</button><button type="button" data-add-image>\u753B\u50CF\u30DA\u30FC\u30B8\u3092\u8FFD\u52A0</button><button type="button" data-add-pdf>\u5916\u90E8PDF\u3092\u8FFD\u52A0</button></div><p data-status role="status" aria-live="polite"></p><div class="actions"><button type="button" data-export>PDF\u30D7\u30EC\u30D3\u30E5\u30FC\u30FB\u4FDD\u5B58</button><button type="button" data-excel>\u7DE8\u96C6\u53EF\u80FDExcel\u3092\u51FA\u529B</button><button type="button" data-close>\u9589\u3058\u308B</button></div>';
   const el = (s2) => dialog2.querySelector(s2);
   const title3 = el("[data-title]"), draw2 = el("[data-draw]"), time2 = el("[data-time]");
   title3.value = source.name;
@@ -119256,9 +119402,16 @@ function openProgramEditor(t2, settings2 = defaultProgramReportSettings, orienta
   const addImage = el("[data-add-image]"), addPdf = el("[data-add-pdf]");
   let busy2 = false, dirty = false, revision, revisionKnown = false;
   dialog2.addEventListener("input", (e) => {
-    if (e.target.closest("[data-template]")) return;
+    if (e.target.closest("[data-template],[data-transfer-in]")) return;
     dirty = true;
   });
+  const guardExit = (e) => {
+    if (dirty || busy2) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+  };
+  window.addEventListener("beforeunload", guardExit);
   const lockControls = () => {
     const controls = [...dialog2.querySelectorAll(".picker-options input,.picker-options textarea,.picker-options select,.picker-options button")].map((control) => ({ control, disabled: control.disabled }));
     controls.forEach(({ control }) => control.disabled = true);
@@ -119531,6 +119684,7 @@ function openProgramEditor(t2, settings2 = defaultProgramReportSettings, orienta
   const storageAction = (action) => async () => {
     if (busy2) return;
     busy2 = true;
+    releaseLink();
     exportButton.disabled = excelButton.disabled = close.disabled = true;
     const unlock = lockControls();
     status2.textContent = "\u69CB\u6210\u3092\u51E6\u7406\u3057\u3066\u3044\u307E\u3059\u2026";
@@ -119547,6 +119701,49 @@ function openProgramEditor(t2, settings2 = defaultProgramReportSettings, orienta
       render2();
     }
   };
+  const toggle = el("[data-transfer-toggle]"), box2 = el("[data-transfer-box]");
+  toggle.onclick = () => {
+    box2.hidden = !box2.hidden;
+    toggle.setAttribute("aria-expanded", String(!box2.hidden));
+  };
+  const link = el("[data-transfer-link]");
+  const releaseLink = () => {
+    if (link.href) URL.revokeObjectURL(link.href);
+    link.removeAttribute("href");
+    link.hidden = true;
+  };
+  dialog2.addEventListener("input", releaseLink);
+  dialog2.addEventListener("click", (e) => {
+    if (e.target.closest("button")) releaseLink();
+  }, true);
+  el("[data-transfer-out]").onclick = storageAction(async () => {
+    const blob = await exportComposition(await collectDraft(), source);
+    link.href = URL.createObjectURL(blob);
+    link.download = "\u5927\u4F1A\u30D7\u30ED\u30B0\u30E9\u30E0\u69CB\u6210.bdmtp";
+    link.hidden = false;
+    status2.textContent = "\u300C\u69CB\u6210\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7AEF\u672B\u5185\u306E\u4FDD\u5B58\u69CB\u6210\u306F\u5909\u66F4\u3057\u3066\u3044\u307E\u305B\u3093";
+  });
+  const transfer = el("[data-transfer-in]");
+  transfer.onchange = storageAction(async () => {
+    const file = transfer.files?.[0];
+    transfer.value = "";
+    if (!file) {
+      status2.textContent = "\u53D6\u6D88";
+      return;
+    }
+    const imported = await importComposition(file, source);
+    if (!window.confirm("\u300C" + imported.source + "\u300D\u306E\u69CB\u6210\u3067\u7DE8\u96C6\u4E2D\u306E\u5185\u5BB9\u3092\u7F6E\u304D\u63DB\u3048\u307E\u3059\u304B\uFF1F \u4FDD\u5B58\u69CB\u6210\u306F\u5909\u66F4\u3057\u307E\u305B\u3093\u3002") || !await restoreDraft2(imported.draft)) {
+      status2.textContent = "\u53D6\u6D88";
+      return;
+    }
+    releaseLink();
+    dirty = true;
+    status2.textContent = "\u53D6\u308A\u8FBC\u307F\u307E\u3057\u305F\u3002\u5185\u5BB9\u3092\u78BA\u8A8D\u3057\u300C\u3053\u306E\u5927\u4F1A\u306E\u69CB\u6210\u3092\u4FDD\u5B58\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044";
+  });
+  dialog2.addEventListener("close", () => {
+    releaseLink();
+    window.removeEventListener("beforeunload", guardExit);
+  }, { once: true });
   el("[data-draft-save]").onclick = storageAction(async () => {
     if (!window.confirm("\u3053\u306E\u5927\u4F1A\u306E\u4FDD\u5B58\u69CB\u6210\u3092\u66F4\u65B0\u3057\u307E\u3059\u304B\uFF1F")) {
       status2.textContent = "\u53D6\u6D88";
@@ -120161,21 +120358,21 @@ async function pruneSnapshots(db2, t2, proof, keep) {
   ensure(file.tournamentId === t2.id && file.current.revision === t2.revision, "\u5225\u5927\u4F1A\u30FB\u53E4\u3044\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB");
   const tx = db2.db.transaction(["snapshots", "tournaments"], "readwrite"), end = done2(tx);
   let failure;
-  const fail = (message2) => {
+  const fail2 = (message2) => {
     failure = Error(message2);
     tx.abort();
   };
   const r = tx.objectStore("tournaments").get(t2.id);
   r.onsuccess = () => {
     if (r.result?.hash !== file.current.hash || r.result?.revision !== t2.revision || r.result?.json !== file.current.json) {
-      fail("\u66F4\u65B0\u7AF6\u5408\uFF1A\u6574\u7406\u3092\u4E2D\u6B62");
+      fail2("\u66F4\u65B0\u7AF6\u5408\uFF1A\u6574\u7406\u3092\u4E2D\u6B62");
       return;
     }
     const rows = tx.objectStore("snapshots").getAll();
     rows.onsuccess = () => {
       const old = rows.result.filter((s2) => s2.tournamentId === t2.id).sort((a, b) => b.revision - a.revision).slice(keep);
       if (old.some((s2) => !file.snapshots.some((p) => p.id === s2.id && p.hash === s2.hash && p.json === s2.json && p.tournamentId === s2.tournamentId && p.revision === s2.revision))) {
-        fail("\u5916\u90E8\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u306B\u542B\u307E\u308C\u306A\u3044\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u3059");
+        fail2("\u5916\u90E8\u4E16\u4EE3\u30D5\u30A1\u30A4\u30EB\u306B\u542B\u307E\u308C\u306A\u3044\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u3059");
         return;
       }
       for (const s2 of old) tx.objectStore("snapshots").delete(s2.id);
@@ -121436,11 +121633,11 @@ function teamOrderPanel(m) {
     ]))}<div data-order-feedback="${sideIndex}" aria-live="polite"></div>${!locked ? button6("\u3053\u306E\u30C1\u30FC\u30E0\u306E\u5165\u529B\u3092\u6D88\u53BB", "teamOrderClear", `data-side="${sideIndex}"`) : ""}</fieldset>`;
   }).join("");
   const print = event.relay ? button6("\u539F\u672C\u69D8\u5F0F\u306E\u30EA\u30EC\u30FC\u5BE9\u5224\u7528\u7D19PDF", "nativeRelayScores", 'data-match="yes"') + button6("\u30EA\u30EC\u30FC\u7528\u7D19PDF", "relayReport", 'data-format="pdf" data-match="yes"') + button6("\u30EA\u30EC\u30FC\u7528\u7D19Excel", "relayReport", 'data-format="xlsx" data-match="yes"') : button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19PDF", "teamOrderPdf") + button6("\u30AA\u30FC\u30C0\u30FC\u7528\u7D19Excel", "teamOrderExcel");
-  const history = [...m.orderHistory ?? []].reverse();
+  const history2 = [...m.orderHistory ?? []].reverse();
   const historyOrder = (items) => items.length ? items.map((order, i) => `<li>${i + 1}\u672C\u76EE\u3000${esc(order.left.map((id) => playerText(players, id)).join("\u30FB"))} \u5BFE ${esc(order.right.map((id) => playerText(players, id)).join("\u30FB"))}</li>`).join("") : "<li>\u672A\u767B\u9332</li>";
-  const historyHtml = history.map((change) => `<details><summary>${esc(new Date(change.at).toLocaleString("ja-JP"))} ${{ saved: "\u767B\u9332", changed: "\u5909\u66F4", removed: "\u53D6\u6D88" }[change.action]}</summary>
+  const historyHtml = history2.map((change) => `<details><summary>${esc(new Date(change.at).toLocaleString("ja-JP"))} ${{ saved: "\u767B\u9332", changed: "\u5909\u66F4", removed: "\u53D6\u6D88" }[change.action]}</summary>
   <p>\u5909\u66F4\u524D</p><ul>${historyOrder(change.before)}</ul><p>\u5909\u66F4\u5F8C</p><ul>${historyOrder(change.after)}</ul></details>`).join("");
-  return section("\u56E3\u4F53\u6226\u30AA\u30FC\u30C0\u30FC \xB7 " + label6(m, tour), (locked ? "<p>\u5BFE\u6226\u8005\u672A\u78BA\u5B9A\u3001\u9032\u884C\u4E2D\u3001\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u305F\u3081\u30AA\u30FC\u30C0\u30FC\u3092\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093\u3002</p>" : `<p>\u9078\u624B\u306E\u6B04\u306B\u30C1\u30A7\u30C3\u30AF\u3092\u5165\u308C\u3066\u304F\u3060\u3055\u3044\u3002\u540C\u4E00\u9078\u624B\u306F\u6700\u5927${event.team?.maxAppearances ?? 9}\u672C\u3067\u3059\u3002\u5FC5\u8981\u4EBA\u6570\u3068\u5BFE\u6226\u5185\u5BB9\u306F\u30C1\u30FC\u30E0\u5225\u306B\u8868\u793A\u3057\u307E\u3059\u3002</p>`) + matrix + "<details><summary>\u5F93\u6765\u306E\u9078\u629E\u5F0F\u3067\u5165\u529B</summary>" + series + "</details>" + (!locked ? '<div class="actions">' + button6("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u6D41\u7528", "teamOrderReuse") + button6(m.rubbers ? "\u30AA\u30FC\u30C0\u30FC\u306E\u5909\u66F4\u3092\u4FDD\u5B58" : "\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58", "teamOrder") + (m.rubbers ? button6("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u6D88", "teamOrderRemove") : "") + "</div>" : "") + (history.length ? "<details><summary>\u30AA\u30FC\u30C0\u30FC\u5909\u66F4\u5C65\u6B74</summary>" + historyHtml + "</details>" : "") + '<div class="actions">' + print + button6("\u9032\u884C\u753B\u9762\u3078\u623B\u308B", "back") + button6("\u56E3\u4F53\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel") + "</div>");
+  return section("\u56E3\u4F53\u6226\u30AA\u30FC\u30C0\u30FC \xB7 " + label6(m, tour), (locked ? "<p>\u5BFE\u6226\u8005\u672A\u78BA\u5B9A\u3001\u9032\u884C\u4E2D\u3001\u307E\u305F\u306F\u5F97\u70B9\u5165\u529B\u6E08\u307F\u306E\u305F\u3081\u30AA\u30FC\u30C0\u30FC\u3092\u7DE8\u96C6\u3067\u304D\u307E\u305B\u3093\u3002</p>" : `<p>\u9078\u624B\u306E\u6B04\u306B\u30C1\u30A7\u30C3\u30AF\u3092\u5165\u308C\u3066\u304F\u3060\u3055\u3044\u3002\u540C\u4E00\u9078\u624B\u306F\u6700\u5927${event.team?.maxAppearances ?? 9}\u672C\u3067\u3059\u3002\u5FC5\u8981\u4EBA\u6570\u3068\u5BFE\u6226\u5185\u5BB9\u306F\u30C1\u30FC\u30E0\u5225\u306B\u8868\u793A\u3057\u307E\u3059\u3002</p>`) + matrix + "<details><summary>\u5F93\u6765\u306E\u9078\u629E\u5F0F\u3067\u5165\u529B</summary>" + series + "</details>" + (!locked ? '<div class="actions">' + button6("\u524D\u56DE\u30AA\u30FC\u30C0\u30FC\u3092\u6D41\u7528", "teamOrderReuse") + button6(m.rubbers ? "\u30AA\u30FC\u30C0\u30FC\u306E\u5909\u66F4\u3092\u4FDD\u5B58" : "\u30AA\u30FC\u30C0\u30FC\u3092\u4FDD\u5B58", "teamOrder") + (m.rubbers ? button6("\u4FDD\u5B58\u6E08\u307F\u30AA\u30FC\u30C0\u30FC\u3092\u53D6\u6D88", "teamOrderRemove") : "") + "</div>" : "") + (history2.length ? "<details><summary>\u30AA\u30FC\u30C0\u30FC\u5909\u66F4\u5C65\u6B74</summary>" + historyHtml + "</details>" : "") + '<div class="actions">' + print + button6("\u9032\u884C\u753B\u9762\u3078\u623B\u308B", "back") + button6("\u56E3\u4F53\u7D50\u679C\u30FB\u9032\u884C\u3092\u53D6\u6D88", "cancel") + "</div>");
 }
 var orderChecks = () => [...document.querySelectorAll("[data-order-check]")];
 var orderSelects = () => [...document.querySelectorAll(".order-select")];
@@ -121756,7 +121953,7 @@ async function render() {
   if (page === "home") {
     const list2 = await db.list();
     if (token2 !== epoch) return;
-    $2("main").innerHTML = section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", table10(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list2.map((x) => [esc(x.name), esc(x.date), x.revision, button6("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled data-fixed-disabled" : ""}`)]))) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input5("\u5927\u4F1A\u540D", "newName") + button6("\u30A6\u30A3\u30B6\u30FC\u30C9\u3067\u65B0\u898F\u4F5C\u6210", "createWizard") + button6("\u65B0\u898F\u4F5C\u6210", "create") + settingsTemplatePanel()) + tournamentImportPanel();
+    $2("main").innerHTML = (location.hash === "#bdmt-return" && sessionStorage.getItem("bdmt-return") ? section("\u5171\u540C\u904B\u55B6\u306E\u7D50\u679C", button6("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4FDD\u5B58", "roomExport") + button6("\u53D7\u53D6\u30C7\u30FC\u30BF\u3092\u6D88\u53BB", "roomClear") + "<p>\u4FDD\u5B58\u5F8C\u306B\u4E0B\u306E\u53D6\u8FBC\u304B\u3089\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7AEF\u672B\u5185\u306E\u5143\u5927\u4F1A\u306F\u5909\u66F4\u3055\u308C\u307E\u305B\u3093\u3002</p>") : "") + section("\u7AEF\u672B\u5185\u306E\u5927\u4F1A", table10(["\u5927\u4F1A\u540D", "\u958B\u50AC\u65E5", "\u66F4\u65B0", "\u64CD\u4F5C"], list2.map((x) => [esc(x.name), esc(x.date), x.revision, button6("\u958B\u304F", "open", `data-id="${esc(x.id)}" ${x.error ? "disabled data-fixed-disabled" : ""}`)]))) + section("\u5927\u4F1A\u3092\u4F5C\u6210", input5("\u5927\u4F1A\u540D", "newName") + button6("\u30A6\u30A3\u30B6\u30FC\u30C9\u3067\u65B0\u898F\u4F5C\u6210", "createWizard") + button6("\u65B0\u898F\u4F5C\u6210", "create") + settingsTemplatePanel()) + tournamentImportPanel() + section("\u5171\u540C\u904B\u55B6\uFF08\u4EFB\u610F\uFF09", '<a href="./online.html">\u53C2\u52A0\u30FB\u518D\u63A5\u7D9A</a>\u3000<a href="./manual/online.html">\u4F7F\u3044\u65B9</a><p>\u5C02\u7528\u30B5\u30FC\u30D0\u30FC\u3067\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u4F5C\u6210\u306F\u5927\u4F1A\u306E\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u753B\u9762\u304B\u3089\u884C\u3048\u307E\u3059\u3002</p>');
     return;
   }
   if (page === "newTournament") {
@@ -122030,7 +122227,7 @@ async function render() {
   if (page === "backup") {
     const snapshots = (await db.rows("snapshots")).filter((x) => x.tournamentId === t.id).sort((a, b) => b.revision - a.revision);
     if (token2 !== epoch) return;
-    html = section("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7", `<p>\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8\u306F\u76F4\u8FD120\u4E16\u4EE3\u3067\u3059\u3002\u7AEF\u672B\u6545\u969C\u30FB\u30D6\u30E9\u30A6\u30B6\u30C7\u30FC\u30BF\u6D88\u53BB\u306B\u306F\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002</p><div class="actions">${button6("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210", "export") + button6("\u65E7\u7248\u5411\u3051ZIP\u3092\u4F5C\u6210", "export", "data-legacy")}${button6("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")}${button6("\u4FDD\u5B58\u9818\u57DF\u306E\u72B6\u614B", "storageInfo")}${button6("\u4FDD\u5B58\u3092\u518D\u8A66\u884C", "retry", retryForCurrentTournament() ? "" : "disabled data-fixed-disabled")}</div><div id="downloadArea"></div><p id="storageInfo"></p>`) + section("\u5FA9\u5143\u30FB\u30E1\u30A4\u30F3\u30B5\u30D6\u7167\u5408", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream"><div class="actions">${button6("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}${button6("\u73FE\u5728\u306E\u5927\u4F1A\u3068\u7167\u5408", "compare")}</div><div id="comparison"></div>`) + section("\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8", '<ul class="snapshot-list">' + snapshots.map((s2) => `<li><strong>${esc(t.name)}</strong><span>\u66F4\u65B0 ${s2.revision}\u3000${esc(new Date(s2.savedAt).toLocaleString("ja-JP"))}</span>${button6("\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "snapshot", `data-id="${esc(s2.id)}"`)}</li>`).join("") + "</ul>") + section("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u306E\u6551\u51FA", button6("\u524A\u9664\u6E08\u307F\u4E00\u89A7\u3092\u8868\u793A", "trash") + '<div id="trashList"></div>');
+    html = section("\u5916\u90E8\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7", `<p>\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8\u306F\u76F4\u8FD120\u4E16\u4EE3\u3067\u3059\u3002\u7AEF\u672B\u6545\u969C\u30FB\u30D6\u30E9\u30A6\u30B6\u30C7\u30FC\u30BF\u6D88\u53BB\u306B\u306F\u5916\u90E8\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002</p><div class="actions">${button6("\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210", "export") + button6("\u5171\u540C\u904B\u55B6\u3092\u59CB\u3081\u308B", "roomStart") + button6("\u65E7\u7248\u5411\u3051ZIP\u3092\u4F5C\u6210", "export", "data-legacy")}${button6("\u8A3A\u65AD\u30ED\u30B0\u51FA\u529B", "logs")}${button6("\u4FDD\u5B58\u9818\u57DF\u306E\u72B6\u614B", "storageInfo")}${button6("\u4FDD\u5B58\u3092\u518D\u8A66\u884C", "retry", retryForCurrentTournament() ? "" : "disabled data-fixed-disabled")}</div><div id="downloadArea"></div><p id="storageInfo"></p>`) + section("\u5FA9\u5143\u30FB\u30E1\u30A4\u30F3\u30B5\u30D6\u7167\u5408", `<input type="file" id="importFile" accept=".bdmt,.zip,.json,application/octet-stream"><div class="actions">${button6("\u5225\u5927\u4F1A\u3068\u3057\u3066\u5FA9\u5143", "import")}${button6("\u73FE\u5728\u306E\u5927\u4F1A\u3068\u7167\u5408", "compare")}</div><div id="comparison"></div>`) + section("\u5185\u90E8\u30B9\u30CA\u30C3\u30D7\u30B7\u30E7\u30C3\u30C8", '<ul class="snapshot-list">' + snapshots.map((s2) => `<li><strong>${esc(t.name)}</strong><span>\u66F4\u65B0 ${s2.revision}\u3000${esc(new Date(s2.savedAt).toLocaleString("ja-JP"))}</span>${button6("\u5225\u5927\u4F1A\u3078\u5FA9\u5143", "snapshot", `data-id="${esc(s2.id)}"`)}</li>`).join("") + "</ul>") + section("\u524A\u9664\u6E08\u307F\u5927\u4F1A\u306E\u6551\u51FA", button6("\u524A\u9664\u6E08\u307F\u4E00\u89A7\u3092\u8868\u793A", "trash") + '<div id="trashList"></div>');
   }
   const advancedAreas = { manage: "registration", eventRegistration: "registration", draw: "draw", matches: "progress", standings: "standings", results: "reports", backup: "backup" };
   if (advancedAreas[page]) {
@@ -123769,6 +123966,31 @@ async function act2(action, b) {
       await render();
       notice("\u5927\u4F1A\u3092\u524A\u9664\u6E08\u307F\u9818\u57DF\u3078\u79FB\u52D5\u3057\u307E\u3057\u305F");
       break;
+    case "roomStart": {
+      ensure(t && !retry && !saving, "\u4FDD\u5B58\u3092\u5B8C\u4E86\u3057\u3066\u304F\u3060\u3055\u3044");
+      await draftQueue;
+      const saved = await db.load(t.id);
+      ensure(saved.revision === t.revision, "\u5225\u306E\u7AEF\u672B\u307E\u305F\u306F\u30BF\u30D6\u3067\u5909\u66F4\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+      validate(saved);
+      if (!confirm("\u4FDD\u5B58\u6E08\u307F\u306E\u5927\u4F1A\u3092\u5171\u540C\u904B\u55B6\u753B\u9762\u306B\u6E21\u3057\u307E\u3059\u3002\u4E0B\u66F8\u304D\u3084\u30D7\u30ED\u30B0\u30E9\u30E0\u69CB\u6210\u306F\u542B\u307F\u307E\u305B\u3093\u3002\u30B5\u30FC\u30D0\u30FC\u3078\u306E\u9001\u4FE1\u306F\u6B21\u306E\u753B\u9762\u3067\u884C\u3044\u307E\u3059\u3002")) break;
+      await writeBridge("bdmt-source", JSON.stringify(saved));
+      location.assign("./online.html#bdmt-create");
+      break;
+    }
+    case "roomExport": {
+      const result2 = JSON.parse(await readBridge("bdmt-return") || "null");
+      validate(result2);
+      download(await packShared(result2), "\u5171\u540C\u904B\u55B6\u7D50\u679C.bdmt");
+      break;
+    }
+    case "roomClear": {
+      if (confirm("\u30D5\u30A1\u30A4\u30EB\u306E\u4FDD\u5B58\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u53D7\u53D6\u30C7\u30FC\u30BF\u3092\u6D88\u53BB\u3057\u307E\u3059\u3002")) {
+        await clearBridge("bdmt-return");
+        history.replaceState(null, "", location.pathname);
+        await render();
+      }
+      break;
+    }
     case "export": {
       const legacy = b.hasAttribute("data-legacy");
       ensure(!legacy || t.schema !== 3, "\u7279\u6B8A\u7AF6\u6280\u306E\u5927\u4F1A\u306F\u901A\u5E38\u306E\u5927\u4F1A\u30D5\u30A1\u30A4\u30EB\u3092\u4F5C\u6210\u3057\u3066\u304F\u3060\u3055\u3044");

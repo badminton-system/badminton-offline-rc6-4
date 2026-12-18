@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8e2032">
+<meta name="referrer" content="same-origin">
+<title>共同運営 | BADMINTON</title>
+<link rel="stylesheet" href="./online.css">
+</head>
+<body>
+<header><div><small>BADMINTON / 共同運営</small><h1 id="title">オンライン大会</h1></div><a href="./">本体へ</a></header>
+<main>
+<div id="status">
+<div id="sync" role="status"></div>
+<div id="message" role="alert"></div>
+<button hidden id="retry">同じ操作を再送</button>
+</div>
+<section id="login">
+<h2>運営に参加</h2>
+<p>主催者の共同運営サーバーで開いてください。運営用コードは観客に知らせないでください。</p>
+<form id="enter">
+<label>参加コード<input id="joinCode" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+<button id="join">参加する</button>
+</form>
+<details id="setup">
+<summary>主催者として開始・復帰</summary>
+<p id="source"></p>
+<p>開始すると名簿を含む大会データをこのサーバーに送信します。運営メンバーは内部情報を閲覧できます。観客向け公開は別途設定します。</p>
+<label>サーバーの管理キー<input id="secret" type="password" autocomplete="off"></label>
+<button id="create">この大会で開始・再開</button>
+<label>大会IDで復帰<input id="recoverId" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<button id="recover" class="light">復帰する</button>
+</details>
+</section>
+<div id="room" hidden>
+<div class="actions">
+<button id="refresh" class="light">最新に更新</button>
+<button id="logout" class="light">退出</button>
+</div>
+<details id="manage" hidden>
+<summary>主催者メニュー <span id="visibility"></span></summary>
+<h3>運営メンバー</h3>
+<label>復帰用の大会ID<input readonly id="roomId"></label>
+<label>参加コード（運営専用）<input readonly id="code"></label>
+<button class="light" id="rotate">コードを変更して全参加者を解除</button>
+<h3>観客向け公開</h3>
+<p>出場者は番号で表示します。大会名に個人情報を含めないでください。リンクを知る人は誰でも閲覧できます。</p>
+<div id="fields"></div>
+<div class="actions"><button id="publish">選択項目を公開</button><button id="stop" class="light">公開停止</button></div>
+<a id="publicLink" target="_blank" rel="noopener noreferrer" hidden></a>
+<details><summary>決勝を管理</summary>
+<label>予選ステージ<select id="stage"></select></label>
+<label>決勝の形式<select id="format"><option value="league">リーグ</option><option value="bracket">トーナメント</option></select></label>
+<label>各組からの進出数<input type="number" min="1" value="1" id="top"></label>
+<label><input type="checkbox" id="byRank">順位別</label><button id="promote">決勝生成</button>
+<label>取消理由<input id="removeReason" maxlength="1000"></label><button id="remove" class="light">決勝取消</button>
+</details>
+<button id="backup" class="light">バックアップ出力へ</button>
+</details>
+<section id="editor" hidden>
+<button id="close" class="light">一覧へ</button>
+<h2 id="pair"></h2>
+<p id="latest"></p>
+<div id="review" hidden><p>他の端末で更新されています。最新の結果と入力中の内容を比較してください。</p>
+<button id="restart" class="light">下書きを破棄して最新を開く</button></div>
+<fieldset id="entry"></fieldset>
+<p id="draft"></p>
+</section>
+<section id="list">
+<h2>試合を選ぶ</h2>
+<label>試合番号・出場者・種目<input type="search" id="search"></label>
+<label>状態<select id="filter"><option value="">すべて</option><option value="waiting">待機</option><option value="called">呼出中</option><option value="playing">試合中</option><option value="completed">終了</option></select></label>
+<p id="count"></p>
+<div id="matches"></div>
+<button id="more" class="light">さらに表示</button>
+</section>
+</div>
+</main>
+<script type="module" src="./online.js"></script>
+</body></html>
